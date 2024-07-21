@@ -1,0 +1,27 @@
+package com.mine.planning.mappers;
+
+import com.mine.planning.models.Answer;
+import com.mine.planning.models.Prompt;
+import org.springframework.jdbc.core.RowMapper;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+public class AnswerRowMapper implements RowMapper<Answer> {
+    @Override
+    public Answer mapRow(ResultSet rs, int rowNum) throws SQLException {
+        Answer answer = new Answer();
+        answer.setId(rs.getLong("id"));
+        answer.setPromptId(rs.getLong("prompt_id"));
+        answer.setPromptText(rs.getString("prompt_text"));
+        answer.setAnswer(rs.getString("answer"));
+
+        Prompt prompt = new Prompt();
+        prompt.setId(rs.getLong("prompt_id"));
+        prompt.setOrderNum(rs.getInt("order_number"));
+
+        answer.setPrompt(prompt);
+
+        return answer;
+    }
+}

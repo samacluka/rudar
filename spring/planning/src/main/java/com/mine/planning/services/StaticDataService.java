@@ -1,0 +1,48 @@
+package com.mine.planning.services;
+
+import com.mine.planning.mappers.CurrencyRowMapper;
+import com.mine.planning.mappers.LocationRowMapper;
+import com.mine.planning.models.Location;
+import com.mine.planning.models.Currency;
+import com.mine.planning.models.StaticData;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.Collections;
+import java.util.List;
+
+@Service
+public class StaticDataService {
+
+    @Autowired
+    private JdbcTemplate db;
+
+    public StaticData getStaticData(){
+        StaticData staticData = new StaticData();
+        staticData.setCurrencies(getCurrencies());
+        staticData.setLocations(getLocations());
+        return staticData;
+    }
+
+    public List<Currency> getCurrencies(){
+        try {
+            return db.query("SELECT * FROM currencies WHERE deleted_at IS NULL", new CurrencyRowMapper());
+        } catch(DataAccessException e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
+
+    public List<Location> getLocations(){
+        try {
+            return db.query("SELECT * FROM locations WHERE deleted_at IS NULL ORDER BY name", new LocationRowMapper());
+        } catch(DataAccessException e) {
+            e.printStackTrace();
+            return Collections.emptyList();
+        }
+    }
+
+}

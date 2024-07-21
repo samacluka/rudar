@@ -1,0 +1,40 @@
+<app-toolbar></app-toolbar>
+
+<mat-grid-list cols="2" rowHeight="50px">
+    <mat-grid-tile>
+        <h2>Reports</h2>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <button mat-raised-button *ngIf="numSelected" color="warn" (click)="openDeleteReportsConfirmationDialog()">Delete</button>
+        <div class="csv-upload-container">
+            <button mat-raised-button color="primary" (click)="fileInput.click()">Upload PDF</button>
+            <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file">
+        </div>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <form #searchForm="ngForm" (ngSubmit)="getReports()" class="w-100">
+            <mat-form-field class="w-100 pl-1">
+                <input type="text" matInput [(ngModel)]="query" name="prompt" placeholder="Search" [disabled]="searching">
+                <span matSuffix class="text-muted spinner-border spinner-border-sm" [style.display]="searching ? 'inline-block' : 'none' "></span>
+            </mat-form-field>
+        </form>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <mat-paginator
+            [length]="totalNumReports"
+            [pageSize]="pageSize"
+            [pageIndex]="pageIndex"
+            [showFirstLastButtons]="true"
+            [hidePageSize]="true"
+            (page)="paginate($event)"
+            class="paginator"
+        ></mat-paginator>
+    </mat-grid-tile>
+</mat-grid-list>
+    
+<ag-grid-angular
+  [rowData]="reports"
+  [gridOptions]="getGridOptions()"
+  class="ag-theme-quartz"
+  style="height: 100%;"
+/>

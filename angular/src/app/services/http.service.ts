@@ -1,0 +1,183 @@
+import { Injectable } from '@angular/core';
+
+import {environment} from "../../environments/environment";
+import {HttpClient, HttpHeaders} from "@angular/common/http";
+import {Observable, tap} from "rxjs";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer} from "../models";
+import { StaticService } from './static.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class HttpService {
+
+  constructor(private http: HttpClient, private staticService: StaticService) { }
+
+  /* *** ********************** *** */
+  /* *** ******* BUDGETS ****** *** */
+  /* *** ********************** *** */
+
+  public getBudgetList(): Observable<Array<Budget>> {
+    const url:string = HttpService.prepareSpringURL(`/api/budgets`);
+    return this.http.get<Array<Budget>>(url);
+  }
+
+  public getBudgetById(id: number): Observable<Budget> {
+    const url:string = HttpService.prepareSpringURL(`/api/budgets/${id}`);
+    return this.http.get<Budget>(url);
+  }
+
+  public commitBudget(budget: Budget): Observable<Budget> {
+    const url:string = HttpService.prepareSpringURL(`/api/budgets`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Budget>(url, JSON.stringify(budget), {headers});
+  }
+
+  public deleteBudgets(budgets: Array<Budget>): Observable<Boolean> {
+    const url: string = HttpService.prepareSpringURL(`/api/budgets`);
+    const budgetIds: Array<number> = budgets.map(budget => budget.id);
+    return this.http.delete<Boolean>(url, {body: budgetIds});
+  }
+
+  /* *** ********************** *** */
+  /* *** ******* STATICS ****** *** */
+  /* *** ********************** *** */
+
+  public getStaticData(): Observable<StaticData> {
+    const url: string = HttpService.prepareSpringURL(`/api/staticData`);
+    return this.http.get<StaticData>(url).pipe(tap(staticData => {
+      this.staticService.setCurrencies(staticData.currencies);
+      this.staticService.setLocations(staticData.locations);
+    }));
+  }
+
+  /* *** ********************** *** */
+  /* *** ******* PROMPTS ****** *** */
+  /* *** ********************** *** */
+
+  public getPromptList(): Observable<Array<Prompt>> {
+    const url:string = HttpService.prepareSpringURL(`/api/prompts`);
+    return this.http.get<Array<Prompt>>(url);
+  }
+
+  public savePrompts(prompts: Prompt[]): Observable<Prompt[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/prompts`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Prompt[]>(url, JSON.stringify(prompts), {headers});
+  }
+
+  public deletePrompts(prompts: Array<Prompt>): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/prompts`);
+    const promptIds: Array<number> = prompts.map(prompt => prompt.id);
+    return this.http.delete<void>(url, {body: promptIds});
+  }
+
+  /* *** ********************** *** */
+  /* *** ******* REPORTS ****** *** */
+  /* *** ********************** *** */
+
+  public getReports(query: string, offset: number, limit: number): Observable<ReportListResponse> {
+    const url:string = HttpService.prepareSpringURL(`/api/reports`, {query: query ?? '', offset, limit});
+    return this.http.get<ReportListResponse>(url);
+  }
+
+  public getReportResults(report_id: number): Observable<Report> {
+    const url:string = HttpService.prepareSpringURL(`/api/similarities`, { report_id });
+    return this.http.get<Report>(url);
+  }
+
+  public checkIfPDFExists(pdfNames: string[]): Observable<Array<Report>> {
+    const url: string = HttpService.prepareSpringURL(`/api/reports/exists`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Array<Report>>(url, JSON.stringify(pdfNames), {headers});
+  }
+
+  public postPDFs(pdfs: any): Observable<any> {
+    const url:string = HttpService.prepareSpringURL(`/api/reports/upload`);
+
+    const formData = new FormData();
+    for (let i = 0; i < pdfs.length; i++) {
+      formData.append('pdfs', pdfs[i]);
+    }
+
+    return this.http.post<any>(url, formData);
+  }
+
+  public downloadReport(report_id: number): Observable<any> {
+    const url:string = HttpService.prepareSpringURL(`/api/reports/download`, { report_id });
+    return this.http.get<any>(url, { responseType: 'blob' as 'json' });
+  }
+
+  public searchPDF(report_id: number, prompt: string): Observable<Array<Similarity>> {
+    const url: string = HttpService.prepareFlaskURL(`/api/searchPDF`, { report_id, prompt });
+    return this.http.get<Array<Similarity>>(url);
+  }
+
+  public deleteReports(reports: Array<Report>): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/reports`);
+    const reportIds: Array<number> = reports.map(report => report.id);
+    return this.http.delete<void>(url, {body: reportIds});
+  }
+
+  /* *** *************************** *** */
+  /* *** ******* SIMILARITIES ****** *** */
+  /* *** *************************** *** */
+
+  public deleteSimilaritiesAndAnswers(similarities: Similarity[], answer: Answer): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/similarities`);
+    const similarityIds: Array<number> = similarities.map(s => s.id);
+    const answerId: number = answer ? answer.id : null;
+    return this.http.delete<void>(url, {body: { similarityIds, answerId }});
+  }
+
+  /* *** ********************** *** */
+  /* *** ******* HELPERS ****** *** */
+  /* *** ********************** *** */
+
+  private static prepareFlaskURL(url:string, query: string | Record<string, any> = null): string {
+    return environment.FLASK_API_BASE_URL + this.prepareURL(url, query);
+  }
+
+  private static prepareSpringURL(url:string, query: string | Record<string, any> = null): string {
+    return environment.SPRING_API_BASE_URL + this.prepareURL(url, query);
+  }
+
+  private static prepareURL(url:string, query: string | Record<string, any> = null): string {
+    if(typeof query === "object") query = HttpService.objectToQueryString(query);
+    url = url.replace(/\/null/g, "").replace(/[?|\/]*$/g,"") + ((typeof query !== "undefined") ? `?${query}` : '');
+    if(url.indexOf("undefined") != -1) throw new Error("Undefined route param");
+    return url;
+  }
+
+  private static objectToQueryString(obj: Record<string, any>): string {
+    const queryParams: string[] = [];
+
+    const serializeValue = (value: any, prefix = ''): void => {
+      if (Array.isArray(value)) {
+        value.forEach((item: any) => {
+          serializeValue(item, `${prefix}[]`);
+        });
+      } else if (typeof value === 'object') {
+        for (const key in value) {
+          if (value.hasOwnProperty(key)) {
+            const nestedValue = value[key];
+            serializeValue(nestedValue, `${prefix}[${key}]`);
+          }
+        }
+      } else {
+        const encodedKey = encodeURIComponent(prefix);
+        const encodedValue = encodeURIComponent(value);
+        queryParams.push(`${encodedKey}=${encodedValue}`);
+      }
+    };
+
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        const value = obj[key];
+        serializeValue(value, key);
+      }
+    }
+
+    return queryParams.join('&');
+  }
+}

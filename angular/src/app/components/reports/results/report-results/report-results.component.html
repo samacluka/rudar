@@ -1,0 +1,40 @@
+<app-toolbar></app-toolbar>
+
+<mat-grid-list cols="2" rowHeight="50px">
+    <mat-grid-tile>
+        <h2>Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
+    </mat-grid-tile>
+    <mat-grid-tile></mat-grid-tile>
+    <mat-grid-tile colspan="2">
+        <form #searchForm="ngForm" (ngSubmit)="searchPDF()" class="w-75">
+            <mat-form-field class="w-100">
+                <input type="text" matInput [(ngModel)]="searchText" name="prompt" placeholder="Ask a new question..." [disabled]="searching">
+                <span matSuffix class="text-muted spinner-border spinner-border-sm" [style.display]="searching ? 'inline-block' : 'none' "></span>
+            </mat-form-field>
+        </form>
+    </mat-grid-tile>
+</mat-grid-list>
+
+<div *ngIf="keys && keys.length" style="width: 80%; margin: 10px auto; overflow-y: visible;">
+    <div *ngFor="let key of keys" style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
+        <h3>
+            {{ key }}. {{ similarities[key][0]?.promptText ?? '' }}
+            <button mat-icon-button class="float-right" color="warn" aria-label="Delete" title="Delete" (click)="openDeleteResultsConfirmationDialog(key)">
+                <mat-icon>delete</mat-icon>
+            </button>
+        </h3>
+        <br>
+
+        <h4 class="llm" *ngIf="answers[key] && answers[key]?.answer && answers[key]?.answer?.trim().length">{{ answers[key]?.answer }}</h4>
+        <h4 class="llm" *ngIf="key > 0 && (!answers[key] || !answers[key]?.answer || !answers[key]?.answer?.trim().length)">!!! Could not find an answer !!!</h4>
+
+        <div style="height: 300px; flex: 1; overflow-y: auto;">
+            <ag-grid-angular
+                [rowData]="similarities[key]"
+                [gridOptions]="getGridOptions()"
+                class="ag-theme-quartz"
+                style="height: 100%;"
+            />
+        </div>
+    </div>
+</div>

@@ -1,0 +1,262 @@
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatGridListModule } from '@angular/material/grid-list';
+import { AgGridAngular } from 'ag-grid-angular';
+import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
+import { MatPaginatorModule } from '@angular/material/paginator'; 
+import { HttpService } from '../../../../services/http.service';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { finalize, Subscription } from 'rxjs';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode } from 'ag-grid-community';
+import { ReportListResponse, Report } from '../../../../models';
+import { Router } from '@angular/router';
+import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { ToastrService } from 'ngx-toastr';
+import { ActionsCellComponent } from './actions-cell.component';
+import { FormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+
+@Component({
+  selector: 'app-reports-list',
+  standalone: true,
+  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatPaginatorModule, FormsModule, MatFormFieldModule, MatInputModule],
+  templateUrl: './reports-list.component.html',
+  styleUrl: './reports-list.component.scss'
+})
+export class ReportsListComponent {
+
+  public reports: Report[];
+  private dialogRef: MatDialogRef<any> = null;
+  private gridApi: GridApi;
+  public numSelected: number;
+
+  public searching: boolean = false;
+  public query: string;
+  public pageIndex: number = 0;
+  public pageSize: number = 50;
+  public totalNumReports: number;
+
+  private httpGetReportListSubscription: Subscription;
+  private httpDeleteReportSubscription: Subscription;
+  private httpUploadReportSubscription: Subscription;
+  private httpDownloadReportSubscription: Subscription;
+
+  constructor(private httpService: HttpService, private router: Router, private dialog: MatDialog, private toastr: ToastrService){}
+
+  ngOnInit(): void {
+    this.getReports();
+  }
+
+  getReports(){
+    let oldReports: Report[] = [];
+    this.gridApi?.forEachNode(node => oldReports.push(node.data));
+    this.searching = true;
+    this.httpGetReportListSubscription = this.httpService.getReports(this.query, this.pageIndex, this.pageSize)
+      .pipe(finalize(() => this.searching = false))
+      .subscribe((res: ReportListResponse) => {
+        this.totalNumReports = res.totalNumReports;
+
+        this.reports = [...res.reports];
+        this.gridApi?.applyTransaction({remove: oldReports});
+        this.gridApi?.applyTransaction({add: this.reports});
+      });
+  }
+
+  paginate(event){
+    this.pageIndex = event.pageIndex;
+    this.getReports();
+  }
+
+  getGridOptions(): GridOptions {
+    return {
+      columnDefs: [
+        {
+          headerName: 'ID',
+          field: 'id',
+          headerCheckboxSelection: true,
+          checkboxSelection: true,
+          rowDrag: true,
+          filter: 'agNumberColumnFilter'
+        },
+        {
+          headerName: 'Name',
+          field: 'name',
+          filter: 'agTextColumnFilter',
+          cellStyle: (_) => { return { color: '#416AD3' } },
+          onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
+          flex: 3
+        },
+        { 
+          cellRenderer: ActionsCellComponent,
+          cellRendererParams: { "that": this },
+          type: 'rightAligned'
+        }
+      ],
+      defaultColDef: { flex: 1 },
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
+      onSelectionChanged: (_) => this.numSelected = this.gridApi.getSelectedRows()?.length,
+      rowDragManaged: true,
+      rowDragMultiRow: true,
+      rowSelection: "multiple",
+      suppressRowClickSelection: true,
+      singleClickEdit: true
+    } as GridOptions;
+  }
+
+  openDeleteReportsConfirmationDialog(params = null){
+    let selectedReports: Report[];
+    if(params === null){
+      if(this.numSelected === 0) return;
+      selectedReports = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
+    } else {
+      selectedReports = [{...params.data} as Report];
+    }
+
+    let html: string = selectedReports.reduce((acc: string, report: Report) => {
+      return acc +
+        `<li>` +
+        (report.id ? `${report.id}` : '') +
+        (report.id && report.name ? ` | ` : '') +
+        (report.name ? `${report.name}` : '') +
+        `</li>`;
+    }, "");
+
+    const theseItems = `these reports`;
+    const thisItem = `this report`;
+    const message = `Are you sure you would like to delete ${selectedReports.length > 1 ? theseItems : thisItem}?`;
+
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        title: `Delete?`,
+        allowCloseWithoutAction: true,
+        message: `${message} <ul>${html}</ul>`,
+        confirm: {
+          text: `Confirm`,
+          callback: () => {
+            this.deleteSelectedReports(selectedReports);
+            this.gridApi.deselectAll();
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  openReprocessReportsConfirmationDialog(existingReports: Report[], pdfs: File[]){
+    let html: string = existingReports.reduce((acc: string, report: Report) => {
+      return acc +
+        `<li>` +
+        (report ? `${report.name}` : '') +
+        `</li>`;
+    }, "");
+
+    const message = `${existingReports.length > 1 ? `These reports` : `This report`} already exist in the database. Would you like to reprocess ${existingReports.length > 1 ? `them` : `it`} anyway?`;
+
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        title: `Reprocess?`,
+        allowCloseWithoutAction: true,
+        message: `${message} <ul>${html}</ul>`,
+        confirm: {
+          text: `Yes`,
+          callback: () => {
+            this.sendPDFs(pdfs);
+            this.gridApi?.applyTransaction({remove: existingReports});
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  private deleteSelectedReports(reportsToRemove: Array<Report>){
+    this.httpDeleteReportSubscription = this.httpService.deleteReports(reportsToRemove).subscribe(() => {
+        this.toastr.success(`${reportsToRemove.length} Report(s) deleted`, 'Success');
+        const selectedReportIds = new Set<number>(reportsToRemove.map(report => report.id));
+        this.reports = this.reports.filter(report => !selectedReportIds.has(report.id));
+      });
+    }
+
+  public uploadPDF(event: Event): void {
+    const allowedFileTypes = ["application/pdf"];
+    const inputElement = event.target as HTMLInputElement;
+
+    if (inputElement.files && inputElement.files.length > 0) {
+      let pdfs = [];
+      for(let i = 0; i < inputElement.files.length; i++){
+        const pdf = inputElement.files.item(i);
+        if(!allowedFileTypes.includes(pdf.type)) continue;
+        pdfs.push(pdf);
+      }
+
+      if(pdfs.length > 0){
+        const pdfNames: string[] = pdfs.map(pdf => pdf.name);
+        this.httpUploadReportSubscription = this.httpService.checkIfPDFExists(pdfNames).subscribe((reports: Report[]) => {
+          const intersection = reports.filter(report => pdfNames.includes(report?.name));
+          if(intersection.length > 0){
+            this.openReprocessReportsConfirmationDialog(intersection, pdfs);
+          }
+          else {
+            this.sendPDFs(pdfs);
+          }
+        });
+      }
+    }
+  }
+
+  public sendPDFs(pdfs: File[]){
+    this.httpUploadReportSubscription = this.httpService.postPDFs(pdfs).subscribe(() => {});
+    this.toastr.success(`Your PDF(s) have been sent to the backend. Please wait while they are being processed.`, 'Success');
+  }
+
+  public downloadPDF(params): void {
+    this.httpDownloadReportSubscription = this.httpService.downloadReport(params?.data?.id).subscribe((blob) => {
+      const a = document.createElement('a');
+      const objectUrl = URL.createObjectURL(blob);
+      a.href = objectUrl;
+      a.download = params?.data?.name;
+      a.click();
+      URL.revokeObjectURL(objectUrl);
+      
+      console.log(a);
+      console.log(objectUrl);
+
+      this.toastr.success(`Your PDF has been downloaded.`, 'Success');
+    });
+  }
+
+  ngDestroy(): void {
+    if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
+    if(this.httpDeleteReportSubscription) this.httpDeleteReportSubscription.unsubscribe();
+    if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
+    if(this.httpDownloadReportSubscription) this.httpDownloadReportSubscription.unsubscribe();
+  }
+
+}

@@ -1,0 +1,81 @@
+version: '3.8'
+
+services:
+  mysqlapp:
+    build:
+      context: ./mysql
+      dockerfile: Dockerfile
+    container_name: ${MYSQL_HOST}
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - ${DB_DIRECTORY}:/var/lib/mysql
+    ports:
+      - "${MYSQL_PORT}:${MYSQL_PORT}"
+    networks:
+      - mine-network
+
+  angularapp:
+    build:
+      context: ./angular
+      dockerfile: Dockerfile
+    container_name: ${ANGULAR_HOST}
+    restart: always
+    ports:
+      - "${ANGULAR_PORT}:${ANGULAR_PORT}"
+    networks:
+      - mine-network
+
+  flaskapp:
+    build:
+      context: ./flask
+      dockerfile: Dockerfile
+    container_name: ${FLASK_HOST}
+    restart: always
+    environment:
+      FLASK_APP: ${FLASK_APP}
+      FLASK_ENV: ${FLASK_ENV}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      TOKENIZERS_PARALLELISM: ${TOKENIZERS_PARALLELISM}
+      PYTHONUNBUFFERED: ${PYTHONUNBUFFERED}
+    volumes:
+      - ${PDF_DIRECTORY}:/data/pdfs
+    ports:
+      - "${FLASK_PORT}:${FLASK_PORT}"
+    networks:
+      - mine-network
+
+  springapp:
+    build:
+      context: ./spring
+      dockerfile: Dockerfile
+    container_name: ${SPRING_HOST}
+    restart: always
+    environment:
+      SPRING_HOST: ${SPRING_HOST}
+      SPRING_PORT: ${SPRING_PORT}
+      MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_PORT: ${MYSQL_PORT}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      FLASK_HOST: ${FLASK_HOST}
+      FLASK_PORT: ${FLASK_PORT}
+    volumes:
+      - ${PDF_DIRECTORY}:/data/pdfs
+    ports:
+      - "${SPRING_PORT}:${SPRING_PORT}"
+    networks:
+      - mine-network
+
+networks:
+  mine-network:
+    driver: bridge

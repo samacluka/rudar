@@ -1,0 +1,28 @@
+.title-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+mat-slide-toggle {
+    margin: 8px 0;
+    display: block;
+} 
+
+.pointerOnHover:hover {
+    cursor: pointer;
+}
+
+.buttons-container {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    width: 50%;
+
+    .csv-upload-container {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: flex-start;
+    }
+}

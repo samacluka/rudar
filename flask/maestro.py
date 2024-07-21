@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+
+import os
+import pandas as pd
+import time
+
+from pdf_cleaner import get_blocks_from_pdf
+from ai_service import generate_embeddings, get_top_search_results, ask
+from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_similarities_by_prompt, insert_answers, save_prompt_embeddings
+from crypto import sha256
+
+## PRIVATE ###
+
+def build_hash_map(list_of_dicts):
+    hash_map = {}
+    
+    for entry in list_of_dicts:
+        hash_value = entry.get('hash')
+        id_value = entry.get('id')
+        if hash_value is not None and id_value is not None:
+            hash_map[hash_value] = id_value
+    
+    return hash_map
+
+def get_blocks(pdf_path):
+    blocks = get_blocks_from_pdf(pdf_path)
+    print(f'Found {len(blocks)} blocks')
+    print('Building block dataframe')
+    blocks = pd.DataFrame(blocks)
+    print('Generating block embeddings')
+    embeddings = generate_embeddings(blocks['text'])
+    blocks['embedding'] = embeddings.tolist()
+    return blocks
+
+def get_similarities(blocks, prompts, hash_map):
+    similarities = []
+    for prompt in prompts:
+        if not prompt['search_embedding']:
+            print('Prompt Search Embedding is empty. Generating and committing to database.')
+            query_embedding = generate_embeddings(prompt['search_prompt']).tolist()
+            prompt['search_embedding'] = query_embedding
+            save_prompt_embeddings([prompt])
+        
+        results = get_top_search_results(prompt['search_embedding'], blocks, top_n=10)
+        for result in results:
+            hash_key = sha256(result['text'])
+            if hash_key in hash_map:
+                similarities.append({'block_id': hash_map[hash_key], 'prompt_id': prompt['id'], 'prompt': prompt['search_prompt'], 'relatedness': result['relatedness']})
+            else:
+                print(f"Key {hash_key} not found in hash_map.")
+    
+    return similarities
+
+## PUBLIC ###
+
+def generate_prompt_embeddings(prompt_ids):
+    if len(prompt_ids) == 0:
+        return True
+    
+    prompts = get_all_prompts()
+    short_list = []
+    for prompt in prompts:
+        if prompt['id'] in prompt_ids:
+            prompt['search_embedding'] = generate_embeddings(prompt['search_prompt'])
+            short_list.append(prompt)
+            
+    return save_prompt_embeddings(short_list)
+            
+
+def process_report(pdf_path, report_id):
+    start_time = time.time()
+    print('Getting prompts for report: ', report_id)
+    prompts = get_all_prompts()
+    print('Extracting blocks')
+    blocks = get_blocks(pdf_path)
+    print('Commiting blocks to database')
+    inserted = insert_blocks(blocks.to_dict('records'), report_id)
+    hash_map = build_hash_map(inserted)
+    print('Getting similarities')
+    similarities = get_similarities(blocks, prompts, hash_map)
+    print('Comitting similarities to database')
+    insert_similarities(similarities)
+    ask_llm(report_id)
+    minutes, seconds = divmod(time.time() - start_time, 60)
+    print(f'Finished Processing Report in {int(minutes)} minutes and {seconds:.6f} seconds')
+    
+def ask_llm(report_id):
+    if not os.getenv('OPENAI_API_KEY'):
+        print('No open ai key. Skipping LLM.')
+        return
+    
+    print('Asking LLM for: ', report_id)
+    prompts = get_similarities_by_prompt(report_id)
+    answers = []
+    for prompt in prompts:
+        answer = ask(prompt)
+        answers.append({'report_id': report_id, 'prompt_id': prompt['id'], 'prompt': prompt['prompt'], 'answer': answer})     
+    insert_answers(answers)
+    
+def searchPDF(report_id, prompt):
+    print('Getting blocks for report: ', report_id)
+    blocks = get_blocks_by_report_id(report_id)
+    blocks = pd.DataFrame(blocks)
+    print('Generating query embedding')
+    prompt_embedding = generate_embeddings(prompt).tolist()
+    print('Searching PDF')
+    forDB = []
+    retVal = []
+    results = get_top_search_results(prompt_embedding, blocks, top_n=10)
+    for result in results:
+        forDB.append({'block_id': result['id'], 'prompt_id': None, 'prompt': prompt, 'relatedness': result['relatedness']})
+        retVal.append({'prompt': prompt, 'block': result, 'relatedness': result['relatedness']})
+        
+    print('Comitting similarities to database')
+    insert_similarities(forDB)
+
+    return retVal
+    
+    
