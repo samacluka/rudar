@@ -1,7 +1,5 @@
 package com.mine.planning.services;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.*;
 import com.mine.planning.models.requests.ProcessReportRequest;
@@ -16,9 +14,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;

@@ -1,7 +1,5 @@
 package com.mine.planning.services;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mine.planning.mappers.PromptRowMapper;
 import com.mine.planning.models.Prompt;
 import com.mine.planning.models.requests.GeneratePromptEmbeddingsRequest;
