@@ -71,10 +71,6 @@ yarn-error.log
 **/*.cover
 **/*.log
 
-# MySQL database
-**/*.db
-**/*.sql
-
 # Environment variables
 **/.env
 
