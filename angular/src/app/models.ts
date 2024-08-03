@@ -62,6 +62,7 @@ export interface Prompt {
     id: number,
     searchPrompt: string,
     llmPrompt: string,
+    llmOutputFormat: string,
     orderNum: number
 }
 

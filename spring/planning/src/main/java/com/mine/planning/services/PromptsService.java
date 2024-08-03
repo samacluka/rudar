@@ -30,21 +30,21 @@ public class PromptsService {
     private String flaskPort;
 
     public List<Prompt> getAllPrompts() {
-        String sql = "SELECT id, search_prompt, llm_prompt, order_number FROM prompts WHERE deleted_at IS NULL ORDER BY order_number";
+        String sql = "SELECT id, search_prompt, llm_prompt, llm_output_format, order_number FROM prompts WHERE deleted_at IS NULL ORDER BY order_number";
         return db.query(sql, new PromptRowMapper());
     }
 
     public List<Prompt> savePrompts(List<Prompt> prompts) {
-        String insertSql = "INSERT INTO prompts (search_prompt, search_embedding, llm_prompt, order_number) VALUES (?, ?, ?, ?)";
-        String updateSql = "UPDATE prompts SET search_prompt = ?, search_embedding = ?, llm_prompt = ?, order_number = ? WHERE id = ?";
+        String insertSql = "INSERT INTO prompts (search_prompt, search_embedding, llm_prompt, llm_output_format, order_number) VALUES (?, ?, ?, ?)";
+        String updateSql = "UPDATE prompts SET search_prompt = ?, search_embedding = ?, llm_prompt = ?, llm_output_format = ?, order_number = ? WHERE id = ?";
         List<Prompt> savedPrompts = new ArrayList<>();
         for (Prompt prompt : prompts) {
             if (prompt.getId() == null) {
-                db.update(insertSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getOrderNum());
+                db.update(insertSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getLlmOutputFormat(), prompt.getOrderNum());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 prompt.setId(generatedId);
             } else {
-                db.update(updateSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getOrderNum(), prompt.getId());
+                db.update(updateSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getLlmOutputFormat(), prompt.getOrderNum(), prompt.getId());
             }
             savedPrompts.add(prompt);
         }

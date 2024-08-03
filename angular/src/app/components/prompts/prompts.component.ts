@@ -27,6 +27,8 @@ export class PromptsComponent {
   public numSelected: number;
 
   private httpGetPromptListSubscription: Subscription;
+  private httpSavePromptListSubscription: Subscription;
+  private httpDeletePromptSubscription: Subscription;
 
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private ngLocation: NgLocation) {}
 
@@ -53,17 +55,33 @@ export class PromptsComponent {
         },
         {
           headerName: 'Search Prompt',
+          headerTooltip: 'This is the text that is used to search the report (ctrl+f).',
           field: 'searchPrompt',
           filter: 'agTextColumnFilter',
           editable: true,
-          flex: 3
+          cellEditor: 'agLargeTextCellEditor',
+          cellEditorPopup: true,
+          flex: 2
         },
         {
           headerName: 'LLM Prompt',
+          headerTooltip: 'This is the text that is sent to Open AI to answer. This can be rather open ended.',
           field: 'llmPrompt',
           filter: 'agTextColumnFilter',
           editable: true,
-          flex: 3
+          cellEditor: 'agLargeTextCellEditor',
+          cellEditorPopup: true,
+          flex: 2
+        },
+        {
+          headerName: 'LLM Output Format',
+          headerTooltip: 'This is the format we would like to see our answers in.',
+          field: 'llmOutputFormat',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: 'agLargeTextCellEditor',
+          cellEditorPopup: true,
+          flex: 2
         }
       ],
       defaultColDef: { flex: 1 },
@@ -95,7 +113,7 @@ export class PromptsComponent {
     this.gridApi.applyTransaction(applyTransactionParams);
   }
 
-  openDeleteBudgetsConfirmationDialog(){
+  openDeletePromptsConfirmationDialog(){
     if(this.numSelected === 0) return;
 
     const selectedPrompts: Prompt[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Prompt);
@@ -144,7 +162,7 @@ export class PromptsComponent {
   savePrompts() {
     let allPrompts: Prompt[] = [];
     this.gridApi.forEachNode((node, i) => allPrompts.push({...node.data, orderNum: i+1} as Prompt));
-    this.httpService.savePrompts(allPrompts).subscribe((newPrompts: Prompt[]) => {
+    this.httpSavePromptListSubscription = this.httpService.savePrompts(allPrompts).subscribe((newPrompts: Prompt[]) => {
       if(newPrompts.length){
         this.toastr.success(`Successfully saved prompt(s)`, 'Success');
         this.gridApi.applyTransaction({remove: allPrompts});
@@ -157,7 +175,7 @@ export class PromptsComponent {
   }
 
   private deleteSelectedPrompts(promptsToRemove: Array<Prompt>){
-  this.httpService.deletePrompts(promptsToRemove).subscribe(() => {
+    this.httpDeletePromptSubscription = this.httpService.deletePrompts(promptsToRemove).subscribe(() => {
       this.toastr.success(`${promptsToRemove.length} Prompt(s) deleted`, 'Success');
       const selectedPromptIds = new Set<number>(promptsToRemove.map(prompt => prompt.id));
       this.prompts = this.prompts.filter(prompt => !selectedPromptIds.has(prompt.id));
@@ -166,6 +184,8 @@ export class PromptsComponent {
 
   ngOnDestroy(): void {
     if(this.httpGetPromptListSubscription) this.httpGetPromptListSubscription.unsubscribe();
+    if(this.httpSavePromptListSubscription) this.httpSavePromptListSubscription.unsubscribe();
+    if(this.httpDeletePromptSubscription) this.httpDeletePromptSubscription.unsubscribe();
   }
 
 }

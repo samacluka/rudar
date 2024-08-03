@@ -46,12 +46,22 @@ def num_tokens(text, model):
     return len(encoding.encode(text))
 
 def ask(prompt_blocks_dict):
-    client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
-    token_budget = 4096 - 500
     prompt = prompt_blocks_dict['prompt']
+    output_format = prompt_blocks_dict['output_format'].strip() if prompt_blocks_dict['output_format'] else None
     blocks = prompt_blocks_dict['blocks']
     not_found_message = '!IDK!'
-    introduction = 'Use the below text from the mining report to answer the subsequent question. If the answer cannot be found in the text, your response should be "' + not_found_message + '" and nothing else.'
+    
+    if not prompt or not blocks or len(blocks) <= 0:
+        return None
+    
+    client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
+    token_budget = 4096 - 500
+    
+    introduction = 'Use the below text from the mining report to answer the subsequent question. '
+    if output_format:
+        introduction += f'If you have an answer, respond with a JSON object in the format: `{output_format}`. '
+    introduction += f'If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else. '
+    
     question = f"\n\nQuestion: {prompt}"
     message = introduction
     for block in blocks:

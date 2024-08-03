@@ -89,7 +89,7 @@ def ask_llm(report_id):
         print('No open ai key. Skipping LLM.')
         return
     
-    print('Asking LLM for: ', report_id)
+    print(f'Asking LLM for report {report_id}')
     prompts = get_similarities_by_prompt(report_id)
     answers = []
     for prompt in prompts:
@@ -98,7 +98,7 @@ def ask_llm(report_id):
     insert_answers(answers)
     
 def searchPDF(report_id, prompt):
-    print('Getting blocks for report: ', report_id)
+    print(f'Getting blocks for report {report_id}')
     blocks = get_blocks_by_report_id(report_id)
     blocks = pd.DataFrame(blocks)
     print('Generating query embedding')

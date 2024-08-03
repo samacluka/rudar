@@ -13,6 +13,7 @@ public class Prompt {
     private String searchPrompt;
     private double[] searchEmbedding;
     private String llmPrompt;
+    private String llmOutputFormat;
     private Integer orderNum;
 
 }

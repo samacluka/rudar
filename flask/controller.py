@@ -15,7 +15,7 @@ CORS(app)
 def processReport():
     data = request.json
     print("Processing report:", data['file_name'])
-    path = '/data/pdfs/' + data['file_name']
+    path = os.path.join(os.getenv('PDF_DIRECTORY'), data['file_name'])
     process_report(path, data['report_id'])
     return jsonify({'success': True})
 
