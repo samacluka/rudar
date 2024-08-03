@@ -53,6 +53,7 @@ def replace_page_in_pdf(pdf_document, page_number, new_page):
 
 ### PAGES ###
 
+''' DEPRECATED '''
 def get_average_font_size(pdf_document, from_page=0, to_page=-1):
     font_sizes = []
     
@@ -82,7 +83,7 @@ def get_average_font_size(pdf_document, from_page=0, to_page=-1):
     
     return font_size_threshold
 
-def is_likely_section_title(text, font_size, is_bold, font_size_threshold, section_titles):
+def is_likely_section_title(text, section_titles):
     # check if text is bold OR larger font OR starts with a number (all likely formats to indicate a section title)
     # then also check if the section title string is in the section_titles array
     text_stripped = text.strip()        
@@ -91,8 +92,6 @@ def is_likely_section_title(text, font_size, is_bold, font_size_threshold, secti
 
 
 def find_section_pages(pdf_document, section_titles, from_page=0, to_page=-1, limit=-1):
-    font_size_threshold = get_average_font_size(pdf_document, from_page, to_page)
-
     section_pages = []
     
     if to_page == -1:
@@ -113,11 +112,9 @@ def find_section_pages(pdf_document, section_titles, from_page=0, to_page=-1, li
             for line in block["lines"]:
                 for span in line["spans"]:
                     text = span["text"]
-                    font_size = span["size"]
-                    is_bold = span["flags"] & 2  # 2 indicates bold text
 
                     # Check if this span is likely a section title
-                    if is_likely_section_title(text, font_size, is_bold, font_size_threshold, section_titles):
+                    if is_likely_section_title(text, section_titles):
                         section_pages.append(page_num)
                         break
 
