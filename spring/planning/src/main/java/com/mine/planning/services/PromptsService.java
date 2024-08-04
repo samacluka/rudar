@@ -21,13 +21,7 @@ public class PromptsService {
     private JdbcTemplate db;
 
     @Autowired
-    private HttpClientService httpClientService;
-
-    @Value("${flask.host}")
-    private String flaskHost;
-
-    @Value("${flask.port}")
-    private String flaskPort;
+    private FlaskService flaskService;
 
     public List<Prompt> getAllPrompts() {
         String sql = "SELECT id, search_prompt, llm_prompt, llm_output_format, order_number FROM prompts WHERE deleted_at IS NULL ORDER BY order_number";
@@ -74,10 +68,7 @@ public class PromptsService {
     public Boolean generatePromptEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
         List<Long> idsForNewEmbedding = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
         if(idsForNewEmbedding.isEmpty()) return Boolean.TRUE;
-
-        GeneratePromptEmbeddingsRequest generatePromptEmbeddingsRequest = new GeneratePromptEmbeddingsRequest(idsForNewEmbedding);
-        String url = String.format("http://%s:%s%s", flaskHost, flaskPort, "/api/generatePromptEmbeddings");
-        return httpClientService.post(url, generatePromptEmbeddingsRequest, SuccessResponse.class).body().getSuccess();
+        return flaskService.generatePromptEmbeddings(idsForNewEmbedding);
     }
 }
 

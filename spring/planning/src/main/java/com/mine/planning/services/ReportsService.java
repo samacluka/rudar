@@ -2,26 +2,23 @@ package com.mine.planning.services;
 
 import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.*;
-import com.mine.planning.models.requests.ProcessReportRequest;
 import com.mine.planning.models.responses.ReportListResponse;
+import com.mine.planning.services.interfaces.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ReportsService {
@@ -42,16 +39,10 @@ public class ReportsService {
     private SimilaritiesService similaritiesService;
 
     @Autowired
-    private HttpClientService httpClientService;
+    private FlaskService flaskService;
 
-    @Value("${storage.local.directory}")
-    private String DIRECTORY;
-
-    @Value("${flask.host}")
-    private String flaskHost;
-
-    @Value("${flask.port}")
-    private String flaskPort;
+    @Autowired
+    private FileStorageService fileStorageService;
 
     public Report getById(long id) {
         try {
@@ -62,13 +53,10 @@ public class ReportsService {
         }
     }
 
-    public Report getByName(String name) {
-        List<Report> reports = getByNames(Collections.singletonList(name));
-        if(reports == null || reports.isEmpty()) return null;
-        return reports.getFirst();
-    }
-
     public List<Report> getByNames(List<String> names) {
+        if(names == null) return Collections.emptyList();
+        names = names.stream().filter(Objects::nonNull).toList();
+        if(names.isEmpty()) return Collections.emptyList();
         String sql = "SELECT id, name FROM reports WHERE name IN (:names)";
         Map<String, Object> params = new HashMap<>();
         params.put("names", names);
@@ -77,40 +65,28 @@ public class ReportsService {
     }
 
     public ReportListResponse getReportList(String query, Integer limit, Integer offset) {
-        boolean isEmpty = query.isBlank();
+        int isEmpty = query.isBlank() ? 1 : 0;
         query = "%" + query.trim() + "%";
         try {
-            Integer totalCount;
-            List<Report> reportList;
-            
-            if(isEmpty) {
-                totalCount = db.queryForObject("SELECT COUNT(*) FROM reports WHERE deleted_at IS NULL", Integer.class);
-                reportList = db.query("SELECT * FROM reports WHERE deleted_at IS NULL ORDER BY id LIMIT ? OFFSET ?",
-                        new Object[]{limit, offset},
-                        new int[]{Types.INTEGER, Types.INTEGER},
-                        new ReportRowMapper());
-            }
-            else {
-                totalCount = db.queryForObject("SELECT COUNT(*) FROM reports WHERE deleted_at IS NULL AND name LIKE ?",
-                        new Object[]{query},
-                        new int[]{Types.VARCHAR},
-                        Integer.class);
-                reportList = db.query("SELECT * FROM reports WHERE deleted_at IS NULL AND name LIKE ? ORDER BY id LIMIT ? OFFSET ?",
-                        new Object[]{query, limit, offset},
-                        new int[]{Types.VARCHAR, Types.INTEGER, Types.INTEGER},
-                        new ReportRowMapper());
-            }
+            Integer totalCount = db.queryForObject("SELECT COUNT(*) FROM reports WHERE deleted_at IS NULL AND (1 = ? OR name LIKE ?)",
+                    new Object[]{isEmpty, query},
+                    new int[]{Types.INTEGER, Types.VARCHAR},
+                    Integer.class);
+
+            List<Report> reportList = db.query("SELECT * FROM reports WHERE deleted_at IS NULL AND (1 = ? OR name LIKE ?) ORDER BY id LIMIT ? OFFSET ?",
+                    new Object[]{isEmpty, query, limit, offset},
+                    new int[]{Types.INTEGER, Types.VARCHAR, Types.INTEGER, Types.INTEGER},
+                    new ReportRowMapper());
 
             // Step 3: Return both the list of reports and the total count
             return new ReportListResponse(reportList, totalCount);
-
         } catch (DataAccessException e) {
             e.printStackTrace();
             return new ReportListResponse(Collections.emptyList(), 0); // Return empty list and count 0 on exception
         }
     }
 
-    public List<Report> saveReport(List<Report> reports) {
+    public List<Report> saveReports(List<Report> reports) {
         String insertSql = "INSERT INTO reports (name) VALUES (?)";
         String updateSql = "UPDATE reports SET name = ? WHERE id = ?";
         List<Report> savedReports = new ArrayList<>();
@@ -128,45 +104,31 @@ public class ReportsService {
         return savedReports;
     }
 
-    public Report createReport(Report report){
-        Report dbReport;
-        if(report.getName() != null){
-            dbReport = getByName(report.getName());
+    public Report createNewReport(String name){
+        List<Report> reports = getByNames(Collections.singletonList(name));
+        Report report = !reports.isEmpty() ? reports.getFirst() : null;
+
+        if(report == null) {
+            report = new Report();
+            report.setName(name);
         }
         else {
-            return null;
+            this.deleteById(report.getId(), Boolean.TRUE);
         }
 
-        if(dbReport != null) {
-            this.deleteById(dbReport.getId(), Boolean.TRUE);
-        }
-
-        return saveReport(Collections.singletonList(report)).getFirst();
+        return saveReports(Collections.singletonList(report)).getFirst();
     }
 
     public void processUploadedPDFs(List<MultipartFile> pdfs){
-        File directory = new File(DIRECTORY);
-        if (!directory.exists()){
-            directory.mkdirs();
-        }
-
         for (MultipartFile pdf : pdfs) {
             try {
-                // Get the file and save it somewhere
-                byte[] bytes = pdf.getBytes();
-                Path path = Paths.get(DIRECTORY + File.separator + pdf.getOriginalFilename());
-                Files.write(path, bytes);
-
-                // Commit Report
-                Report uncommitted = new Report();
-                uncommitted.setName(pdf.getOriginalFilename());
-                Report report = createReport(uncommitted);
-
-                // Process the file
-                ProcessReportRequest processReportRequest = new ProcessReportRequest(pdf.getOriginalFilename(), report.getId());
-                String url = String.format("http://%s:%s%s", flaskHost, flaskPort, "/api/processReport");
-                httpClientService.post(url, processReportRequest);
-
+                boolean saved = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
+                Report report = createNewReport(pdf.getOriginalFilename());
+                if(!saved || report == null) {
+                    System.out.println("Failed to create report.");
+                    return;
+                }
+                flaskService.processReport(pdf.getOriginalFilename(), report.getId());
                 System.out.println("sent report " + pdf.getOriginalFilename() + " to AI service.");
             } catch (IOException e) {
                 e.printStackTrace();
@@ -175,43 +137,33 @@ public class ReportsService {
         }
     }
 
+    public Report downloadPDF(Long id){
+        // get report
+        Report report = getById(id);
+        if(report == null) return null;
+
+        // Load file as Resource
+        byte[] content = fileStorageService.readFile(report.getName());
+        if(content.length == 0) return null;
+
+        report.setContent(content);
+        return report;
+    }
+
     public void processAllPDFs() {
-        File directory = new File(DIRECTORY);
-        if (!directory.exists()){
-            directory.mkdirs();
-        }
-
-        if (directory.isDirectory()) {
-            File[] files = directory.listFiles();
-            
-            if (files != null) {
-                for (File file : files) {
-                    if (file.isFile()) {
-                        List<Report> existing = getByNames(Collections.singletonList(file.getName()));
-                        if(existing.isEmpty()){
-                            Report uncommitted = new Report();
-                            uncommitted.setName(file.getName());
-                            Report report = createReport(uncommitted);
-
-                            // Process the file
-                            ProcessReportRequest processReportRequest = new ProcessReportRequest(file.getName(), report.getId());
-                            String url = String.format("http://%s:%s%s", flaskHost, flaskPort, "/api/processReport");
-                            httpClientService.post(url, processReportRequest);
-
-                            System.out.println("Processed report: " + file.getName());
-                        }
-                        else {
-                            System.out.println(file.getName() + " already exists in the database");    
-                        }
-                    } else if (file.isDirectory()) {
-                        System.out.println("Directory: " + file.getName());
-                    }
-                }
-            } else {
-                System.out.println("The directory is empty or an I/O error occurred.");
+        List<String> fileNames = fileStorageService.listFileNames();
+        List<Report> existing = getByNames(fileNames);
+        if(existing == null) existing = new ArrayList<>();
+        Map<String, Report> existingMap = existing.stream().collect(Collectors.toMap(Report::getName, Function.identity()));
+        for (String fileName : fileNames) {
+            if(!existingMap.containsKey(fileName)){
+                Report report = createNewReport(fileName);
+                flaskService.processReport(fileName, report.getId());
+                System.out.println("Processed report: " + fileName);
             }
-        } else {
-            System.out.println("The path specified is not a directory.");
+            else {
+                System.out.println(fileName + " already exists in the database");
+            }
         }
     }
 

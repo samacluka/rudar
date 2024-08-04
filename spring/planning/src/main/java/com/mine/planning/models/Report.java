@@ -1,5 +1,6 @@
 package com.mine.planning.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,4 +18,7 @@ public class Report {
     private List<Block> blocks;
     private List<Similarity> similarities;
     private List<Answer> answers;
+
+    @JsonIgnore
+    private byte[] content;
 }

@@ -23,9 +23,6 @@ public class ReportController {
     @Autowired
     ReportsService reportsService;
 
-    @Value("${storage.local.directory}")
-    private String DIRECTORY;
-
     @GetMapping("process_all_pdfs")
     public void processAllPDFs(){
         reportsService.processAllPDFs();
@@ -49,25 +46,19 @@ public class ReportController {
     }
 
     @GetMapping("/download")
-    public ResponseEntity<Resource> downloadFile(@RequestParam("report_id") Long id) throws IOException {
-        // get report
-        Report report = reportsService.getById(id);
-        if(report == null) return ResponseEntity.notFound().build();
-
-        // Load file as Resource
-        Path filePath = Paths.get(DIRECTORY).resolve(report.getName());
-        Resource resource = new FileSystemResource(filePath);
-        if (!resource.exists()) return ResponseEntity.notFound().build();
+    public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) throws IOException {
+        Report report = reportsService.downloadPDF(id);
+        if(report == null) ResponseEntity.notFound().build();
 
         // Set content type as PDF
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(ContentDisposition.builder("attachment").filename(resource.getFilename()).build());
-        headers.setContentLength(resource.contentLength());
+        headers.setContentDisposition(ContentDisposition.builder("attachment").filename(report.getName()).build());
+        headers.setContentLength(report.getContent().length);
 
         return ResponseEntity.ok()
                 .headers(headers)
-                .body(resource);
+                .body(report.getContent());
     }
 
     @PostMapping("upload")
