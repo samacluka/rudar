@@ -47,16 +47,21 @@ def num_tokens(text, model):
 
 def ask(prompt_d):
     if not prompt_d['prompt'] or not prompt_d['blocks'] or len(prompt_d['blocks']) <= 0:
-        print('Invalid LLM prompt. Will NOT proceed to LLM. ')
+        print('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
     
     client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
     token_budget = 4096 - 500
     
     prompt = prompt_d['prompt']
-    output_format = prompt_d['output_format'].strip() if prompt_d['output_format'] else None
     blocks = prompt_d['blocks']
     not_found_message = '!IDK!'
+    temperature = 0.5
+    output_format = None
+    
+    if prompt_d['output_format']:
+        temperature = 0.0
+        output_format = prompt_d['output_format'].strip()
     
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
@@ -73,11 +78,11 @@ def ask(prompt_d):
             message += next_block
     message += question
     messages = [{"role": "system", "content": "You answer questions about the mining report."}, {"role": "user", "content": message}]
-    response = client.chat.completions.create(
-        model=llm_model,
-        messages=messages,
-        temperature=0.5)
+    
+    response = client.chat.completions.create(model=llm_model, messages=messages, temperature=temperature)
     response_message = response.choices[0].message.content
+    
     if response_message == not_found_message:
         response_message = None
+        
     return response_message
