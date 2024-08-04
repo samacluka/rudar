@@ -110,7 +110,7 @@ def searchPDF(report_id, prompt):
     results = get_top_search_results(prompt_embedding, blocks, top_n=10)
     for result in results:
         forDB.append({'block_id': result['id'], 'prompt_id': None, 'prompt': prompt, 'relatedness': result['relatedness']})
-        retVal.append({'prompt': prompt, 'block': {'id': result['id'], 'page_num': result['page_num'], 'text': result['text']}, 'relatedness': result['relatedness']})
+        retVal.append({'promptText': prompt, 'block': {'id': result['id'], 'pageNum': result['page_num'], 'text': result['text']}, 'relatedness': result['relatedness']})
         
     print('Comitting similarities to database')
     insert_similarities(forDB)
