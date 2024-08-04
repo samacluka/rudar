@@ -4,7 +4,7 @@ import os
 import pandas as pd
 import time
 
-from pdf_cleaner import get_blocks_from_pdf
+from pdf_service import get_blocks_from_pdf
 from ai_service import generate_embeddings, get_top_search_results, ask
 from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_prompts_with_similarities_text_by_report_id, insert_answers, save_prompt_embeddings
 from crypto import sha256
@@ -22,8 +22,8 @@ def build_hash_map(list_of_dicts):
     
     return hash_map
 
-def get_blocks(pdf_path):
-    blocks = get_blocks_from_pdf(pdf_path)
+def get_blocks(file_name):
+    blocks = get_blocks_from_pdf(file_name)
     print(f'Found {len(blocks)} blocks')
     print('Building block dataframe')
     blocks = pd.DataFrame(blocks)
@@ -67,12 +67,12 @@ def generate_prompt_embeddings(prompt_ids):
     return save_prompt_embeddings(short_list)
             
 
-def process_report(pdf_path, report_id):
+def process_report(file_name, report_id):
     start_time = time.time()
     print('Getting prompts for report: ', report_id)
     prompts = get_all_prompts()
     print('Extracting blocks')
-    blocks = get_blocks(pdf_path)
+    blocks = get_blocks(file_name)
     print('Commiting blocks to database')
     inserted = insert_blocks(blocks.to_dict('records'), report_id)
     hash_map = build_hash_map(inserted)

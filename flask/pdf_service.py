@@ -8,6 +8,7 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from nltk.corpus import stopwords
 import nltk
+from storage_service import read_pdf
 
 ### GLOBALS ###
 
@@ -16,8 +17,8 @@ stop_words = set(stopwords.words('english'))
 
 ### HELPERS ###
 
-def get_pdf_document(pdf_path):
-    return pymupdf.open(pdf_path)
+def get_pdf_document(file_name):
+    return read_pdf(file_name)
 
 def expand_bbox(bbox, upwards: bool, margin: int):
     x0, y0, x1, y1 = bbox
@@ -498,8 +499,8 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
 
     return all_blocks
 
-def get_blocks_from_pdf(pdf_path):
-    pdf_document = get_pdf_document(pdf_path)
+def get_blocks_from_pdf(file_name):
+    pdf_document = get_pdf_document(file_name)
     print('Removing useless pages')
     page_offset, pdf_document = remove_useless_pages(pdf_document)
     print('removing headers and footers')
