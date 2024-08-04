@@ -9,7 +9,7 @@
         <form #searchForm="ngForm" (ngSubmit)="searchPDF()" class="w-75">
             <mat-form-field class="w-100">
                 <input type="text" matInput [(ngModel)]="searchText" name="prompt" placeholder="Ask a new question..." [disabled]="searching">
-                <span matSuffix class="text-muted spinner-border spinner-border-sm" [style.display]="searching ? 'inline-block' : 'none' "></span>
+                <span matSuffix class="text-secondary spinner-border spinner-border-sm" [style.display]="searching ? 'inline-block' : 'none' "></span>
             </mat-form-field>
         </form>
     </mat-grid-tile>
