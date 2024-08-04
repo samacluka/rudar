@@ -45,21 +45,22 @@ def num_tokens(text, model):
     encoding = tiktoken.encoding_for_model(model)
     return len(encoding.encode(text))
 
-def ask(prompt_blocks_dict):
-    prompt = prompt_blocks_dict['prompt']
-    output_format = prompt_blocks_dict['output_format'].strip() if prompt_blocks_dict['output_format'] else None
-    blocks = prompt_blocks_dict['blocks']
-    not_found_message = '!IDK!'
-    
-    if not prompt or not blocks or len(blocks) <= 0:
+def ask(prompt_d):
+    if not prompt_d['prompt'] or not prompt_d['blocks'] or len(prompt_d['blocks']) <= 0:
+        print('Invalid LLM prompt. Will NOT proceed to LLM. ')
         return None
     
     client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
     token_budget = 4096 - 500
     
+    prompt = prompt_d['prompt']
+    output_format = prompt_d['output_format'].strip() if prompt_d['output_format'] else None
+    blocks = prompt_d['blocks']
+    not_found_message = '!IDK!'
+    
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
-        introduction += f'If you have an answer, respond with a JSON object in the format: `{output_format}`. '
+        introduction += f'If you have an answer, along with your contextual answer respond with a JSON object in the format: `{output_format}`. Convert figures to the specified units if neccessary. '
     introduction += f'If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else. '
     
     question = f"\n\nQuestion: {prompt}"

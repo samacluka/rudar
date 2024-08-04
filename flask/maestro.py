@@ -6,7 +6,7 @@ import time
 
 from pdf_cleaner import get_blocks_from_pdf
 from ai_service import generate_embeddings, get_top_search_results, ask
-from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_similarities_by_prompt, insert_answers, save_prompt_embeddings
+from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_prompts_with_similarities_text_by_report_id, insert_answers, save_prompt_embeddings
 from crypto import sha256
 
 ## PRIVATE ###
@@ -90,11 +90,12 @@ def ask_llm(report_id):
         return
     
     print(f'Asking LLM for report {report_id}')
-    prompts = get_similarities_by_prompt(report_id)
+    prompts = get_prompts_with_similarities_text_by_report_id(report_id)
     answers = []
     for prompt in prompts:
-        answer = ask(prompt)
-        answers.append({'report_id': report_id, 'prompt_id': prompt['id'], 'prompt': prompt['prompt'], 'answer': answer})     
+        if prompt['prompt'] and prompt['blocks'] and len(prompt['blocks']) > 0:
+            answer = ask(prompt)
+            answers.append({'report_id': report_id, 'prompt_id': prompt['id'], 'prompt': prompt['prompt'], 'answer': answer})
     insert_answers(answers)
     
 def searchPDF(report_id, prompt):
@@ -109,7 +110,7 @@ def searchPDF(report_id, prompt):
     results = get_top_search_results(prompt_embedding, blocks, top_n=10)
     for result in results:
         forDB.append({'block_id': result['id'], 'prompt_id': None, 'prompt': prompt, 'relatedness': result['relatedness']})
-        retVal.append({'prompt': prompt, 'block': result, 'relatedness': result['relatedness']})
+        retVal.append({'prompt': prompt, 'block': {'id': result['id'], 'page_num': result['page_num'], 'text': result['text']}, 'relatedness': result['relatedness']})
         
     print('Comitting similarities to database')
     insert_similarities(forDB)

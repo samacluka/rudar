@@ -36,8 +36,9 @@ def get_db_connection():
         print(f"Error while connecting to MySQL: {e}")
         return None
 
-def insert_blocks(data, report_id):
+def insert_blocks(blocks, report_id):
     inserted = []
+    batch_size = 100
     try:
         connection = get_db_connection()
 
@@ -46,30 +47,36 @@ def insert_blocks(data, report_id):
 
             sql = "INSERT INTO blocks (report_id, page_number, text, hash, embedding) VALUES (%s, %s, %s, %s, %s)"
             
-            values = [(report_id, item['page_num'], item['text'], sha256(item['text']), pack_blob_data(item['embedding'])) for item in data]
+            # Process blocks in batches
+            for i in range(0, len(blocks), batch_size):
+                batch = blocks[i:i + batch_size]
+                values = [(report_id, block['page_num'], block['text'], sha256(block['text']), pack_blob_data(block['embedding'])) for block in batch]
 
-            cursor.executemany(sql, values)
+                cursor.executemany(sql, values)
+                
+                connection.commit()
+                print(cursor.rowcount, "record(s) inserted successfully into blocks table")
 
-            # Commit changes to the database
-            connection.commit()
-            print(cursor.rowcount, "record(s) inserted successfully into blocks table")
-
-            # Retrieve IDs of the inserted rows
-            cursor.execute("SELECT id, hash FROM blocks WHERE id >= LAST_INSERT_ID() - %s", (cursor.rowcount,))
-            inserted = cursor.fetchall()
+                cursor.execute("SELECT id, hash FROM blocks WHERE id >= LAST_INSERT_ID() - %s", (cursor.rowcount,))
+                inserted.extend(cursor.fetchall())
 
     except Error as e:
         print(f"Error while connecting to MySQL: {e}")
 
     finally:
-        if (connection is not None and connection.is_connected()):
+        if connection is not None and connection.is_connected():
             cursor.close()
             connection.close()
             print("MySQL connection is closed")
     
     return inserted
 
-def insert_similarities(data):
+
+def insert_similarities(similarities):
+    if not similarities or len(similarities) <= 0:
+        print('No similarities to commit')
+        return
+    
     try:
         connection = get_db_connection()
 
@@ -78,11 +85,10 @@ def insert_similarities(data):
 
             sql = "INSERT INTO similarities (block_id, prompt_id, prompt_text, hash, relatedness) VALUES (%s, %s, %s, %s, %s)"
             
-            values = [(item['block_id'], item['prompt_id'], item['prompt'], sha256(item['prompt']), item['relatedness']) for item in data]
+            values = [(similarity['block_id'], similarity['prompt_id'], similarity['prompt'], sha256(similarity['prompt']), similarity['relatedness']) for similarity in similarities]
 
             cursor.executemany(sql, values)
 
-            # Commit changes to the database
             connection.commit()
             print(cursor.rowcount, "record(s) inserted successfully into similarities table")
 
@@ -95,7 +101,7 @@ def insert_similarities(data):
             connection.close()
             print("MySQL connection is closed")
             
-def insert_answers(data):
+def insert_answers(answers):
     try:
         connection = get_db_connection()
 
@@ -103,7 +109,7 @@ def insert_answers(data):
             cursor = connection.cursor()
 
             sql = "INSERT INTO answers (report_id, prompt_id, prompt_text, answer) VALUES (%s, %s, %s, %s)"
-            values = [(item['report_id'], item['prompt_id'], item['prompt'], item['answer']) for item in data]
+            values = [(answer['report_id'], answer['prompt_id'], answer['prompt'], answer['answer']) for answer in answers]
             cursor.executemany(sql, values)
 
             # Commit changes to the database
@@ -120,28 +126,45 @@ def insert_answers(data):
             print("MySQL connection is closed")
 
 def get_blocks_by_report_id(report_id):
-    blocks = []
+    all_blocks = []
+    batch_size = 100
+    offset = 0
+    more_records = True
+    
     try:
         connection = get_db_connection()
 
         if connection is not None and connection.is_connected():
             cursor = connection.cursor(dictionary=True)
-            cursor.execute("SELECT id, page_number AS page_num, text, hash, embedding FROM blocks WHERE deleted_at IS NULL AND report_id = %s", (report_id,))
-            blocks = cursor.fetchall()
             
-            for block in blocks:
-                block['embedding'] = unpack_blob_data(block['embedding'])
-
+            while more_records:
+                cursor.execute("""
+                    SELECT id, page_number AS page_num, text, hash, embedding
+                    FROM blocks
+                    WHERE deleted_at IS NULL AND report_id = %s
+                    LIMIT %s OFFSET %s
+                """, (report_id, batch_size, offset))
+                
+                batch = cursor.fetchall()
+                if not batch:
+                    more_records = False
+                else:
+                    for block in batch:
+                        block['embedding'] = unpack_blob_data(block['embedding'])
+                        
+                    all_blocks.extend(batch)
+                    offset += batch_size
+            
     except Error as e:
         print(f"Error while connecting to MySQL: {e}")
-
+    
     finally:
-        if (connection is not None and connection.is_connected()):
+        if connection is not None and connection.is_connected():
             cursor.close()
             connection.close()
             print("MySQL connection is closed")
     
-    return blocks
+    return all_blocks
             
 def get_all_prompts():
     prompts = []
@@ -155,7 +178,6 @@ def get_all_prompts():
             
             for prompt in prompts:
                 prompt['search_embedding'] = unpack_blob_data(prompt['search_embedding'])
-                
 
     except Error as e:
         print(f"Error while connecting to MySQL: {e}")
@@ -196,7 +218,7 @@ def save_prompt_embeddings(prompts):
     
     return success
 
-def get_similarities_by_prompt(report_id):
+def get_prompts_with_similarities_text_by_report_id(report_id):
     prompts = []
     try:
         connection = get_db_connection()
@@ -221,7 +243,6 @@ def get_similarities_by_prompt(report_id):
                 cursor.execute(similarity_sql, (prompt['id'], report_id))
                 blocks = cursor.fetchall()
                 prompt['blocks'] = [block['text'] for block in blocks]
-                
 
     except Error as e:
         print(f"Error while connecting to MySQL: {e}")
