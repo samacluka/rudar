@@ -167,7 +167,7 @@ public class ReportsService {
                 String url = String.format("http://%s:%s%s", flaskHost, flaskPort, "/api/processReport");
                 httpClientService.post(url, processReportRequest);
 
-                System.out.println("sent to report " + pdf.getOriginalFilename() + " to AI service.");
+                System.out.println("sent report " + pdf.getOriginalFilename() + " to AI service.");
             } catch (IOException e) {
                 e.printStackTrace();
                 System.out.println("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());

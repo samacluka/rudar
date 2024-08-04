@@ -13,12 +13,26 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Service
 public class AnswersService {
 
     @Autowired
     private JdbcTemplate db;
+
+    public static String extractJson(String answer) {
+        String jsonPattern = "\\{(?:[^{}]|\\{[^{}]*\\})*\\}";
+        Pattern pattern = Pattern.compile(jsonPattern);
+        Matcher matcher = pattern.matcher(answer);
+
+        if (matcher.find()) {
+            return matcher.group();
+        } else {
+            return null;
+        }
+    }
 
     public List<Answer> getByReportId(Long reportId){
         String sql = "SELECT a.id, a.prompt_id, a.prompt_text, a.answer, p.order_number FROM answers a LEFT JOIN prompts p ON a.prompt_id = p.id WHERE report_id = ?";
