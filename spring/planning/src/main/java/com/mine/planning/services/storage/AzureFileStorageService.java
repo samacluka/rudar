@@ -1,4 +1,4 @@
-package com.mine.planning.services;
+package com.mine.planning.services.storage;
 
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobContainerClientBuilder;

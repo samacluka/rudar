@@ -1,4 +1,4 @@
-package com.mine.planning.services;
+package com.mine.planning.services.communication;
 
 import com.mine.planning.models.requests.GeneratePromptEmbeddingsRequest;
 import com.mine.planning.models.requests.ProcessReportRequest;

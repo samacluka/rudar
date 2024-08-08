@@ -1,8 +1,8 @@
 package com.mine.planning.config;
 
 import com.mine.planning.services.interfaces.FileStorageService;
-import com.mine.planning.services.AzureFileStorageService;
-import com.mine.planning.services.LocalFileStorageService;
+import com.mine.planning.services.storage.AzureFileStorageService;
+import com.mine.planning.services.storage.LocalFileStorageService;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;

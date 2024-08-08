@@ -1,4 +1,4 @@
-package com.mine.planning.services;
+package com.mine.planning.services.storage;
 
 import com.mine.planning.services.interfaces.FileStorageService;
 import org.springframework.beans.factory.annotation.Value;

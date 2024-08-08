@@ -1,4 +1,4 @@
-package com.mine.planning.services;
+package com.mine.planning.services.communication;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;

@@ -2,18 +2,13 @@ package com.mine.planning.controllers;
 
 import com.mine.planning.models.Report;
 import com.mine.planning.models.responses.ReportListResponse;
-import com.mine.planning.services.ReportsService;
+import com.mine.planning.services.data.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
-import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.*;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 @RestController
