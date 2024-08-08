@@ -3,7 +3,7 @@ package com.mine.planning.services.storage;
 import com.azure.storage.blob.BlobContainerClient;
 import com.azure.storage.blob.BlobContainerClientBuilder;
 import com.azure.storage.blob.models.BlobItem;
-import com.mine.planning.services.interfaces.FileStorageService;
+import com.mine.planning.services.storage.interfaces.FileStorageService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 

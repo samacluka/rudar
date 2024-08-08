@@ -1,4 +1,4 @@
-package com.mine.planning.services.interfaces;
+package com.mine.planning.services.storage.interfaces;
 
 import java.util.List;
 

@@ -4,7 +4,7 @@ import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.*;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
-import com.mine.planning.services.interfaces.FileStorageService;
+import com.mine.planning.services.storage.interfaces.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;

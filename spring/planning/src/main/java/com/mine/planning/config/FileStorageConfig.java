@@ -1,6 +1,6 @@
 package com.mine.planning.config;
 
-import com.mine.planning.services.interfaces.FileStorageService;
+import com.mine.planning.services.storage.interfaces.FileStorageService;
 import com.mine.planning.services.storage.AzureFileStorageService;
 import com.mine.planning.services.storage.LocalFileStorageService;
 
