@@ -17,8 +17,6 @@ import java.util.stream.Collectors;
 @Service
 public class PromptsService {
 
-    private static final Logger LOG = LoggerFactory.getLogger(PromptsService.class);
-
     @Autowired
     private JdbcTemplate db;
 

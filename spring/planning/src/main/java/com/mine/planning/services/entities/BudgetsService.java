@@ -93,7 +93,7 @@ public class BudgetsService {
             try {
                 connection.rollback();
             } catch (SQLException rollbackException) {
-                rollbackException.printStackTrace();
+                LOG.error(rollbackException.getMessage());
             }
         } finally {
             try {

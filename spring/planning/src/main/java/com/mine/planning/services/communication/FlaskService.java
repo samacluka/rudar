@@ -32,7 +32,7 @@ public class FlaskService {
             LOG.info("Request sent to " + url);
             return httpClientService.post(url, processReportRequest, SuccessResponse.class).body().getSuccess();
         } catch(Exception e){
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Boolean.FALSE;
         }
     }
@@ -44,7 +44,7 @@ public class FlaskService {
             LOG.info("Request sent to " + url);
             return httpClientService.post(url, generatePromptEmbeddingsRequest, SuccessResponse.class).body().getSuccess();
         } catch(Exception e){
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Boolean.FALSE;
         }
     }

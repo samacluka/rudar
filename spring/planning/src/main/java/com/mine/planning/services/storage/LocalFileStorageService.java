@@ -32,7 +32,7 @@ public class LocalFileStorageService implements FileStorageService {
             Files.write(Paths.get(storageLocation, filename), content);
             return Boolean.TRUE;
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
         }
 
         return Boolean.FALSE;
@@ -48,7 +48,7 @@ public class LocalFileStorageService implements FileStorageService {
         try {
             return Files.readAllBytes(Paths.get(storageLocation, filename));
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return null;
         }
     }
@@ -63,7 +63,7 @@ public class LocalFileStorageService implements FileStorageService {
                     .map(Path::toString)
                     .forEach(method);
         } catch (IOException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
         }
     }
 

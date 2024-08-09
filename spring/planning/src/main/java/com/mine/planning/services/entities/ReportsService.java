@@ -192,7 +192,7 @@ public class ReportsService {
             try {
                 connection.rollback();
             } catch (SQLException rollbackException) {
-                rollbackException.printStackTrace();
+                LOG.error(rollbackException.getMessage());
             }
         }
     }
