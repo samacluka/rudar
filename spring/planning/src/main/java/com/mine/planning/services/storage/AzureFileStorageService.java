@@ -9,8 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.function.Consumer;
 
 @Service
 public class AzureFileStorageService implements FileStorageService {
@@ -49,12 +48,10 @@ public class AzureFileStorageService implements FileStorageService {
     }
 
     @Override
-    public List<String> listFileNames() {
-        List<String> fileList = new ArrayList<>();
+    public void forEachPDF(Consumer<String> method) {
         for (BlobItem blobItem : containerClient.listBlobs()) {
-            fileList.add(blobItem.getName());
+            method.accept(blobItem.getName());
         }
-        return fileList;
     }
 }
 

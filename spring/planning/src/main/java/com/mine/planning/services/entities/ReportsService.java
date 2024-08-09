@@ -152,20 +152,17 @@ public class ReportsService {
     }
 
     public void processAllPDFs() {
-        List<String> fileNames = fileStorageService.listFileNames();
-        List<Report> existing = getByNames(fileNames);
-        if(existing == null) existing = new ArrayList<>();
-        Map<String, Report> existingMap = existing.stream().collect(Collectors.toMap(Report::getName, Function.identity()));
-        for (String fileName : fileNames) {
-            if(!existingMap.containsKey(fileName)){
-                Report report = createNewReport(fileName);
-                flaskService.processReport(fileName, report.getId());
-                System.out.println("Processed report: " + fileName);
-            }
-            else {
+        fileStorageService.forEachPDF((fileName) -> {
+            List<Report> existing = getByNames(Collections.singletonList(fileName));
+            if(existing != null && !existing.isEmpty()) {
                 System.out.println(fileName + " already exists in the database");
+                return;
             }
-        }
+
+            Report report = createNewReport(fileName);
+            flaskService.processReport(fileName, report.getId());
+            System.out.println("Processed report: " + fileName);
+        });
     }
 
     public void deleteById(long id, boolean hard) {

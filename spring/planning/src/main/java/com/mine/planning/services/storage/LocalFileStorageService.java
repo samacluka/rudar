@@ -7,8 +7,8 @@ import org.springframework.stereotype.Service;
 import java.io.File;
 import java.nio.file.*;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 @Service
@@ -50,17 +50,17 @@ public class LocalFileStorageService implements FileStorageService {
     }
 
     @Override
-    public List<String> listFileNames() {
+    public void forEachPDF(Consumer<String> method){
         pullPDFsToRoot();
-        List<String> fileList = new ArrayList<>();
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(Paths.get(storageLocation))) {
-            for (Path path : stream) {
-                fileList.add(path.getFileName().toString());
-            }
+        Path pdfRoot = Paths.get(storageLocation);
+        try (Stream<Path> stream = Files.walk(pdfRoot)) {
+            stream.filter(this::isPDF)
+                    .map(Path::getFileName)
+                    .map(Path::toString)
+                    .forEach(method);
         } catch (IOException e) {
             e.printStackTrace();
         }
-        return fileList;
     }
 
     private void pullPDFsToRoot(){
@@ -88,7 +88,8 @@ public class LocalFileStorageService implements FileStorageService {
 
     private boolean isPDF(Path path){
         try {
-            return "application/pdf".equals(Files.probeContentType(path));
+            return !Files.isDirectory(path)
+                    && "application/pdf".equals(Files.probeContentType(path));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
