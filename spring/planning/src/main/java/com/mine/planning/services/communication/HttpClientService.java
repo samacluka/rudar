@@ -66,12 +66,12 @@ public class HttpClientService {
     /* *********************** */
 
     public <R> void post(String uriStr, R requestBody) {
-        try {
-            String requestBodyStr = this.objectMapper.writeValueAsString(requestBody);
-            this.post(URI.create(uriStr), requestBodyStr);
-        } catch(JsonProcessingException e) {
-            e.printStackTrace();
-        }
+        this.post(URI.create(uriStr), requestBody);
+    }
+
+    public void post(String uriStr, String requestBody) {
+        URI uri = URI.create(uriStr);
+        this.post(uri, requestBody);
     }
 
     public <R> void post(URI uri, R requestBody) {
@@ -81,11 +81,6 @@ public class HttpClientService {
         } catch(JsonProcessingException e) {
             e.printStackTrace();
         }
-    }
-
-    public void post(String uriStr, String requestBody) {
-        URI uri = URI.create(uriStr);
-        this.post(uri, requestBody);
     }
 
     public void post(URI uri, String requestBody) {
@@ -99,14 +94,13 @@ public class HttpClientService {
     }
 
     public <R, T> HttpResponse<T> post(String uriStr, R requestBody, Class<T> responseType) {
-        try {
-            URI uri = URI.create(uriStr);
-            String requestBodyStr = this.objectMapper.writeValueAsString(requestBody);
-            return this.post(uri, requestBodyStr, responseType);
-        } catch(JsonProcessingException e) {
-            e.printStackTrace();
-            return null;
-        }
+        URI uri = URI.create(uriStr);
+        return this.post(uri, requestBody, responseType);
+    }
+
+    public <T> HttpResponse<T> post(String uriStr, String requestBody, Class<T> responseType) {
+        URI uri = URI.create(uriStr);
+        return this.post(uri, requestBody, responseType);
     }
 
     public <R, T> HttpResponse<T> post(URI uri, R requestBody, Class<T> responseType) {
@@ -117,11 +111,6 @@ public class HttpClientService {
             e.printStackTrace();
             return null;
         }
-    }
-
-    public <T> HttpResponse<T> post(String uriStr, String requestBody, Class<T> responseType) {
-        URI uri = URI.create(uriStr);
-        return this.post(uri, requestBody, responseType);
     }
 
     public <T> HttpResponse<T> post(URI uri, String requestBody, Class<T> responseType) {
@@ -143,13 +132,12 @@ public class HttpClientService {
     /* ********************** */
 
     public <R> void put(String uriStr, R requestBody) {
-        try {
-            URI uri = URI.create(uriStr);
-            String requestBodyStr = this.objectMapper.writeValueAsString(requestBody);
-            this.put(uri, requestBodyStr);
-        } catch(JsonProcessingException e) {
-            e.printStackTrace();
-        }
+        URI uri = URI.create(uriStr);
+        this.put(uri, requestBody);
+    }
+
+    public void put(String uriStr, String requestBody) {
+        this.put(URI.create(uriStr), requestBody);
     }
 
     public <R> void put(URI uri, R requestBody) {
@@ -159,10 +147,6 @@ public class HttpClientService {
         } catch(JsonProcessingException e) {
             e.printStackTrace();
         }
-    }
-
-    public void put(String uriStr, String requestBody) {
-        this.put(URI.create(uriStr), requestBody);
     }
 
     public void put(URI uri, String requestBody) {
@@ -176,13 +160,11 @@ public class HttpClientService {
     }
 
     public <R, T> HttpResponse<T> put(String uriStr, R requestBody, Class<T> responseType) {
-        try {
-            String requestBodyStr = this.objectMapper.writeValueAsString(requestBody);
-            return this.put(URI.create(uriStr), requestBodyStr, responseType);
-        } catch(JsonProcessingException e) {
-            e.printStackTrace();
-            return null;
-        }
+        return this.put(URI.create(uriStr), requestBody, responseType);
+    }
+
+    public <T> HttpResponse<T> put(String uriStr, String requestBody, Class<T> responseType) {
+        return this.put(URI.create(uriStr), requestBody, responseType);
     }
 
     public <R, T> HttpResponse<T> put(URI uri, R requestBody, Class<T> responseType) {
@@ -193,10 +175,6 @@ public class HttpClientService {
             e.printStackTrace();
             return null;
         }
-    }
-
-    public <T> HttpResponse<T> put(String uriStr, String requestBody, Class<T> responseType) {
-        return this.put(URI.create(uriStr), requestBody, responseType);
     }
 
     public <T> HttpResponse<T> put(URI uri, String requestBody, Class<T> responseType) {

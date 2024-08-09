@@ -21,16 +21,32 @@ public class FlaskService {
     @Autowired
     private HttpClientService httpClientService;
 
-    public void processReport(String reportName, Long reportId){
+    public Boolean processReport(String reportName, Long reportId){
         ProcessReportRequest processReportRequest = new ProcessReportRequest(reportName, reportId);
-        String url = String.format("http://%s:%s%s", flaskHost, flaskPort, "/api/processReport");
-        httpClientService.post(url, processReportRequest);
+        String url = buildURL("/api/processReport");
+        try {
+            System.out.println("Request sent to " + url);
+            return httpClientService.post(url, processReportRequest, SuccessResponse.class).body().getSuccess();
+        } catch(Exception e){
+            e.printStackTrace();
+            return Boolean.FALSE;
+        }
     }
 
     public Boolean generatePromptEmbeddings(List<Long> ids){
         GeneratePromptEmbeddingsRequest generatePromptEmbeddingsRequest = new GeneratePromptEmbeddingsRequest(ids);
-        String url = String.format("http://%s:%s%s", flaskHost, flaskPort, "/api/generatePromptEmbeddings");
-        return httpClientService.post(url, generatePromptEmbeddingsRequest, SuccessResponse.class).body().getSuccess();
+        String url = buildURL("/api/generatePromptEmbeddings");
+        try {
+            System.out.println("Request sent to " + url);
+            return httpClientService.post(url, generatePromptEmbeddingsRequest, SuccessResponse.class).body().getSuccess();
+        } catch(Exception e){
+            e.printStackTrace();
+            return Boolean.FALSE;
+        }
+    }
+
+    private String buildURL(String api){
+        return String.format("http://%s:%s%s", flaskHost, flaskPort, api);
     }
 
 }

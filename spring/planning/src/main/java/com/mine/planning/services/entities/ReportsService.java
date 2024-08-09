@@ -18,8 +18,6 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class ReportsService {
@@ -160,8 +158,8 @@ public class ReportsService {
             }
 
             Report report = createNewReport(fileName);
-            flaskService.processReport(fileName, report.getId());
-            System.out.println("Processed report: " + fileName);
+            Boolean success = flaskService.processReport(fileName, report.getId());
+            System.out.println((success ? "SUCCESS: " : "FAILURE: ") + fileName);
         });
     }
 
