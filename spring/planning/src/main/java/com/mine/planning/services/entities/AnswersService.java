@@ -2,6 +2,8 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.AnswerRowMapper;
 import com.mine.planning.models.Answer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,6 +20,8 @@ import java.util.regex.Pattern;
 
 @Service
 public class AnswersService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(AnswersService.class);
 
     @Autowired
     private JdbcTemplate db;
@@ -40,7 +44,7 @@ public class AnswersService {
         try {
             return db.query(sql, new Object[]{reportId}, new int[]{Types.BIGINT}, new AnswerRowMapper());
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }

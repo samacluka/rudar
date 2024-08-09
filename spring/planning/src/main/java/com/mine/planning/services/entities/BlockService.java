@@ -1,5 +1,7 @@
 package com.mine.planning.services.entities;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -9,6 +11,8 @@ import java.sql.SQLException;
 
 @Service
 public class BlockService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BlockService.class);
 
     @Autowired
     private Connection connection;
@@ -30,7 +34,7 @@ public class BlockService {
 
             connection.commit();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
 
             try {
                 connection.rollback();

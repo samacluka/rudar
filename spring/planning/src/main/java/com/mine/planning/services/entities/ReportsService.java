@@ -5,6 +5,8 @@ import com.mine.planning.models.*;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -21,6 +23,8 @@ import java.util.*;
 
 @Service
 public class ReportsService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(ReportsService.class);
 
     @Autowired
     private JdbcTemplate db;
@@ -47,7 +51,7 @@ public class ReportsService {
         try {
             return db.queryForObject("SELECT id, name FROM reports WHERE id = ?", new Object[]{id}, new int[]{Types.BIGINT}, new ReportRowMapper());
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return null;
         }
     }
@@ -80,7 +84,7 @@ public class ReportsService {
             // Step 3: Return both the list of reports and the total count
             return new ReportListResponse(reportList, totalCount);
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return new ReportListResponse(Collections.emptyList(), 0); // Return empty list and count 0 on exception
         }
     }
@@ -124,14 +128,14 @@ public class ReportsService {
                 boolean saved = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
                 Report report = createNewReport(pdf.getOriginalFilename());
                 if(!saved || report == null) {
-                    System.out.println("Failed to create report.");
+                    LOG.info("Failed to create report.");
                     return;
                 }
                 flaskService.processReport(pdf.getOriginalFilename(), report.getId());
-                System.out.println("sent report " + pdf.getOriginalFilename() + " to AI service.");
+                LOG.info("sent report " + pdf.getOriginalFilename() + " to AI service.");
             } catch (IOException e) {
-                e.printStackTrace();
-                System.out.println("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
+                LOG.error(e.getMessage());
+                LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
             }
         }
     }
@@ -153,13 +157,13 @@ public class ReportsService {
         fileStorageService.forEachPDF((fileName) -> {
             List<Report> existing = getByNames(Collections.singletonList(fileName));
             if(existing != null && !existing.isEmpty()) {
-                System.out.println(fileName + " already exists in the database");
+                LOG.info(fileName + " already exists in the database");
                 return;
             }
 
             Report report = createNewReport(fileName);
             Boolean success = flaskService.processReport(fileName, report.getId());
-            System.out.println((success ? "SUCCESS: " : "FAILURE: ") + fileName);
+            LOG.info((success ? "SUCCESS: " : "FAILURE: ") + fileName);
         });
     }
 
@@ -183,7 +187,7 @@ public class ReportsService {
 
             connection.commit();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
 
             try {
                 connection.rollback();

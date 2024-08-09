@@ -3,6 +3,8 @@ package com.mine.planning.services.entities;
 import com.mine.planning.mappers.BudgetLineRowMapper;
 import com.mine.planning.models.Budget;
 import com.mine.planning.models.BudgetLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,6 +16,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class BudgetLinesService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(BudgetLinesService.class);
 
     @Autowired
     private JdbcTemplate db;
@@ -91,7 +95,7 @@ public class BudgetLinesService {
         try {
             return db.query("SELECT * FROM budget_lines WHERE deleted_at IS NULL AND budget_id = ? ORDER BY line_num", new Object[]{budgetId}, new int[]{Types.BIGINT}, new BudgetLineRowMapper());
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -100,7 +104,7 @@ public class BudgetLinesService {
         try {
             return db.query("SELECT * FROM budget_lines ORDER BY id DESC LIMIT ?", new Object[]{n}, new int[]{Types.INTEGER}, new BudgetLineRowMapper());
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }

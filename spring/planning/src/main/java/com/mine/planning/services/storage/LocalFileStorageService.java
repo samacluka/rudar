@@ -1,6 +1,8 @@
 package com.mine.planning.services.storage;
 
 import com.mine.planning.services.storage.interfaces.FileStorageService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -14,13 +16,15 @@ import java.util.stream.Stream;
 @Service
 public class LocalFileStorageService implements FileStorageService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(LocalFileStorageService.class);
+
     @Value("${file.storage.directory}")
     private String storageLocation;
 
     @Override
     public boolean saveFile(String filename, byte[] content) {
         if (!new File(storageLocation).exists()){
-            System.out.println(String.format("Invalid storage directory (%s).", storageLocation));
+            LOG.info(String.format("Invalid storage directory (%s).", storageLocation));
             return Boolean.FALSE;
         }
 
@@ -37,7 +41,7 @@ public class LocalFileStorageService implements FileStorageService {
     @Override
     public byte[] readFile(String filename) {
         if (!new File(storageLocation).exists()){
-            System.out.println(String.format("Invalid storage directory (%s).", storageLocation));
+            LOG.info(String.format("Invalid storage directory (%s).", storageLocation));
             return null;
         }
 
@@ -67,7 +71,7 @@ public class LocalFileStorageService implements FileStorageService {
         Path pdfRoot = Paths.get(storageLocation);
 
         if(!Files.exists(pdfRoot)){
-            System.out.println("Directory does not exist");
+            LOG.info("Directory does not exist");
             return;
         }
 
@@ -79,7 +83,7 @@ public class LocalFileStorageService implements FileStorageService {
 
                 Path target = pdfRoot.resolve(pdf.getFileName());
                 Files.move(pdf, target, StandardCopyOption.REPLACE_EXISTING);
-                System.out.println("Moved " + pdf + " -> " + target);
+                LOG.info("Moved " + pdf + " -> " + target);
             }
         } catch (IOException e) {
             throw new RuntimeException(e);

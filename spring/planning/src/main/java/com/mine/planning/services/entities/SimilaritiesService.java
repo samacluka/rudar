@@ -2,6 +2,8 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.SimilarityRowMapper;
 import com.mine.planning.models.Similarity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,6 +18,8 @@ import java.util.*;
 
 @Service
 public class SimilaritiesService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SimilaritiesService.class);
 
     @Autowired
     private JdbcTemplate db;
@@ -61,7 +65,7 @@ public class SimilaritiesService {
         try {
             return db.query(sql, new Object[]{reportId}, new int[]{Types.BIGINT}, new SimilarityRowMapper());
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -100,7 +104,7 @@ public class SimilaritiesService {
 
             connection.commit();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
 
             try {
                 connection.rollback();

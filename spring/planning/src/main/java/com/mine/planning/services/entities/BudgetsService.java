@@ -2,6 +2,8 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.models.Budget;
 import com.mine.planning.models.BudgetLine;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,6 +20,8 @@ import com.mine.planning.mappers.BudgetRowMapper;
 @Service
 public class BudgetsService {
 
+    private static final Logger LOG = LoggerFactory.getLogger(BudgetsService.class);
+
     @Autowired
     private JdbcTemplate db;
 
@@ -32,7 +36,7 @@ public class BudgetsService {
         try {
             return db.queryForObject("SELECT * FROM budgets WHERE deleted_at IS NULL ORDER BY id DESC LIMIT 1", new BudgetRowMapper());
         } catch(DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return null;
         }
     }
@@ -41,7 +45,7 @@ public class BudgetsService {
         try {
             return db.query("SELECT * FROM budgets WHERE deleted_at IS NULL ORDER BY id", new BudgetRowMapper());
         } catch(DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -58,7 +62,7 @@ public class BudgetsService {
         try {
             return db.queryForObject("SELECT * FROM budgets WHERE id = ?", new Object[]{id}, new int[]{Types.BIGINT}, new BudgetRowMapper());
         } catch (DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return null;
         }
     }
@@ -84,7 +88,7 @@ public class BudgetsService {
 
             connection.commit();
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
 
             try {
                 connection.rollback();
@@ -95,7 +99,7 @@ public class BudgetsService {
             try {
                 connection.setAutoCommit(true);
             } catch (SQLException e) {
-                e.printStackTrace();
+                LOG.error(e.getMessage());
             }
         }
 
@@ -154,7 +158,7 @@ public class BudgetsService {
             connection.commit();
             return true;
         } catch (SQLException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
         }
         return false;
     }

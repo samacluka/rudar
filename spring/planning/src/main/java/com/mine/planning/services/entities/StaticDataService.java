@@ -5,6 +5,8 @@ import com.mine.planning.mappers.LocationRowMapper;
 import com.mine.planning.models.Location;
 import com.mine.planning.models.Currency;
 import com.mine.planning.models.StaticData;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,6 +17,8 @@ import java.util.List;
 
 @Service
 public class StaticDataService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(StaticDataService.class);
 
     @Autowired
     private JdbcTemplate db;
@@ -30,7 +34,7 @@ public class StaticDataService {
         try {
             return db.query("SELECT * FROM currencies WHERE deleted_at IS NULL", new CurrencyRowMapper());
         } catch(DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }
@@ -40,7 +44,7 @@ public class StaticDataService {
         try {
             return db.query("SELECT * FROM locations WHERE deleted_at IS NULL ORDER BY name", new LocationRowMapper());
         } catch(DataAccessException e) {
-            e.printStackTrace();
+            LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }
