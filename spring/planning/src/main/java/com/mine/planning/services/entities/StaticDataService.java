@@ -36,7 +36,7 @@ public class StaticDataService {
 
     public List<Currency> getCurrencies(){
         try {
-            return db.query("SELECT * FROM currencies WHERE deleted_at IS NULL", new CurrencyRowMapper());
+            return db.query("SELECT * FROM currencies WHERE deleted_at IS NULL ORDER BY id", new CurrencyRowMapper());
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
             return Collections.emptyList();
@@ -46,7 +46,7 @@ public class StaticDataService {
 
     public List<Location> getLocations(){
         try {
-            return db.query("SELECT * FROM locations WHERE deleted_at IS NULL ORDER BY name", new LocationRowMapper());
+            return db.query("SELECT * FROM locations WHERE deleted_at IS NULL ORDER BY id", new LocationRowMapper());
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
             return Collections.emptyList();
@@ -55,7 +55,7 @@ public class StaticDataService {
 
     public List<UOM> getUOMs(){
         try {
-            return db.query("SELECT * FROM uoms WHERE deleted_at IS NULL ORDER BY name", new UOMRowMapper());
+            return db.query("SELECT * FROM uoms WHERE deleted_at IS NULL ORDER BY id", new UOMRowMapper());
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
             return Collections.emptyList();
