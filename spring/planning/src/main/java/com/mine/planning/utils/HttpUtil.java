@@ -1,13 +1,15 @@
 package com.mine.planning.utils;
 
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.StringJoiner;
 
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class HttpUtil {
-
-    private HttpUtil() { throw new IllegalStateException("Utility class"); }
 
     public static String getQueryString(Map<String, String> queryStringMap) {
         if (queryStringMap == null || queryStringMap.isEmpty()) return "";

@@ -6,6 +6,7 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.mine.planning.utils.VariableNameUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -51,8 +52,7 @@ public class ExpressionEvaluator {
     }
 
     public static List<String> getVariables(String expression) {
-        String regex = "\\$([a-zA-Z0-9_]+)"; // $alphaNumericAndUnderScores
-        Pattern pattern = Pattern.compile(regex);
+        Pattern pattern = Pattern.compile(VariableNameUtil.EXPRESSION_VARIABLE_STRUCTURE_REGEX);
         Matcher matcher = pattern.matcher(expression);
 
         List<String> matches = new ArrayList<>();
