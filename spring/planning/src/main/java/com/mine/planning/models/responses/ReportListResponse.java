@@ -1,6 +1,6 @@
 package com.mine.planning.models.responses;
 
-import com.mine.planning.models.Report;
+import com.mine.planning.models.entities.Report;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

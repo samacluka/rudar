@@ -1,6 +1,6 @@
 package com.mine.planning.mappers;
 
-import com.mine.planning.models.Budget;
+import com.mine.planning.models.entities.Budget;
 import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;

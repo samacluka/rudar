@@ -1,8 +1,8 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.Answer;
-import com.mine.planning.models.Report;
-import com.mine.planning.models.Similarity;
+import com.mine.planning.models.entities.Answer;
+import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.entities.Similarity;
 import com.mine.planning.models.requests.DeleteSimilaritiesAndAnswersRequest;
 import com.mine.planning.services.entities.AnswersService;
 import com.mine.planning.services.entities.ReportsService;

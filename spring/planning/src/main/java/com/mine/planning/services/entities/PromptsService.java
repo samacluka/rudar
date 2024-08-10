@@ -1,10 +1,8 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.PromptRowMapper;
-import com.mine.planning.models.Prompt;
+import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.services.communication.FlaskService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;

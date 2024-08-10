@@ -1,6 +1,6 @@
 package com.mine.planning.mappers;
 
-import com.mine.planning.models.Report;
+import com.mine.planning.models.entities.Report;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;

@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.Prompt;
+import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.services.entities.PromptsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

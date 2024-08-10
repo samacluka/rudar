@@ -1,4 +1,4 @@
-package com.mine.planning.models;
+package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

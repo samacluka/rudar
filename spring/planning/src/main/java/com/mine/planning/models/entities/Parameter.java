@@ -1,4 +1,4 @@
-package com.mine.planning.models;
+package com.mine.planning.models.entities;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

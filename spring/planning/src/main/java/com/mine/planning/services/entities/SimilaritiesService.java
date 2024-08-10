@@ -1,7 +1,7 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.SimilarityRowMapper;
-import com.mine.planning.models.Similarity;
+import com.mine.planning.models.entities.Similarity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

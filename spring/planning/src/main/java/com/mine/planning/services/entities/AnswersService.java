@@ -1,7 +1,7 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.AnswerRowMapper;
-import com.mine.planning.models.Answer;
+import com.mine.planning.models.entities.Answer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.Budget;
+import com.mine.planning.models.entities.Budget;
 import com.mine.planning.services.entities.BudgetsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

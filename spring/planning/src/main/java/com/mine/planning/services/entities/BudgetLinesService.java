@@ -1,8 +1,8 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.BudgetLineRowMapper;
-import com.mine.planning.models.Budget;
-import com.mine.planning.models.BudgetLine;
+import com.mine.planning.models.entities.Budget;
+import com.mine.planning.models.entities.BudgetLine;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

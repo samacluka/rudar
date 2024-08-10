@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.StaticData;
+import com.mine.planning.models.grouped.StaticData;
 import com.mine.planning.services.entities.StaticDataService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

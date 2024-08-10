@@ -1,7 +1,7 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ParameterRowMapper;
-import com.mine.planning.models.Parameter;
+import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.utils.VariableNameUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

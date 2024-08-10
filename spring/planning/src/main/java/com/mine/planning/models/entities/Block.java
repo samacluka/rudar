@@ -1,28 +1,25 @@
-package com.mine.planning.models;
+package com.mine.planning.models.entities;
 
 import com.mine.planning.utils.CryptoUtil;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
+import java.util.List;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Similarity implements Serializable {
+public class Block {
 
     private Long id;
-
-    private Long blockId;
-    private Block block;
-
-    private Long promptId;
-    private Prompt prompt;
-    private String promptText;
+    private Integer pageNum;
+    private String text;
     private String hash;
+    private double[] embedding;
 
-    private Double relatedness;
+    private Report report;
+    private List<Similarity> similarities;
 
     public String getHash(){
         if(this.hash == null || this.hash.isBlank()){
@@ -31,13 +28,13 @@ public class Similarity implements Serializable {
         return this.hash;
     }
 
-    public void computeHash(){
-        if(this.promptText == null) {
+    public String computeHash(){
+        if(this.text == null) {
             this.hash = null;
-            return;
+            return null;
         }
 
-        this.hash = CryptoUtil.SHA256(this.promptText);
+        this.hash = CryptoUtil.SHA256(this.text);
+        return this.hash;
     }
-
 }

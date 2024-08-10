@@ -1,6 +1,6 @@
 package com.mine.planning.mappers;
 
-import com.mine.planning.models.Constant;
+import com.mine.planning.models.entities.Constant;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
