@@ -18,7 +18,7 @@ public class PromptController {
 
     @GetMapping
     public ResponseEntity<List<Prompt>> getAllPrompts() {
-        List<Prompt> prompts = promptsService.getAllPrompts();
+        List<Prompt> prompts = promptsService.getAll();
         if(prompts != null) {
             return new ResponseEntity<>(prompts, HttpStatus.OK);
         }
@@ -30,15 +30,15 @@ public class PromptController {
     @PostMapping
     public ResponseEntity<List<Prompt>> savePrompts(@RequestBody List<Prompt> prompts) {
         if(prompts.isEmpty()) return new ResponseEntity<>(Collections.emptyList(), HttpStatus.BAD_REQUEST);
-        List<Prompt> oldPrompts = promptsService.getAllPrompts();
-        List<Prompt> newPrompts = promptsService.savePrompts(prompts);
+        List<Prompt> oldPrompts = promptsService.getAll();
+        List<Prompt> newPrompts = promptsService.save(prompts);
         Boolean successfullyGeneratedEmbeddings = promptsService.generatePromptEmbeddings(newPrompts, oldPrompts);
         return new ResponseEntity<>(newPrompts, successfullyGeneratedEmbeddings && newPrompts != null && !newPrompts.isEmpty() ? HttpStatus.OK : HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deletePrompts(@RequestBody Set<Long> ids) {
-        promptsService.deletePrompts(ids);
+    public ResponseEntity<Void> deletePrompts(@RequestBody List<Long> ids) {
+        promptsService.deleteByIds(ids, Boolean.FALSE);
         return new ResponseEntity<>(HttpStatus.OK);
     }
 

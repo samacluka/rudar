@@ -32,7 +32,7 @@ public class ConstantsService {
         }
     }
 
-    public List<Constant> saveConstants(List<Constant> constants) {
+    public List<Constant> save(List<Constant> constants) {
         constants.forEach(c -> c.setVariableName(VariableNameUtil.removeNonAlphaNumeric(c.getVariableName())));
         String insertSql = "INSERT INTO constants (variable_name, display_name, value, uom_id, order_number) VALUES (?, ?, ?, ?, ?)";
         String updateSql = "UPDATE constants SET variable_name = ?, display_name = ?, value = ?, uom_id = ?, order_number = ? WHERE id = ?";
@@ -50,16 +50,24 @@ public class ConstantsService {
         return savedConstants;
     }
 
-    public void deleteById(long id, boolean hard) {
+    public void deleteById(Long id, boolean hard){
+        deleteByIds(Collections.singletonList(id), hard);
+    }
+
+    public void deleteByIds(List<Long> ids, boolean hard) {
+        if(ids == null) return;
+        ids = ids.stream().filter(Objects::nonNull).toList();
+        if(ids.isEmpty()) return;
+
         String sql;
         if(hard) {
-            sql = "DELETE FROM constants WHERE id = :id";
+            sql = "DELETE FROM constants WHERE id IN (:ids)";
         } else {
-            sql = "UPDATE constants SET deleted_at = NOW() WHERE id = :id";
+            sql = "UPDATE constants SET deleted_at = NOW() WHERE id IN (:ids)";
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("id", id);
+        params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
     }

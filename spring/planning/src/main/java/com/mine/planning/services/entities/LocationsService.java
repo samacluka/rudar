@@ -31,7 +31,7 @@ public class LocationsService {
         }
     }
 
-    public List<Location> saveLocations(List<Location> locations) {
+    public List<Location> save(List<Location> locations) {
         String insertSql = "INSERT INTO locations (name, currency_id) VALUES (?, ?)";
         String updateSql = "UPDATE locations SET name = ?, currency_id = ? WHERE id = ?";
         List<Location> savedLocations = new ArrayList<>();
@@ -48,16 +48,24 @@ public class LocationsService {
         return savedLocations;
     }
 
-    public void deleteById(long id, boolean hard) {
+    public void deleteById(Long id, boolean hard){
+        deleteByIds(Collections.singletonList(id), hard);
+    }
+
+    public void deleteByIds(List<Long> ids, boolean hard) {
+        if(ids == null) return;
+        ids = ids.stream().filter(Objects::nonNull).toList();
+        if(ids.isEmpty()) return;
+
         String sql;
         if(hard) {
-            sql = "DELETE FROM locations WHERE id = :id";
+            sql = "DELETE FROM locations WHERE id IN (:ids)";
         } else {
-            sql = "UPDATE locations SET deleted_at = NOW() WHERE id = :id";
+            sql = "UPDATE locations SET deleted_at = NOW() WHERE id IN (:ids)";
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("id", id);
+        params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
     }

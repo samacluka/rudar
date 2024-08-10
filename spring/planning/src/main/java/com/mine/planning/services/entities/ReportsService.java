@@ -89,7 +89,7 @@ public class ReportsService {
         }
     }
 
-    public List<Report> saveReports(List<Report> reports) {
+    public List<Report> save(List<Report> reports) {
         String insertSql = "INSERT INTO reports (name) VALUES (?)";
         String updateSql = "UPDATE reports SET name = ? WHERE id = ?";
         List<Report> savedReports = new ArrayList<>();
@@ -119,7 +119,7 @@ public class ReportsService {
             this.deleteById(report.getId(), Boolean.TRUE);
         }
 
-        return saveReports(Collections.singletonList(report)).getFirst();
+        return save(Collections.singletonList(report)).getFirst();
     }
 
     public void processUploadedPDFs(List<MultipartFile> pdfs){

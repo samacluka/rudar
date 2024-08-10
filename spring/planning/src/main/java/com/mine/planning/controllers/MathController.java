@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.requests.MathDeleteRequest;
+import com.mine.planning.models.requests.DeleteMathRequest;
 import com.mine.planning.models.grouped.MathData;
 import com.mine.planning.services.entities.ConstantsService;
 import com.mine.planning.services.entities.ExpressionsService;
@@ -38,9 +38,9 @@ public class MathController {
     @PostMapping
     public ResponseEntity<MathData> setMath(@RequestBody MathData mathData) {
         try {
-            mathData.setConstants(constantsService.saveConstants(mathData.getConstants()));
-            mathData.setParameters(parametersService.saveParameters(mathData.getParameters()));
-            mathData.setExpressions(expressionsService.saveExpressions(mathData.getExpressions()));
+            mathData.setConstants(constantsService.save(mathData.getConstants()));
+            mathData.setParameters(parametersService.save(mathData.getParameters()));
+            mathData.setExpressions(expressionsService.save(mathData.getExpressions()));
         } catch(Exception e){
             return ResponseEntity.internalServerError().build();
         }
@@ -48,11 +48,11 @@ public class MathController {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> setMath(@RequestBody MathDeleteRequest mathDeleteRequest) {
+    public ResponseEntity<Void> setMath(@RequestBody DeleteMathRequest deleteMathRequest) {
         try {
-            constantsService.deleteById(mathDeleteRequest.getConstantIds(), Boolean.FALSE);
-            parametersService.deleteById(mathDeleteRequest.getParameterIds(), Boolean.FALSE);
-            expressionsService.deleteById(mathDeleteRequest.getExpressionIds(), Boolean.FALSE);
+            constantsService.deleteByIds(deleteMathRequest.getConstantIds(), Boolean.FALSE);
+            parametersService.deleteByIds(deleteMathRequest.getParameterIds(), Boolean.FALSE);
+            expressionsService.deleteByIds(deleteMathRequest.getExpressionIds(), Boolean.FALSE);
         } catch(Exception e){
             return ResponseEntity.internalServerError().build();
         }

@@ -32,7 +32,7 @@ public class ParametersService {
         }
     }
 
-    public List<Parameter> saveParameters(List<Parameter> parameters) {
+    public List<Parameter> save(List<Parameter> parameters) {
         parameters.forEach(p -> p.setVariableName(VariableNameUtil.removeNonAlphaNumeric(p.getVariableName())));
         String insertSql = "INSERT INTO parameters (variable_name, display_name, data_type_id, uom_id) VALUES (?, ?, ?, ?)";
         String updateSql = "UPDATE parameters SET variable_name = ?, display_name = ?, data_type_id = ?, uom_id = ? WHERE id = ?";
@@ -50,16 +50,24 @@ public class ParametersService {
         return savedParameters;
     }
 
-    public void deleteById(long id, boolean hard) {
+    public void deleteById(Long id, boolean hard){
+        deleteByIds(Collections.singletonList(id), hard);
+    }
+
+    public void deleteByIds(List<Long> ids, boolean hard) {
+        if(ids == null) return;
+        ids = ids.stream().filter(Objects::nonNull).toList();
+        if(ids.isEmpty()) return;
+
         String sql;
         if(hard) {
-            sql = "DELETE FROM parameters WHERE id = :id";
+            sql = "DELETE FROM parameters WHERE id IN (:ids)";
         } else {
-            sql = "UPDATE parameters SET deleted_at = NOW() WHERE id = :id";
+            sql = "UPDATE parameters SET deleted_at = NOW() WHERE id IN (:ids)";
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("id", id);
+        params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
     }

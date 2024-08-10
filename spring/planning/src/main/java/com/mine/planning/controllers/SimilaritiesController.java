@@ -40,7 +40,7 @@ public class SimilaritiesController {
 
     @PostMapping
     public ResponseEntity<List<Similarity>> saveResults(@RequestBody List<Similarity> similarity) {
-        similarity = similaritiesService.saveSimilarities(similarity);
+        similarity = similaritiesService.save(similarity);
         if(similarity != null) {
             return new ResponseEntity<>(similarity, HttpStatus.OK);
         }

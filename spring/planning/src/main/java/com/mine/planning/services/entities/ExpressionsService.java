@@ -32,7 +32,7 @@ public class ExpressionsService {
         }
     }
 
-    public List<Expression> saveExpressions(List<Expression> expressions) {
+    public List<Expression> save(List<Expression> expressions) {
         expressions.forEach(e -> e.setVariableName(VariableNameUtil.removeNonAlphaNumeric(e.getVariableName())));
         String insertSql = "INSERT INTO expressions (variable_name, display_name, expressions, uom_id, order_number) VALUES (?, ?, ?, ?)";
         String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, expressions = ?, uom_id = ?, order_number = ? WHERE id = ?";
@@ -50,16 +50,24 @@ public class ExpressionsService {
         return savedExpressions;
     }
 
-    public void deleteById(long id, boolean hard) {
+    public void deleteById(Long id, boolean hard){
+        deleteByIds(Collections.singletonList(id), hard);
+    }
+
+    public void deleteByIds(List<Long> ids, boolean hard) {
+        if(ids == null) return;
+        ids = ids.stream().filter(Objects::nonNull).toList();
+        if(ids.isEmpty()) return;
+
         String sql;
         if(hard) {
-            sql = "DELETE FROM expressions WHERE id = :id";
+            sql = "DELETE FROM expressions WHERE id IN (:ids)";
         } else {
-            sql = "UPDATE expressions SET deleted_at = NOW() WHERE id = :id";
+            sql = "UPDATE expressions SET deleted_at = NOW() WHERE id IN (:ids)";
         }
 
         Map<String, Object> params = new HashMap<>();
-        params.put("id", id);
+        params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
     }
