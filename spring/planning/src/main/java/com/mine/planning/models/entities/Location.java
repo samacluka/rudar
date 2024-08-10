@@ -8,9 +8,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Location {
-    private long id;
+    private Long id;
     private String name;
-    private long currencyId;
+    private Long currencyId;
 
     // non-persistent fields
     private Currency currency;

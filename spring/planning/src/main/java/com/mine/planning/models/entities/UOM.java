@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UOM {
-    private long id;
+    private Long id;
     private String name;
     private String abbreviation;
     private String description;
