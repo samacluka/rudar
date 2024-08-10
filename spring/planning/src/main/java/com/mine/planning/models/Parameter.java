@@ -1,0 +1,18 @@
+package com.mine.planning.models;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Parameter {
+
+    private Long id;
+    private String variableName;
+    private String displayName;
+    private Long dataTypeId;
+    private Long uomId;
+
+}
