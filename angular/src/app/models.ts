@@ -40,7 +40,8 @@ export interface Location {
 
 export interface StaticData {
     locations: Array<Location>,
-    currencies: Array<Currency>
+    currencies: Array<Currency>,
+    uoms: Array<UOM>
 }
 
 export interface Answer {
@@ -87,4 +88,11 @@ export interface Similarity {
 export interface ReportListResponse {
     reports: Report[],
     totalNumReports: number
+}
+
+export interface UOM {
+    id: number,
+    name: string,
+    abbreviation: string,
+    description: string
 }

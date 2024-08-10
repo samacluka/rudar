@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Currency, Location } from '../models';
+import { Currency, Location, UOM } from '../models';
 
 interface Cache {
   flushExpired: () => void;
@@ -130,6 +130,13 @@ export class StaticService {
   public setCurrencies(currencies:Array<Currency>){ StaticService.lsSetAndSync('currencies', currencies, this._currencies); }
   public getCurrencies(){ return StaticService.lsGetAndSync('currencies', this._currencies); }
   public unsetCurrencies(){ return StaticService.lsUnsetAndSync('currencies', this._currencies); }
+
+  // UOM
+  private _UOM = new BehaviorSubject<Array<UOM>>([]);
+  public UOM = this._UOM.asObservable(); // observable (subscribable) object exposed externally
+  public setUOM(UOM:Array<UOM>){ StaticService.lsSetAndSync('UOM', UOM, this._UOM); }
+  public getUOM(){ return StaticService.lsGetAndSync('UOM', this._UOM); }
+  public unsetUOM(){ return StaticService.lsUnsetAndSync('UOM', this._UOM); }
 
   /* *** ******************** *** */
   /* *** SEARCH PARAM HELPERS *** */

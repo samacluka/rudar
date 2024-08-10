@@ -65,7 +65,7 @@ def ask(prompt_d):
     
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
-        introduction += f'If you have an answer, along with your contextual answer respond with a JSON object in the format: `{output_format}`. Convert figures to the specified units if neccessary. '
+        introduction += f'Along with your answer respond with a JSON object in the format: `{output_format}`. Convert values to the specified units of measure if neccessary. '
     introduction += f'If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else. '
     
     question = f"\n\nQuestion: {prompt}"

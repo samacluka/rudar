@@ -8,4 +8,5 @@ import java.util.List;
 public class StaticData {
     private List<Location> locations;
     private List<Currency> currencies;
+    private List<UOM> uoms;
 }

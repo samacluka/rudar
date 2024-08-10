@@ -48,6 +48,7 @@ export class HttpService {
     return this.http.get<StaticData>(url).pipe(tap(staticData => {
       this.staticService.setCurrencies(staticData.currencies);
       this.staticService.setLocations(staticData.locations);
+      this.staticService.setUOM(staticData.uoms);
     }));
   }
 
