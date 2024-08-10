@@ -60,7 +60,7 @@ public class ReportsService {
         if(names == null) return Collections.emptyList();
         names = names.stream().filter(Objects::nonNull).toList();
         if(names.isEmpty()) return Collections.emptyList();
-        String sql = "SELECT id, name FROM reports WHERE name IN (:names)";
+        String sql = "SELECT id, name FROM reports WHERE name IN (:names) AND deleted_at IS NULL";
         Map<String, Object> params = new HashMap<>();
         params.put("names", names);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
