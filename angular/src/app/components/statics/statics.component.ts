@@ -7,6 +7,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
+import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 
 @Component({
   selector: 'app-statics',
@@ -193,10 +194,16 @@ export class StaticsComponent {
           headerName: 'Currency',
           field: 'currencyId',
           editable: true,
-          cellEditor: 'agSelectCellEditor',
+          cellEditor: AgSelectComponent,
           cellEditorParams: {
-            values: [...(this.currencyMap?.keys() ?? [])]
-          } as ISelectCellEditorParams,
+            getOptions: () => {
+              return [...(this.currencies ?? [])];
+            },
+            that: this,
+            multiple: false,
+            keyField: 'id',
+            dispField: 'abbreviation'
+          },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.currencyMap.get(params.value);
           }
