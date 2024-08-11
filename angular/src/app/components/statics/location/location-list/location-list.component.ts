@@ -2,18 +2,22 @@ import { Component } from '@angular/core';
 import { StaticData, Location, Currency } from '../../../../models';
 import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ValueFormatterParams } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ValueFormatterParams, IRowNode } from 'ag-grid-community';
 import { AgSelectComponent } from '../../../partials/ag-select/ag-select.component';
 import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
+import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ToastrService } from 'ngx-toastr';
+import { CommonModule } from '@angular/common';
 
 
 @Component({
   selector: 'app-location-list',
   standalone: true,
-  imports: [ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
   templateUrl: './location-list.component.html',
   styleUrl: './location-list.component.scss'
 })
@@ -25,9 +29,12 @@ export class LocationListComponent {
   numSelected: number;
   currencyMap: Map<number, string>;
 
+  private dialogRef: MatDialogRef<any> = null;
   private httpGetStaticDataSubscription: Subscription;
+  private httpSaveStaticDataSubscription: Subscription;
+  private httpDeleteStaticDataSubscription: Subscription;
 
-  constructor(private httpService: HttpService) {}
+  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
   ngOnInit(): void {
     this.httpGetStaticDataSubscription = this.httpService.getStaticData().subscribe((data: StaticData) => {
@@ -90,7 +97,7 @@ export class LocationListComponent {
     } as GridOptions;
   }
 
-  createNewLocation(){
+  addNewRow(){
     let newLocation = {
       name: '',
       currencyId: null
@@ -104,8 +111,79 @@ export class LocationListComponent {
     this.gridApi.applyTransaction(applyTransactionParams);
   }
 
+  saveAll() {
+    let allLocations: Location[] = [];
+    this.gridApi.forEachNode((node, i) => allLocations.push({...node.data} as Location));
+    this.httpSaveStaticDataSubscription = this.httpService.saveStaticData({locations: allLocations} as StaticData).subscribe((staticData: StaticData) => {
+      let newLocations: Location[] = staticData?.locations ?? [];
+      if(newLocations.length){
+        this.toastr.success(`Successfully saved locations`, 'Success');
+        this.gridApi.applyTransaction({remove: allLocations});
+        this.gridApi.applyTransaction({add: newLocations});
+      }
+      else {
+        this.toastr.error(`There was a problem while saving the locations`, 'Error');
+      }
+    });
+  }
+
+  openDeleteConfirmationDialog(){
+    if(this.numSelected === 0) return;
+
+    const selected: Location[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Location);
+    let html: string = selected.reduce((acc: string, location: Location) => {
+      return acc +
+        `<li>` +
+        (location.id ? `${location.id}` : '') +
+        (location.id && location.name ? ` | ` : '') +
+        `</li>`;
+    }, "");
+
+    const theseItems = `these locations`;
+    const thisItem = `this location`;
+    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
+
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        title: `Delete?`,
+        allowCloseWithoutAction: true,
+        message: `${message} <ul>${html}</ul>`,
+        confirm: {
+          text: `Confirm`,
+          callback: () => {
+            this.deleteSelected(selected);
+            this.gridApi.deselectAll();
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  private deleteSelected(locationsToRemove: Location[]){
+    this.httpDeleteStaticDataSubscription = this.httpService.deleteStaticData({locations: locationsToRemove} as StaticData).subscribe(() => {
+      this.toastr.success(`${locationsToRemove.length} Currencies deleted`, 'Success');
+      const selectedIds = new Set<number>(locationsToRemove.map(c => c.id));
+      this.currencies = this.currencies.filter(c => !selectedIds.has(c.id));
+    });
+  }
+
   ngOnDestroy(): void {
     if(this.httpGetStaticDataSubscription) this.httpGetStaticDataSubscription.unsubscribe();
+    if(this.httpSaveStaticDataSubscription) this.httpSaveStaticDataSubscription.unsubscribe();
+    if(this.httpDeleteStaticDataSubscription) this.httpDeleteStaticDataSubscription.unsubscribe();
   }
 
 }

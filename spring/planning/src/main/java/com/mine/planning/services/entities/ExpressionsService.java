@@ -33,6 +33,7 @@ public class ExpressionsService {
     }
 
     public List<Expression> save(List<Expression> expressions) {
+        if(expressions == null || expressions.isEmpty()) return expressions;
         expressions.forEach(e -> e.setVariableName(VariableNameUtil.removeNonAlphaNumeric(e.getVariableName())));
         String insertSql = "INSERT INTO expressions (variable_name, display_name, expressions, uom_id, order_number) VALUES (?, ?, ?, ?)";
         String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, expressions = ?, uom_id = ?, order_number = ? WHERE id = ?";

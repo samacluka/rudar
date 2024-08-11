@@ -2,16 +2,20 @@ import { Component } from '@angular/core';
 import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
 import { StaticData, Currency } from '../../../../models';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
 import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
+import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { ToastrService } from 'ngx-toastr';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-currency-list',
   standalone: true,
-  imports: [ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
   templateUrl: './currency-list.component.html',
   styleUrl: './currency-list.component.scss'
 })
@@ -19,11 +23,14 @@ export class CurrencyListComponent {
 
   currencies: Currency[];
   gridApi: GridApi;
-  numCurrenciesSelected: number;
+  numSelected: number;
 
+  private dialogRef: MatDialogRef<any> = null;
   private httpGetStaticDataSubscription: Subscription;
+  private httpSaveStaticDataSubscription: Subscription;
+  private httpDeleteStaticDataSubscription: Subscription;
 
-  constructor(private httpService: HttpService) {}
+  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
   ngOnInit(): void {
     this.httpGetStaticDataSubscription = this.httpService.getStaticData().subscribe((data: StaticData) => {
@@ -67,7 +74,7 @@ export class CurrencyListComponent {
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.numCurrenciesSelected = this.gridApi.getSelectedRows()?.length,
+      onSelectionChanged: (_) => this.numSelected = this.gridApi.getSelectedRows()?.length,
       rowDragManaged: true,
       rowDragMultiRow: true,
       rowSelection: "multiple",
@@ -76,7 +83,7 @@ export class CurrencyListComponent {
     } as GridOptions;
   }
 
-  createNewCurrency(){
+  addNewRow(){
     let newCurrency = {
       name: '',
       abbreviation: '',
@@ -91,8 +98,81 @@ export class CurrencyListComponent {
     this.gridApi.applyTransaction(applyTransactionParams);
   }
 
+  
+  saveAll() {
+    let allCurrencies: Currency[] = [];
+    this.gridApi.forEachNode((node, i) => allCurrencies.push({...node.data} as Currency));
+    let staticData = { currencies: allCurrencies } as StaticData;
+    this.httpSaveStaticDataSubscription = this.httpService.saveStaticData(staticData).subscribe((staticData: StaticData) => {
+      let newCurrencies: Currency[] = staticData?.currencies ?? [];
+      if(newCurrencies.length){
+        this.toastr.success(`Successfully saved currencies`, 'Success');
+        this.gridApi.applyTransaction({remove: allCurrencies});
+        this.gridApi.applyTransaction({add: newCurrencies});
+      }
+      else {
+        this.toastr.error(`There was a problem while saving the currencies`, 'Error');
+      }
+    });
+  }
+
+  openDeleteConfirmationDialog(){
+    if(this.numSelected === 0) return;
+
+    const selected: Currency[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Currency);
+    let html: string = selected.reduce((acc: string, currency: Currency) => {
+      return acc +
+        `<li>` +
+        (currency.id ? `${currency.id}` : '') +
+        (currency.id && currency.name ? ` | ` : '') +
+        `</li>`;
+    }, "");
+
+    const theseItems = `these currencies`;
+    const thisItem = `this currency`;
+    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
+
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        title: `Delete?`,
+        allowCloseWithoutAction: true,
+        message: `${message} <ul>${html}</ul>`,
+        confirm: {
+          text: `Confirm`,
+          callback: () => {
+            this.deleteSelected(selected);
+            this.gridApi.deselectAll();
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  private deleteSelected(currenciesToRemove: Currency[]){
+    this.httpDeleteStaticDataSubscription = this.httpService.deleteStaticData({currencies: currenciesToRemove} as StaticData).subscribe(() => {
+      this.toastr.success(`${currenciesToRemove.length} Currencies deleted`, 'Success');
+      const selectedIds = new Set<number>(currenciesToRemove.map(c => c.id));
+      this.currencies = this.currencies.filter(c => !selectedIds.has(c.id));
+    });
+  }
+
   ngOnDestroy(): void {
     if(this.httpGetStaticDataSubscription) this.httpGetStaticDataSubscription.unsubscribe();
+    if(this.httpSaveStaticDataSubscription) this.httpSaveStaticDataSubscription.unsubscribe();
+    if(this.httpDeleteStaticDataSubscription) this.httpDeleteStaticDataSubscription.unsubscribe();
   }
 
 }

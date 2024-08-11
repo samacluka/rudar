@@ -33,6 +33,7 @@ public class ConstantsService {
     }
 
     public List<Constant> save(List<Constant> constants) {
+        if(constants == null || constants.isEmpty()) return constants;
         constants.forEach(c -> c.setVariableName(VariableNameUtil.removeNonAlphaNumeric(c.getVariableName())));
         String insertSql = "INSERT INTO constants (variable_name, display_name, value, uom_id, order_number) VALUES (?, ?, ?, ?, ?)";
         String updateSql = "UPDATE constants SET variable_name = ?, display_name = ?, value = ?, uom_id = ?, order_number = ? WHERE id = ?";

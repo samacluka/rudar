@@ -53,6 +53,7 @@ public class SimilaritiesService {
     }
 
     public List<Similarity> save(List<Similarity> similarities) {
+        if(similarities == null || similarities.isEmpty()) return similarities;
         String insertSql = "INSERT INTO similarities (block_id, prompt_id, prompt_text, hash, relatedness) VALUES (?, ?, ?, ?, ?)";
         String updateSql = "UPDATE similarities SET block_id = ?, prompt_id = ?, prompt_text = ?, hash = ?, relatedness = ? WHERE id = ?";
         List<Similarity> savedSimilaritys = new ArrayList<>();

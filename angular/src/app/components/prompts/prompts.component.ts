@@ -22,21 +22,17 @@ import { CommonModule, Location as NgLocation } from '@angular/common';
 export class PromptsComponent {
 
   public prompts: Prompt[];
-  private dialogRef: MatDialogRef<any> = null;
   private gridApi: GridApi;
   public numSelected: number;
 
+  private dialogRef: MatDialogRef<any> = null;
   private httpGetPromptListSubscription: Subscription;
   private httpSavePromptListSubscription: Subscription;
   private httpDeletePromptSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private ngLocation: NgLocation) {}
+  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
   ngOnInit(): void {
-    this.getBudgets();
-  }
-
-  private getBudgets(){
     this.httpGetPromptListSubscription = this.httpService.getPromptList().subscribe((prompts) => {
       this.prompts = prompts;
     });
@@ -96,7 +92,7 @@ export class PromptsComponent {
     } as GridOptions;
   }
 
-  createNewBudget(){
+  addNewRow(){
     const numRows = this.gridApi.getDisplayedRowCount();
 
     let newPrompt = {
@@ -113,11 +109,26 @@ export class PromptsComponent {
     this.gridApi.applyTransaction(applyTransactionParams);
   }
 
-  openDeletePromptsConfirmationDialog(){
+  saveAll() {
+    let allPrompts: Prompt[] = [];
+    this.gridApi.forEachNode((node, i) => allPrompts.push({...node.data, orderNum: i+1} as Prompt));
+    this.httpSavePromptListSubscription = this.httpService.savePrompts(allPrompts).subscribe((newPrompts: Prompt[]) => {
+      if(newPrompts.length){
+        this.toastr.success(`Successfully saved prompt(s)`, 'Success');
+        this.gridApi.applyTransaction({remove: allPrompts});
+        this.gridApi.applyTransaction({add: newPrompts});
+      }
+      else {
+        this.toastr.error(`There was a problem while saving the prompt(s)`, 'Error');
+      }
+    });
+  }
+
+  openDeleteConfirmationDialog(){
     if(this.numSelected === 0) return;
 
-    const selectedPrompts: Prompt[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Prompt);
-    let html: string = selectedPrompts.reduce((acc: string, prompt: Prompt) => {
+    const selected: Prompt[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Prompt);
+    let html: string = selected.reduce((acc: string, prompt: Prompt) => {
       return acc +
         `<li>` +
         (prompt.id ? `${prompt.id}` : '') +
@@ -128,7 +139,7 @@ export class PromptsComponent {
 
     const theseItems = `these prompts`;
     const thisItem = `this prompt`;
-    const message = `Are you sure you would like to delete ${selectedPrompts.length > 1 ? theseItems : thisItem}?`;
+    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       height: "60%",
@@ -140,7 +151,7 @@ export class PromptsComponent {
         confirm: {
           text: `Confirm`,
           callback: () => {
-            this.deleteSelectedPrompts(selectedPrompts);
+            this.deleteSelected(selected);
             this.gridApi.deselectAll();
             this.dialogRef.close();
           },
@@ -159,26 +170,11 @@ export class PromptsComponent {
     });
   }
 
-  savePrompts() {
-    let allPrompts: Prompt[] = [];
-    this.gridApi.forEachNode((node, i) => allPrompts.push({...node.data, orderNum: i+1} as Prompt));
-    this.httpSavePromptListSubscription = this.httpService.savePrompts(allPrompts).subscribe((newPrompts: Prompt[]) => {
-      if(newPrompts.length){
-        this.toastr.success(`Successfully saved prompt(s)`, 'Success');
-        this.gridApi.applyTransaction({remove: allPrompts});
-        this.gridApi.applyTransaction({add: newPrompts});
-      }
-      else {
-        this.toastr.error(`There was a problem while saving the prompt(s)`, 'Error');
-      }
-    });
-  }
-
-  private deleteSelectedPrompts(promptsToRemove: Array<Prompt>){
+  private deleteSelected(promptsToRemove: Array<Prompt>){
     this.httpDeletePromptSubscription = this.httpService.deletePrompts(promptsToRemove).subscribe(() => {
       this.toastr.success(`${promptsToRemove.length} Prompt(s) deleted`, 'Success');
-      const selectedPromptIds = new Set<number>(promptsToRemove.map(prompt => prompt.id));
-      this.prompts = this.prompts.filter(prompt => !selectedPromptIds.has(prompt.id));
+      const selectedIds = new Set<number>(promptsToRemove.map(prompt => prompt.id));
+      this.prompts = this.prompts.filter(prompt => !selectedIds.has(prompt.id));
     });
   }
 

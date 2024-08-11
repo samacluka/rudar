@@ -33,6 +33,7 @@ public class ParametersService {
     }
 
     public List<Parameter> save(List<Parameter> parameters) {
+        if(parameters == null || parameters.isEmpty()) return parameters;
         parameters.forEach(p -> p.setVariableName(VariableNameUtil.removeNonAlphaNumeric(p.getVariableName())));
         String insertSql = "INSERT INTO parameters (variable_name, display_name, data_type_id, uom_id) VALUES (?, ?, ?, ?)";
         String updateSql = "UPDATE parameters SET variable_name = ?, display_name = ?, data_type_id = ?, uom_id = ? WHERE id = ?";

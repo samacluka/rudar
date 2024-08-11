@@ -32,6 +32,7 @@ public class LocationsService {
     }
 
     public List<Location> save(List<Location> locations) {
+        if(locations == null || locations.isEmpty()) return locations;
         String insertSql = "INSERT INTO locations (name, currency_id) VALUES (?, ?)";
         String updateSql = "UPDATE locations SET name = ?, currency_id = ? WHERE id = ?";
         List<Location> savedLocations = new ArrayList<>();

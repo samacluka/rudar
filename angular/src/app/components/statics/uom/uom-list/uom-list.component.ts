@@ -3,15 +3,19 @@ import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ValueFormatterParams } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode } from 'ag-grid-community';
 import { StaticData, UOM } from '../../../../models';
 import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ToastrService } from 'ngx-toastr';
+import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-uom-list',
   standalone: true,
-  imports: [ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
   templateUrl: './uom-list.component.html',
   styleUrl: './uom-list.component.scss'
 })
@@ -21,9 +25,12 @@ export class UomListComponent {
   gridApi: GridApi;
   numSelected: number;
 
+  private dialogRef: MatDialogRef<any> = null;
   private httpGetStaticDataSubscription: Subscription;
+  private httpSaveStaticDataSubscription: Subscription;
+  private httpDeleteStaticDataSubscription: Subscription;
 
-  constructor(private httpService: HttpService) {}
+  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
   ngOnInit(): void {
     this.httpGetStaticDataSubscription = this.httpService.getStaticData().subscribe((data: StaticData) => {
@@ -80,7 +87,7 @@ export class UomListComponent {
     } as GridOptions;
   }
 
-  createNewUOM(){
+  addNewRow(){
     let newUOM = {
       name: '',
       abbreviation: '',
@@ -95,8 +102,79 @@ export class UomListComponent {
     this.gridApi.applyTransaction(applyTransactionParams);
   }
 
+  saveAll() {
+    let allUOMs: UOM[] = [];
+    this.gridApi.forEachNode((node, i) => allUOMs.push({...node.data} as UOM));
+    this.httpSaveStaticDataSubscription = this.httpService.saveStaticData({uoms: allUOMs} as StaticData).subscribe((staticData: StaticData) => {
+      let newUOMs: UOM[] = staticData?.uoms ?? [];
+      if(newUOMs.length){
+        this.toastr.success(`Successfully saved UOMs`, 'Success');
+        this.gridApi.applyTransaction({remove: allUOMs});
+        this.gridApi.applyTransaction({add: newUOMs});
+      }
+      else {
+        this.toastr.error(`There was a problem while saving the UOMs`, 'Error');
+      }
+    });
+  }
+
+  openDeleteConfirmationDialog(){
+    if(this.numSelected === 0) return;
+
+    const selected: UOM[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as UOM);
+    let html: string = selected.reduce((acc: string, uom: UOM) => {
+      return acc +
+        `<li>` +
+        (uom.id ? `${uom.id}` : '') +
+        (uom.id && uom.name ? ` | ` : '') +
+        `</li>`;
+    }, "");
+
+    const theseItems = `these uoms`;
+    const thisItem = `this uom`;
+    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
+
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        title: `Delete?`,
+        allowCloseWithoutAction: true,
+        message: `${message} <ul>${html}</ul>`,
+        confirm: {
+          text: `Confirm`,
+          callback: () => {
+            this.deleteSelected(selected);
+            this.gridApi.deselectAll();
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  private deleteSelected(uomsToRemove: UOM[]){
+    this.httpDeleteStaticDataSubscription = this.httpService.deleteStaticData({uoms: uomsToRemove} as StaticData).subscribe(() => {
+      this.toastr.success(`${uomsToRemove.length} Currencies deleted`, 'Success');
+      const selectedIds = new Set<number>(uomsToRemove.map(c => c.id));
+      this.uoms = this.uoms.filter(c => !selectedIds.has(c.id));
+    });
+  }
+
   ngOnDestroy(): void {
     if(this.httpGetStaticDataSubscription) this.httpGetStaticDataSubscription.unsubscribe();
+    if(this.httpSaveStaticDataSubscription) this.httpSaveStaticDataSubscription.unsubscribe();
+    if(this.httpDeleteStaticDataSubscription) this.httpDeleteStaticDataSubscription.unsubscribe();
   }
 
 }

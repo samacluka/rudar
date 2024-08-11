@@ -32,6 +32,7 @@ public class CurrenciesService {
     }
 
     public List<Currency> save(List<Currency> currencies) {
+        if(currencies == null || currencies.isEmpty()) return currencies;
         String insertSql = "INSERT INTO currencies (abbreviation, name, precision) VALUES (?, ?, ?)";
         String updateSql = "UPDATE currencies SET abbreviation = ?, name = ?, precision = ? WHERE id = ?";
         List<Currency> savedCurrencies = new ArrayList<>();

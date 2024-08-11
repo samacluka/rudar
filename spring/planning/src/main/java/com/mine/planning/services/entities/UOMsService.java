@@ -32,7 +32,8 @@ public class UOMsService {
     }
 
     public List<UOM> save(List<UOM> uoms) {
-        String insertSql = "INSERT INTO uoms (name, abbreviation, description) VALUES (?, ?)";
+        if(uoms == null || uoms.isEmpty()) return uoms;
+        String insertSql = "INSERT INTO uoms (name, abbreviation, description) VALUES (?, ?, ?)";
         String updateSql = "UPDATE uoms SET name = ?, abbreviation = ?, description = ? WHERE id = ?";
         List<UOM> savedUOMs = new ArrayList<>();
         for (UOM uom : uoms) {

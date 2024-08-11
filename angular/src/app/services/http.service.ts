@@ -52,6 +52,22 @@ export class HttpService {
     }));
   }
 
+  public saveStaticData(staticData: StaticData): Observable<StaticData> {
+    const url: string = HttpService.prepareSpringURL(`/api/staticData`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<StaticData>(url, JSON.stringify(staticData), {headers});
+  }
+
+  public deleteStaticData(staticData: StaticData): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/staticData`);
+    const body = {
+      currencyIds: staticData.currencies?.map(c => c.id) ?? [],
+      locationIds: staticData.locations?.map(l => l.id) ?? [],
+      uomIds: staticData.uoms?.map(uom => uom.id) ?? []
+    };
+    return this.http.delete<void>(url, {body});
+  }
+
   /* *** ********************** *** */
   /* *** ******* PROMPTS ****** *** */
   /* *** ********************** *** */

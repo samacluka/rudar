@@ -38,6 +38,7 @@ public class PromptsService {
     }
 
     public List<Prompt> save(List<Prompt> prompts) {
+        if(prompts == null || prompts.isEmpty()) return prompts;
         String insertSql = "INSERT INTO prompts (search_prompt, search_embedding, llm_prompt, llm_output_format, order_number) VALUES (?, ?, ?, ?)";
         String updateSql = "UPDATE prompts SET search_prompt = ?, search_embedding = ?, llm_prompt = ?, llm_output_format = ?, order_number = ? WHERE id = ?";
         List<Prompt> savedPrompts = new ArrayList<>();
