@@ -5,6 +5,7 @@ import mysql.connector
 from mysql.connector import Error
 from crypto import sha256
 import struct
+from datetime import datetime
 
 def pack_blob_data(data):
     return struct.pack('{}f'.format(len(data)), *data)
@@ -124,6 +125,66 @@ def insert_answers(answers):
             cursor.close()
             connection.close()
             print("MySQL connection is closed")
+            
+def insert_report_parameters(report_id, parameters):
+    DATA_TYPE_STRING = 1
+    DATA_TYPE_DATE = 2
+    DATA_TYPE_NUMBER = 3
+    DATA_TYPE_BOOLEAN = 4
+    
+    try:
+        connection = get_db_connection()
+        
+        cursor = connection.cursor()
+
+        for param in parameters:
+            parameter_id = param['parameter_id']
+            variable_name = param['variable_name']
+            data_type_id = param['data_type_id']
+            value = param['value']
+
+            # Prepare values based on data_type
+            date_value = None
+            string_value = None
+            number_value = None
+            boolean_value = None
+
+            if data_type_id == DATA_TYPE_DATE:                
+                date_value = datetime.strptime(value, "%Y-%m-%d %H:%M:%S")
+            elif data_type_id == DATA_TYPE_STRING:                
+                string_value = value
+            elif data_type_id == DATA_TYPE_NUMBER:                
+                number_value = value
+            elif data_type_id == DATA_TYPE_BOOLEAN:                
+                boolean_value = int(value)  # Assuming value is True/False
+            
+            # Insert into report_parameters table
+            query = """
+            INSERT INTO report_parameters (report_id, parameter_id, data_type_id, date_value, string_value, number_value, boolean_value)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """
+            cursor.execute(query, (
+                report_id, 
+                parameter_id, 
+                data_type_id, 
+                date_value, 
+                string_value, 
+                number_value, 
+                boolean_value
+            ))
+
+        # Commit the transaction
+        connection.commit()
+
+    except Error as e:
+        print(f"Error while connecting to MySQL: {e}")
+
+    finally:
+        if (connection is not None and connection.is_connected()):
+            cursor.close()
+            connection.close()
+            print("MySQL connection is closed")
+
 
 def get_blocks_by_report_id(report_id):
     all_blocks = []
@@ -239,10 +300,30 @@ def get_prompts_with_similarities_text_by_report_id(report_id):
                 AND b.report_id = %s
                 ORDER BY s.relatedness DESC
             '''
+            
+            parameters_sql = '''
+                SELECT 
+                    p.id AS parameter_id,
+                    p.variable_name, 
+                    dt.name AS data_type_name, 
+                    dt.id AS data_type_id, 
+                    uom.name AS uom_name, 
+                    uom.abbreviation AS uom_abbreviation
+                FROM parameters p
+                LEFT JOIN data_types dt ON dt.id = p.data_type_id
+                LEFT JOIN uoms uom ON uom.id = p.uom_id
+                LEFT JOIN prompt_parameters pp ON p.id = pp.parameter_id
+                WHERE pp.prompt_id = %s
+            '''
+            
             for prompt in prompts:
                 cursor.execute(similarity_sql, (prompt['id'], report_id))
                 blocks = cursor.fetchall()
                 prompt['blocks'] = [block['text'] for block in blocks]
+                
+                cursor.execute(parameters_sql, (prompt['id'],))
+                parameters = cursor.fetchall()
+                prompt['parameters'] = parameters
 
     except Error as e:
         print(f"Error while connecting to MySQL: {e}")

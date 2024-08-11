@@ -6,7 +6,7 @@ import time
 
 from pdf_service import get_blocks_from_pdf
 from ai_service import generate_embeddings, get_top_search_results, ask
-from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_prompts_with_similarities_text_by_report_id, insert_answers, save_prompt_embeddings
+from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_prompts_with_similarities_text_by_report_id, insert_answers, save_prompt_embeddings, insert_report_parameters
 from crypto import sha256
 
 ## PRIVATE ###
@@ -23,7 +23,8 @@ def build_hash_map(list_of_dicts):
     return hash_map
 
 def get_blocks(file_name):
-    blocks = get_blocks_from_pdf(file_name)
+    # blocks = get_blocks_from_pdf(file_name)
+    blocks = [{"text": "This is my only block", "page_num": 5}]
     print(f'Found {len(blocks)} blocks')
     print('Building block dataframe')
     blocks = pd.DataFrame(blocks)
@@ -94,8 +95,11 @@ def ask_llm(report_id):
     answers = []
     for prompt in prompts:
         if prompt['prompt'] and prompt['blocks'] and len(prompt['blocks']) > 0:
-            answer = ask(prompt)
+            answer, report_params = ask(prompt)
             answers.append({'report_id': report_id, 'prompt_id': prompt['id'], 'prompt': prompt['prompt'], 'answer': answer})
+            if report_params:
+                insert_report_parameters(report_id, report_params)
+                
     insert_answers(answers)
     
 def searchPDF(report_id, prompt):

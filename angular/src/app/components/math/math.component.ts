@@ -50,8 +50,6 @@ export class MathComponent {
       this.parameters = data?.parameters;
       this.expressions = data?.expressions;
       this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
-
-      console.log("this.dataTypes", this.dataTypes);
     });
   }
 

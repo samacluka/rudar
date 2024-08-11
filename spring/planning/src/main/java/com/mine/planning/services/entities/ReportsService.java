@@ -117,6 +117,7 @@ public class ReportsService {
         }
         else {
             this.deleteById(report.getId(), Boolean.TRUE);
+            report.setId(null);
         }
 
         return save(Collections.singletonList(report)).getFirst();

@@ -9,6 +9,8 @@ import pandas as pd
 from openai import OpenAI
 import tiktoken
 
+from json_service import JsonService
+
 ### EMBEDDING ###
 
 # embedding_model = SentenceTransformer('all-MiniLM-L6-v2') # small
@@ -59,9 +61,10 @@ def ask(prompt_d):
     temperature = 0.5
     output_format = None
     
-    if prompt_d['output_format']:
+    has_params = ('parameters' in prompt_d) and len(prompt_d['parameters']) > 0
+    if has_params:
         temperature = 0.0
-        output_format = prompt_d['output_format'].strip()
+        output_format = JsonService.generate_json(prompt_d['parameters'])
     
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
@@ -79,10 +82,14 @@ def ask(prompt_d):
     message += question
     messages = [{"role": "system", "content": "You answer questions about the mining report."}, {"role": "user", "content": message}]
     
-    response = client.chat.completions.create(model=llm_model, messages=messages, temperature=temperature)
-    response_message = response.choices[0].message.content
+    # response = client.chat.completions.create(model=llm_model, messages=messages, temperature=temperature)
+    # response_message = response.choices[0].message.content
+    response_message = "This is my response {\"totalMass\": 350, \"averageGrade\": 3.5, \"preciousMetalMass\": 500} I hope that helps"
     
+    report_params = []
     if response_message == not_found_message:
         response_message = None
+    elif has_params:
+        report_params = JsonService.process_answer_and_parse_json(response_message, prompt_d['parameters'])
         
-    return response_message
+    return response_message, report_params

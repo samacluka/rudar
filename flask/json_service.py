@@ -1,0 +1,79 @@
+import json
+import re
+from dateutil import parser
+from typing import List, Dict, Any
+
+class JsonService:
+    
+    DATA_TYPE_STRING = 1
+    DATA_TYPE_DATE = 2
+    DATA_TYPE_NUMBER = 3
+    DATA_TYPE_BOOLEAN = 4
+    
+    @staticmethod
+    def generate_json(dict_list: List[Dict[str, Any]]) -> str:
+        """
+        Generates a JSON string from a list of dictionary objects.
+        The dictionary objects should have keys: "variable_name", "data_type_name", and "uom_name".
+        """
+        result = {}
+        for item in dict_list:
+            variable_name = item.get('variable_name')
+            data_type_name = item.get('data_type_name')
+            uom_name = item.get('uom_name')
+            uom_abbreviation = item.get('uom_abbreviation')
+            if variable_name and data_type_name and uom_name:
+                result[variable_name] = f"<a {data_type_name} in {uom_name} ({uom_abbreviation})>"
+        
+        return json.dumps(result, indent=4)
+
+    @staticmethod
+    def process_answer_and_parse_json(answer: str, dict_list: List[Dict[str, str]]) -> List[Dict[str, Any]]:
+        # Step 1: Extract JSON from the string
+        json_pattern = r'\{(?:[^{}]|\{[^{}]*\})*\}'
+        match = re.search(json_pattern, answer)
+        if not match:
+            return []
+
+        json_string = match.group()
+
+        # Step 2: Convert list of dictionaries to a dictionary with variable_name as key and data_type_name as value
+        expected_types = {item["variable_name"]: item["data_type_id"] for item in dict_list}
+        parameter_ids = {item["variable_name"]: item["parameter_id"] for item in dict_list}
+        
+
+        # Step 3: Call parse_json method from JsonService and return the result
+        return JsonService.parse_json(json_string, expected_types, parameter_ids)
+
+    @staticmethod
+    def parse_json(json_string: str, expected_types: Dict[str, str], parameter_ids: Dict[str, int]) -> List[Dict[str, Any]]:
+        """
+        Parses the provided JSON string and checks for the expected variable types.
+        Returns a list of dictionaries that match the expected types.
+        """
+        parsed_json = json.loads(json_string)
+        result = []
+
+        for key, value in parsed_json.items():
+            expected_type = expected_types.get(key)
+            parameter_id = parameter_ids.get(key)
+            if expected_type and parameter_id:
+                # Attempt to convert the value to the expected type
+                try:
+                    if expected_type == JsonService.DATA_TYPE_STRING:
+                        value = str(value)
+                    elif expected_type == JsonService.DATA_TYPE_NUMBER:
+                        value = float(value)
+                    elif expected_type == JsonService.DATA_TYPE_DATE:
+                        date_obj = parser.parse(value)
+                        value = date_obj.strftime("%Y-%m-%d")
+                    elif expected_type == JsonService.DATA_TYPE_BOOLEAN:
+                        value = bool(value)
+                    else:
+                        continue  # Skip if type is not recognized
+
+                    result.append({"parameter_id": parameter_id, "variable_name": key, "value": value, "data_type_id": expected_type})
+                except ValueError:
+                    continue  # Skip if conversion fails
+
+        return result

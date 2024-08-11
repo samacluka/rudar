@@ -11,3 +11,4 @@ scipy==1.14.0
 sentence_transformers==3.0.1
 tiktoken==0.7.0
 azure-storage-blob==12.21.0
+python-dateutil==2.9.0

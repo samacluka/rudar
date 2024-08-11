@@ -23,18 +23,6 @@ public class AnswersService {
     @Autowired
     private JdbcTemplate db;
 
-    public static String extractJson(String answer) {
-        String jsonPattern = "\\{(?:[^{}]|\\{[^{}]*\\})*\\}";
-        Pattern pattern = Pattern.compile(jsonPattern);
-        Matcher matcher = pattern.matcher(answer);
-
-        if (matcher.find()) {
-            return matcher.group();
-        } else {
-            return null;
-        }
-    }
-
     public List<Answer> getByReportId(Long reportId){
         String sql = "SELECT a.id, a.prompt_id, a.prompt_text, a.answer, p.order_number FROM answers a LEFT JOIN prompts p ON a.prompt_id = p.id WHERE report_id = ?";
 
