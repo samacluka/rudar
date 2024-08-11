@@ -82,9 +82,8 @@ def ask(prompt_d):
     message += question
     messages = [{"role": "system", "content": "You answer questions about the mining report."}, {"role": "user", "content": message}]
     
-    # response = client.chat.completions.create(model=llm_model, messages=messages, temperature=temperature)
-    # response_message = response.choices[0].message.content
-    response_message = "This is my response {\"totalMass\": 350, \"averageGrade\": 3.5, \"preciousMetalMass\": 500} I hope that helps"
+    response = client.chat.completions.create(model=llm_model, messages=messages, temperature=temperature)
+    response_message = response.choices[0].message.content
     
     report_params = []
     if response_message == not_found_message:

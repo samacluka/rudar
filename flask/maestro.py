@@ -23,8 +23,7 @@ def build_hash_map(list_of_dicts):
     return hash_map
 
 def get_blocks(file_name):
-    # blocks = get_blocks_from_pdf(file_name)
-    blocks = [{"text": "This is my only block", "page_num": 5}]
+    blocks = get_blocks_from_pdf(file_name)
     print(f'Found {len(blocks)} blocks')
     print('Building block dataframe')
     blocks = pd.DataFrame(blocks)
