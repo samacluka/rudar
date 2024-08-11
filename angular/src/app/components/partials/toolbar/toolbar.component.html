@@ -3,6 +3,14 @@
     <span class="spacer"></span>
     <button mat-button [routerLink]="['/reports']">Reports</button>
     <button mat-button [routerLink]="['/prompts']">Prompts</button>
-    <button mat-button [routerLink]="['/statics']">Statics</button>
+
+    <button mat-icon-button [matMenuTriggerFor]="staticsMenu">
+        <mat-icon>settings</mat-icon>
+      </button>
+      <mat-menu #staticsMenu="matMenu">  
+          <button mat-menu-item [routerLink]="['/uoms']">UOMs</button>
+          <button mat-menu-item [routerLink]="['/currencies']">Currencies</button>
+          <button mat-menu-item [routerLink]="['/locations']">Locations</button>
+    </mat-menu>
 </mat-toolbar>
   

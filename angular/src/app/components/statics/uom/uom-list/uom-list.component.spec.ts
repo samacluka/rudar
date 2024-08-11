@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { StaticsComponent } from './statics.component';
+import { UomListComponent } from './uom-list.component';
 
-describe('StaticsComponent', () => {
-  let component: StaticsComponent;
-  let fixture: ComponentFixture<StaticsComponent>;
+describe('UomListComponent', () => {
+  let component: UomListComponent;
+  let fixture: ComponentFixture<UomListComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [StaticsComponent]
+      imports: [UomListComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(StaticsComponent);
+    fixture = TestBed.createComponent(UomListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

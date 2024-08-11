@@ -4,7 +4,9 @@ import { BudgetCreateEditComponent } from './components/budgets/create_edit/budg
 import { PromptsComponent } from './components/prompts/prompts.component';
 import { ReportsListComponent } from './components/reports/list/reports-list/reports-list.component';
 import { ReportResultsComponent } from './components/reports/results/report-results/report-results.component';
-import { StaticsComponent } from './components/statics/statics.component';
+import { LocationListComponent } from './components/statics/location/location-list/location-list.component';
+import { UomListComponent } from './components/statics/uom/uom-list/uom-list.component';
+import { CurrencyListComponent } from './components/statics/currency/currency-list.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/reports', pathMatch: 'full' },
@@ -14,5 +16,7 @@ export const routes: Routes = [
     { path: 'budgets', component: BudgetsListComponent, title: `Mine - Budget List` },
     { path: 'budgets/create', component: BudgetCreateEditComponent, title: 'Mine - Budget Create'},
     { path: 'budgets/:id', component: BudgetCreateEditComponent, title: 'Mine - Budget Edit'},
-    { path: 'statics', component: StaticsComponent, title: 'Mine - Statics'}
+    { path: 'locations', component: LocationListComponent, title: 'Mine - Locations'},
+    { path: 'uoms', component: UomListComponent, title: 'Mine - UOMs'},
+    { path: 'currencies', component: CurrencyListComponent, title: 'Mine - Currencies'}
 ];
