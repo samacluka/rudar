@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
-import { HttpService } from '../../../services/http.service';
+import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
-import { StaticData, Currency } from '../../../models';
+import { StaticData, Currency } from '../../../../models';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
-import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
+import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 
 @Component({
   selector: 'app-currency-list',

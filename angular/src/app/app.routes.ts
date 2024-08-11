@@ -6,7 +6,7 @@ import { ReportsListComponent } from './components/reports/list/reports-list/rep
 import { ReportResultsComponent } from './components/reports/results/report-results/report-results.component';
 import { LocationListComponent } from './components/statics/location/location-list/location-list.component';
 import { UomListComponent } from './components/statics/uom/uom-list/uom-list.component';
-import { CurrencyListComponent } from './components/statics/currency/currency-list.component';
+import { CurrencyListComponent } from './components/statics/currency/currency-list/currency-list.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/reports', pathMatch: 'full' },
