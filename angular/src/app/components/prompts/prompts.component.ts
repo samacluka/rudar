@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
-import { Prompt } from '../../models';
+import { MathData, Parameter, Prompt } from '../../models';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { HttpService } from '../../services/http.service';
@@ -11,6 +11,7 @@ import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/conf
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule, Location as NgLocation } from '@angular/common';
+import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 
 @Component({
   selector: 'app-prompts',
@@ -24,9 +25,13 @@ export class PromptsComponent {
   public prompts: Prompt[];
   private gridApi: GridApi;
   public anySelected: boolean;
+  
+  public parameters: Parameter[];
+  public parameterMap: Map<number, string>;
 
   private dialogRef: MatDialogRef<any> = null;
   private httpGetPromptListSubscription: Subscription;
+  private httpGetMathDataSubscription: Subscription;
   private httpSavePromptListSubscription: Subscription;
   private httpDeletePromptSubscription: Subscription;
 
@@ -35,6 +40,11 @@ export class PromptsComponent {
   ngOnInit(): void {
     this.httpGetPromptListSubscription = this.httpService.getPromptList().subscribe((prompts) => {
       this.prompts = prompts;
+    });
+
+    this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
+      this.parameters = data.parameters;
+      this.parameterMap = new Map( this.parameters?.map(c => [c.id, c.displayName ?? '']) );
     });
   }
 
@@ -70,14 +80,22 @@ export class PromptsComponent {
           flex: 2
         },
         {
-          headerName: 'LLM Output Format',
+          headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
-          field: 'llmOutputFormat',
-          filter: 'agTextColumnFilter',
+          field: 'parameterIds',
           editable: true,
-          cellEditor: 'agLargeTextCellEditor',
-          cellEditorPopup: true,
-          flex: 2
+          cellEditor: AgSelectComponent,
+          flex: 2,
+          cellEditorParams: {
+            getOptions: () => this.parameters,
+            that: this,
+            multiple: true,
+            keyField: 'id',
+            dispField: 'displayName'
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            return params.value?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');
+          }
         }
       ],
       defaultColDef: { flex: 1 },
@@ -180,6 +198,7 @@ export class PromptsComponent {
 
   ngOnDestroy(): void {
     if(this.httpGetPromptListSubscription) this.httpGetPromptListSubscription.unsubscribe();
+    if(this.httpGetMathDataSubscription) this.httpGetMathDataSubscription.unsubscribe();
     if(this.httpSavePromptListSubscription) this.httpSavePromptListSubscription.unsubscribe();
     if(this.httpDeletePromptSubscription) this.httpDeletePromptSubscription.unsubscribe();
   }

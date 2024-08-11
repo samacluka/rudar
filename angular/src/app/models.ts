@@ -64,7 +64,8 @@ export interface Prompt {
     searchPrompt: string,
     llmPrompt: string,
     llmOutputFormat: string,
-    orderNum: number
+    orderNum: number,
+    parameterIds: number[]
 }
 
 export interface Report {
