@@ -7,6 +7,7 @@ import { ReportResultsComponent } from './components/reports/results/report-resu
 import { LocationListComponent } from './components/statics/location/location-list/location-list.component';
 import { UomListComponent } from './components/statics/uom/uom-list/uom-list.component';
 import { CurrencyListComponent } from './components/statics/currency/currency-list/currency-list.component';
+import { MathComponent } from './components/math/math.component';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/reports', pathMatch: 'full' },
@@ -16,6 +17,7 @@ export const routes: Routes = [
     { path: 'budgets', component: BudgetsListComponent, title: `Mine - Budget List` },
     { path: 'budgets/create', component: BudgetCreateEditComponent, title: 'Mine - Budget Create'},
     { path: 'budgets/:id', component: BudgetCreateEditComponent, title: 'Mine - Budget Edit'},
+    { path: 'math', component: MathComponent, title: 'Mine - Math'},
     { path: 'locations', component: LocationListComponent, title: 'Mine - Locations'},
     { path: 'uoms', component: UomListComponent, title: 'Mine - UOMs'},
     { path: 'currencies', component: CurrencyListComponent, title: 'Mine - Currencies'}

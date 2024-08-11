@@ -23,7 +23,7 @@ export class PromptsComponent {
 
   public prompts: Prompt[];
   private gridApi: GridApi;
-  public numSelected: number;
+  public anySelected: boolean;
 
   private dialogRef: MatDialogRef<any> = null;
   private httpGetPromptListSubscription: Subscription;
@@ -83,7 +83,7 @@ export class PromptsComponent {
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.numSelected = this.gridApi.getSelectedRows()?.length,
+      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
       rowSelection: "multiple",
@@ -125,7 +125,7 @@ export class PromptsComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.numSelected === 0) return;
+    if(this.anySelected) return;
 
     const selected: Prompt[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Prompt);
     let html: string = selected.reduce((acc: string, prompt: Prompt) => {

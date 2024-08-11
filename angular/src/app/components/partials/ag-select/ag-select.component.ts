@@ -1,18 +1,18 @@
 import { CommonModule } from "@angular/common";
-import { Component, ElementRef, ViewChild } from "@angular/core";
+import { AfterViewInit, Component, ViewChild } from "@angular/core";
 import { ICellEditorParams } from "ag-grid-community";
 import { ICellEditorAngularComp } from "ag-grid-angular";
 import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatSelectChange, MatSelectModule } from "@angular/material/select";
+import { MatSelect, MatSelectChange, MatSelectModule } from "@angular/material/select";
 
 @Component({
     standalone: true,
     imports: [CommonModule, MatFormFieldModule, MatSelectModule],
     templateUrl: './ag-select.component.html',
-    styleUrl: './ag-select.component.scss'
+    styleUrls: ['./ag-select.component.scss']
 })
-export class AgSelectComponent implements ICellEditorAngularComp  {
-    @ViewChild('multiSelect', { static: false }) multiSelect: ElementRef;
+export class AgSelectComponent implements ICellEditorAngularComp, AfterViewInit  {
+    @ViewChild('select') select: MatSelect;
 
     public params: any;
 
@@ -23,9 +23,15 @@ export class AgSelectComponent implements ICellEditorAngularComp  {
     agInit(params: ICellEditorParams): void {
         this.params = params;
         
-        this.options = this.params?.getOptions.call(this.params?.that) ?? [];
+        this.options = this.params?.getOptions?.call(this.params?.that) ?? [];
         this.selected = params?.value;
         this.multiple = this.params?.multiple ?? false;
+    }
+
+    ngAfterViewInit() {
+        setTimeout(() => {
+            this.select.focus();
+        });
     }
 
     getValue(): any {
@@ -35,7 +41,7 @@ export class AgSelectComponent implements ICellEditorAngularComp  {
     refresh(params: ICellEditorParams): boolean {
         this.params = params;
 
-        this.options = this.params?.getOptions.call(this.params?.that) ?? [];
+        this.options = this.params?.getOptions?.call(this.params?.that) ?? [];
         this.selected = params?.value;
         this.multiple = this.params?.multiple ?? false;
 
@@ -56,6 +62,17 @@ export class AgSelectComponent implements ICellEditorAngularComp  {
 
     onSelectionChange(event: MatSelectChange) {
         this.selected = event.value;
+
+        let data = this.params?.data;
+        data[this.params?.colDef?.field] = this.selected;
+        this.params?.api.applyTransaction({ update: [data] });
+    }
+
+    onOpenedChange(open: boolean) {
+        if(!open){
+            const suppressNavigateAfterEdit = true;
+            this.params?.stopEditing(suppressNavigateAfterEdit);
+        }
     }
 }
    

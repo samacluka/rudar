@@ -1,5 +1,5 @@
 <mat-form-field appearance="fill">
-  <mat-select [multiple]="multiple" [value]="selected" (selectionChange)="onSelectionChange($event)">
+  <mat-select #select [multiple]="multiple" [value]="selected" (selectionChange)="onSelectionChange($event)" (openedChange)="onOpenedChange($event)">
     @for (option of options; track option) {
       <mat-option [value]="getKey(option)">{{ getDisp(option) }}</mat-option>
     }

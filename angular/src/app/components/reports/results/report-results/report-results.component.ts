@@ -67,7 +67,6 @@ export class ReportResultsComponent {
           filter: 'agTextColumnFilter',
           flex: 5,
           onCellClicked: (event: CellClickedEvent) => {
-            console.log(event);
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
               height: "60%",
               width: "60%",

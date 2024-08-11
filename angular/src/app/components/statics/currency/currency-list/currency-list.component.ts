@@ -23,7 +23,7 @@ export class CurrencyListComponent {
 
   currencies: Currency[];
   gridApi: GridApi;
-  numSelected: number;
+  anySelected: boolean;
 
   private dialogRef: MatDialogRef<any> = null;
   private httpGetStaticDataSubscription: Subscription;
@@ -74,7 +74,7 @@ export class CurrencyListComponent {
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.numSelected = this.gridApi.getSelectedRows()?.length,
+      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
       rowSelection: "multiple",
@@ -117,7 +117,7 @@ export class CurrencyListComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.numSelected === 0) return;
+    if(this.anySelected) return;
 
     const selected: Currency[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Currency);
     let html: string = selected.reduce((acc: string, currency: Currency) => {

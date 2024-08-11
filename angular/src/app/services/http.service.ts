@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer} from "../models";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData} from "../models";
 import { StaticService } from './static.service';
 
 @Injectable({
@@ -37,6 +37,31 @@ export class HttpService {
     const url: string = HttpService.prepareSpringURL(`/api/budgets`);
     const budgetIds: Array<number> = budgets.map(budget => budget.id);
     return this.http.delete<Boolean>(url, {body: budgetIds});
+  }
+
+  /* *** ********************** *** */
+  /* *** ********* MATH ******* *** */
+  /* *** ********************** *** */
+
+  public getMathData(): Observable<MathData> {
+    const url: string = HttpService.prepareSpringURL(`/api/mathData`);
+    return this.http.get<MathData>(url);
+  }
+
+  public saveMathData(mathData: MathData): Observable<MathData> {
+    const url: string = HttpService.prepareSpringURL(`/api/mathData`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<MathData>(url, JSON.stringify(mathData), {headers});
+  }
+
+  public deleteMathData(mathData: MathData): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/mathData`);
+    const body = {
+      constantIds: mathData.constants?.map(c => c.id) ?? [],
+      parameterIds: mathData.parameters?.map(p => p.id) ?? [],
+      expressionIds: mathData.expressions?.map(e => e.id) ?? []
+    };
+    return this.http.delete<void>(url, {body});
   }
 
   /* *** ********************** *** */

@@ -96,3 +96,44 @@ export interface UOM {
     abbreviation: string,
     description: string
 }
+
+export interface MathData {
+    functions: string[],
+    dataTypes: DataType[],
+    constants: Constant[],
+    parameters: Parameter[],
+    expressions: Expression[]
+}
+
+export interface DataType {
+    id: number,
+    name: string,
+    abbreviation: string,
+    description: string
+}
+
+export interface Expression {
+    id: number,
+    variableName: string,
+    displayName: string,
+    expression: string,
+    uomId: number,
+    orderNumber: number
+}
+
+export interface Parameter {
+    id: number,
+    variableName: string,
+    displayName: string,
+    dataTypeId: number,
+    uomId: number
+}
+
+export interface Constant {
+    id: number,
+    variableName: string,
+    displayName: string,
+    value: number,
+    uomId: number,
+    orderNumber: number
+}

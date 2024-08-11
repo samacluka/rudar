@@ -233,4 +233,11 @@ public class ExpressionEvaluator {
                     });
                 });
     }
+
+    public static List<String> getFunctionName(){
+        return Arrays.stream(Math.class.getDeclaredMethods())
+                .filter(method -> method.getReturnType().equals(double.class))
+                .map(method -> method.getName())
+                .toList();
+    }
 }

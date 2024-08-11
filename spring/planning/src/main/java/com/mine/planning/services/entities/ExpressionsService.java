@@ -22,7 +22,7 @@ public class ExpressionsService {
     private JdbcTemplate db;
 
     public List<Expression> getAll(){
-        String sql = "SELECT * FROM expressions WHERE deleted_at IS NULL ORDER BY id";
+        String sql = "SELECT * FROM expressions WHERE deleted_at IS NULL ORDER BY order_number";
 
         try {
             return db.query(sql, new ExpressionRowMapper());
@@ -35,8 +35,8 @@ public class ExpressionsService {
     public List<Expression> save(List<Expression> expressions) {
         if(expressions == null || expressions.isEmpty()) return expressions;
         expressions.forEach(e -> e.setVariableName(VariableNameUtil.removeNonAlphaNumeric(e.getVariableName())));
-        String insertSql = "INSERT INTO expressions (variable_name, display_name, expressions, uom_id, order_number) VALUES (?, ?, ?, ?)";
-        String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, expressions = ?, uom_id = ?, order_number = ? WHERE id = ?";
+        String insertSql = "INSERT INTO expressions (variable_name, display_name, expression, uom_id, order_number) VALUES (?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, expression = ?, uom_id = ?, order_number = ? WHERE id = ?";
         List<Expression> savedExpressions = new ArrayList<>();
         for (Expression expression : expressions) {
             if (expression.getId() == null) {

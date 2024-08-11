@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { StaticData, Location, Currency } from '../../../../models';
 import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ValueFormatterParams, IRowNode } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ValueFormatterParams, IRowNode, ICellEditorParams } from 'ag-grid-community';
 import { AgSelectComponent } from '../../../partials/ag-select/ag-select.component';
 import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -26,7 +26,7 @@ export class LocationListComponent {
   locations: Location[];
   currencies: Currency[];
   gridApi: GridApi;
-  numSelected: number;
+  anySelected: boolean;
   currencyMap: Map<number, string>;
 
   private dialogRef: MatDialogRef<any> = null;
@@ -72,9 +72,7 @@ export class LocationListComponent {
           editable: true,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
-            getOptions: () => {
-              return [...(this.currencies ?? [])];
-            },
+            getOptions: () => this.currencies,
             that: this,
             multiple: false,
             keyField: 'id',
@@ -88,7 +86,7 @@ export class LocationListComponent {
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.numSelected = this.gridApi.getSelectedRows()?.length,
+      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
       rowSelection: "multiple",
@@ -128,7 +126,7 @@ export class LocationListComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.numSelected === 0) return;
+    if(this.anySelected) return;
 
     const selected: Location[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Location);
     let html: string = selected.reduce((acc: string, location: Location) => {

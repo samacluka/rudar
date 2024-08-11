@@ -244,10 +244,6 @@ export class ReportsListComponent {
       a.download = params?.data?.name;
       a.click();
       URL.revokeObjectURL(objectUrl);
-      
-      console.log(a);
-      console.log(objectUrl);
-
       this.toastr.success(`Your PDF has been downloaded.`, 'Success');
     });
   }
