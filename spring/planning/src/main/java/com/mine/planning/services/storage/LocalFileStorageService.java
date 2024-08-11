@@ -93,7 +93,10 @@ public class LocalFileStorageService implements FileStorageService {
     private boolean isPDF(Path path){
         try {
             return !Files.isDirectory(path)
-                    && "application/pdf".equals(Files.probeContentType(path));
+                    && (
+                        "application/pdf".equals(Files.probeContentType(path))
+                        || path.getFileName().toString().contains(".pdf")
+                    );
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
