@@ -1,4 +1,4 @@
-package com.mine.planning.services.massage;
+package com.mine.planning.utils;
 
 import java.lang.reflect.Method;
 import java.util.*;
@@ -6,40 +6,81 @@ import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.mine.planning.utils.VariableNameUtil;
+import com.mine.planning.models.entities.Evaluation;
+import com.mine.planning.models.entities.Expression;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ExpressionEvaluator {
-    private Map<String, Double> variables;
-    private Map<String, String> expressions;
-    private Map<String, Function<double[], Double>> functions;
-    private static final Logger LOG = LoggerFactory.getLogger(ExpressionEvaluator.class);
+public class ExpressionEvaluatorUtil {
+    private static Map<String, Function<double[], Double>> functions;
+    private static final Logger LOG = LoggerFactory.getLogger(ExpressionEvaluatorUtil.class);
 
-    // Constructor
-    public ExpressionEvaluator(Map<String, Double> variables, Map<String, String> expressions) {
-        this.variables = variables;
-        this.expressions = expressions;
-        initializeFunctions();
+    public static List<String> getFunctionNames(){
+        return Arrays.stream(Math.class.getDeclaredMethods())
+                .filter(method -> method.getReturnType().equals(double.class))
+                .map(Method::getName)
+                .toList();
     }
 
     // Public method to evaluate expressions
-    public Map<String, Double> evaluateExpressions() {
-        Map<String, Double> evaluatedResults = new HashMap<>();
+    public static List<Evaluation> evaluateExpressions(Map<String, Double> variables, Map<String, Expression> expressions) {
+        initializeFunctions();
 
-        for (Map.Entry<String, String> entry : expressions.entrySet()) {
+        List<Evaluation> evaluated = new LinkedList<>();
+
+        for (Map.Entry<String, Expression> entry : expressions.entrySet()) {
             String key = entry.getKey();
-            String expression = entry.getValue();
-            double result = evaluate(expression);
+            Expression expression = entry.getValue();
+
+            Double result = null;
+            Evaluation evaluation = new Evaluation();
+            try {
+                result = evaluate(variables, expression.getExpression());
+            } catch(Exception e) {
+                evaluation.setNotes(e.getMessage());
+            }
+
             variables.put(key, result);
-            evaluatedResults.put(key, result);
+
+            evaluation.setExpressionId(expression.getId());
+            evaluation.setUomId(expression.getUomId());
+            evaluation.setValue(result);
+            evaluation.setOrderNumber(expression.getOrderNumber());
+            evaluated.add(evaluation);
         }
 
-        return evaluatedResults;
+        return evaluated;
+    }
+
+    // Initialize the function map with Math functions using reflection
+    private static void initializeFunctions() {
+        functions = new HashMap<>();
+
+        Method[] methods = Math.class.getDeclaredMethods();
+
+        Arrays.stream(methods)
+                .filter(method -> method.getReturnType().equals(double.class))
+                .forEach(method -> {
+                    functions.put(method.getName(), args -> {
+                        try {
+                            Class<?>[] parameterTypes = method.getParameterTypes();
+                            if (parameterTypes.length == args.length) {
+                                Object[] convertedArgs = Arrays.stream(args).boxed().toArray();
+                                return (Double) method.invoke(null, convertedArgs);
+                            }
+                            else {
+                                throw new IllegalArgumentException("Argument length mismatch for method: " + method.getName());
+                            }
+                        } catch (Exception e) {
+                            LOG.error(e.getMessage());
+                            throw new RuntimeException(e);
+                        }
+                    });
+                });
     }
 
     // Method to evaluate an expression
-    private double evaluate(String expression) {
+    private static double evaluate(Map<String, Double> variables, String expression) {
         // Replace variables in the expression with their values
         List<String> found = getVariables(expression);
         for (String key : found) {
@@ -64,7 +105,7 @@ public class ExpressionEvaluator {
     }
 
     // Method to evaluate a mathematical expression string using BEDMAS rules and Math methods
-    private double evaluateExpression(String expression) {
+    private static double evaluateExpression(String expression) {
         // Handle functions like sin, cos, etc.
         expression = handleFunctions(expression);
 
@@ -126,7 +167,7 @@ public class ExpressionEvaluator {
     }
 
     // Method to handle functions with multiple arguments
-    private String handleFunctions(String expression) {
+    private static String handleFunctions(String expression) {
         for (String func : functions.keySet()) {
             int index = expression.indexOf(func + "(");
             while (index != -1) {
@@ -160,7 +201,7 @@ public class ExpressionEvaluator {
     }
 
     // Method to find the corresponding closing bracket for a function
-    private int findClosingBracket(String expression, int startIndex) {
+    private static int findClosingBracket(String expression, int startIndex) {
         Stack<Character> stack = new Stack<>();
         for (int i = startIndex; i < expression.length(); i++) {
             if (expression.charAt(i) == '(') {
@@ -176,7 +217,7 @@ public class ExpressionEvaluator {
     }
 
     // Method to determine precedence of operators
-    private boolean hasPrecedence(char op1, char op2) {
+    private static boolean hasPrecedence(char op1, char op2) {
         if (op2 == '(' || op2 == ')') return false;
         if ((op1 == '*' || op1 == '/' || op1 == '%') && (op2 == '+' || op2 == '-')) return false;
         if (op1 == '^' && (op2 != '^')) return false;
@@ -184,7 +225,7 @@ public class ExpressionEvaluator {
     }
 
     // Method to apply an operation to two operands
-    private double applyOp(char op, double b, double a) {
+    private static double applyOp(char op, double b, double a) {
         return switch (op) {
             case '+' -> a + b;
             case '-' -> a - b;
@@ -203,41 +244,7 @@ public class ExpressionEvaluator {
     }
 
     // Helper method to determine if a character is an operator
-    private boolean isOperator(char c) {
+    private static boolean isOperator(char c) {
         return c == '+' || c == '-' || c == '*' || c == '/' || c == '%' || c == '^';
-    }
-
-    // Initialize the function map with Math functions using reflection
-    private void initializeFunctions() {
-        functions = new HashMap<>();
-
-        Method[] methods = Math.class.getDeclaredMethods();
-
-        Arrays.stream(methods)
-                .filter(method -> method.getReturnType().equals(double.class))
-                .forEach(method -> {
-                    functions.put(method.getName(), args -> {
-                        try {
-                            Class<?>[] parameterTypes = method.getParameterTypes();
-                            if (parameterTypes.length == args.length) {
-                                Object[] convertedArgs = Arrays.stream(args).boxed().toArray();
-                                return (Double) method.invoke(null, convertedArgs);
-                            }
-                            else {
-                                throw new IllegalArgumentException("Argument length mismatch for method: " + method.getName());
-                            }
-                        } catch (Exception e) {
-                            LOG.error(e.getMessage());
-                            throw new RuntimeException(e);
-                        }
-                    });
-                });
-    }
-
-    public static List<String> getFunctionName(){
-        return Arrays.stream(Math.class.getDeclaredMethods())
-                .filter(method -> method.getReturnType().equals(double.class))
-                .map(method -> method.getName())
-                .toList();
     }
 }

@@ -12,4 +12,21 @@ public class DataType {
     private String name;
     private String abbreviation;
     private String description;
+
+    public enum values {
+        STRING(1L),
+        DATE(2L),
+        NUMBER(3L),
+        BOOLEAN(4L);
+
+        private final Long value;
+
+        values(Long value) {
+            this.value = value;
+        }
+
+        public Long getValue() {
+            return value;
+        }
+    }
 }

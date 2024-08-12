@@ -1,13 +1,12 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.entities.Expression;
 import com.mine.planning.models.requests.DeleteMathRequest;
 import com.mine.planning.models.grouped.MathData;
 import com.mine.planning.services.entities.ConstantsService;
 import com.mine.planning.services.entities.DataTypesService;
 import com.mine.planning.services.entities.ExpressionsService;
 import com.mine.planning.services.entities.ParametersService;
-import com.mine.planning.services.massage.ExpressionEvaluator;
+import com.mine.planning.utils.ExpressionEvaluatorUtil;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +31,7 @@ public class MathDataController {
     public ResponseEntity<MathData> getMathData() {
         MathData mathData = new MathData();
         try {
-            mathData.setFunctions(ExpressionEvaluator.getFunctionName());
+            mathData.setFunctions(ExpressionEvaluatorUtil.getFunctionNames());
             mathData.setDataTypes(dataTypesService.getAll());
             mathData.setConstants(constantsService.getAll());
             mathData.setParameters(parametersService.getAll());

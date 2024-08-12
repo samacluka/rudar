@@ -1,0 +1,125 @@
+package com.mine.planning.services.entities;
+
+import com.mine.planning.mappers.EvaluationRowMapper;
+import com.mine.planning.models.entities.Constant;
+import com.mine.planning.models.entities.Evaluation;
+import com.mine.planning.models.entities.Expression;
+import com.mine.planning.models.entities.ReportParameter;
+import com.mine.planning.utils.ExpressionEvaluatorUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Service;
+
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+@Service
+public class EvaluationsService {
+
+    private static final Logger LOG = LoggerFactory.getLogger(EvaluationsService.class);
+
+    @Autowired
+    private JdbcTemplate db;
+
+    @Autowired
+    private ConstantsService constantsService;
+
+    @Autowired
+    private ExpressionsService expressionsService;
+
+    @Autowired
+    private ReportParametersService reportParametersService;
+
+    public void evaluateExpressions(long reportId){
+        Map<String, Double> variables = new LinkedHashMap<>();
+
+        List<Constant> constants = constantsService.getAll();
+        LinkedHashMap<String, Double> constantsMap = constants.stream()
+                .collect(Collectors.toMap(
+                        Constant::getVariableName,
+                        Constant::getValue,
+                        (oldValue, newValue) -> newValue,
+                        LinkedHashMap::new
+                ));
+        variables.putAll(constantsMap);
+
+        List<ReportParameter> reportParameters = reportParametersService.getReportParameters(reportId);
+        LinkedHashMap<String, Double> reportParametersMap = reportParameters.stream()
+                .collect(Collectors.toMap(
+                        ReportParameter::getVariableName,
+                        ReportParameter::getNumberValue,
+                        (oldValue, newValue) -> newValue,
+                        LinkedHashMap::new
+                ));
+        variables.putAll(reportParametersMap);
+
+        List<Expression> expressionList = expressionsService.getAll();
+        Map<String, Expression> expressions = expressionList.stream()
+                .collect(Collectors.toMap(
+                        Expression::getVariableName,
+                        Function.identity(),
+                        (oldValue, newValue) -> newValue,
+                        LinkedHashMap::new
+                ));
+
+        List<Evaluation> evaluated = ExpressionEvaluatorUtil.evaluateExpressions(variables, expressions);
+        evaluated.forEach(e -> e.setReportId(reportId));
+        save(evaluated);
+    }
+
+    public List<Evaluation> getAll(){
+        String sql = "SELECT * FROM evaluations WHERE deleted_at IS NULL ORDER BY order_number";
+
+        try {
+            return db.query(sql, new EvaluationRowMapper());
+        } catch (DataAccessException e) {
+            LOG.error(e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    public List<Evaluation> save(List<Evaluation> evaluations) {
+        if(evaluations == null || evaluations.isEmpty()) return evaluations;
+        String insertSql = "INSERT INTO evaluations (report_id, expression_id, value, uom_id, notes, order_number) VALUES (?, ?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE evaluations SET report_id = ?, expression_id = ?, value = ?, uom_id = ?, notes = ?, order_number = ? WHERE id = ?";
+        List<Evaluation> savedEvaluations = new ArrayList<>();
+        for (Evaluation evaluation : evaluations) {
+            if (evaluation.getId() == null) {
+                db.update(insertSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber());
+                Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+                evaluation.setId(generatedId);
+            } else {
+                db.update(updateSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber(), evaluation.getId());
+            }
+            savedEvaluations.add(evaluation);
+        }
+        return savedEvaluations;
+    }
+
+    public void deleteById(Long id, boolean hard){
+        deleteByIds(Collections.singletonList(id), hard);
+    }
+
+    public void deleteByIds(List<Long> ids, boolean hard) {
+        if(ids == null) return;
+        ids = ids.stream().filter(Objects::nonNull).toList();
+        if(ids.isEmpty()) return;
+
+        String sql;
+        if(hard) {
+            sql = "DELETE FROM evaluations WHERE id IN (:ids)";
+        } else {
+            sql = "UPDATE evaluations SET deleted_at = NOW() WHERE id IN (:ids)";
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("ids", ids);
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        namedParameterJdbcTemplate.update(sql, params);
+    }
+}

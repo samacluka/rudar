@@ -14,7 +14,6 @@ public class PromptRowMapper implements RowMapper<Prompt> {
         prompt.setSearchPrompt(rs.getString("search_prompt"));
         prompt.setLlmPrompt(rs.getString("llm_prompt"));
         prompt.setOrderNum(rs.getInt("order_number"));
-        prompt.setLlmOutputFormat(rs.getString("llm_output_format"));
         return prompt;
     }
 }

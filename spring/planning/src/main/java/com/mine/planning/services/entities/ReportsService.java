@@ -1,7 +1,7 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ReportRowMapper;
-import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.entities.*;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
@@ -15,10 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
-import java.sql.Types;
+import java.sql.*;
 import java.util.*;
 
 @Service
@@ -37,6 +34,9 @@ public class ReportsService {
 
     @Autowired
     private BlockService blockService;
+
+    @Autowired
+    private EvaluationsService evaluationsService;
 
     @Autowired
     private SimilaritiesService similaritiesService;
@@ -132,8 +132,9 @@ public class ReportsService {
                     LOG.info("Failed to create report.");
                     return;
                 }
-                flaskService.processReport(pdf.getOriginalFilename(), report.getId());
+                Boolean success = flaskService.processReport(pdf.getOriginalFilename(), report.getId());
                 LOG.info("sent report " + pdf.getOriginalFilename() + " to AI service.");
+                if(success) evaluationsService.evaluateExpressions(report.getId());
             } catch (IOException e) {
                 LOG.error(e.getMessage());
                 LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
@@ -165,6 +166,7 @@ public class ReportsService {
             Report report = createNewReport(fileName);
             Boolean success = flaskService.processReport(fileName, report.getId());
             LOG.info((success ? "SUCCESS: " : "FAILURE: ") + fileName);
+            if(success) evaluationsService.evaluateExpressions(report.getId());
         });
     }
 
