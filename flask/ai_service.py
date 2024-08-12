@@ -9,7 +9,7 @@ import pandas as pd
 from openai import OpenAI
 import tiktoken
 
-from json_service import JsonService
+from report_parameters_service import ReportParametersService
 
 ### EMBEDDING ###
 
@@ -64,11 +64,11 @@ def ask(prompt_d):
     has_params = ('parameters' in prompt_d) and len(prompt_d['parameters']) > 0
     if has_params:
         temperature = 0.0
-        output_format = JsonService.generate_json(prompt_d['parameters'])
+        output_format = ReportParametersService.generate_json(prompt_d['parameters'])
     
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
-        introduction += f'Along with your answer respond with a JSON object in the format: `{output_format}`. Convert values to the specified units of measure if neccessary. '
+        introduction += f'Along with your answer respond with a JSON object in the format: `{output_format}`. To fit this JSON structure convert values to the specified units-of-measure/format if neccessary. '
     introduction += f'If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else. '
     
     question = f"\n\nQuestion: {prompt}"
@@ -89,6 +89,8 @@ def ask(prompt_d):
     if response_message == not_found_message:
         response_message = None
     elif has_params:
-        report_params = JsonService.process_answer_and_parse_json(response_message, prompt_d['parameters'])
+        report_params, json_string = ReportParametersService.process_answer_and_parse_json(response_message, prompt_d['parameters'])
+        if json_string:
+            response_message.replace(json_string, "")
         
     return response_message, report_params

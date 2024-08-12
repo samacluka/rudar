@@ -3,9 +3,11 @@
 import os
 import mysql.connector
 from mysql.connector import Error
-from crypto import sha256
 import struct
 from datetime import datetime
+
+from report_parameters_service import ReportParametersService
+from crypto import sha256
 
 def pack_blob_data(data):
     return struct.pack('{}f'.format(len(data)), *data)
@@ -127,11 +129,6 @@ def insert_answers(answers):
             print("MySQL connection is closed")
             
 def insert_report_parameters(report_id, parameters):
-    DATA_TYPE_STRING = 1
-    DATA_TYPE_DATE = 2
-    DATA_TYPE_NUMBER = 3
-    DATA_TYPE_BOOLEAN = 4
-    
     try:
         connection = get_db_connection()
         
@@ -139,7 +136,6 @@ def insert_report_parameters(report_id, parameters):
 
         for param in parameters:
             parameter_id = param['parameter_id']
-            variable_name = param['variable_name']
             data_type_id = param['data_type_id']
             value = param['value']
 
@@ -149,13 +145,13 @@ def insert_report_parameters(report_id, parameters):
             number_value = None
             boolean_value = None
 
-            if data_type_id == DATA_TYPE_DATE:                
-                date_value = datetime.strptime(value, "%Y-%m-%d %H:%M:%S")
-            elif data_type_id == DATA_TYPE_STRING:                
+            if data_type_id == ReportParametersService.DATA_TYPE_DATE:                
+                date_value = datetime.strptime(value, "%Y-%m-%d")
+            elif data_type_id == ReportParametersService.DATA_TYPE_STRING:                
                 string_value = value
-            elif data_type_id == DATA_TYPE_NUMBER:                
+            elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:                
                 number_value = value
-            elif data_type_id == DATA_TYPE_BOOLEAN:                
+            elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:                
                 boolean_value = int(value)  # Assuming value is True/False
             
             # Insert into report_parameters table

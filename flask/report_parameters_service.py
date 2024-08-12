@@ -3,7 +3,7 @@ import re
 from dateutil import parser
 from typing import List, Dict, Any
 
-class JsonService:
+class ReportParametersService:
     
     DATA_TYPE_STRING = 1
     DATA_TYPE_DATE = 2
@@ -19,11 +19,18 @@ class JsonService:
         result = {}
         for item in dict_list:
             variable_name = item.get('variable_name')
-            data_type_name = item.get('data_type_name')
+            data_type_id = item.get('data_type_id')
             uom_name = item.get('uom_name')
             uom_abbreviation = item.get('uom_abbreviation')
-            if variable_name and data_type_name and uom_name:
-                result[variable_name] = f"<a {data_type_name} in {uom_name} ({uom_abbreviation})>"
+            if variable_name and data_type_id and uom_name:
+                if data_type_id == ReportParametersService.DATA_TYPE_STRING:
+                    result[variable_name] = f"<a string representing {uom_name} ({uom_abbreviation})>"
+                elif data_type_id == ReportParametersService.DATA_TYPE_DATE:
+                    result[variable_name] = f"<a date-string in YYYY-MM-DD format>"
+                elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:
+                    result[variable_name] = f"<a number in {uom_name} ({uom_abbreviation}) units>"
+                elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:
+                    result[variable_name] = f"<a boolean represented as either true or false>"
         
         return json.dumps(result, indent=4)
 
@@ -43,7 +50,7 @@ class JsonService:
         
 
         # Step 3: Call parse_json method from JsonService and return the result
-        return JsonService.parse_json(json_string, expected_types, parameter_ids)
+        return ReportParametersService.parse_json(json_string, expected_types, parameter_ids), json_string
 
     @staticmethod
     def parse_json(json_string: str, expected_types: Dict[str, str], parameter_ids: Dict[str, int]) -> List[Dict[str, Any]]:
@@ -60,14 +67,14 @@ class JsonService:
             if expected_type and parameter_id:
                 # Attempt to convert the value to the expected type
                 try:
-                    if expected_type == JsonService.DATA_TYPE_STRING:
+                    if expected_type == ReportParametersService.DATA_TYPE_STRING:
                         value = str(value)
-                    elif expected_type == JsonService.DATA_TYPE_NUMBER:
+                    elif expected_type == ReportParametersService.DATA_TYPE_NUMBER:
                         value = float(value)
-                    elif expected_type == JsonService.DATA_TYPE_DATE:
+                    elif expected_type == ReportParametersService.DATA_TYPE_DATE:
                         date_obj = parser.parse(value)
                         value = date_obj.strftime("%Y-%m-%d")
-                    elif expected_type == JsonService.DATA_TYPE_BOOLEAN:
+                    elif expected_type == ReportParametersService.DATA_TYPE_BOOLEAN:
                         value = bool(value)
                     else:
                         continue  # Skip if type is not recognized
