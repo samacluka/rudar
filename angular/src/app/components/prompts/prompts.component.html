@@ -6,8 +6,8 @@
     </mat-grid-tile>
     <mat-grid-tile>
         <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteConfirmationDialog()">Delete</button>
-        <button mat-raised-button color="primary" (click)="saveAll()">Save All</button>
         <button mat-raised-button color="primary" (click)="addNewRow()">Add New Row</button>
+        <button mat-raised-button color="primary" (click)="saveAll()">Save All</button>
     </mat-grid-tile>
     <mat-grid-tile>
         <h5>(These prompts will be applied to each processed PDF)</h5>
@@ -16,10 +16,12 @@
         &nbsp;
     </mat-grid-tile>
 </mat-grid-list>
-    
-<ag-grid-angular
-  [rowData]="prompts"
-  [gridOptions]="getGridOptions()"
-  class="ag-theme-quartz"
-  style="height: 100%;"
-/>
+
+@if (parameterMap?.size > 0 || (parameters && !parameters?.length)) {
+    <ag-grid-angular
+        [rowData]="prompts"
+        [gridOptions]="getGridOptions()"
+        class="ag-theme-quartz"
+        style="height: 100%;"
+    />
+}

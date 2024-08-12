@@ -1,6 +1,7 @@
 <app-toolbar></app-toolbar>
 
-<mat-expansion-panel style="width: 80%; margin: 3% auto;">
+@if (functions) {
+  <mat-expansion-panel style="width: 80%; margin: 3% auto;">
     <mat-expansion-panel-header>
       <mat-panel-title>
         Available Functions
@@ -13,26 +14,28 @@
         }
     </mat-nav-list>
   </mat-expansion-panel>
+}
 
-<app-constants-list
-    *ngIf="uomMap?.size > 0 || !uoms?.length"
-    [constants]="constants"
-    [uoms]="uoms"
-    [uomMap]="uomMap"
-></app-constants-list>
+@if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
+  <app-constants-list
+      [constants]="constants"
+      [uoms]="uoms"
+      [uomMap]="uomMap"
+  ></app-constants-list>
 
-<app-parameters-list
-    *ngIf="(uomMap?.size > 0 || !uoms?.length) && (dataTypeMap?.size > 0 || !dataTypes?.length)"
-    [parameters]="parameters"
-    [uoms]="uoms"
-    [uomMap]="uomMap"
-    [dataTypes]="dataTypes"
-    [dataTypeMap]="dataTypeMap"
-></app-parameters-list>
+  @if (dataTypeMap?.size > 0 || (dataTypes && !dataTypes?.length)) {
+    <app-parameters-list
+        [parameters]="parameters"
+        [uoms]="uoms"
+        [uomMap]="uomMap"
+        [dataTypes]="dataTypes"
+        [dataTypeMap]="dataTypeMap"
+    ></app-parameters-list>
+  }
 
-<app-expressions-list
-    *ngIf="uomMap?.size > 0 || !uoms?.length"
-    [expressions]="expressions"
-    [uoms]="uoms"
-    [uomMap]="uomMap"
-></app-expressions-list>
+  <app-expressions-list
+      [expressions]="expressions"
+      [uoms]="uoms"
+      [uomMap]="uomMap"
+  ></app-expressions-list>
+}
