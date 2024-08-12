@@ -1,17 +1,19 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {MatExpansionModule} from '@angular/material/expansion';
+import {MatListModule} from '@angular/material/list';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
 import { Subscription } from 'rxjs';
-import { Constant, Expression, MathData, Parameter, StaticData, UOM, Location, Currency, DataType } from '../../models';
+import { Constant, Expression, MathData, Parameter, StaticData, UOM, Location, Currency, DataType, MathFunction } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
 
 @Component({
   selector: 'app-math',
   standalone: true,
-  imports: [CommonModule, ToolbarComponent, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
+  imports: [CommonModule, ToolbarComponent, MatExpansionModule, MatListModule, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
   templateUrl: './math.component.html',
   styleUrl: './math.component.scss'
 })
@@ -21,7 +23,7 @@ export class MathComponent {
   currencies: Currency[];
   uoms: UOM[];
 
-  functions: string[];
+  functions: MathFunction[];
   dataTypes: DataType[];
   constants: Constant[];
   parameters: Parameter[];
@@ -51,6 +53,29 @@ export class MathComponent {
       this.expressions = data?.expressions;
       this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
     });
+  }
+
+  getLink(func: MathFunction){
+    const args: string = "double-".repeat(func.numArgs);
+    return `https://docs.oracle.com/javase/8/docs/api/java/lang/Math.html#${func.name}-${args}`;
+  }
+
+  getDisp(func: MathFunction){
+    if(func.numArgs === 0){
+      return `x = <strong>${func.name}</strong>()`;
+    }
+    else if(func.numArgs === 1){
+      return `y = <strong>${func.name}</strong>(x)`
+    }
+    else if(func.numArgs === 2){
+      return `z = <strong>${func.name}</strong>(x, y)`
+    }
+    else if(func.numArgs === 3){
+      return `a = <strong>${func.name}</strong>(x, y, z)`
+    }
+    else {
+      return func.name;
+    }
   }
 
   ngOnDestroy(): void {

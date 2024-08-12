@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MathData {
-    private List<String> functions;
+    private List<MathFunction> functions;
     private List<DataType> dataTypes;
     private List<Constant> constants;
     private List<Parameter> parameters;

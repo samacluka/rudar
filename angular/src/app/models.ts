@@ -99,11 +99,16 @@ export interface UOM {
 }
 
 export interface MathData {
-    functions: string[],
+    functions: MathFunction[],
     dataTypes: DataType[],
     constants: Constant[],
     parameters: Parameter[],
     expressions: Expression[]
+}
+
+export interface MathFunction {
+    name: string,
+    numArgs: number
 }
 
 export interface DataType {

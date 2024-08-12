@@ -5,7 +5,7 @@ import com.mine.planning.models.entities.Constant;
 import com.mine.planning.models.entities.Evaluation;
 import com.mine.planning.models.entities.Expression;
 import com.mine.planning.models.entities.ReportParameter;
-import com.mine.planning.utils.ExpressionEvaluatorUtil;
+import com.mine.planning.utils.ExpressionsUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -67,7 +67,7 @@ public class EvaluationsService {
                         LinkedHashMap::new
                 ));
 
-        List<Evaluation> evaluated = ExpressionEvaluatorUtil.evaluateExpressions(variables, expressions);
+        List<Evaluation> evaluated = ExpressionsUtil.evaluateExpressions(variables, expressions);
         evaluated.forEach(e -> e.setReportId(reportId));
         save(evaluated);
     }

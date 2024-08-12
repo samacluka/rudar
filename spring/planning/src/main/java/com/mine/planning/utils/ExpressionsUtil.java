@@ -8,17 +8,22 @@ import java.util.regex.Pattern;
 
 import com.mine.planning.models.entities.Evaluation;
 import com.mine.planning.models.entities.Expression;
+import com.mine.planning.models.grouped.MathFunction;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class ExpressionEvaluatorUtil {
+public class ExpressionsUtil {
     private static Map<String, Function<double[], Double>> functions;
-    private static final Logger LOG = LoggerFactory.getLogger(ExpressionEvaluatorUtil.class);
+    private static final Logger LOG = LoggerFactory.getLogger(ExpressionsUtil.class);
 
-    public static List<String> getFunctionNames(){
+    public static List<MathFunction> getMathFunctions(){
         return Arrays.stream(Math.class.getDeclaredMethods())
                 .filter(method -> method.getReturnType().equals(double.class))
-                .map(Method::getName)
+                .sorted(Comparator.comparing(Method::getName))
+                .map(method -> {
+                    Class<?>[] parameterTypes = method.getParameterTypes();
+                    return new MathFunction(method.getName(), parameterTypes.length);
+                })
                 .toList();
     }
 

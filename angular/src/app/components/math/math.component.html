@@ -1,5 +1,19 @@
 <app-toolbar></app-toolbar>
 
+<mat-expansion-panel style="width: 80%; margin: 3% auto;">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        Available Functions
+      </mat-panel-title>
+    </mat-expansion-panel-header>
+
+    <mat-nav-list>
+        @for (function of functions; track function) {
+            <a mat-list-item [href]="getLink(function)" [innerHTML]="getDisp(function)" target="_blank"></a>
+        }
+    </mat-nav-list>
+  </mat-expansion-panel>
+
 <app-constants-list
     *ngIf="uomMap?.size > 0 || !uoms?.length"
     [constants]="constants"

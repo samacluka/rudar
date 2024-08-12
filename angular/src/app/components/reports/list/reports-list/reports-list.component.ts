@@ -9,7 +9,7 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode } from 'ag-grid-community';
-import { ReportListResponse, Report } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, MathData } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -28,9 +28,11 @@ import { MatInputModule } from '@angular/material/input';
 export class ReportsListComponent {
 
   public reports: Report[];
+  public parameters: Parameter[];
+  public expressions: Expression[];
   private dialogRef: MatDialogRef<any> = null;
   private gridApi: GridApi;
-  public numSelected: number;
+  public anySelected: boolean;
 
   public searching: boolean = false;
   public query: string;
@@ -38,6 +40,7 @@ export class ReportsListComponent {
   public pageSize: number = 50;
   public totalNumReports: number;
 
+  private httpGetMathSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
   private httpDeleteReportSubscription: Subscription;
   private httpUploadReportSubscription: Subscription;
@@ -47,6 +50,10 @@ export class ReportsListComponent {
 
   ngOnInit(): void {
     this.getReports();
+    this.httpGetMathSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {
+      this.parameters = mathData.parameters;
+      this.expressions = mathData.expressions;
+    });
   }
 
   getReports(){
@@ -97,7 +104,7 @@ export class ReportsListComponent {
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.numSelected = this.gridApi.getSelectedRows()?.length,
+      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
       rowSelection: "multiple",
@@ -109,7 +116,7 @@ export class ReportsListComponent {
   openDeleteReportsConfirmationDialog(params = null){
     let selectedReports: Report[];
     if(params === null){
-      if(this.numSelected === 0) return;
+      if(this.anySelected) return;
       selectedReports = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
     } else {
       selectedReports = [{...params.data} as Report];
@@ -249,6 +256,7 @@ export class ReportsListComponent {
   }
 
   ngDestroy(): void {
+    if(this.httpGetMathSubscription) this.httpGetMathSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
     if(this.httpDeleteReportSubscription) this.httpDeleteReportSubscription.unsubscribe();
     if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
