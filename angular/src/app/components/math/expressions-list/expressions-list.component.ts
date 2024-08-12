@@ -11,6 +11,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { variableNameValueSetter } from '../math.util';
 
 @Component({
   selector: 'app-expressions-list',
@@ -53,7 +54,8 @@ export class ExpressionsListComponent {
           field: 'variableName',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: 'agTextCellEditor'
+          cellEditor: 'agTextCellEditor',
+          valueSetter: variableNameValueSetter
         },
         {
           headerName: 'Display Name',

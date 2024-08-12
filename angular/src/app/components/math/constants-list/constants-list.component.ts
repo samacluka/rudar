@@ -3,7 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams } from 'ag-grid-community';
+import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams} from 'ag-grid-community';
 import { Constant, MathData, UOM } from '../../../models';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
@@ -11,6 +11,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
+import { variableNameValueSetter } from '../math.util';
 
 @Component({
   selector: 'app-constants-list',
@@ -52,7 +53,8 @@ export class ConstantsListComponent {
           field: 'variableName',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: 'agTextCellEditor'
+          cellEditor: 'agTextCellEditor',
+          valueSetter: variableNameValueSetter
         },
         {
           headerName: 'Display Name',
