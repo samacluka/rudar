@@ -1,5 +1,23 @@
 <app-toolbar></app-toolbar>
 
+@if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
+  <app-constants-list
+      [constants]="constants"
+      [uoms]="uoms"
+      [uomMap]="uomMap"
+  ></app-constants-list>
+
+  @if (dataTypeMap?.size > 0 || (dataTypes && !dataTypes?.length)) {
+    <app-parameters-list
+        [parameters]="parameters"
+        [uoms]="uoms"
+        [uomMap]="uomMap"
+        [dataTypes]="dataTypes"
+        [dataTypeMap]="dataTypeMap"
+    ></app-parameters-list>
+  }
+}
+
 @if (functions) {
   <mat-expansion-panel style="width: 80%; margin: 3% auto;">
     <mat-expansion-panel-header>
@@ -17,24 +35,10 @@
 }
 
 @if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
-  <app-constants-list
-      [constants]="constants"
-      [uoms]="uoms"
-      [uomMap]="uomMap"
-  ></app-constants-list>
-
-  @if (dataTypeMap?.size > 0 || (dataTypes && !dataTypes?.length)) {
-    <app-parameters-list
-        [parameters]="parameters"
-        [uoms]="uoms"
-        [uomMap]="uomMap"
-        [dataTypes]="dataTypes"
-        [dataTypeMap]="dataTypeMap"
-    ></app-parameters-list>
-  }
-
   <app-expressions-list
       [expressions]="expressions"
+      [parameters]="parameters"
+      [constants]="constants"
       [uoms]="uoms"
       [uomMap]="uomMap"
   ></app-expressions-list>

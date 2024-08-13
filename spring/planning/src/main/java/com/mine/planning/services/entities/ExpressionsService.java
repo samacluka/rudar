@@ -44,7 +44,7 @@ public class ExpressionsService {
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 expression.setId(generatedId);
             } else {
-                db.update(updateSql, expression.getVariableName(), expression.getDisplayName(), expression.getExpression(), expression.getUomId(), expression.getOrderNumber());
+                db.update(updateSql, expression.getVariableName(), expression.getDisplayName(), expression.getExpression(), expression.getUomId(), expression.getOrderNumber(), expression.getId());
             }
             savedExpressions.add(expression);
         }

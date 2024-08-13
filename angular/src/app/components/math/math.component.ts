@@ -39,18 +39,18 @@ export class MathComponent {
 
   ngOnInit(): void {
     this.httpGetStaticDataSubscription = this.httpService.getStaticData().subscribe((data: StaticData) => {
-      this.locations = data?.locations;
-      this.currencies = data?.currencies;
-      this.uoms = data?.uoms;
+      this.locations = data?.locations ?? [];
+      this.currencies = data?.currencies ?? [];
+      this.uoms = data?.uoms ?? [];
       this.uomMap = new Map( this.uoms?.map(c => [c.id, c.abbreviation ?? '']) );
     });
 
     this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
-      this.functions = data?.functions;
-      this.dataTypes = data?.dataTypes;
-      this.constants = data?.constants;
-      this.parameters = data?.parameters;
-      this.expressions = data?.expressions;
+      this.functions = data?.functions ?? [];
+      this.dataTypes = data?.dataTypes ?? [];
+      this.constants = data?.constants ?? [];
+      this.parameters = data?.parameters ?? [];
+      this.expressions = data?.expressions ?? [];
       this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
     });
   }

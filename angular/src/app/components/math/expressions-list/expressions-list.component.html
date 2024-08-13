@@ -9,9 +9,11 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-<ag-grid-angular
-    [rowData]="expressions"
-    [gridOptions]="getGridOptions()"
-    class="ag-theme-quartz"
-    style="height: 50%; width: 80%; margin: 0 auto 5% auto;"
-/>
+@if (variablesMap?.size > 0 || ((constants || !constants?.length) && (parameters || !parameters?.length))) {
+    <ag-grid-angular
+        [rowData]="expressions"
+        [gridOptions]="getGridOptions()"
+        class="ag-theme-quartz"
+        style="height: 50%; width: 80%; margin: 0 auto 5% auto;"
+    />
+}

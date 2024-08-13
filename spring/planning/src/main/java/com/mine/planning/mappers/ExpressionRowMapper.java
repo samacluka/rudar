@@ -13,6 +13,7 @@ public class ExpressionRowMapper implements RowMapper<Expression> {
         expression.setId(rs.getLong("id"));
         expression.setVariableName(rs.getString("variable_name"));
         expression.setDisplayName(rs.getString("display_name"));
+        expression.setExpression(rs.getString("expression"));
         expression.setUomId(rs.getLong("uom_id"));
         expression.setOrderNumber(rs.getInt("order_number"));
         return expression;

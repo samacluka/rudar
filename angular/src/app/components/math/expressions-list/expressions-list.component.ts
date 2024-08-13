@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input } from '@angular/core';
+import { AfterViewInit, Component, Input, SimpleChanges } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Expression, MathData, UOM } from '../../../models';
-import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams } from 'ag-grid-community';
+import { Constant, Expression, MathData, Parameter, UOM } from '../../../models';
+import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
-import { variableNameValueSetter } from '../math.util';
+import { areVarsAvailable, variableNameValueSetter } from '../math.util';
 
 @Component({
   selector: 'app-expressions-list',
@@ -23,9 +23,12 @@ import { variableNameValueSetter } from '../math.util';
 export class ExpressionsListComponent {
 
   @Input() expressions: Expression[];
+  @Input() parameters: Parameter[];
+  @Input() constants: Constant[];
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
-  @Input() parameters: Expression[];
+
+  variablesMap: Map<number, string[]>;
 
   gridApi: GridApi;
   anySelected: boolean;
@@ -36,7 +39,30 @@ export class ExpressionsListComponent {
 
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
-  ngOnInit(): void {}
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['constants'] || changes['parameters'] || changes['expressions']) {
+      this.buildVariablesMap();
+    }
+  }
+
+  buildVariablesMap(){
+    let prevVars: string[] = [];
+    let expressions: Expression[] = [];
+    let newMap = new Map<number, string[]>();
+
+    prevVars.push(...(this.constants?.map(c => c.variableName) ?? []));
+    prevVars.push(...(this.parameters?.map(p => p.variableName) ?? []));
+
+    if(this.gridApi) this.gridApi.forEachNode((node, i) => expressions.push({...node.data, orderNumber: i+1} as Expression));
+    else expressions = [...(this.expressions ?? [])];
+
+    expressions?.forEach((node: Expression, index: number) => {
+      newMap.set(index, prevVars);
+      prevVars = [...prevVars, node.variableName];
+    });
+
+    this.variablesMap = newMap;
+  }
 
   getGridOptions(): GridOptions {
     return {
@@ -65,12 +91,30 @@ export class ExpressionsListComponent {
           cellEditor: 'agTextCellEditor'
         },
         {
+          colId: 'expressions',
           headerName: 'Expression',
           field: 'expression',
           editable: true,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
-          flex: 3
+          flex: 3,
+          cellStyle: params => {
+            if(this.variablesMap?.size <= 0){
+              this.buildVariablesMap();
+            }
+            if (!areVarsAvailable(params, this.variablesMap)) {
+                return {'border-color': 'red'};
+            }
+            return {'border-color': ''};
+          },
+          valueSetter: (params: ValueSetterParams) => {
+            if(params.newValue !== params.oldValue){
+              params.data.expression = params.newValue;
+              this.buildVariablesMap();
+              return true;
+            }
+            return false;
+          }
         },
         {
           headerName: 'UOM',
@@ -97,7 +141,12 @@ export class ExpressionsListComponent {
       rowDragMultiRow: true,
       rowSelection: "multiple",
       suppressRowClickSelection: true,
-      singleClickEdit: true
+      singleClickEdit: true,
+      stopEditingWhenCellsLoseFocus: true,
+      onRowDragEnd: (params: RowDragEndEvent) => {
+        this.buildVariablesMap();
+        params.api.refreshCells({ force: true, columns: ['expressions'] });
+      }
     } as GridOptions;
   }
 
@@ -117,6 +166,8 @@ export class ExpressionsListComponent {
     };
     
     this.gridApi.applyTransaction(applyTransactionParams);
+
+    this.buildVariablesMap();
   }
 
   saveAll() {
