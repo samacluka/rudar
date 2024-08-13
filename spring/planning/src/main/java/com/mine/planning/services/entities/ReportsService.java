@@ -39,6 +39,9 @@ public class ReportsService {
     private EvaluationsService evaluationsService;
 
     @Autowired
+    private ReportParametersService reportParametersService;
+
+    @Autowired
     private SimilaritiesService similaritiesService;
 
     @Autowired
@@ -174,6 +177,8 @@ public class ReportsService {
         answersService.deleteByReportId(id, hard);
         similaritiesService.deleteByReportId(id, hard);
         blockService.deleteByReportId(id, hard);
+        reportParametersService.deleteByReportId(id, hard);
+        evaluationsService.deleteByReportId(id, hard);
 
         String sql;
         if(hard){

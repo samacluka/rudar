@@ -38,6 +38,7 @@ public class FlaskService {
     }
 
     public Boolean generatePromptEmbeddings(List<Long> ids){
+        if(ids == null || ids.isEmpty()) return Boolean.TRUE;
         GeneratePromptEmbeddingsRequest generatePromptEmbeddingsRequest = new GeneratePromptEmbeddingsRequest(ids);
         String url = buildURL("/api/generatePromptEmbeddings");
         try {

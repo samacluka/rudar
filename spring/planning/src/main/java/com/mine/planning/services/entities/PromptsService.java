@@ -126,9 +126,9 @@ public class PromptsService {
 
         String sql;
         if(hard) {
+            parameterSQL = "DELETE FROM prompt_parameters WHERE prompt_id IN (:ids)";
             sql = "DELETE FROM prompts WHERE id IN (:ids)";
         } else {
-            parameterSQL = "DELETE FROM prompt_parameters WHERE prompt_id IN (:ids)";
             sql = "UPDATE prompts SET deleted_at = NOW() WHERE id IN (:ids)";
         }
 
@@ -154,7 +154,6 @@ public class PromptsService {
 
     public Boolean generatePromptEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
         List<Long> idsForNewEmbedding = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
-        if(idsForNewEmbedding.isEmpty()) return Boolean.TRUE;
         return flaskService.generatePromptEmbeddings(idsForNewEmbedding);
     }
 }

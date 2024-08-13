@@ -122,4 +122,20 @@ public class EvaluationsService {
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
     }
+
+    public void deleteByReportId(Long report_id, boolean hard) {
+        if(report_id == null) return;
+
+        String sql;
+        if(hard) {
+            sql = "DELETE FROM evaluations WHERE report_id = :report_id";
+        } else {
+            sql = "UPDATE evaluations SET deleted_at = NOW() WHERE report_id = :report_id";
+        }
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("report_id", report_id);
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        namedParameterJdbcTemplate.update(sql, params);
+    }
 }
