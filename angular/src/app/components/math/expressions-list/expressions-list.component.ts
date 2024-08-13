@@ -142,7 +142,6 @@ export class ExpressionsListComponent {
       rowSelection: "multiple",
       suppressRowClickSelection: true,
       singleClickEdit: true,
-      stopEditingWhenCellsLoseFocus: true,
       onRowDragEnd: (params: RowDragEndEvent) => {
         this.buildVariablesMap();
         params.api.refreshCells({ force: true, columns: ['expressions'] });
