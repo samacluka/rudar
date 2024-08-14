@@ -315,6 +315,149 @@ CREATE TABLE IF NOT EXISTS `uoms` (
 
 -- Data exporting was unselected.
 
+-- Dumping structure for table mine.variable_name_registry
+CREATE TABLE IF NOT EXISTS `variable_name_registry` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `variable_name` varchar(75) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `table_name` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `unique_variable_name` (`variable_name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for trigger mine.after_delete_constants
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER after_delete_constants
+AFTER DELETE ON constants
+FOR EACH ROW
+BEGIN
+    DELETE FROM variable_name_registry WHERE variable_name = OLD.variable_name AND table_name = 'constants';
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.after_delete_expressions
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER after_delete_expressions
+AFTER DELETE ON expressions
+FOR EACH ROW
+BEGIN
+    DELETE FROM variable_name_registry WHERE variable_name = OLD.variable_name AND table_name = 'expressions';
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.after_delete_parameters
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER after_delete_parameters
+AFTER DELETE ON parameters
+FOR EACH ROW
+BEGIN
+    DELETE FROM variable_name_registry WHERE variable_name = OLD.variable_name AND table_name = 'parameters';
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_insert_constants
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER before_insert_constants
+BEFORE INSERT ON constants
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
+    ELSE
+        INSERT INTO variable_name_registry (variable_name, table_name) VALUES (NEW.variable_name, 'constants');
+    END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_insert_expressions
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER before_insert_expressions
+BEFORE INSERT ON expressions
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
+    ELSE
+        INSERT INTO variable_name_registry (variable_name, table_name) VALUES (NEW.variable_name, 'expressions');
+    END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_insert_parameters
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER before_insert_parameters
+BEFORE INSERT ON parameters
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name) THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
+    ELSE
+        INSERT INTO variable_name_registry (variable_name, table_name) VALUES (NEW.variable_name, 'parameters');
+    END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_update_constants
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER before_update_constants
+BEFORE UPDATE ON constants
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name AND table_name <> 'constants') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
+    ELSE
+        UPDATE variable_name_registry SET variable_name = NEW.variable_name WHERE variable_name = OLD.variable_name AND table_name = 'constants';
+    END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_update_expressions
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER before_update_expressions
+BEFORE UPDATE ON expressions
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name AND table_name <> 'expressions') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
+    ELSE
+        UPDATE variable_name_registry SET variable_name = NEW.variable_name WHERE variable_name = OLD.variable_name AND table_name = 'expressions';
+    END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_update_parameters
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER before_update_parameters
+BEFORE UPDATE ON parameters
+FOR EACH ROW
+BEGIN
+    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name AND table_name <> 'parameters') THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
+    ELSE
+        UPDATE variable_name_registry SET variable_name = NEW.variable_name WHERE variable_name = OLD.variable_name AND table_name = 'parameters';
+    END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
 /*!40103 SET TIME_ZONE=IFNULL(@OLD_TIME_ZONE, 'system') */;
 /*!40101 SET SQL_MODE=IFNULL(@OLD_SQL_MODE, '') */;
 /*!40014 SET FOREIGN_KEY_CHECKS=IFNULL(@OLD_FOREIGN_KEY_CHECKS, 1) */;
