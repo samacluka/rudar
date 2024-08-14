@@ -119,7 +119,7 @@ export class UomListComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.anySelected) return;
+    if(!this.anySelected) return;
 
     const selected: UOM[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as UOM);
     let html: string = selected.reduce((acc: string, uom: UOM) => {

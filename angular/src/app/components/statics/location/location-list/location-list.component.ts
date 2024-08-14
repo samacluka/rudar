@@ -126,7 +126,7 @@ export class LocationListComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.anySelected) return;
+    if(!this.anySelected) return;
 
     const selected: Location[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Location);
     let html: string = selected.reduce((acc: string, location: Location) => {

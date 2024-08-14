@@ -114,15 +114,11 @@ export class ReportsListComponent {
   }
 
   openDeleteReportsConfirmationDialog(params = null){
-    let selectedReports: Report[];
-    if(params === null){
-      if(this.anySelected) return;
-      selectedReports = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-    } else {
-      selectedReports = [{...params.data} as Report];
-    }
+    if(!this.anySelected) return;
 
-    let html: string = selectedReports.reduce((acc: string, report: Report) => {
+    let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
+
+    let html: string = selected.reduce((acc: string, report: Report) => {
       return acc +
         `<li>` +
         (report.id ? `${report.id}` : '') +
@@ -133,7 +129,7 @@ export class ReportsListComponent {
 
     const theseItems = `these reports`;
     const thisItem = `this report`;
-    const message = `Are you sure you would like to delete ${selectedReports.length > 1 ? theseItems : thisItem}?`;
+    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       height: "60%",
@@ -145,7 +141,7 @@ export class ReportsListComponent {
         confirm: {
           text: `Confirm`,
           callback: () => {
-            this.deleteSelectedReports(selectedReports);
+            this.deleteSelectedReports(selected);
             this.gridApi.deselectAll();
             this.dialogRef.close();
           },

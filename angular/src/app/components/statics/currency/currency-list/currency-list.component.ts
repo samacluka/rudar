@@ -117,7 +117,7 @@ export class CurrencyListComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.anySelected) return;
+    if(!this.anySelected) return;
 
     const selected: Currency[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Currency);
     let html: string = selected.reduce((acc: string, currency: Currency) => {

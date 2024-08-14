@@ -1,17 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, Input, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Constant, Expression, MathData, Parameter, UOM } from '../../../models';
-import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
+import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, CellClassParams } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
-import { areVarsAvailable, variableNameValueSetter } from '../math.util';
+import { areVarsAvailable, variableNameValueSetter, hasDuplicates, variableNameCellStyles, updateVariableNameList } from '../math.util';
 
 @Component({
   selector: 'app-expressions-list',
@@ -20,24 +20,41 @@ import { areVarsAvailable, variableNameValueSetter } from '../math.util';
   templateUrl: './expressions-list.component.html',
   styleUrl: './expressions-list.component.scss'
 })
-export class ExpressionsListComponent {
+export class ExpressionsListComponent implements OnInit, OnChanges {
 
   @Input() expressions: Expression[];
   @Input() parameters: Parameter[];
   @Input() constants: Constant[];
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
+  
+  
+  hasDuplicates: boolean;
+  duplicates: string[];
+  @Input() duplicate$: Observable<string[]>;
 
+  variableNames: string [] = [];
+  @Output() variableNamesChange = new EventEmitter<string[]>();
   variablesMap: Map<number, string[]>;
 
   gridApi: GridApi;
   anySelected: boolean;
 
   private dialogRef: MatDialogRef<any> = null;
+  private duplicatesSubscription: Subscription;
   private httpSaveSubscription: Subscription;
   private httpDeleteSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
+  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
+
+  ngOnInit(): void {
+    this.duplicatesSubscription = this.duplicate$.subscribe(duplicates => {
+      this.duplicates = duplicates;
+      this.hasDuplicates = hasDuplicates(duplicates, this.variableNames);
+      this.cdr.detectChanges();
+      this.gridApi?.refreshCells({ force: true, columns: ['variableNames'] });
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['constants'] || changes['parameters'] || changes['expressions']) {
@@ -76,12 +93,14 @@ export class ExpressionsListComponent {
           filter: 'agNumberColumnFilter'
         },
         {
+          colId: 'variableNames',
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agTextCellEditor',
-          valueSetter: variableNameValueSetter
+          valueSetter: params => variableNameValueSetter(params, this),
+          cellStyle: params => variableNameCellStyles(params, this.duplicates)
         },
         {
           headerName: 'Display Name',
@@ -135,7 +154,10 @@ export class ExpressionsListComponent {
       ],
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
+      onGridReady: (params: GridReadyEvent) => { 
+        this.gridApi = params.api;
+        updateVariableNameList(this);
+      },
       onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
@@ -186,7 +208,7 @@ export class ExpressionsListComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.anySelected) return;
+    if(!this.anySelected) return;
 
     const selected: Expression[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Expression);
     let html: string = selected.reduce((acc: string, c: Expression) => {
@@ -234,11 +256,13 @@ export class ExpressionsListComponent {
     this.httpDeleteSubscription = this.httpService.deleteMathData({expressions: toRemove} as MathData).subscribe(() => {
       this.toastr.success(`${toRemove.length} Expressions deleted`, 'Success');
       const selectedIds = new Set<number>(toRemove.map(c => c.id));
-      this.parameters = this.parameters.filter(c => !selectedIds.has(c.id));
+      this.expressions = this.expressions.filter(c => !selectedIds.has(c.id));
+      updateVariableNameList(this);
     });
   }
 
   ngOnDestroy(): void {
+    if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();
   }

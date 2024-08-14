@@ -1,4 +1,4 @@
-import { CellClassParams, ValueSetterParams } from 'ag-grid-community';
+import { CellClassParams, ValueSetterParams, IRowNode } from 'ag-grid-community';
 
 export function areVarsAvailable(params: CellClassParams, map: Map<number, string[]>): boolean {
     const index: number = params.node.rowIndex;
@@ -20,17 +20,19 @@ function getVariables(expression: string): string[] {
     return results;
 }
 
-function isSubset<T>(arr1: T[], arr2: T[]): boolean {
-    return arr2.every(element => arr1.includes(element));
+function isSubset<T>(larger: T[], smaller: T[]): boolean {
+    if(!larger?.length || !smaller?.length) return false;
+    return smaller.every(e => larger.includes(e));
 }
 
-export function variableNameValueSetter(params: ValueSetterParams) {
+export function variableNameValueSetter(params: ValueSetterParams, that: any): boolean {
     let newValue = params.newValue;
     if(!isValidVariableName(newValue)) {
       this.toastr.error('Variable names must only contain letters, numbers, and underscores');
       newValue = removeAndCamelCase(newValue);
     }
     params.data.variableName = newValue;
+    updateVariableNameList(that);
     return newValue !== params.oldValue;
   }
 
@@ -52,3 +54,21 @@ function removeAndCamelCase(str) {
         })
         .join('');
 }
+
+export function hasDuplicates(duplicates: string[], variableNames: string[]): boolean {
+    if(!duplicates?.length || !variableNames?.length) return false;
+    return duplicates.some(e => variableNames.includes(e));
+}
+
+export function variableNameCellStyles(params: CellClassParams, duplicates: string[]): {[key: string]: string} {
+    if (duplicates.includes(params.data.variableName)) {
+        return {'border-color': 'red'};
+    }
+    return {'border-color': ''};
+}
+
+export function updateVariableNameList(that: any){
+    that.variableNames = [];
+    that.gridApi.forEachNode((rowNode: IRowNode) => that.variableNames.push(rowNode.data.variableName));
+    that.variableNamesChange.emit(that.variableNames);
+  }

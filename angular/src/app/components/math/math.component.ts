@@ -5,7 +5,7 @@ import {MatListModule} from '@angular/material/list';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
-import { Subscription } from 'rxjs';
+import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { Constant, Expression, MathData, Parameter, StaticData, UOM, Location, Currency, DataType, MathFunction } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
@@ -31,6 +31,13 @@ export class MathComponent {
 
   uomMap: Map<number, string>;
   dataTypeMap: Map<number, string>;
+
+  constantsVariableNames: string[] = [];
+  parametersVariableNames: string[] = [];
+  expressionsVariableNames: string[] = [];
+
+  private _duplicates = new BehaviorSubject<string[]>([]);
+  duplicates: Observable<string[]> = this._duplicates.asObservable();
 
   private httpGetStaticDataSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
@@ -76,6 +83,29 @@ export class MathComponent {
     else {
       return func.name;
     }
+  }
+
+  checkForDuplicates(child: string, variableNames: string[]){
+    if(child === 'constants'){
+      this.constantsVariableNames = variableNames;
+    } 
+    else if(child === 'parameters'){
+      this.parametersVariableNames = variableNames;
+    } 
+    else if(child === 'expressions'){
+      this.expressionsVariableNames = variableNames;
+    }
+    
+    const allVariableNames = [...this.constantsVariableNames, ...this.parametersVariableNames, ...this.expressionsVariableNames];
+    const uniqueVariableNames = new Set(allVariableNames);
+    
+    this._duplicates.next([...allVariableNames.filter(variableName => {
+      if(uniqueVariableNames.has(variableName)){
+        uniqueVariableNames.delete(variableName);
+        return false;
+      }
+      return true;
+    })]);
   }
 
   ngOnDestroy(): void {

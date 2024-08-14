@@ -143,7 +143,7 @@ export class PromptsComponent {
   }
 
   openDeleteConfirmationDialog(){
-    if(this.anySelected) return;
+    if(!this.anySelected) return;
 
     const selected: Prompt[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Prompt);
     let html: string = selected.reduce((acc: string, prompt: Prompt) => {
