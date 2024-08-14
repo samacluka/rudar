@@ -19,6 +19,7 @@ export class AgSelectComponent implements ICellEditorAngularComp, AfterViewInit 
     public options: any[];
     public selected: any;
     public multiple: boolean = false;
+    public disabledKeys: any[];
 
     agInit(params: ICellEditorParams): void {
         this.params = params;
@@ -26,6 +27,7 @@ export class AgSelectComponent implements ICellEditorAngularComp, AfterViewInit 
         this.options = this.params?.getOptions?.call(this.params?.that) ?? [];
         this.selected = params?.value;
         this.multiple = this.params?.multiple ?? false;
+        this.disabledKeys = this.params?.getDisabled?.call(this.params?.that, params.node) ?? [];
     }
 
     ngAfterViewInit() {

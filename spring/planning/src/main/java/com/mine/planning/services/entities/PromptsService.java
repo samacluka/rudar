@@ -48,7 +48,7 @@ public class PromptsService {
     }
 
     private Map<Long, List<Long>> getParameterIds(List<Long> ids) {
-        String sql = "SELECT prompt_id, parameter_id FROM prompt_parameters WHERE prompt_id IN (:prompt_ids)";
+        String sql = "SELECT prompt_id, id FROM parameters WHERE prompt_id IN (:prompt_ids)";
 
         MapSqlParameterSource parameters = new MapSqlParameterSource();
         parameters.addValue("prompt_ids", ids);
@@ -60,7 +60,7 @@ public class PromptsService {
                 Map<Long, List<Long>> result = new HashMap<>();
                 while (rs.next()) {
                     Long promptId = rs.getLong("prompt_id");
-                    Long parameterId = rs.getLong("parameter_id");
+                    Long parameterId = rs.getLong("id");
 
                     result.computeIfAbsent(promptId, k -> new ArrayList<>()).add(parameterId);
                 }
@@ -92,22 +92,23 @@ public class PromptsService {
 
     private void updatePromptParameters(Long promptId, List<Long> parameterIds) {
         if (parameterIds == null || parameterIds.isEmpty()) {
-            db.update("DELETE FROM prompt_parameters WHERE prompt_id = ?", promptId);
+            // Set prompt_id to null for all parameters currently associated with this promptId
+            db.update("UPDATE parameters SET prompt_id = NULL WHERE prompt_id = ?", promptId);
         } else {
-            // Fetch current parameter_ids for this promptId
-            List<Long> existingParameterIds = db.queryForList("SELECT parameter_id FROM prompt_parameters WHERE prompt_id = ?", Long.class, promptId);
+            // Fetch current parameter_ids associated with this promptId
+            List<Long> existingParameterIds = db.queryForList("SELECT id FROM parameters WHERE prompt_id = ?", Long.class, promptId);
 
-            // Delete parameter_ids that are no longer associated
+            // Dissociate parameter_ids that are no longer in the list by setting their prompt_id to NULL
             for (Long existingParameterId : existingParameterIds) {
                 if (!parameterIds.contains(existingParameterId)) {
-                    db.update("DELETE FROM prompt_parameters WHERE prompt_id = ? AND parameter_id = ?", promptId, existingParameterId);
+                    db.update("UPDATE parameters SET prompt_id = NULL WHERE id = ?", existingParameterId);
                 }
             }
 
-            // Insert new parameter_ids that aren't already associated
+            // Associate new parameter_ids with this promptId by updating their prompt_id
             for (Long parameterId : parameterIds) {
                 if (!existingParameterIds.contains(parameterId)) {
-                    db.update("INSERT INTO prompt_parameters (prompt_id, parameter_id) VALUES (?, ?)", promptId, parameterId);
+                    db.update("UPDATE parameters SET prompt_id = ? WHERE id = ?", promptId, parameterId);
                 }
             }
         }
@@ -126,7 +127,7 @@ public class PromptsService {
 
         String sql;
         if(hard) {
-            parameterSQL = "DELETE FROM prompt_parameters WHERE prompt_id IN (:ids)";
+            parameterSQL = "UPDATE parameters SET prompt_id = NULL WHERE prompt_id IN (:ids)";
             sql = "DELETE FROM prompts WHERE id IN (:ids)";
         } else {
             sql = "UPDATE prompts SET deleted_at = NOW() WHERE id IN (:ids)";

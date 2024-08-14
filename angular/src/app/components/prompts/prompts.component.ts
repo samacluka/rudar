@@ -88,6 +88,15 @@ export class PromptsComponent {
           flex: 2,
           cellEditorParams: {
             getOptions: () => this.parameters,
+            getDisabled: (thisNode: IRowNode) => {
+              let selectedParameterIds: number[] = [];
+              this.gridApi?.forEachNode((rowNode: IRowNode, index: number) => {
+                if(thisNode.rowIndex !== rowNode.rowIndex){
+                  selectedParameterIds.push(...(rowNode.data.parameterIds ?? []));
+                }
+              });
+              return selectedParameterIds;
+            },
             that: this,
             multiple: true,
             keyField: 'id',
