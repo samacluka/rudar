@@ -17,6 +17,8 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.sql.*;
 import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class ReportsService {
@@ -79,13 +81,29 @@ public class ReportsService {
                     new int[]{Types.INTEGER, Types.VARCHAR},
                     Integer.class);
 
-            List<Report> reportList = db.query("SELECT * FROM reports WHERE deleted_at IS NULL AND (1 = ? OR name LIKE ?) ORDER BY id LIMIT ? OFFSET ?",
+            List<Report> reports = db.query("SELECT * FROM reports WHERE deleted_at IS NULL AND (1 = ? OR name LIKE ?) ORDER BY id LIMIT ? OFFSET ?",
                     new Object[]{isEmpty, query, limit, offset},
                     new int[]{Types.INTEGER, Types.VARCHAR, Types.INTEGER, Types.INTEGER},
                     new ReportRowMapper());
 
-            // Step 3: Return both the list of reports and the total count
-            return new ReportListResponse(reportList, totalCount);
+            List<Long> reportIds = reports.stream().map(Report::getId).toList();
+
+            List<ReportParameter> reportParameterList = reportParametersService.getByReportIds(reportIds);
+            Map<Long, List<ReportParameter>> reportParameterMap = reportParameterList.stream().collect(Collectors.groupingBy(ReportParameter::getReportId));
+
+            List<Evaluation> evaluationList = evaluationsService.getByReportIds(reportIds);
+            Map<Long, List<Evaluation>> evaluationMap = evaluationList.stream().collect(Collectors.groupingBy(Evaluation::getReportId));
+
+            for(Report report : reports){
+                if(reportParameterMap.containsKey(report.getId())){
+                    report.setReportParameters(reportParameterMap.get(report.getId()).stream().collect(Collectors.toMap(ReportParameter::getVariableName, Function.identity(), (oldValue, newValue) -> newValue)));
+                }
+                if(evaluationMap.containsKey(report.getId())) {
+                    report.setEvaluations(evaluationMap.get(report.getId()).stream().collect(Collectors.toMap(Evaluation::getVariableName, Function.identity(), (oldValue, newValue) -> newValue)));
+                }
+            }
+
+            return new ReportListResponse(reports, totalCount);
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
             return new ReportListResponse(Collections.emptyList(), 0); // Return empty list and count 0 on exception

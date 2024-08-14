@@ -131,8 +131,18 @@ def insert_answers(answers):
 def insert_report_parameters(report_id, parameters):
     try:
         connection = get_db_connection()
-        
         cursor = connection.cursor()
+
+        # Create a list to hold the batch insert values
+        insert_values = []
+
+        # Fetch all necessary fields for each parameter in a batch
+        parameter_ids = tuple(param['parameter_id'] for param in parameters)
+        cursor.execute(
+            "SELECT id, variable_name, display_name, uom_id FROM parameters WHERE id IN %s",
+            (parameter_ids,)
+        )
+        parameter_data = {row[0]: row[1:] for row in cursor.fetchall()}
 
         for param in parameters:
             parameter_id = param['parameter_id']
@@ -153,21 +163,30 @@ def insert_report_parameters(report_id, parameters):
                 number_value = value
             elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:                
                 boolean_value = int(value)  # Assuming value is True/False
-            
-            # Insert into report_parameters table
-            query = """
-            INSERT INTO report_parameters (report_id, parameter_id, data_type_id, date_value, string_value, number_value, boolean_value)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """
-            cursor.execute(query, (
+
+            # Get the additional fields from the fetched data
+            variable_name, display_name, uom_id = parameter_data[parameter_id]
+
+            # Append the values to the list for batch insert
+            insert_values.append((
                 report_id, 
                 parameter_id, 
                 data_type_id, 
                 date_value, 
                 string_value, 
                 number_value, 
-                boolean_value
+                boolean_value,
+                variable_name,
+                display_name,
+                uom_id
             ))
+
+        # Insert all values in a batch
+        query = """
+        INSERT INTO report_parameters (report_id, parameter_id, data_type_id, uom_id, variable_name, display_name, date_value, string_value, number_value, boolean_value)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        """
+        cursor.executemany(query, insert_values)
 
         # Commit the transaction
         connection.commit()
@@ -176,7 +195,7 @@ def insert_report_parameters(report_id, parameters):
         print(f"Error while connecting to MySQL: {e}")
 
     finally:
-        if (connection is not None and connection.is_connected()):
+        if connection is not None and connection.is_connected():
             cursor.close()
             connection.close()
             print("MySQL connection is closed")

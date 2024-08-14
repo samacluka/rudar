@@ -15,12 +15,12 @@ public class ReportParameter {
     private Long reportId;
     private Long parameterId;
     private Long dataTypeId;
+    private Long uomId;
+    private String variableName;
+    private String displayName;
     private Date dateValue;
     private String stringValue;
     private Double numberValue;
     private Boolean booleanValue;
-
-    // non-persistent
-    private String variableName;
 
 }

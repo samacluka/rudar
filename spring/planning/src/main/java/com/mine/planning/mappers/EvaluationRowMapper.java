@@ -13,6 +13,9 @@ public class EvaluationRowMapper implements RowMapper<Evaluation> {
         evaluation.setId(rs.getLong("id"));
         evaluation.setReportId(rs.getLong("report_id"));
         evaluation.setExpressionId(rs.getLong("expression_d"));
+        evaluation.setVariableName(rs.getString("variable_name"));
+        evaluation.setDisplayName(rs.getString("display_name"));
+        evaluation.setExpression(rs.getString("expression"));
         evaluation.setValue(rs.getDouble("value"));
         evaluation.setUomId(rs.getLong("uom_id"));
         evaluation.setNotes(rs.getString("notes"));

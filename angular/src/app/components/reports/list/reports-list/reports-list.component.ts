@@ -17,6 +17,7 @@ import { ActionsCellComponent } from './actions-cell.component';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { buildParameterColumns, buildExpressionColumns } from './reports-list.util';
 
 @Component({
   selector: 'app-reports-list',
@@ -53,6 +54,9 @@ export class ReportsListComponent {
     this.httpGetMathSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {
       this.parameters = mathData.parameters;
       this.expressions = mathData.expressions;
+      console.log("this.parameters", this.parameters);
+      console.log("this.expressions", this.expressions);
+      console.log("getGridOptions", this.getGridOptions());
     });
   }
 
@@ -66,6 +70,7 @@ export class ReportsListComponent {
         this.totalNumReports = res.totalNumReports;
 
         this.reports = [...res.reports];
+        console.log("reports", this.reports);
         this.gridApi?.applyTransaction({remove: oldReports});
         this.gridApi?.applyTransaction({add: this.reports});
       });
@@ -80,25 +85,43 @@ export class ReportsListComponent {
     return {
       columnDefs: [
         {
-          headerName: 'ID',
-          field: 'id',
-          headerCheckboxSelection: true,
-          checkboxSelection: true,
-          rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          headerName: 'General Info',
+          children: [
+            {
+              headerName: 'ID',
+              field: 'id',
+              headerCheckboxSelection: true,
+              checkboxSelection: true,
+              rowDrag: true,
+              filter: 'agNumberColumnFilter'
+            },
+            {
+              headerName: 'Name',
+              field: 'name',
+              filter: 'agTextColumnFilter',
+              cellStyle: (_) => { return { color: '#416AD3' } },
+              onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
+              flex: 3
+            }
+          ]
         },
         {
-          headerName: 'Name',
-          field: 'name',
-          filter: 'agTextColumnFilter',
-          cellStyle: (_) => { return { color: '#416AD3' } },
-          onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
-          flex: 3
+          headerName: 'Parameters',
+          children: [...buildParameterColumns(this.parameters)]
         },
-        { 
-          cellRenderer: ActionsCellComponent,
-          cellRendererParams: { "that": this },
-          type: 'rightAligned'
+        {
+          headerName: 'Expressions',
+          children: [...buildExpressionColumns(this.expressions)]
+        },
+        {
+          headerName: 'Action',
+          children: [
+            { 
+              cellRenderer: ActionsCellComponent,
+              cellRendererParams: { "that": this },
+              type: 'rightAligned'
+            }
+          ]
         }
       ],
       defaultColDef: { flex: 1 },

@@ -14,6 +14,9 @@ public class ReportParameterRowMapper implements RowMapper<ReportParameter> {
         reportParameter.setReportId(rs.getLong("report_id"));
         reportParameter.setParameterId(rs.getLong("parameter_id"));
         reportParameter.setDataTypeId(rs.getLong("data_type_id"));
+        reportParameter.setUomId(rs.getLong("uom_id"));
+        reportParameter.setVariableName(rs.getString("variable_name"));
+        reportParameter.setDisplayName(rs.getString("display_name"));
         reportParameter.setDateValue(rs.getDate("date_value"));
         reportParameter.setStringValue(rs.getString("string_value"));
         reportParameter.setNumberValue(rs.getDouble("number_value"));

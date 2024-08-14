@@ -12,6 +12,9 @@ public class Evaluation {
     private Long id;
     private Long reportId;
     private Long expressionId;
+    private String variableName;
+    private String displayName;
+    private String expression;
     private Double value;
     private Long uomId;
     private String notes;

@@ -48,6 +48,9 @@ public class ExpressionsUtil {
             variables.put(key, result);
 
             evaluation.setExpressionId(expression.getId());
+            evaluation.setVariableName(expression.getVariableName());
+            evaluation.setDisplayName(expression.getDisplayName());
+            evaluation.setExpression(expression.getExpression());
             evaluation.setUomId(expression.getUomId());
             evaluation.setValue(result);
             evaluation.setOrderNumber(expression.getOrderNumber());

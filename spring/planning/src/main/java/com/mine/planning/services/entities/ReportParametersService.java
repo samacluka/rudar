@@ -1,7 +1,9 @@
 package com.mine.planning.services.entities;
 
+import com.mine.planning.mappers.EvaluationRowMapper;
 import com.mine.planning.mappers.ReportParameterRowMapper;
 import com.mine.planning.models.entities.DataType;
+import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.entities.ReportParameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,9 +13,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
 import java.sql.Types;
 import java.util.*;
 
@@ -25,26 +24,25 @@ public class ReportParametersService {
     @Autowired
     private JdbcTemplate db;
 
-    public List<ReportParameter> getAll(){
-        String sql = "SELECT * FROM report_parameters WHERE deleted_at IS NULL ORDER BY order_number";
+    public List<ReportParameter> getByReportIds(List<Long> reportIds){
+        if(reportIds == null) return Collections.emptyList();
 
-        try {
-            return db.query(sql, new ReportParameterRowMapper());
-        } catch (DataAccessException e) {
-            LOG.error(e.getMessage());
-            return Collections.emptyList();
-        }
+        String sql = "SELECT * FROM report_parameters WHERE deleted_at IS NULL AND report_id IN (:report_ids) ORDER BY parameter_id";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("report_ids", reportIds);
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        return namedParameterJdbcTemplate.query(sql, params, new ReportParameterRowMapper());
     }
 
     public List<ReportParameter> getReportParameters(long reportId) {
         String sql = """
-                SELECT rp.*, p.variable_name
-                FROM report_parameters rp
-                LEFT JOIN parameters p ON p.id = rp.parameter_id
+                SELECT *
+                FROM report_parameters
                 WHERE
-                    rp.report_id = ?
-                    AND rp.data_type_id = ?
-                    AND rp.number_value IS NOT NULL
+                    report_id = ?
+                    AND data_type_id = ?
+                    AND number_value IS NOT NULL
             """;
 
         try {

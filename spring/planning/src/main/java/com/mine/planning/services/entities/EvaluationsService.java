@@ -72,15 +72,15 @@ public class EvaluationsService {
         save(evaluated);
     }
 
-    public List<Evaluation> getAll(){
-        String sql = "SELECT * FROM evaluations WHERE deleted_at IS NULL ORDER BY order_number";
+    public List<Evaluation> getByReportIds(List<Long> reportIds){
+        if(reportIds == null) return Collections.emptyList();
 
-        try {
-            return db.query(sql, new EvaluationRowMapper());
-        } catch (DataAccessException e) {
-            LOG.error(e.getMessage());
-            return Collections.emptyList();
-        }
+        String sql = "SELECT * FROM evaluations WHERE deleted_at IS NULL AND report_id IN (:report_ids) ORDER BY order_number";
+
+        Map<String, Object> params = new HashMap<>();
+        params.put("report_ids", reportIds);
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        return namedParameterJdbcTemplate.query(sql, params, new EvaluationRowMapper());
     }
 
     public List<Evaluation> save(List<Evaluation> evaluations) {
