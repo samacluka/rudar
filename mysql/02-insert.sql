@@ -48,8 +48,10 @@ END IF;
 
 SET @row_count = (SELECT COUNT(*) FROM `uoms`);
 IF @row_count = 0 THEN
-	INSERT INTO `uoms` (`id`, `created_at`, `updated_at`, `deleted_at`, `name`, `abbreviation`, `description`) VALUES
-		(1, 'Void', 'N/A', 'No units applicable');
+	INSERT INTO `uoms` (`id`, `name`, `abbreviation`, `description`) VALUES
+		(1, 'Void', 'N/A', 'No units applicable'),
+		(2, 'Canadian Dollar', 'CAD', 'The official curreny of Canada'),
+		(3, 'American Dollar', 'USD', 'The official curreny of the USA');
 END IF;
 
 
