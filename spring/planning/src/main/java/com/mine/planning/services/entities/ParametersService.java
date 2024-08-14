@@ -61,15 +61,19 @@ public class ParametersService {
         if(ids.isEmpty()) return;
 
         String sql;
+        String reportParametersSQL;
         if(hard) {
             sql = "DELETE FROM parameters WHERE id IN (:ids)";
+            reportParametersSQL = "DELETE FROM report_parameters WHERE parameter_id IN (:ids)";
         } else {
             sql = "UPDATE parameters SET deleted_at = NOW() WHERE id IN (:ids)";
+            reportParametersSQL = "UPDATE report_parameters SET deleted_at = NOW() WHERE parameter_id IN (:ids)";
         }
 
         Map<String, Object> params = new HashMap<>();
         params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
+        namedParameterJdbcTemplate.update(reportParametersSQL, params);
     }
 }
