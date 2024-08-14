@@ -8,7 +8,7 @@
         <button mat-raised-button color="primary" (click)="saveAll()" [disabled]="hasDuplicates">Save All</button>
     </mat-grid-tile>
     <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates">
-        <span class="invalid" style="color: red;">Duplicated variable names</span>
+        <span class="invalid">Duplicated variable names</span>
     </mat-grid-tile>
 </mat-grid-list>
 

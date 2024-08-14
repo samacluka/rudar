@@ -1,9 +1,7 @@
 import { CellClassParams, ValueSetterParams, IRowNode } from 'ag-grid-community';
 
-export function areVarsAvailable(params: CellClassParams, map: Map<number, string[]>): boolean {
-    const index: number = params.node.rowIndex;
-    const availableVars: string[] = map?.get(index) || [];
-    const expression: string = params.data.expression;
+export function areVarsAvailable(expression: string, availableVars: string[]): boolean {
+    if(expression?.trim().length === 0) return true;
     const usedVars: string[] = getVariables(expression);
     return isSubset(availableVars, usedVars);
 }
@@ -28,7 +26,7 @@ function isSubset<T>(larger: T[], smaller: T[]): boolean {
 export function variableNameValueSetter(params: ValueSetterParams, that: any): boolean {
     let newValue = params.newValue;
     if(!isValidVariableName(newValue)) {
-      this.toastr.error('Variable names must only contain letters, numbers, and underscores');
+      that.toastr.error('Variable names must only contain letters, numbers, and underscores');
       newValue = removeAndCamelCase(newValue);
     }
     params.data.variableName = newValue;

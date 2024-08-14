@@ -87,8 +87,10 @@ export class UomListComponent {
     } as GridOptions;
   }
 
+  newId: number = 0;
   addNewRow(){
     let newUOM = {
+      id: --this.newId,
       name: '',
       abbreviation: '',
       description: ''

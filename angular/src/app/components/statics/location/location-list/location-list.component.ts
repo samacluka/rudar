@@ -95,8 +95,10 @@ export class LocationListComponent {
     } as GridOptions;
   }
 
+  newId: number = 0;
   addNewRow(){
     let newLocation = {
+      id: --this.newId,
       name: '',
       currencyId: null
     } as Location;

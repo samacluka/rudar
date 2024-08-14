@@ -119,10 +119,12 @@ export class ConstantsListComponent implements OnInit {
     } as GridOptions;
   }
 
+  newId: number = 0;
   addNewRow(){
     let index = this.gridApi.getDisplayedRowCount();
 
     let newRow = {
+      id: --this.newId,
       variableName: '',
       displayName: '',
       value: null,

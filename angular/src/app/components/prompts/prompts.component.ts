@@ -110,10 +110,12 @@ export class PromptsComponent {
     } as GridOptions;
   }
 
+  newId: number = 0;
   addNewRow(){
     const numRows = this.gridApi.getDisplayedRowCount();
 
     let newPrompt = {
+      id: --this.newId,
       searchPrompt: '',
       llmPrompt: '',
       orderNum: numRows+1

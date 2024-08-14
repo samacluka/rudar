@@ -83,8 +83,10 @@ export class CurrencyListComponent {
     } as GridOptions;
   }
 
+  newId: number = 0;
   addNewRow(){
     let newCurrency = {
+      id: --this.newId,
       name: '',
       abbreviation: '',
       precision: 2

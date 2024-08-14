@@ -6,7 +6,7 @@
       [uoms]="uoms"
       [uomMap]="uomMap"
       [duplicate$]="duplicates"
-      (variableNamesChange)="checkForDuplicates('constants', $event)"
+      (variableNamesChange)="onVariablNameListChange('constants', $event)"
   ></app-constants-list>
 
   @if (dataTypeMap?.size > 0 || (dataTypes && !dataTypes?.length)) {
@@ -17,7 +17,7 @@
         [dataTypes]="dataTypes"
         [dataTypeMap]="dataTypeMap"
         [duplicate$]="duplicates"
-        (variableNamesChange)="checkForDuplicates('parameters', $event)"
+        (variableNamesChange)="onVariablNameListChange('parameters', $event)"
     ></app-parameters-list>
   }
 }
@@ -46,6 +46,7 @@
       [uoms]="uoms"
       [uomMap]="uomMap"
       [duplicate$]="duplicates"
-      (variableNamesChange)="checkForDuplicates('expressions', $event)"
+      [constantsAndParametersVariableName$]="constantsAndParametersVariableNames"
+      (variableNamesChange)="onVariablNameListChange('expressions', $event)"
   ></app-expressions-list>
 }

@@ -39,6 +39,9 @@ export class MathComponent {
   private _duplicates = new BehaviorSubject<string[]>([]);
   duplicates: Observable<string[]> = this._duplicates.asObservable();
 
+  private _constantsAndParametersVariableNames = new BehaviorSubject<string[]>([]);
+  constantsAndParametersVariableNames: Observable<string[]> = this._constantsAndParametersVariableNames.asObservable();
+
   private httpGetStaticDataSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
@@ -85,7 +88,7 @@ export class MathComponent {
     }
   }
 
-  checkForDuplicates(child: string, variableNames: string[]){
+  onVariablNameListChange(child: string, variableNames: string[]){
     if(child === 'constants'){
       this.constantsVariableNames = variableNames;
     } 
@@ -96,9 +99,11 @@ export class MathComponent {
       this.expressionsVariableNames = variableNames;
     }
     
+    this._constantsAndParametersVariableNames.next([...this.constantsVariableNames, ...this.parametersVariableNames]);
+    
     const allVariableNames = [...this.constantsVariableNames, ...this.parametersVariableNames, ...this.expressionsVariableNames];
     const uniqueVariableNames = new Set(allVariableNames);
-    
+
     this._duplicates.next([...allVariableNames.filter(variableName => {
       if(uniqueVariableNames.has(variableName)){
         uniqueVariableNames.delete(variableName);
