@@ -54,9 +54,6 @@ export class ReportsListComponent {
     this.httpGetMathSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {
       this.parameters = mathData.parameters;
       this.expressions = mathData.expressions;
-      console.log("this.parameters", this.parameters);
-      console.log("this.expressions", this.expressions);
-      console.log("getGridOptions", this.getGridOptions());
     });
   }
 
@@ -70,7 +67,6 @@ export class ReportsListComponent {
         this.totalNumReports = res.totalNumReports;
 
         this.reports = [...res.reports];
-        console.log("reports", this.reports);
         this.gridApi?.applyTransaction({remove: oldReports});
         this.gridApi?.applyTransaction({add: this.reports});
       });
