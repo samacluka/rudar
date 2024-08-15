@@ -63,13 +63,13 @@ export class LocationListComponent {
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Currency',
           field: 'currencyId',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
             getOptions: () => this.currencies,

@@ -53,21 +53,21 @@ export class CurrencyListComponent {
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Abbreviation',
           field: 'abbreviation',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Precision',
           field: 'precision',
           filter: 'agNumberColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agNumberCellEditor'
         }
       ],

@@ -53,7 +53,7 @@ export class UomListComponent {
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor',
           flex: 1
         },
@@ -61,7 +61,7 @@ export class UomListComponent {
           headerName: 'Abbreviation',
           field: 'abbreviation',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor',
           flex: 1
         },
@@ -69,7 +69,7 @@ export class UomListComponent {
           headerName: 'Description',
           field: 'description',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor',
           cellEditorPopup: true,
           flex: 2
