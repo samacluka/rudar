@@ -118,6 +118,19 @@ export interface DataType {
     description: string
 }
 
+export interface Evaluation {
+    id: number,
+    reportId: number,
+    expressionId: number,
+    variableName: String,
+    displayName: String,
+    expression: String,
+    value: number,
+    uomId: number,
+    notes: String,
+    orderNumber: number
+}
+
 export interface Expression {
     id: number,
     variableName: string,
@@ -142,4 +155,11 @@ export interface Constant {
     value: number,
     uomId: number,
     orderNumber: number
+}
+
+export enum DATA_TYPE {
+    DATE = 1,
+    STRING = 2,
+    NUMBER = 3,
+    BOOLEAN = 4
 }

@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData} from "../models";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Parameter, Constant, Expression, Evaluation} from "../models";
 import { StaticService } from './static.service';
 
 @Injectable({
@@ -62,6 +62,17 @@ export class HttpService {
       expressionIds: mathData.expressions?.map(e => e.id) ?? []
     };
     return this.http.delete<void>(url, {body});
+  }
+
+  /* *** ***************************** *** */
+  /* *** ********* EXPRESSIONS ******* *** */
+  /* *** ***************************** *** */
+
+  public testExpressions(availableVariables: {[key: string]: number}, expressionsMap: {[key: string]: Expression}): Observable<{[key: string]: Evaluation}> {
+    const req = { availableVariables, expressionsMap };
+    const url: string = HttpService.prepareSpringURL(`/api/expressions/test`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<{[key: string]: Evaluation}>(url, JSON.stringify(req), {headers});
   }
 
   /* *** ********************** *** */

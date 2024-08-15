@@ -9,7 +9,6 @@ import com.mine.planning.utils.ExpressionsUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -59,7 +58,7 @@ public class EvaluationsService {
         variables.putAll(reportParametersMap);
 
         List<Expression> expressionList = expressionsService.getAll();
-        Map<String, Expression> expressions = expressionList.stream()
+        LinkedHashMap<String, Expression> expressions = expressionList.stream()
                 .collect(Collectors.toMap(
                         Expression::getVariableName,
                         Function.identity(),

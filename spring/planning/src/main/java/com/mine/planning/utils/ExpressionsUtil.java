@@ -29,6 +29,8 @@ public class ExpressionsUtil {
 
     // Public method to evaluate expressions
     public static List<Evaluation> evaluateExpressions(Map<String, Double> variables, Map<String, Expression> expressions) {
+        if(expressions == null || expressions.isEmpty()) return Collections.emptyList();
+
         initializeFunctions();
 
         List<Evaluation> evaluated = new LinkedList<>();
@@ -41,6 +43,8 @@ public class ExpressionsUtil {
             Evaluation evaluation = new Evaluation();
             try {
                 result = evaluate(variables, expression.getExpression());
+            } catch(EmptyStackException e) {
+                evaluation.setNotes("Unknown token in expression");
             } catch(Exception e) {
                 evaluation.setNotes(e.getMessage());
             }

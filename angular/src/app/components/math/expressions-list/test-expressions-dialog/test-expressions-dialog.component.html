@@ -1,0 +1,37 @@
+<div class="header">
+    <h1 mat-dialog-title>Test Expressions</h1>
+    <button mat-icon-button [mat-dialog-close]="true" tabindex="-1"><mat-icon>close</mat-icon></button>
+</div>
+
+<div mat-dialog-content class="body">
+    @if (data.uomMap?.size > 0) {
+    <h2 class="table-title">Constants</h2>
+    <ag-grid-angular
+        [rowData]="data.constants"
+        [gridOptions]="constantsGridOptions"
+        class="ag-theme-quartz"
+        style="height: 75%; width: 80%; margin: 0 auto 5% auto;"
+    />
+
+    <h2 class="table-title">Parameters</h2>
+    <ag-grid-angular
+        [rowData]="data.parameters"
+        [gridOptions]="parametersGridOptions"
+        class="ag-theme-quartz"
+        style="height: 75%; width: 80%; margin: 0 auto 5% auto;"
+    />
+
+    <h2 class="table-title">Expressions</h2>
+    <ag-grid-angular
+        [rowData]="data.expressions"
+        [gridOptions]="expressionsGridOptions"
+        class="ag-theme-quartz"
+        style="height: 75%; width: 80%; margin: 0 auto 5% auto;"
+    />
+    }
+</div>
+
+<div mat-dialog-actions class="footer">
+    <button mat-raised-button color="warn" (click)="closeDialog()">Cancel</button>
+    <button mat-raised-button color="primary" (click)="runTests()">Run Tests</button>
+</div>

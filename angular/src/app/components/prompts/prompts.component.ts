@@ -115,7 +115,10 @@ export class PromptsComponent {
       rowDragMultiRow: true,
       rowSelection: "multiple",
       suppressRowClickSelection: true,
-      singleClickEdit: true
+      singleClickEdit: true,
+      tooltipShowDelay: 0,
+      tooltipHideDelay: 500,
+      tooltipMouseTrack: true
     } as GridOptions;
   }
 

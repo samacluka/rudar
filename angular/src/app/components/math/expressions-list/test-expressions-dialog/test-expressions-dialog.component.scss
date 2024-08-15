@@ -1,0 +1,29 @@
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 3rem;
+}
+
+.body {
+    min-height: 150px;
+    overflow-y: auto;
+
+    .table-title {
+        margin: 0 auto;
+    }
+}
+
+.footer{
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    border-top: 1px solid #ccc;
+    padding: 2rem 0.5rem;
+    margin-top: 3rem;
+
+    button {
+        margin-left: 4px;
+    }
+}

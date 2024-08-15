@@ -4,6 +4,7 @@
     </mat-grid-tile>
     <mat-grid-tile>
         <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteConfirmationDialog()">Delete</button>
+        <button mat-raised-button color="primary" (click)="openTestExpressionsDialog()">Test</button>
         <button mat-raised-button color="primary" (click)="addNewRow()">Add New Row</button>
         <button mat-raised-button color="primary" (click)="saveAll()" [disabled]="hasDuplicates || hasInvalidExpressions">Save All</button>
     </mat-grid-tile>

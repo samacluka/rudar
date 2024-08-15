@@ -12,6 +12,7 @@ import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
+import { TestExpressionsDialogComponent } from './test-expressions-dialog/test-expressions-dialog.component';
 
 @Component({
   selector: 'app-expressions-list',
@@ -309,6 +310,21 @@ export class ExpressionsListComponent implements OnInit {
       this.expressions = this.expressions.filter(c => !selectedIds.has(c.id));
       this.updateList();
       this.checkExpressionValidity();
+    });
+  }
+
+  openTestExpressionsDialog(){
+    this.updateList();
+    this.dialogRef = this.dialog.open(TestExpressionsDialogComponent, {
+      height: "80%",
+      width: "80%",
+      data: {
+        that: this,
+        constants: this.constants,
+        parameters: this.parameters,
+        expressions: this.expressions,
+        uomMap: this.uomMap
+      }
     });
   }
 
