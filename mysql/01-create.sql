@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS `constants` (
   `uom_id` bigint(20) unsigned NOT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_constants_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -181,6 +182,7 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   `uom_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
+  UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -214,6 +216,7 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   `uom_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `variable_name` (`variable_name`),
   KEY `data_type_id` (`data_type_id`) USING BTREE,
   KEY `uom_id` (`uom_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`),
