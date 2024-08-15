@@ -302,7 +302,7 @@ def get_prompts_with_similarities_text_by_report_id(report_id):
         if connection is not None and connection.is_connected():
             cursor = connection.cursor(dictionary=True)
             
-            cursor.execute("SELECT id, llm_prompt AS prompt, llm_output_format AS output_format FROM prompts WHERE deleted_at IS NULL")
+            cursor.execute("SELECT id, llm_prompt AS prompt FROM prompts WHERE deleted_at IS NULL")
             prompts = cursor.fetchall()
             
             similarity_sql = '''
