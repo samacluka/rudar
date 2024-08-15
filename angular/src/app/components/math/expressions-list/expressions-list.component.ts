@@ -11,7 +11,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
-import { areVarsAvailable, variableNameValueSetter, hasDuplicates, variableNameCellStyles, updateVariableNameList } from '../math.util';
+import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 
 @Component({
   selector: 'app-expressions-list',
@@ -22,29 +22,58 @@ import { areVarsAvailable, variableNameValueSetter, hasDuplicates, variableNameC
 })
 export class ExpressionsListComponent implements OnInit {
 
-  @Input() expressions: Expression[];
-  @Input() parameters: Parameter[];
-  @Input() constants: Constant[];
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
+
+  // CONSTANTS
+  private _constants: Constant[] = [];
+  @Input()
+  get constants(): Constant[] {
+    return this._constants;
+  }
+  set constants(constants: Constant[]) {
+    this._constants = constants;
+    this.checkExpressionValidity();
+    this.gridApi?.refreshCells({ force: true, columns: ['expressions']});
+  }
+  @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
+
+  // PARAMETERS
+  private _parameters: Parameter[] = [];
+  @Input()
+  get parameters(): Parameter[] {
+    return this._parameters;
+  }
+  set parameters(parameters: Parameter[]) {
+    this._parameters = parameters;
+    this.checkExpressionValidity();
+    this.gridApi?.refreshCells({ force: true, columns: ['expressions']});
+  }
+  @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
+
+  // EXPRESSIONS
+  private _expressions: Expression[] = [];
+  @Input()
+  get expressions(): Expression[] {
+    return this._expressions;
+  }
+  set expressions(expressions: Expression[]) {
+    this._expressions = expressions;
+    this.expressionsChange.emit(expressions);
+  }
+  @Output() expressionsChange: EventEmitter<Expression[]> = new EventEmitter<Expression[]>();
   
   hasDuplicates: boolean;
   duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
 
-  hasInvalidExpression: boolean;
-  constantsAndParametersVariableNames: string[];
-  @Input() constantsAndParametersVariableName$: Observable<string[]>;
-
-  variableNames: string [] = [];
-  @Output() variableNamesChange = new EventEmitter<string[]>();
+  hasInvalidExpressions: boolean = false;
   expressionValidityMap: Map<number, boolean>;
 
   gridApi: GridApi;
   anySelected: boolean;
 
   private dialogRef: MatDialogRef<any> = null;
-  private constantsAndParametersVariableNamesSubscription: Subscription;
   private duplicatesSubscription: Subscription;
   private httpSaveSubscription: Subscription;
   private httpDeleteSubscription: Subscription;
@@ -52,44 +81,58 @@ export class ExpressionsListComponent implements OnInit {
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.duplicatesSubscription = this.duplicate$.subscribe(duplicates => {
-      this.duplicates = duplicates;
-      this.hasDuplicates = hasDuplicates(duplicates, this.variableNames);
-      this.cdr.detectChanges();
-      this.gridApi?.refreshCells({ force: true, columns: ['variableNames'] });
+    this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
+      duplicityCheck(duplicates, this);
     });
-
-    this.constantsAndParametersVariableNamesSubscription = this.constantsAndParametersVariableName$.subscribe(variableNames => {
-      this.constantsAndParametersVariableNames = [...variableNames];
-      this.checkExpressionValidity();
-      this.gridApi?.refreshCells({ force: true, columns: ['expressions'] });
-    })
   }
 
+  updateList(){
+    let expressions: Expression[] = [];
+    this.gridApi.forEachNode((rowNode: IRowNode) => expressions.push({...rowNode.data} as Expression));
+    this.expressions = expressions;
+  }
+
+  debounceCEV: any;
   checkExpressionValidity(expressions: Expression[] = [], startIndex: number = 0){
-    let prevVars: string[] = [...(this.constantsAndParametersVariableNames ?? [])];
+    // debouncing to avoid spamming the gridapi AND the math.component observers on init
+    clearTimeout(this.debounceCEV);
+    this.debounceCEV = setTimeout(() => {
 
-    let newMap: Map<number, boolean> = new Map<number, boolean>();
-    if(startIndex !== 0){
-      this.expressionValidityMap.forEach((value: boolean, key: number) => newMap.set(key, value));
-    }
-
-    if(!expressions.length){
-      if(this.gridApi) this.gridApi.forEachNode((node, i) => expressions.push({...node.data, orderNumber: i+1} as Expression));
-      else expressions = [...(this.expressions ?? [])];
-    }
-
-    let isValid: boolean;
-    this.hasInvalidExpression = false;
-    expressions?.forEach((node: Expression, index: number) => {
-      isValid = areVarsAvailable(node.expression, prevVars);
-      if(this.hasInvalidExpression || !isValid) this.hasInvalidExpression = true;
-      newMap.set(startIndex + index, isValid);
-      prevVars = [...prevVars, node.variableName];
-    });
-
-    this.cdr.detectChanges();
-    this.expressionValidityMap = newMap;
+      // initialize available variables names list with 
+      // constants and parameters because those should always be
+      // available to the expressions
+      let availVars: string[] = [
+        ...(this.constants?.map(c => c.variableName) ?? []),
+        ...(this.parameters?.map(p => p.variableName) ?? [])
+      ];
+  
+      // if given a starting index then copy all the old variables
+      // to the new map because later we're going to override the expressionsValidityMap
+      // and we dont want to lose all the variables we're not going to be looking at in this call
+      let newMap: Map<number, boolean> = new Map<number, boolean>();
+      if(startIndex !== 0){
+        this.expressionValidityMap.forEach((value: boolean, key: number) => newMap.set(key, value));
+      }
+  
+      // if no provided expressions list then generate from grid api or the global variable - whatever is available
+      if(!expressions.length){
+        if(this.gridApi) this.gridApi.forEachNode((node, i) => expressions.push({...node.data, orderNumber: i+1} as Expression));
+        else expressions = [...(this.expressions ?? [])];
+      }
+  
+      let isValid: boolean;
+      this.hasInvalidExpressions = false;
+      expressions?.forEach((node: Expression, index: number) => {
+        isValid = areVarsAvailable(node.expression, availVars);
+        if(this.hasInvalidExpressions || !isValid) this.hasInvalidExpressions = true;
+        newMap.set(startIndex + index, isValid);
+        availVars = [...availVars, node.variableName];
+      });
+  
+      this.expressionValidityMap = newMap;
+      this.gridApi?.refreshCells({ force: true, columns: ['expressions']}); // necessary for cell styles
+      this.cdr.detectChanges(); // necessary for hasInvalidExpressions
+    }, 50);
   }
 
   getGridOptions(): GridOptions {
@@ -137,7 +180,7 @@ export class ExpressionsListComponent implements OnInit {
           valueSetter: (params: ValueSetterParams) => {
             if(params.newValue !== params.oldValue){
               params.data.expression = params.newValue;
-              this.checkExpressionValidity([{...params.data} as Expression], params.node.rowIndex);
+              this.checkExpressionValidity();
               return true;
             }
             return false;
@@ -162,10 +205,7 @@ export class ExpressionsListComponent implements OnInit {
       ],
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { 
-        this.gridApi = params.api;
-        updateVariableNameList(this);
-      },
+      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
@@ -267,12 +307,12 @@ export class ExpressionsListComponent implements OnInit {
       this.toastr.success(`${toRemove.length} Expressions deleted`, 'Success');
       const selectedIds = new Set<number>(toRemove.map(c => c.id));
       this.expressions = this.expressions.filter(c => !selectedIds.has(c.id));
-      updateVariableNameList(this);
+      this.updateList();
+      this.checkExpressionValidity();
     });
   }
 
   ngOnDestroy(): void {
-    if(this.constantsAndParametersVariableNamesSubscription) this.constantsAndParametersVariableNamesSubscription.unsubscribe();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();

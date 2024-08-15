@@ -69,7 +69,6 @@ export class ReportsListComponent {
         this.reports = [...res.reports];
         this.gridApi?.applyTransaction({remove: oldReports});
         this.gridApi?.applyTransaction({add: this.reports});
-        console.log(JSON.stringify([this.reports[4]]));
       });
   }
 

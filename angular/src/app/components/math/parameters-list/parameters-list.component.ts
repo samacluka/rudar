@@ -11,7 +11,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
-import { variableNameValueSetter, hasDuplicates, variableNameCellStyles, updateVariableNameList } from '../math.util';
+import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 
 @Component({
   selector: 'app-parameters-list',
@@ -26,14 +26,21 @@ export class ParametersListComponent implements OnInit {
   @Input() uomMap: Map<number, string>;
   @Input() dataTypes: DataType[];
   @Input() dataTypeMap: Map<number, string>;
-  @Input() parameters: Parameter[];
+
+  private _parameters: Parameter[] = [];
+  @Input()
+  get parameters(): Parameter[] {
+    return this._parameters;
+  }
+  set parameters(parameters: Parameter[]) {
+    this._parameters = parameters;
+    this.parametersChange.emit(parameters);
+  }
+  @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
 
   hasDuplicates: boolean;
   duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
-
-  variableNames: string [] = [];
-  @Output() variableNamesChange = new EventEmitter<string[]>();
 
   gridApi: GridApi;
   anySelected: boolean;
@@ -46,12 +53,15 @@ export class ParametersListComponent implements OnInit {
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.duplicatesSubscription = this.duplicate$.subscribe(duplicates => {
-      this.duplicates = duplicates;
-      this.hasDuplicates = hasDuplicates(duplicates, this.variableNames);
-      this.cdr.detectChanges();
-      this.gridApi?.refreshCells({ force: true, columns: ['variableNames'] });
+    this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
+      duplicityCheck(duplicates, this);
     });
+  }
+
+  updateList(){
+    let parameters: Parameter[] = [];
+    this.gridApi.forEachNode((rowNode: IRowNode) => parameters.push({...rowNode.data} as Parameter));
+    this.parameters = parameters;
   }
 
   getGridOptions(): GridOptions {
@@ -117,10 +127,7 @@ export class ParametersListComponent implements OnInit {
       ],
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { 
-        this.gridApi = params.api;
-        updateVariableNameList(this);
-      },
+      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
@@ -216,7 +223,7 @@ export class ParametersListComponent implements OnInit {
       this.toastr.success(`${toRemove.length} Parameters deleted`, 'Success');
       const selectedIds = new Set<number>(toRemove.map(c => c.id));
       this.parameters = this.parameters.filter(c => !selectedIds.has(c.id));
-      updateVariableNameList(this);
+      this.updateList();
     });
   }
 

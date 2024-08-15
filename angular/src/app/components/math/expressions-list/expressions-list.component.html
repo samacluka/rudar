@@ -5,11 +5,13 @@
     <mat-grid-tile>
         <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteConfirmationDialog()">Delete</button>
         <button mat-raised-button color="primary" (click)="addNewRow()">Add New Row</button>
-        <button mat-raised-button color="primary" (click)="saveAll()" [disabled]="hasDuplicates || hasInvalidExpression">Save All</button>
+        <button mat-raised-button color="primary" (click)="saveAll()" [disabled]="hasDuplicates || hasInvalidExpressions">Save All</button>
     </mat-grid-tile>
-    <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates || hasInvalidExpression">
-        <span class="invalid" *ngIf="hasDuplicates">Duplicated variable names</span>
-        <span class="invalid" *ngIf="hasInvalidExpression">One or more variables have been used before they are available or they do not exist</span>
+    <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates || hasInvalidExpressions">
+        <ul>
+            <li class="invalid" *ngIf="hasDuplicates">Duplicated variable names</li>
+            <li class="invalid" *ngIf="hasInvalidExpressions">One or more variables have been used before they are available or they do not exist</li>
+        </ul>
     </mat-grid-tile>
 </mat-grid-list>
 

@@ -2,22 +2,22 @@
 
 @if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
   <app-constants-list
-      [constants]="constants"
+      [(constants)]="constants"
+      (constantsChange)="onConstantsChange($event)"
       [uoms]="uoms"
       [uomMap]="uomMap"
       [duplicate$]="duplicates"
-      (variableNamesChange)="onVariablNameListChange('constants', $event)"
   ></app-constants-list>
 
   @if (dataTypeMap?.size > 0 || (dataTypes && !dataTypes?.length)) {
     <app-parameters-list
-        [parameters]="parameters"
+        [(parameters)]="parameters"
+        (parametersChange)="onParametersChange($event)"
         [uoms]="uoms"
         [uomMap]="uomMap"
         [dataTypes]="dataTypes"
         [dataTypeMap]="dataTypeMap"
         [duplicate$]="duplicates"
-        (variableNamesChange)="onVariablNameListChange('parameters', $event)"
     ></app-parameters-list>
   }
 }
@@ -40,13 +40,12 @@
 
 @if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
   <app-expressions-list
-      [expressions]="expressions"
+      [(expressions)]="expressions"
+      (expressionsChange)="onExpressionsChange($event)"
       [parameters]="parameters"
       [constants]="constants"
       [uoms]="uoms"
       [uomMap]="uomMap"
       [duplicate$]="duplicates"
-      [constantsAndParametersVariableName$]="constantsAndParametersVariableNames"
-      (variableNamesChange)="onVariablNameListChange('expressions', $event)"
   ></app-expressions-list>
 }

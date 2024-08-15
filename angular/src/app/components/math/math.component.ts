@@ -39,9 +39,6 @@ export class MathComponent {
   private _duplicates = new BehaviorSubject<string[]>([]);
   duplicates: Observable<string[]> = this._duplicates.asObservable();
 
-  private _constantsAndParametersVariableNames = new BehaviorSubject<string[]>([]);
-  constantsAndParametersVariableNames: Observable<string[]> = this._constantsAndParametersVariableNames.asObservable();
-
   private httpGetStaticDataSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
@@ -88,20 +85,30 @@ export class MathComponent {
     }
   }
 
-  onVariablNameListChange(child: string, variableNames: string[]){
-    if(child === 'constants'){
-      this.constantsVariableNames = variableNames;
-    } 
-    else if(child === 'parameters'){
-      this.parametersVariableNames = variableNames;
-    } 
-    else if(child === 'expressions'){
-      this.expressionsVariableNames = variableNames;
-    }
-    
-    this._constantsAndParametersVariableNames.next([...this.constantsVariableNames, ...this.parametersVariableNames]);
-    
-    const allVariableNames = [...this.constantsVariableNames, ...this.parametersVariableNames, ...this.expressionsVariableNames];
+  onConstantsChange(constants: Constant[]){
+    this.constants = constants;
+    this.constantsVariableNames = constants?.map(c => c.variableName);
+    this.checkDuplicates();
+  }
+
+  onParametersChange(parameters: Parameter[]){
+    this.parameters = parameters;
+    this.parametersVariableNames = parameters?.map(p => p.variableName);
+    this.checkDuplicates();
+  }
+
+  onExpressionsChange(expressions: Expression[]){
+    this.expressions = expressions;
+    this.expressionsVariableNames = expressions?.map(e => e.variableName);
+    this.checkDuplicates();
+  }
+
+  checkDuplicates(){    
+    const allVariableNames = [
+      ...(this.constantsVariableNames ?? []),
+      ...(this.parametersVariableNames ?? []),
+      ...(this.expressionsVariableNames ?? [])
+    ];
     const uniqueVariableNames = new Set(allVariableNames);
 
     this._duplicates.next([...allVariableNames.filter(variableName => {

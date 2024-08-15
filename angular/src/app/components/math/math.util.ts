@@ -30,7 +30,7 @@ export function variableNameValueSetter(params: ValueSetterParams, that: any): b
       newValue = removeAndCamelCase(newValue);
     }
     params.data.variableName = newValue;
-    updateVariableNameList(that);
+    that.updateList();
     return newValue !== params.oldValue;
   }
 
@@ -53,11 +53,6 @@ function removeAndCamelCase(str) {
         .join('');
 }
 
-export function hasDuplicates(duplicates: string[], variableNames: string[]): boolean {
-    if(!duplicates?.length || !variableNames?.length) return false;
-    return duplicates.some(e => variableNames.includes(e));
-}
-
 export function variableNameCellStyles(params: CellClassParams, duplicates: string[]): {[key: string]: string} {
     if (duplicates.includes(params.data.variableName)) {
         return {'border-color': 'red'};
@@ -65,8 +60,16 @@ export function variableNameCellStyles(params: CellClassParams, duplicates: stri
     return {'border-color': ''};
 }
 
-export function updateVariableNameList(that: any){
-    that.variableNames = [];
-    that.gridApi.forEachNode((rowNode: IRowNode) => that.variableNames.push(rowNode.data.variableName));
-    that.variableNamesChange.emit(that.variableNames);
-  }
+export function duplicityCheck(duplicates: string[], that: any){
+    let variableNames: string[] = [];
+    that.duplicates = duplicates;
+    that.gridApi?.forEachNode((rowNode: IRowNode) => variableNames.push(rowNode.data.variableName));
+    that.hasDuplicates = hasDuplicates(duplicates, variableNames);
+    that.cdr.detectChanges();
+    setTimeout(() => that.gridApi?.refreshCells({ force: true, columns: ['variableNames'] }), 0);
+}
+
+function hasDuplicates(duplicates: string[], variableNames: string[]): boolean {
+    if(!duplicates?.length || !variableNames?.length) return false;
+    return duplicates.some(e => variableNames.includes(e));
+}

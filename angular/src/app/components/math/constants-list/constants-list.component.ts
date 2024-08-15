@@ -11,7 +11,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
-import { variableNameValueSetter, hasDuplicates, variableNameCellStyles, updateVariableNameList } from '../math.util';
+import { variableNameValueSetter, variableNameCellStyles, duplicityCheck} from '../math.util';
 
 @Component({
   selector: 'app-constants-list',
@@ -24,14 +24,21 @@ export class ConstantsListComponent implements OnInit {
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
-  @Input() constants: Constant[];
+
+  private _constants: Constant[] = [];
+  @Input()
+  get constants(): Constant[] {
+    return this._constants;
+  }
+  set constants(constants: Constant[]) {
+    this._constants = constants;
+    this.constantsChange.emit(constants);
+  }
+  @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
 
   hasDuplicates: boolean;
   duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
-
-  variableNames: string [] = [];
-  @Output() variableNamesChange = new EventEmitter<string[]>();
 
   gridApi: GridApi;
   anySelected: boolean;
@@ -44,12 +51,15 @@ export class ConstantsListComponent implements OnInit {
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.duplicatesSubscription = this.duplicate$.subscribe(duplicates => {
-      this.duplicates = duplicates;
-      this.hasDuplicates = hasDuplicates(duplicates, this.variableNames);
-      this.cdr.detectChanges();
-      this.gridApi?.refreshCells({ force: true, columns: ['variableNames'] });
+    this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
+      duplicityCheck(duplicates, this);
     });
+  }
+
+  updateList(){
+    let constants: Constant[] = [];
+    this.gridApi.forEachNode((rowNode: IRowNode) => constants.push({...rowNode.data} as Constant));
+    this.constants = constants;
   }
 
   getGridOptions(): GridOptions {
@@ -106,10 +116,7 @@ export class ConstantsListComponent implements OnInit {
       ],
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { 
-        this.gridApi = params.api;
-        updateVariableNameList(this);
-      },
+      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       rowDragManaged: true,
       rowDragMultiRow: true,
@@ -206,7 +213,7 @@ export class ConstantsListComponent implements OnInit {
       this.toastr.success(`${constantsToRemove.length} Constants deleted`, 'Success');
       const selectedIds = new Set<number>(constantsToRemove.map(c => c.id));
       this.constants = this.constants.filter(c => !selectedIds.has(c.id));
-      updateVariableNameList(this);
+      this.updateList();
     });
   }
 
