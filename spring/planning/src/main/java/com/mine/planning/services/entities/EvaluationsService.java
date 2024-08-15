@@ -89,7 +89,7 @@ public class EvaluationsService {
         String updateSql = "UPDATE evaluations SET report_id = ?, expression_id = ?, value = ?, uom_id = ?, notes = ?, order_number = ? WHERE id = ?";
         List<Evaluation> savedEvaluations = new ArrayList<>();
         for (Evaluation evaluation : evaluations) {
-            if (evaluation.getId() == null) {
+            if (evaluation.getId() == null || evaluation.getId() <= 0) {
                 db.update(insertSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 evaluation.setId(generatedId);

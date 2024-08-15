@@ -39,7 +39,7 @@ public class ConstantsService {
         String updateSql = "UPDATE constants SET variable_name = ?, display_name = ?, value = ?, uom_id = ?, order_number = ? WHERE id = ?";
         List<Constant> savedConstants = new ArrayList<>();
         for (Constant constant : constants) {
-            if (constant.getId() == null) {
+            if (constant.getId() == null || constant.getId() <= 0) {
                 db.update(insertSql, constant.getVariableName(), constant.getDisplayName(), constant.getValue(), constant.getUomId(), constant.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 constant.setId(generatedId);

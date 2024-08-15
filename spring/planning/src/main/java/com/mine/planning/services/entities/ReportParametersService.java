@@ -59,7 +59,7 @@ public class ReportParametersService {
         String updateSql = "UPDATE report_parameters SET report_id = ?, parameter_id = ?, data_type_id = ?, date_value = ?, string_value = ?, number_value = ?, boolean_value = ? WHERE id = ?";
         List<ReportParameter> savedReportParameters = new ArrayList<>();
         for (ReportParameter reportParameter : reportParameters) {
-            if (reportParameter.getId() == null) {
+            if (reportParameter.getId() == null || reportParameter.getId() <= 0) {
                 db.update(insertSql, reportParameter.getReportId(), reportParameter.getParameterId(), reportParameter.getDataTypeId(), reportParameter.getDateValue(), reportParameter.getStringValue(), reportParameter.getNumberValue(), reportParameter.getBooleanValue());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 reportParameter.setId(generatedId);

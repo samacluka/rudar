@@ -39,7 +39,7 @@ public class ParametersService {
         String updateSql = "UPDATE parameters SET variable_name = ?, display_name = ?, data_type_id = ?, uom_id = ? WHERE id = ?";
         List<Parameter> savedParameters = new ArrayList<>();
         for (Parameter parameter : parameters) {
-            if (parameter.getId() == null) {
+            if (parameter.getId() == null || parameter.getId() <= 0) {
                 db.update(insertSql, parameter.getVariableName(), parameter.getDisplayName(), parameter.getDataTypeId(), parameter.getUomId());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 parameter.setId(generatedId);

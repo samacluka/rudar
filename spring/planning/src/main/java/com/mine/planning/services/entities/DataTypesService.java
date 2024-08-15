@@ -37,7 +37,7 @@ public class DataTypesService {
         String updateSql = "UPDATE data_types SET name = ?, abbreviation = ?, description = ? WHERE id = ?";
         List<DataType> savedDataTypes = new ArrayList<>();
         for (DataType dataType : dataTypes) {
-            if (dataType.getId() == null) {
+            if (dataType.getId() == null || dataType.getId() <= 0) {
                 db.update(insertSql, dataType.getName(), dataType.getAbbreviation(), dataType.getDescription());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 dataType.setId(generatedId);

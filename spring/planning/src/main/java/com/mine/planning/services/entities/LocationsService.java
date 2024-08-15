@@ -37,7 +37,7 @@ public class LocationsService {
         String updateSql = "UPDATE locations SET name = ?, currency_id = ? WHERE id = ?";
         List<Location> savedLocations = new ArrayList<>();
         for (Location location : locations) {
-            if (location.getId() == null) {
+            if (location.getId() == null || location.getId() <= 0) {
                 db.update(insertSql, location.getName(), location.getCurrencyId());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 location.setId(generatedId);

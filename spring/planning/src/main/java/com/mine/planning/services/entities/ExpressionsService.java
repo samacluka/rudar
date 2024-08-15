@@ -39,7 +39,7 @@ public class ExpressionsService {
         String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, expression = ?, uom_id = ?, order_number = ? WHERE id = ?";
         List<Expression> savedExpressions = new ArrayList<>();
         for (Expression expression : expressions) {
-            if (expression.getId() == null) {
+            if (expression.getId() == null || expression.getId() <= 0) {
                 db.update(insertSql, expression.getVariableName(), expression.getDisplayName(), expression.getExpression(), expression.getUomId(), expression.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 expression.setId(generatedId);

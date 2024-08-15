@@ -8,20 +8,26 @@ const DATA_TYPE_BOOLEAN: number = 4;
 
 export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
   return parameters?.map((parameter) => {
+    if(parameter === null || parameter === undefined) return null;
     return {
-      ...getMetaData(parameter)
+      headerName: parameter.displayName || "Parameter",
+      field: `reportParameters.${parameter.variableName}.${getDataTypeName(parameter.dataTypeId)}Value`,
+      cellDataType: getCellDataType(parameter.dataTypeId),
+      valueGetter: (params) => params.data?.reportParameters?.[parameter.variableName]?.numberValue ?? '',
     } as ColDef;
-  }) ?? [];
+  })?.filter(cd => cd !== null) ?? [];
 }
 
 export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
   return expressions?.map((expression) => {
+    if(expression === null || expression === undefined) return null;
     return {
-      headerName: expression.displayName,
+      headerName: expression.displayName || 'Expression',
       field: `evaluations.${expression.variableName}.value`,
       cellDataType: 'number',
       editable: true,
-      valueParser: (params) => isNaN(Number(params.newValue)) ? Number(params.newValue) : '',
+      valueGetter: (params) => params.data?.evaluations?.[expression.variableName]?.value ?? '',
+      valueParser: (params) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : '',
       tooltipValueGetter: (params) => params.data.notes || params.data.expression || '',
       cellStyle: params => {
         if(params.data.notes && (params.data.value === null || params.data.value === undefined)){
@@ -30,21 +36,35 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
         return {'border-color': ''};
       }
     } as ColDef;
-  }) ?? [];
+  })?.filter(cd => cd !== null) ?? [];
 }
 
-function getMetaData(parameter: Parameter): ColDef {
-  if(parameter.dataTypeId === DATA_TYPE_DATE){
-    return {headerName: parameter.displayName, field: `reportParameters.${parameter.variableName}.dateValue`, cellDataType: 'dateString'} as ColDef;
+function getDataTypeName(dataTypeId: number): string {
+  switch (dataTypeId) {
+    case DATA_TYPE_DATE:
+      return 'date';
+    case DATA_TYPE_STRING:
+      return 'string';
+    case DATA_TYPE_NUMBER:
+      return 'number';
+    case DATA_TYPE_BOOLEAN:
+      return 'boolean';
+    default:
+      return 'string';
   }
-  else if(parameter.dataTypeId === DATA_TYPE_STRING){
-    return {headerName: parameter.displayName, field: `reportParameters.${parameter.variableName}.stringValue`, cellDataType: 'text'} as ColDef;
+}
+
+function getCellDataType(dataTypeId: number): string {
+  switch (dataTypeId) {
+    case DATA_TYPE_DATE:
+      return 'dateString';
+    case DATA_TYPE_STRING:
+      return 'text';
+    case DATA_TYPE_NUMBER:
+      return 'number';
+    case DATA_TYPE_BOOLEAN:
+      return 'boolean';
+    default:
+      return 'text';
   }
-  else if(parameter.dataTypeId === DATA_TYPE_NUMBER){
-    return {headerName: parameter.displayName, field: `reportParameters.${parameter.variableName}.numberValue`, cellDataType: 'number'} as ColDef;
-  }
-  else if(parameter.dataTypeId === DATA_TYPE_BOOLEAN){
-    return {headerName: parameter.displayName, field: `reportParameters.${parameter.variableName}.booleanValue`, cellDataType: 'boolean'} as ColDef;
-  }
-  return {};
 }

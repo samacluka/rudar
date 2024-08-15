@@ -37,7 +37,7 @@ public class UOMsService {
         String updateSql = "UPDATE uoms SET name = ?, abbreviation = ?, description = ? WHERE id = ?";
         List<UOM> savedUOMs = new ArrayList<>();
         for (UOM uom : uoms) {
-            if (uom.getId() == null) {
+            if (uom.getId() == null || uom.getId() <= 0) {
                 db.update(insertSql, uom.getName(), uom.getAbbreviation(), uom.getDescription());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 uom.setId(generatedId);

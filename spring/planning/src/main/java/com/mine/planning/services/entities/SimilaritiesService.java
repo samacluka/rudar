@@ -58,7 +58,7 @@ public class SimilaritiesService {
         String updateSql = "UPDATE similarities SET block_id = ?, prompt_id = ?, prompt_text = ?, hash = ?, relatedness = ? WHERE id = ?";
         List<Similarity> savedSimilaritys = new ArrayList<>();
         for (Similarity similarity : similarities) {
-            if (similarity.getId() == null) {
+            if (similarity.getId() == null || similarity.getId() <= 0) {
                 db.update(insertSql, similarity.getBlockId(), similarity.getPromptId(), similarity.getPromptText(), similarity.getHash(), similarity.getRelatedness());
                 // Retrieve the generated id and set it to the prompt object if needed
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);

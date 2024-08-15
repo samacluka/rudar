@@ -37,7 +37,7 @@ public class CurrenciesService {
         String updateSql = "UPDATE currencies SET abbreviation = ?, name = ?, precision = ? WHERE id = ?";
         List<Currency> savedCurrencies = new ArrayList<>();
         for (Currency currency : currencies) {
-            if (currency.getId() == null) {
+            if (currency.getId() == null || currency.getId() <= 0) {
                 db.update(insertSql, currency.getAbbreviation(), currency.getName(), currency.getPrecision());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 currency.setId(generatedId);

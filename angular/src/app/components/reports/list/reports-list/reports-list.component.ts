@@ -69,6 +69,7 @@ export class ReportsListComponent {
         this.reports = [...res.reports];
         this.gridApi?.applyTransaction({remove: oldReports});
         this.gridApi?.applyTransaction({add: this.reports});
+        console.log(JSON.stringify([this.reports[4]]));
       });
   }
 
@@ -82,6 +83,8 @@ export class ReportsListComponent {
       columnDefs: [
         {
           headerName: 'General Info',
+          marryChildren: true,
+          openByDefault: true,
           children: [
             {
               headerName: 'ID',
@@ -103,14 +106,20 @@ export class ReportsListComponent {
         },
         {
           headerName: 'Parameters',
+          marryChildren: true,
+          openByDefault: true,
           children: [...buildParameterColumns(this.parameters)]
         },
         {
           headerName: 'Expressions',
+          marryChildren: true,
+          openByDefault: true,
           children: [...buildExpressionColumns(this.expressions)]
         },
         {
           headerName: 'Action',
+          marryChildren: true,
+          openByDefault: true,
           children: [
             { 
               cellRenderer: ActionsCellComponent,
