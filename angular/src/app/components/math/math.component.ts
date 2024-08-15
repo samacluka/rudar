@@ -6,7 +6,7 @@ import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { Constant, Expression, MathData, Parameter, StaticData, UOM, Location, Currency, DataType, MathFunction } from '../../models';
+import { Constant, Expression, MathData, Parameter, StaticData, UOM, Location, Currency, DataType, MathFunction, DATA_TYPE } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
 
@@ -93,7 +93,7 @@ export class MathComponent {
 
   onParametersChange(parameters: Parameter[]){
     this.parameters = parameters;
-    this.parametersVariableNames = parameters?.map(p => p.variableName);
+    this.parametersVariableNames = parameters?.filter(p => p.dataTypeId === DATA_TYPE.NUMBER).map(p => p.variableName);
     this.checkDuplicates();
   }
 

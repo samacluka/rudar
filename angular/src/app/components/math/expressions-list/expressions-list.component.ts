@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Constant, Expression, MathData, Parameter, UOM } from '../../../models';
+import { Constant, DATA_TYPE, Expression, MathData, Parameter, UOM } from '../../../models';
 import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
@@ -321,7 +321,7 @@ export class ExpressionsListComponent implements OnInit {
       data: {
         that: this,
         constants: this.constants,
-        parameters: this.parameters,
+        parameters: this.parameters?.filter(p => p.dataTypeId === DATA_TYPE.NUMBER),
         expressions: this.expressions,
         uomMap: this.uomMap
       }

@@ -27,7 +27,7 @@ export function getGridOptions(that: any, gridApi: string): GridOptions {
         suppressRowClickSelection: true,
         singleClickEdit: true,
         tooltipShowDelay: 0,
-        tooltipHideDelay: 500,
+        tooltipHideDelay: 1500,
         tooltipMouseTrack: true
     } as GridOptions;
 }

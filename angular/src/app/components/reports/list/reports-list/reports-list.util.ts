@@ -13,7 +13,8 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
       headerName: parameter.displayName || "Parameter",
       field: `reportParameters.${parameter.variableName}.${getDataTypeName(parameter.dataTypeId)}Value`,
       cellDataType: getCellDataType(parameter.dataTypeId),
-      valueGetter: (params) => params.data?.reportParameters?.[parameter.variableName]?.numberValue ?? '',
+      editable: true,
+      valueGetter: (params) => params.data?.reportParameters?.[parameter.variableName]?.numberValue,
     } as ColDef;
   })?.filter(cd => cd !== null) ?? [];
 }
@@ -26,8 +27,8 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
       field: `evaluations.${expression.variableName}.value`,
       cellDataType: 'number',
       editable: true,
-      valueGetter: (params) => params.data?.evaluations?.[expression.variableName]?.value ?? '',
-      valueParser: (params) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : '',
+      valueGetter: (params) => params.data?.evaluations?.[expression.variableName]?.value,
+      valueParser: (params) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null,
       tooltipValueGetter: (params) => params.data.notes || params.data.expression || '',
       cellStyle: params => {
         if(params.data.notes && (params.data.value === null || params.data.value === undefined)){

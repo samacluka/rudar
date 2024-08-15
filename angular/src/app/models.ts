@@ -158,8 +158,8 @@ export interface Constant {
 }
 
 export enum DATA_TYPE {
-    DATE = 1,
-    STRING = 2,
+    STRING = 1,
+    DATE = 2,
     NUMBER = 3,
     BOOLEAN = 4
 }

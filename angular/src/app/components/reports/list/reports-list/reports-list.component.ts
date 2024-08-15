@@ -31,6 +31,7 @@ export class ReportsListComponent {
   public reports: Report[];
   public parameters: Parameter[];
   public expressions: Expression[];
+  public mathDataLoaded: boolean = false;
   private dialogRef: MatDialogRef<any> = null;
   private gridApi: GridApi;
   public anySelected: boolean;
@@ -54,6 +55,7 @@ export class ReportsListComponent {
     this.httpGetMathSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {
       this.parameters = mathData.parameters;
       this.expressions = mathData.expressions;
+      this.mathDataLoaded = true;
     });
   }
 
@@ -78,6 +80,8 @@ export class ReportsListComponent {
   }
 
   getGridOptions(): GridOptions {
+    console.log(buildParameterColumns(this.parameters));
+    console.log(buildExpressionColumns(this.expressions));
     return {
       columnDefs: [
         {
@@ -107,13 +111,13 @@ export class ReportsListComponent {
           headerName: 'Parameters',
           marryChildren: true,
           openByDefault: true,
-          children: [...buildParameterColumns(this.parameters)]
+          children: buildParameterColumns(this.parameters)
         },
         {
           headerName: 'Expressions',
           marryChildren: true,
           openByDefault: true,
-          children: [...buildExpressionColumns(this.expressions)]
+          children: buildExpressionColumns(this.expressions)
         },
         {
           headerName: 'Action',
@@ -136,7 +140,10 @@ export class ReportsListComponent {
       rowDragMultiRow: true,
       rowSelection: "multiple",
       suppressRowClickSelection: true,
-      singleClickEdit: true
+      singleClickEdit: true,
+      tooltipShowDelay: 0,
+      tooltipHideDelay: 1500,
+      tooltipMouseTrack: true
     } as GridOptions;
   }
 
