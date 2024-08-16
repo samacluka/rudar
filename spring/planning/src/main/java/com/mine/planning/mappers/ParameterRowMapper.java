@@ -6,15 +6,17 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class ParameterRowMapper implements RowMapper<Parameter> {
     @Override
     public Parameter mapRow(ResultSet rs, int rowNum) throws SQLException {
         Parameter parameter = new Parameter();
-        parameter.setId(rs.getLong("id"));
-        parameter.setVariableName(rs.getString("variable_name"));
-        parameter.setDisplayName(rs.getString("display_name"));
-        parameter.setDataTypeId(rs.getLong("data_type_id"));
-        parameter.setUomId(rs.getLong("uom_id"));
+        parameter.setId(getLong(rs,"id"));
+        parameter.setVariableName(getString(rs,"variable_name"));
+        parameter.setDisplayName(getString(rs,"display_name"));
+        parameter.setDataTypeId(getLong(rs,"data_type_id"));
+        parameter.setUomId(getLong(rs,"uom_id"));
         return parameter;
     }
 }

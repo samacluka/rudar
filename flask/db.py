@@ -161,8 +161,11 @@ def insert_report_parameters(report_id, parameters):
                 string_value = value
             elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:                
                 number_value = value
-            elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:                
-                boolean_value = int(value)  # Assuming value is True/False
+            elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:
+                if value == True:
+                    boolean_value = 1
+                elif value == False:
+                    boolean_value = 0
 
             # Get the additional fields from the fetched data
             variable_name, display_name, uom_id = parameter_data[parameter_id]

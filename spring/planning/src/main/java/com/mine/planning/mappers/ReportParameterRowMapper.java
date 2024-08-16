@@ -6,23 +6,25 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class ReportParameterRowMapper implements RowMapper<ReportParameter> {
     @Override
     public ReportParameter mapRow(ResultSet rs, int rowNum) throws SQLException {
         ReportParameter reportParameter = new ReportParameter();
-        reportParameter.setId(rs.getLong("id"));
-        reportParameter.setReportId(rs.getLong("report_id"));
-        reportParameter.setParameterId(rs.getLong("parameter_id"));
-        reportParameter.setDataTypeId(rs.getLong("data_type_id"));
-        reportParameter.setUomId(rs.getLong("uom_id"));
-        reportParameter.setVariableName(rs.getString("variable_name"));
-        reportParameter.setDisplayName(rs.getString("display_name"));
-        reportParameter.setDateValue(rs.getDate("date_value"));
-        reportParameter.setStringValue(rs.getString("string_value"));
-        reportParameter.setNumberValue(rs.getDouble("number_value"));
-        reportParameter.setBooleanValue(rs.getBoolean("boolean_value"));
+        reportParameter.setId(getLong(rs, "id"));
+        reportParameter.setReportId(getLong(rs, "report_id"));
+        reportParameter.setParameterId(getLong(rs, "parameter_id"));
+        reportParameter.setDataTypeId(getLong(rs, "data_type_id"));
+        reportParameter.setUomId(getLong(rs, "uom_id"));
+        reportParameter.setVariableName(getString(rs, "variable_name"));
+        reportParameter.setDisplayName(getString(rs, "display_name"));
+        reportParameter.setDateValue(getDate(rs, "date_value"));
+        reportParameter.setStringValue(getString(rs, "string_value"));
+        reportParameter.setNumberValue(getDouble(rs, "number_value"));
+        reportParameter.setBooleanValue(getBoolean(rs, "boolean_value"));
 
-        reportParameter.setVariableName(rs.getString("variable_name"));
+        reportParameter.setVariableName(getString(rs, "variable_name"));
 
         return reportParameter;
     }

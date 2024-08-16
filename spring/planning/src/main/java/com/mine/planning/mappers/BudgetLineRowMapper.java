@@ -5,19 +5,21 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class BudgetLineRowMapper implements RowMapper<BudgetLine> {
     @Override
     public BudgetLine mapRow(ResultSet rs, int rowNum) throws SQLException {
         BudgetLine budgetLine = new BudgetLine();
-        budgetLine.setId(rs.getLong("id"));
-        budgetLine.setBudgetId(rs.getLong("budget_id"));
-        budgetLine.setParentId(rs.getLong("parent_id"));
-        budgetLine.setTitle(rs.getString("title"));
-        budgetLine.setRate(rs.getDouble("rate"));
-        budgetLine.setQuantity(rs.getDouble("quantity"));
-        budgetLine.setLineTotal(rs.getDouble("line_total"));
-        budgetLine.setNotes(rs.getString("notes"));
-        budgetLine.setLineNum(rs.getInt("line_num"));
+        budgetLine.setId(getLong(rs,"id"));
+        budgetLine.setBudgetId(getLong(rs,"budget_id"));
+        budgetLine.setParentId(getLong(rs,"parent_id"));
+        budgetLine.setTitle(getString(rs,"title"));
+        budgetLine.setRate(getDouble(rs,"rate"));
+        budgetLine.setQuantity(getDouble(rs,"quantity"));
+        budgetLine.setLineTotal(getDouble(rs,"line_total"));
+        budgetLine.setNotes(getString(rs,"notes"));
+        budgetLine.setLineNum(getInt(rs,"line_num"));
         return budgetLine;
     }
 }

@@ -1,6 +1,7 @@
 package com.mine.planning.controllers;
 
 import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.requests.ReportListRequest;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.entities.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,9 +19,9 @@ public class ReportController {
     @Autowired
     ReportsService reportsService;
 
-    @GetMapping
-    public ResponseEntity<ReportListResponse> getReportList(@RequestParam("query") String query, @RequestParam("limit") Integer limit, @RequestParam("offset") Integer offset){
-        ReportListResponse res = reportsService.getReportList(query, limit, offset);
+    @PostMapping
+    public ResponseEntity<ReportListResponse> getReportList(@RequestBody ReportListRequest reportListRequest){
+        ReportListResponse res = reportsService.getReportList(reportListRequest);
         if(res != null) {
             return new ResponseEntity<>(res, HttpStatus.OK);
         }

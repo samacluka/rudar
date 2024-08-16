@@ -2,9 +2,12 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.entities.*;
+import com.mine.planning.models.grouped.QueryConditions;
+import com.mine.planning.models.requests.ReportListRequest;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
+import com.mine.planning.utils.QueryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,19 +75,39 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public ReportListResponse getReportList(String query, Integer limit, Integer offset) {
-        int isEmpty = query.isBlank() ? 1 : 0;
-        query = "%" + query.trim() + "%";
-        try {
-            Integer totalCount = db.queryForObject("SELECT COUNT(*) FROM reports WHERE deleted_at IS NULL AND (1 = ? OR name LIKE ?)",
-                    new Object[]{isEmpty, query},
-                    new int[]{Types.INTEGER, Types.VARCHAR},
-                    Integer.class);
+    public ReportListResponse getReportList(ReportListRequest reportListRequest) {
+        String orderBy = QueryUtil.generateOrderBy(reportListRequest.getSort(), "r.id");
+        QueryConditions queryConditions = QueryUtil.generateQueryConditions(reportListRequest.getFilters(), Boolean.FALSE);
+        String whereCondition = queryConditions.getWhereClause() != null && !queryConditions.getWhereClause().isBlank() ? "AND "+queryConditions.getWhereClause() : "";
 
-            List<Report> reports = db.query("SELECT * FROM reports WHERE deleted_at IS NULL AND (1 = ? OR name LIKE ?) ORDER BY id LIMIT ? OFFSET ?",
-                    new Object[]{isEmpty, query, limit, offset},
-                    new int[]{Types.INTEGER, Types.VARCHAR, Types.INTEGER, Types.INTEGER},
-                    new ReportRowMapper());
+        Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
+        queryParams.put("collision_proof_limit_param", reportListRequest.getLimit());
+        queryParams.put("collision_proof_offset_param", reportListRequest.getOffset());
+
+        try {
+            String countSQL = String.format("""
+                    SELECT COUNT(DISTINCT r.id)
+                    FROM reports r
+                    LEFT JOIN report_parameters rp ON rp.report_id = r.id
+                    LEFT JOIN evaluations e ON e.report_id = r.id
+                    WHERE r.deleted_at IS NULL %s
+                    """, whereCondition);
+
+            String reportListSQL = String.format("""
+                    SELECT r.*
+                    FROM reports r
+                    LEFT JOIN report_parameters rp ON rp.report_id = r.id
+                    LEFT JOIN evaluations e ON e.report_id = r.id
+                    WHERE r.deleted_at IS NULL %s
+                    GROUP BY r.id
+                    ORDER BY %s
+                    LIMIT :collision_proof_limit_param
+                    OFFSET :collision_proof_offset_param
+                    """, whereCondition, orderBy);
+
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            Integer totalCount = namedParameterJdbcTemplate.queryForObject(countSQL, queryParams, Integer.class);
+            List<Report> reports = namedParameterJdbcTemplate.query(reportListSQL, queryParams, new ReportRowMapper());
 
             List<Long> reportIds = reports.stream().map(Report::getId).toList();
 

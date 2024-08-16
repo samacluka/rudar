@@ -6,16 +6,18 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class ConstantRowMapper implements RowMapper<Constant> {
     @Override
     public Constant mapRow(ResultSet rs, int rowNum) throws SQLException {
         Constant constant = new Constant();
-        constant.setId(rs.getLong("id"));
-        constant.setVariableName(rs.getString("variable_name"));
-        constant.setDisplayName(rs.getString("display_name"));
-        constant.setValue(rs.getDouble("value"));
-        constant.setUomId(rs.getLong("uom_id"));
-        constant.setOrderNumber(rs.getInt("order_number"));
+        constant.setId(getLong(rs,"id"));
+        constant.setVariableName(getString(rs,"variable_name"));
+        constant.setDisplayName(getString(rs,"display_name"));
+        constant.setValue(getDouble(rs,"value"));
+        constant.setUomId(getLong(rs,"uom_id"));
+        constant.setOrderNumber(getInt(rs,"order_number"));
         return constant;
     }
 }

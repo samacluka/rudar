@@ -173,6 +173,11 @@ export interface Constant {
     orderNumber: number
 }
 
+export interface SortModel {
+    column: string,
+    direction: string
+}
+
 export enum DATA_TYPE {
     STRING = 1,
     DATE = 2,

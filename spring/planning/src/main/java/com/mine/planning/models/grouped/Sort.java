@@ -1,0 +1,15 @@
+package com.mine.planning.models.grouped;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.Map;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class Sort {
+    private String column;
+    private String direction;
+}

@@ -6,16 +6,18 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class ExpressionRowMapper implements RowMapper<Expression> {
     @Override
     public Expression mapRow(ResultSet rs, int rowNum) throws SQLException {
         Expression expression = new Expression();
-        expression.setId(rs.getLong("id"));
-        expression.setVariableName(rs.getString("variable_name"));
-        expression.setDisplayName(rs.getString("display_name"));
-        expression.setExpression(rs.getString("expression"));
-        expression.setUomId(rs.getLong("uom_id"));
-        expression.setOrderNumber(rs.getInt("order_number"));
+        expression.setId(getLong(rs,"id"));
+        expression.setVariableName(getString(rs,"variable_name"));
+        expression.setDisplayName(getString(rs,"display_name"));
+        expression.setExpression(getString(rs,"expression"));
+        expression.setUomId(getLong(rs,"uom_id"));
+        expression.setOrderNumber(getInt(rs,"order_number"));
         return expression;
     }
 }

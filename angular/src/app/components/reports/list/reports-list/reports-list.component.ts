@@ -8,8 +8,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData } from '../../../../models';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent } from 'ag-grid-community';
+import { ReportListResponse, Report, Parameter, Expression, MathData, SortModel } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -36,8 +36,8 @@ export class ReportsListComponent {
   private gridApi: GridApi;
   public anySelected: boolean;
 
-  public searching: boolean = false;
-  public query: string;
+  private filterModel: FilterModel = null;
+  private sortModel: SortModel = null;
   public pageIndex: number = 0;
   public pageSize: number = 50;
   public totalNumReports: number;
@@ -63,9 +63,9 @@ export class ReportsListComponent {
   getReports(){
     let oldReports: Report[] = [];
     this.gridApi?.forEachNode(node => oldReports.push(node.data));
-    this.searching = true;
-    this.httpGetReportListSubscription = this.httpService.getReports(this.query, this.pageIndex, this.pageSize)
-      .pipe(finalize(() => this.searching = false))
+    this.gridApi?.setGridOption("loading", true);
+    this.httpGetReportListSubscription = this.httpService.getReports(this.filterModel, this.sortModel, this.pageIndex, this.pageSize)
+      .pipe(finalize(() => this.gridApi?.setGridOption("loading", false)))
       .subscribe((res: ReportListResponse) => {
         this.totalNumReports = res.totalNumReports;
 
@@ -144,8 +144,25 @@ export class ReportsListComponent {
       tooltipHideDelay: 1500,
       tooltipMouseTrack: true,
       onFilterChanged: (event: FilterChangedEvent) => {
-        const model = this.gridApi.getFilterModel(); 
-        // TODO: take this model and run
+        if(event.source === 'api') return;
+
+        this.filterModel = this.gridApi.getFilterModel();
+        this.getReports();
+      },
+      onSortChanged: (event: SortChangedEvent) => {
+        if(event.source === 'api') return;
+
+        const index = (event.columns?.length ?? 0) - 1;
+        if(index < 0) return;
+
+        const column = event.columns[index];
+
+        this.sortModel = column?.getSort() !== undefined ? {
+          column: column?.getColDef()?.field,
+          direction: column?.getSort()?.toUpperCase()
+        } : null;
+
+        this.getReports();
       }
     } as GridOptions;
   }

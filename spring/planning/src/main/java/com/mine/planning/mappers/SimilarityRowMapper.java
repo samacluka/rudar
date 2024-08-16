@@ -8,26 +8,28 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class SimilarityRowMapper implements RowMapper<Similarity> {
     @Override
     public Similarity mapRow(ResultSet rs, int rowNum) throws SQLException {
         Similarity similarity = new Similarity();
-        similarity.setId(rs.getLong("similarity_id"));
-        similarity.setPromptId(rs.getLong("prompt_id"));
-        similarity.setPromptText(rs.getString("prompt_text"));
-        similarity.setHash(rs.getString("hash"));
-        similarity.setRelatedness(rs.getDouble("relatedness"));
+        similarity.setId(getLong(rs,"similarity_id"));
+        similarity.setPromptId(getLong(rs,"prompt_id"));
+        similarity.setPromptText(getString(rs,"prompt_text"));
+        similarity.setHash(getString(rs,"hash"));
+        similarity.setRelatedness(getDouble(rs,"relatedness"));
 
         Block block = new Block();
-        block.setId(rs.getLong("block_id"));
-        block.setPageNum(rs.getInt("page_number"));
-        block.setText(rs.getString("text"));
+        block.setId(getLong(rs,"block_id"));
+        block.setPageNum(getInt(rs,"page_number"));
+        block.setText(getString(rs,"text"));
 
         similarity.setBlock(block);
 
         Prompt prompt = new Prompt();
-        prompt.setId(rs.getLong("prompt_id"));
-        prompt.setOrderNum(rs.getInt("order_number"));
+        prompt.setId(getLong(rs,"prompt_id"));
+        prompt.setOrderNum(getInt(rs,"order_number"));
 
         similarity.setPrompt(prompt);
 

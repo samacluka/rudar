@@ -7,18 +7,20 @@ import org.springframework.jdbc.core.RowMapper;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
+import static com.mine.planning.utils.RowMapperUtil.*;
+
 public class AnswerRowMapper implements RowMapper<Answer> {
     @Override
     public Answer mapRow(ResultSet rs, int rowNum) throws SQLException {
         Answer answer = new Answer();
-        answer.setId(rs.getLong("id"));
-        answer.setPromptId(rs.getLong("prompt_id"));
-        answer.setPromptText(rs.getString("prompt_text"));
-        answer.setAnswer(rs.getString("answer"));
+        answer.setId(getLong(rs,"id"));
+        answer.setPromptId(getLong(rs,"prompt_id"));
+        answer.setPromptText(getString(rs,"prompt_text"));
+        answer.setAnswer(getString(rs,"answer"));
 
         Prompt prompt = new Prompt();
-        prompt.setId(rs.getLong("prompt_id"));
-        prompt.setOrderNum(rs.getInt("order_number"));
+        prompt.setId(getLong(rs,"prompt_id"));
+        prompt.setOrderNum(getInt(rs,"order_number"));
 
         answer.setPrompt(prompt);
 

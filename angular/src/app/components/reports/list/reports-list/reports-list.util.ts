@@ -1,18 +1,24 @@
 import { Parameter, Expression, DATA_TYPE } from "../../../../models";
-import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams } from 'ag-grid-community';
+import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, FilterModel } from 'ag-grid-community';
 
 const booleanFilter: INumberFilterParams = {
   filterOptions: [
       {
-        displayKey: 'None',
-        displayName: 'None',
+        displayKey: 'none',
+        displayName: '<None>',
         predicate: (_, cellValue) => true,
         numberOfInputs: 0,
       },
       {
-        displayKey: 'Undefined',
-        displayName: 'Undefined',
+        displayKey: 'blank',
+        displayName: 'Blank',
         predicate: (_, cellValue) => cellValue === null || cellValue === undefined,
+        numberOfInputs: 0,
+      },
+      {
+        displayKey: 'notBlank',
+        displayName: 'Not Blank',
+        predicate: (_, cellValue) => cellValue !== null && cellValue !== undefined,
         numberOfInputs: 0,
       },
       {

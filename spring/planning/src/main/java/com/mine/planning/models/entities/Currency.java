@@ -11,5 +11,5 @@ public class Currency {
     private Long id;
     private String abbreviation;
     private String name;
-    private int precision;
+    private Integer precision;
 }
