@@ -80,8 +80,6 @@ export class ReportsListComponent {
   }
 
   getGridOptions(): GridOptions {
-    console.log(buildParameterColumns(this.parameters));
-    console.log(buildExpressionColumns(this.expressions));
     return {
       columnDefs: [
         {
@@ -147,7 +145,7 @@ export class ReportsListComponent {
     } as GridOptions;
   }
 
-  openDeleteReportsConfirmationDialog(params = null){
+  openDeleteReportsConfirmationDialog(){
     if(!this.anySelected) return;
 
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
@@ -239,7 +237,21 @@ export class ReportsListComponent {
         const selectedReportIds = new Set<number>(reportsToRemove.map(report => report.id));
         this.reports = this.reports.filter(report => !selectedReportIds.has(report.id));
       });
-    }
+  }
+
+  evaluateSelected(){
+    let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
+    this.httpService.evaluateReports(selected).subscribe((reports: Report[]) => {
+      let newReportMap: Map<number, Report> = new Map( reports.map(r => [r.id, r]) );
+      this.reports.forEach((oldReport, index) => {
+        if(newReportMap.has(oldReport.id)){
+          this.reports[index] = newReportMap.get(oldReport.id);
+        }
+      });
+      
+      this.gridApi?.applyTransaction({update: reports});
+    });
+  }
 
   public uploadPDF(event: Event): void {
     const allowedFileTypes = ["application/pdf"];

@@ -111,6 +111,7 @@ public class ReportsService {
     }
 
     public List<Report> save(List<Report> reports) {
+        if(reports == null || reports.isEmpty()) return Collections.emptyList();
         String insertSql = "INSERT INTO reports (name) VALUES (?)";
         String updateSql = "UPDATE reports SET name = ? WHERE id = ?";
         List<Report> savedReports = new ArrayList<>();
@@ -126,6 +127,22 @@ public class ReportsService {
             savedReports.add(report);
         }
         return savedReports;
+    }
+
+    public List<Report> evaluate(List<Report> reports){
+        if(reports == null || reports.isEmpty()) return reports;
+        for(Report report : reports){
+            if(report.getId() == null || report.getId() <= 0) {
+                report = save(Collections.singletonList(report)).getFirst();
+            }
+            if(report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
+                List<ReportParameter> reportParameters = reportParametersService.save(report.getReportParameters().values().stream().toList());
+                report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getVariableName, Function.identity(), (newValue, oldValue) -> newValue)));
+            }
+            List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
+            report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getVariableName, Function.identity(), (oldValue, newValue) -> newValue)));
+        }
+        return reports;
     }
 
     public Report createNewReport(String name){

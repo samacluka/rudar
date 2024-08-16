@@ -18,11 +18,6 @@ public class ReportController {
     @Autowired
     ReportsService reportsService;
 
-    @GetMapping("process_all_pdfs")
-    public void processAllPDFs(){
-        reportsService.processAllPDFs();
-    }
-
     @GetMapping
     public ResponseEntity<ReportListResponse> getReportList(@RequestParam("query") String query, @RequestParam("limit") Integer limit, @RequestParam("offset") Integer offset){
         ReportListResponse res = reportsService.getReportList(query, limit, offset);
@@ -34,10 +29,9 @@ public class ReportController {
         }
     }
 
-    @PostMapping("/exists")
-    public ResponseEntity<List<Report>> getReportList(@RequestBody List<String> names){
-        List<Report> reports = reportsService.getByNames(names);
-        return new ResponseEntity<>(reports, HttpStatus.OK);
+    @GetMapping("process_all_pdfs")
+    public void processAllPDFs(){
+        reportsService.processAllPDFs();
     }
 
     @GetMapping("/download")
@@ -59,6 +53,18 @@ public class ReportController {
     @PostMapping("upload")
     public void uploadPDFs(@RequestParam("pdfs") List<MultipartFile> pdfs) {
         reportsService.processUploadedPDFs(pdfs);
+    }
+
+    @PostMapping("/exists")
+    public ResponseEntity<List<Report>> getReportList(@RequestBody List<String> names){
+        List<Report> reports = reportsService.getByNames(names);
+        return new ResponseEntity<>(reports, HttpStatus.OK);
+    }
+
+    @PostMapping("/evaluate")
+    public ResponseEntity<List<Report>> evaluate(@RequestBody List<Report> reports){
+        reports = reportsService.evaluate(reports);
+        return new ResponseEntity<>(reports, HttpStatus.OK);
     }
 
     @DeleteMapping

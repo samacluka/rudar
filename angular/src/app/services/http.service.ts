@@ -139,10 +139,9 @@ export class HttpService {
     return this.http.get<Report>(url);
   }
 
-  public checkIfPDFExists(pdfNames: string[]): Observable<Array<Report>> {
-    const url: string = HttpService.prepareSpringURL(`/api/reports/exists`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Array<Report>>(url, JSON.stringify(pdfNames), {headers});
+  public downloadReport(report_id: number): Observable<any> {
+    const url:string = HttpService.prepareSpringURL(`/api/reports/download`, { report_id });
+    return this.http.get<any>(url, { responseType: 'blob' as 'json' });
   }
 
   public postPDFs(pdfs: any): Observable<any> {
@@ -156,19 +155,26 @@ export class HttpService {
     return this.http.post<any>(url, formData);
   }
 
-  public downloadReport(report_id: number): Observable<any> {
-    const url:string = HttpService.prepareSpringURL(`/api/reports/download`, { report_id });
-    return this.http.get<any>(url, { responseType: 'blob' as 'json' });
+  public evaluateReports(reports: Report[]): Observable<Report[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/reports/evaluate`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
   }
 
-  public searchPDF(report_id: number, prompt: string): Observable<Array<Similarity>> {
+  public checkIfPDFExists(pdfNames: string[]): Observable<Report[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/reports/exists`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify(pdfNames), {headers});
+  }
+
+  public searchPDF(report_id: number, prompt: string): Observable<Similarity[]> {
     const url: string = HttpService.prepareFlaskURL(`/api/searchPDF`, { report_id, prompt });
-    return this.http.get<Array<Similarity>>(url);
+    return this.http.get<Similarity[]>(url);
   }
 
-  public deleteReports(reports: Array<Report>): Observable<void> {
+  public deleteReports(reports: Report[]): Observable<void> {
     const url: string = HttpService.prepareSpringURL(`/api/reports`);
-    const reportIds: Array<number> = reports.map(report => report.id);
+    const reportIds: number[] = reports.map(report => report.id);
     return this.http.delete<void>(url, {body: reportIds});
   }
 
@@ -178,7 +184,7 @@ export class HttpService {
 
   public deleteSimilaritiesAndAnswers(similarities: Similarity[], answer: Answer): Observable<void> {
     const url: string = HttpService.prepareSpringURL(`/api/similarities`);
-    const similarityIds: Array<number> = similarities.map(s => s.id);
+    const similarityIds: number[] = similarities.map(s => s.id);
     const answerId: number = answer ? answer.id : null;
     return this.http.delete<void>(url, {body: { similarityIds, answerId }});
   }

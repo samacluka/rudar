@@ -34,7 +34,7 @@ public class EvaluationsService {
     @Autowired
     private ReportParametersService reportParametersService;
 
-    public void evaluateExpressions(long reportId){
+    public List<Evaluation> evaluateExpressions(long reportId){
         Map<String, Double> variables = new LinkedHashMap<>();
 
         List<Constant> constants = constantsService.getAll();
@@ -69,6 +69,7 @@ public class EvaluationsService {
         List<Evaluation> evaluated = ExpressionsUtil.evaluateExpressions(variables, expressions);
         evaluated.forEach(e -> e.setReportId(reportId));
         save(evaluated);
+        return evaluated;
     }
 
     public List<Evaluation> getByReportIds(List<Long> reportIds){
