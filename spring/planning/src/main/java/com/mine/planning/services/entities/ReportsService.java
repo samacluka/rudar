@@ -96,10 +96,22 @@ public class ReportsService {
 
             for(Report report : reports){
                 if(reportParameterMap.containsKey(report.getId())){
-                    report.setReportParameters(reportParameterMap.get(report.getId()).stream().collect(Collectors.toMap(ReportParameter::getVariableName, Function.identity(), (oldValue, newValue) -> newValue)));
+                    report.setReportParameters(reportParameterMap.get(report.getId())
+                            .stream()
+                            .filter(rp -> rp.getVariableName() != null)
+                            .collect(Collectors.toMap(
+                                    ReportParameter::getVariableName,
+                                    Function.identity(),
+                                    (oldValue, newValue) -> newValue)));
                 }
                 if(evaluationMap.containsKey(report.getId())) {
-                    report.setEvaluations(evaluationMap.get(report.getId()).stream().collect(Collectors.toMap(Evaluation::getVariableName, Function.identity(), (oldValue, newValue) -> newValue)));
+                    report.setEvaluations(evaluationMap.get(report.getId())
+                            .stream()
+                            .filter(e -> e.getVariableName() != null)
+                            .collect(Collectors.toMap(
+                                    Evaluation::getVariableName,
+                                    Function.identity(),
+                                    (oldValue, newValue) -> newValue)));
                 }
             }
 

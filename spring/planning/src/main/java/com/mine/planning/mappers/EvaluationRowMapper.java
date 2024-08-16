@@ -12,7 +12,7 @@ public class EvaluationRowMapper implements RowMapper<Evaluation> {
         Evaluation evaluation = new Evaluation();
         evaluation.setId(rs.getLong("id"));
         evaluation.setReportId(rs.getLong("report_id"));
-        evaluation.setExpressionId(rs.getLong("expression_d"));
+        evaluation.setExpressionId(rs.getLong("expression_id"));
         evaluation.setVariableName(rs.getString("variable_name"));
         evaluation.setDisplayName(rs.getString("display_name"));
         evaluation.setExpression(rs.getString("expression"));

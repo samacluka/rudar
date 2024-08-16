@@ -74,6 +74,8 @@ public class EvaluationsService {
 
     public List<Evaluation> getByReportIds(List<Long> reportIds){
         if(reportIds == null) return Collections.emptyList();
+        reportIds = reportIds.stream().filter(Objects::nonNull).toList();
+        if(reportIds.isEmpty()) return Collections.emptyList();
 
         String sql = "SELECT * FROM evaluations WHERE deleted_at IS NULL AND report_id IN (:report_ids) ORDER BY order_number";
 
@@ -85,16 +87,16 @@ public class EvaluationsService {
 
     public List<Evaluation> save(List<Evaluation> evaluations) {
         if(evaluations == null || evaluations.isEmpty()) return evaluations;
-        String insertSql = "INSERT INTO evaluations (report_id, expression_id, value, uom_id, notes, order_number) VALUES (?, ?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE evaluations SET report_id = ?, expression_id = ?, value = ?, uom_id = ?, notes = ?, order_number = ? WHERE id = ?";
+        String insertSql = "INSERT INTO evaluations (report_id, expression_id, variable_name, display_name, expression, value, uom_id, notes, order_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE evaluations SET report_id = ?, expression_id = ?, variable_name = ?, display_name = ?, expression = ?, value = ?, uom_id = ?, notes = ?, order_number = ? WHERE id = ?";
         List<Evaluation> savedEvaluations = new ArrayList<>();
         for (Evaluation evaluation : evaluations) {
             if (evaluation.getId() == null || evaluation.getId() <= 0) {
-                db.update(insertSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber());
+                db.update(insertSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getVariableName(), evaluation.getDisplayName(), evaluation.getExpression(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 evaluation.setId(generatedId);
             } else {
-                db.update(updateSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber(), evaluation.getId());
+                db.update(updateSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getVariableName(), evaluation.getDisplayName(), evaluation.getExpression(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber(), evaluation.getId());
             }
             savedEvaluations.add(evaluation);
         }

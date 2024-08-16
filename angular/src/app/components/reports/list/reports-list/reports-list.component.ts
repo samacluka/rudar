@@ -8,7 +8,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent } from 'ag-grid-community';
 import { ReportListResponse, Report, Parameter, Expression, MathData } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -45,6 +45,7 @@ export class ReportsListComponent {
   private httpGetMathSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
   private httpDeleteReportSubscription: Subscription;
+  private httpEvaluateReportsSubscription: Subscription;
   private httpUploadReportSubscription: Subscription;
   private httpDownloadReportSubscription: Subscription;
 
@@ -141,7 +142,11 @@ export class ReportsListComponent {
       singleClickEdit: true,
       tooltipShowDelay: 0,
       tooltipHideDelay: 1500,
-      tooltipMouseTrack: true
+      tooltipMouseTrack: true,
+      onFilterChanged: (event: FilterChangedEvent) => {
+        const model = this.gridApi.getFilterModel(); 
+        // TODO: take this model and run
+      }
     } as GridOptions;
   }
 
@@ -241,7 +246,7 @@ export class ReportsListComponent {
 
   evaluateSelected(){
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-    this.httpService.evaluateReports(selected).subscribe((reports: Report[]) => {
+    this.httpEvaluateReportsSubscription = this.httpService.evaluateReports(selected).subscribe((reports: Report[]) => {
       let newReportMap: Map<number, Report> = new Map( reports.map(r => [r.id, r]) );
       this.reports.forEach((oldReport, index) => {
         if(newReportMap.has(oldReport.id)){
@@ -301,6 +306,7 @@ export class ReportsListComponent {
     if(this.httpGetMathSubscription) this.httpGetMathSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
     if(this.httpDeleteReportSubscription) this.httpDeleteReportSubscription.unsubscribe();
+    if(this.httpEvaluateReportsSubscription) this.httpEvaluateReportsSubscription.unsubscribe();
     if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
     if(this.httpDownloadReportSubscription) this.httpDownloadReportSubscription.unsubscribe();
   }
