@@ -35,7 +35,7 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
     if(parameter === null || parameter === undefined) return null;
     return {
       headerName: parameter.displayName || "Parameter",
-      field: `reportParameters.${parameter.variableName}.${getDataTypeName(parameter.dataTypeId)}Value`,
+      field: `reportParameters.${parameter.id}.${getDataTypeName(parameter.dataTypeId)}Value`,
       cellDataType: getCellDataType(parameter.dataTypeId),
       ...getFilterType(parameter.dataTypeId),
       editable: true,
@@ -49,7 +49,7 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
     if(expression === null || expression === undefined) return null;
     return {
       headerName: expression.displayName || 'Expression',
-      field: `evaluations.${expression.variableName}.value`,
+      field: `evaluations.${expression.id}.value`,
       cellDataType: 'number',
       valueParser: (params) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null,
       tooltipValueGetter: (params) => params.data.notes || params.data.expression || '',

@@ -72,8 +72,10 @@ export interface Report {
     id: number,
     name: string,
     blocks: Block[],
-    similarities: Similarity[]
-    answers: Answer[]
+    similarities: Similarity[],
+    answers: Answer[],
+    reportParameters: Map<number, ReportParameter>,
+    evaluations: Map<number, Evaluation>
 }
 
 export interface Similarity {
@@ -122,13 +124,27 @@ export interface Evaluation {
     id: number,
     reportId: number,
     expressionId: number,
-    variableName: String,
+    variableName: string,
     displayName: String,
     expression: String,
     value: number,
     uomId: number,
     notes: String,
     orderNumber: number
+}
+
+export interface ReportParameter {
+    id: number,
+    reportId: number,
+    parameterId: number,
+    dataTypeId: number,
+    uomId: number,
+    variableName: string,
+    displayName: string,
+    dateValue: Date,
+    stringValue: string,
+    numberValue: number,
+    booleanValue: boolean
 }
 
 export interface Expression {

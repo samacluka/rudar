@@ -98,18 +98,18 @@ public class ReportsService {
                 if(reportParameterMap.containsKey(report.getId())){
                     report.setReportParameters(reportParameterMap.get(report.getId())
                             .stream()
-                            .filter(rp -> rp.getVariableName() != null)
+                            .filter(rp -> rp.getParameterId() != null)
                             .collect(Collectors.toMap(
-                                    ReportParameter::getVariableName,
+                                    ReportParameter::getParameterId,
                                     Function.identity(),
                                     (oldValue, newValue) -> newValue)));
                 }
                 if(evaluationMap.containsKey(report.getId())) {
                     report.setEvaluations(evaluationMap.get(report.getId())
                             .stream()
-                            .filter(e -> e.getVariableName() != null)
+                            .filter(e -> e.getExpressionId() != null)
                             .collect(Collectors.toMap(
-                                    Evaluation::getVariableName,
+                                    Evaluation::getExpressionId,
                                     Function.identity(),
                                     (oldValue, newValue) -> newValue)));
                 }
@@ -149,10 +149,10 @@ public class ReportsService {
             }
             if(report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
                 List<ReportParameter> reportParameters = reportParametersService.save(report.getReportParameters().values().stream().toList());
-                report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getVariableName, Function.identity(), (newValue, oldValue) -> newValue)));
+                report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getParameterId, Function.identity(), (newValue, oldValue) -> newValue)));
             }
             List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
-            report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getVariableName, Function.identity(), (oldValue, newValue) -> newValue)));
+            report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (oldValue, newValue) -> newValue)));
         }
         return reports;
     }

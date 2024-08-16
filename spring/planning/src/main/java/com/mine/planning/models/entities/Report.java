@@ -20,8 +20,8 @@ public class Report {
     private List<Similarity> similarities;
     private List<Answer> answers;
 
-    private Map<String, ReportParameter> reportParameters;
-    private Map<String, Evaluation> evaluations;
+    private Map<Long, ReportParameter> reportParameters;
+    private Map<Long, Evaluation> evaluations;
 
     @JsonIgnore
     private byte[] content;
