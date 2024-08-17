@@ -93,7 +93,8 @@ export class ReportsListComponent {
               headerCheckboxSelection: true,
               checkboxSelection: true,
               rowDrag: true,
-              filter: 'agNumberColumnFilter'
+              filter: 'agNumberColumnFilter',
+              width: 200
             },
             {
               headerName: 'Name',
@@ -101,7 +102,7 @@ export class ReportsListComponent {
               filter: 'agTextColumnFilter',
               cellStyle: (_) => { return { color: '#416AD3' } },
               onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
-              flex: 3
+              width: 400
             }
           ]
         },
@@ -125,12 +126,13 @@ export class ReportsListComponent {
             { 
               cellRenderer: ActionsCellComponent,
               cellRendererParams: { "that": this },
-              type: 'rightAligned'
+              type: 'rightAligned',
+              width: 225
             }
           ]
         }
       ],
-      defaultColDef: { flex: 1 },
+      defaultColDef: { width: 225 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
@@ -144,7 +146,6 @@ export class ReportsListComponent {
       tooltipMouseTrack: true,
       onFilterChanged: (event: FilterChangedEvent) => {
         if(event.source === 'api') return;
-
         this.filterModel = this.gridApi.getFilterModel();
         this.getReports();
       },

@@ -11,6 +11,8 @@ export function generateDescription(filterModel: { [key: string]: any }, sort: {
 
     let sortDescription = "";
     if(sort){
+        const columnName: string = getColumnName(sort.column, parameters, expressions);
+        sort.column = columnName;
         sortDescription = describeSort(sort);
     }
 

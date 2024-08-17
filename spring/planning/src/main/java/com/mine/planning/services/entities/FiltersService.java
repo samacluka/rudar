@@ -24,7 +24,7 @@ public class FiltersService {
     private JdbcTemplate db;
 
     public List<Filter> getAll(){
-        String sql = "SELECT * FROM filters WHERE deleted_at IS NULL ORDER BY id";
+        String sql = "SELECT * FROM filters WHERE deleted_at IS NULL ORDER BY favourite DESC";
 
         try {
             return db.query(sql, new FilterRowMapper());

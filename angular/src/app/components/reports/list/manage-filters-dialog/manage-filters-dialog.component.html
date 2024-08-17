@@ -23,14 +23,14 @@
     
 
     <mat-list *ngIf="filters && filters.length > 0">
-      <mat-list-item *ngFor="let filter of filters; let i = index" (click)="applyFilter(filter)">
+      <mat-list-item *ngFor="let filter of filters; let i = index" (click)="applyFilter(filter); $event.stopPropagation()">
         <span matListItemTitle>{{ filter.name }}</span>
         <span matListItemLine>{{ generateDescription(filter.request.filters, filter.request.sort) }}</span>
         <div matListItemMeta>
-          <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i)">
+          <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i); $event.stopPropagation()">
             <mat-icon>{{ filter.favourite ? 'star' : 'star_border' }}</mat-icon>
           </button>
-          <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i)">
+          <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i); $event.stopPropagation()">
             <mat-icon>delete</mat-icon>
           </button>
         </div>

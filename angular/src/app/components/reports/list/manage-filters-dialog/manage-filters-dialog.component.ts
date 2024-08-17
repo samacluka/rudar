@@ -50,6 +50,15 @@ export class ManageFiltersDialogComponent implements OnInit {
   applyFilter(filter: Filter): void {
     this.data.that.filterModel = filter.request.filters;
     this.data.that.sortModel = filter.request.sort;
+
+    this.data.that.gridApi.setFilterModel(this.data.that.filterModel);
+    if(filter.request.sort){
+      this.data.that.gridApi.applyColumnState({
+        state: [{ colId: filter.request.sort.column, sort: filter.request.sort.direction.toLowerCase() }],
+        defaultState: { sort: null },
+      });
+    }
+
     this.data.that.getReports();
     this.dialogRef.close();
   }
