@@ -321,7 +321,7 @@ export class ExpressionsListComponent implements OnInit {
       data: {
         that: this,
         constants: this.constants,
-        parameters: this.parameters?.filter(p => p.dataTypeId === DATA_TYPE.NUMBER),
+        parameters: this.parameters,
         expressions: this.expressions,
         uomMap: this.uomMap
       }

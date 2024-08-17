@@ -93,7 +93,7 @@ export class MathComponent {
 
   onParametersChange(parameters: Parameter[]){
     this.parameters = parameters;
-    this.parametersVariableNames = parameters?.filter(p => p.dataTypeId === DATA_TYPE.NUMBER).map(p => p.variableName);
+    this.parametersVariableNames = parameters?.map(p => p.variableName);
     this.checkDuplicates();
   }
 

@@ -76,9 +76,7 @@ public class ReportsService {
     }
 
     public ReportListResponse getReportList(ReportListRequest reportListRequest) {
-        String orderBy = QueryUtil.generateOrderBy(reportListRequest.getSort(), "r.id");
-        QueryConditions queryConditions = QueryUtil.generateQueryConditions(reportListRequest.getFilters(), Boolean.FALSE);
-        String whereCondition = queryConditions.getWhereClause() != null && !queryConditions.getWhereClause().isBlank() ? "AND "+queryConditions.getWhereClause() : "";
+        QueryConditions queryConditions = QueryUtil.generateQueryConditions(reportListRequest, "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
         queryParams.put("collision_proof_limit_param", reportListRequest.getLimit());
@@ -91,7 +89,7 @@ public class ReportsService {
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
                     WHERE r.deleted_at IS NULL %s
-                    """, whereCondition);
+                    """, queryConditions.getWhereClause());
 
             String reportListSQL = String.format("""
                     SELECT r.*
@@ -103,7 +101,7 @@ public class ReportsService {
                     ORDER BY %s
                     LIMIT :collision_proof_limit_param
                     OFFSET :collision_proof_offset_param
-                    """, whereCondition, orderBy);
+                    """, queryConditions.getWhereClause(), queryConditions.getOrderBy());
 
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
             Integer totalCount = namedParameterJdbcTemplate.queryForObject(countSQL, queryParams, Integer.class);

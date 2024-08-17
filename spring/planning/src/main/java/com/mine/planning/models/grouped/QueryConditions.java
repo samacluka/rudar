@@ -12,4 +12,5 @@ import java.util.Map;
 public class QueryConditions {
     private String whereClause;
     private Map<String, Object> queryParams;
+    private String orderBy;
 }

@@ -57,7 +57,8 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
       headerName: expression.displayName || 'Expression',
       field: `evaluations.${expression.id}.value`,
       cellDataType: 'number',
-      valueParser: (params) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null,
+      filter: 'agNumberColumnFilter',
+      valueParser: numberValueParser,
       tooltipValueGetter: (params) => params.data.notes || params.data.expression || '',
       cellStyle: params => {
         if(params.data.notes && (params.data.value === null || params.data.value === undefined)){
@@ -127,6 +128,8 @@ function anyValueSetter(params: ValueSetterParams){
   }
   return params.newValue !== params.oldValue;
 }
+
+const numberValueParser = (params) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;
 
 function getNestedProperty(obj, path){
   if (!obj || typeof path !== 'string') {

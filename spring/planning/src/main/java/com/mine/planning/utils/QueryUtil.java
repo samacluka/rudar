@@ -3,6 +3,7 @@ package com.mine.planning.utils;
 import com.mine.planning.models.entities.Filter;
 import com.mine.planning.models.grouped.QueryConditions;
 import com.mine.planning.models.grouped.Sort;
+import com.mine.planning.models.requests.ReportListRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -12,6 +13,45 @@ import java.util.regex.Pattern;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class QueryUtil {
+
+    private final static String SPACE = " ";
+
+    private final static String OP_DELIMITER = ".";
+    private final static String OP_PARAM_START = ":";
+    private final static String OP_AND = " AND ";
+    private final static String OP_OR = " OR ";
+    private final static String OP_IS_NULL = " IS NULL ";
+    private final static String OP_IS_NOT_NULL = " IS NOT NULL ";
+    private final static String OP_LIKE = " LIKE ";
+    private final static String OP_NOT_LIKE = " NOT LIKE ";
+    private final static String OP_BETWEEN = " BETWEEN ";
+    private final static String OP_EQUAL = " = ";
+    private final static String OP_NOT_EQUAL = " != ";
+    private final static String OP_GREATER_THAN = " > ";
+    private final static String OP_GREATER_THAN_OR_EQUAL = " >= ";
+    private final static String OP_LESS_THAN = " < ";
+    private final static String OP_LESS_THAN_OR_EQUAL = " <= ";
+    private final static String OP_FUZZY = "%";
+
+    private final static String DATA_TYPE_STRING = "text";
+    private final static String DATA_TYPE_DATE = "date";
+    private final static String DATA_TYPE_NUMBER = "number";
+    private final static String DATA_TYPE_BOOLEAN = "boolean";
+
+    private final static String FILTER_TYPE_BLANK = "blank";
+    private final static String FILTER_TYPE_NOT_BLANK = "notBlank";
+    private final static String FILTER_TYPE_NONE = "none";
+    private final static String FILTER_TYPE_IN_RANGE = "inRange";
+    private final static String FILTER_TYPE_EQUAL = "equals";
+    private final static String FILTER_TYPE_NOT_EQUAL = "notEqual";
+    private final static String FILTER_TYPE_LESS_THAN = "lessThan";
+    private final static String FILTER_TYPE_LESS_THAN_OR_EQUAL = "lessThanOrEqual";
+    private final static String FILTER_TYPE_GREATER_THAN = "greaterThan";
+    private final static String FILTER_TYPE_GREATER_THAN_OR_EQUAL = "greaterThanOrEqual";
+    private final static String FILTER_TYPE_CONTAINS = "contains";
+    private final static String FILTER_TYPE_NOT_CONTAINS = "notContains";
+    private final static String FILTER_TYPE_STARTS_WITH = "startsWith";
+    private final static String FILTER_TYPE_ENDS_WITH = "endsWith";
 
     private static Map<String, String> tableAliases;
     private static Map<String, String> columnNames;
@@ -48,23 +88,14 @@ public class QueryUtil {
         );
     }
 
-    public static String generateOrderBy(Sort sort, String defaultOrderBy){
-        if(sort == null || sort.getColumn() == null || sort.getColumn().isBlank()) return defaultOrderBy;
-
-        String tableAlias = getTableAlias(sort.getColumn());
-        String columnName = getColumnName(sort.getColumn());
-        String direction = sort.getDirection() == null || sort.getDirection().isBlank() ? "" : sort.getDirection();
-        String orderBy = String.format("%s.%s %s", tableAlias, columnName, direction);
-
-        return orderBy.isBlank() ? defaultOrderBy : orderBy;
-    }
-
-    public static QueryConditions generateQueryConditions(Map<String, Filter.AgModel> filters, boolean startWithWhere) {
+    public static QueryConditions generateQueryConditions(ReportListRequest reportListRequest, String defaultOrderBy, String startWhere) {
+        String orderBy = generateOrderBy(reportListRequest.getSort(), defaultOrderBy);
+        Map<String, Filter.AgModel> filters = reportListRequest.getFilters();
         if (filters == null || filters.isEmpty()) {
-            return new QueryConditions(null, new HashMap<>());
+            return new QueryConditions(null, new HashMap<>(), orderBy);
         }
 
-        StringBuilder whereClause = new StringBuilder(startWithWhere ? "WHERE " : "");
+        StringBuilder whereClause = new StringBuilder(startWhere == null || startWhere.isBlank() ? "" : startWhere);
         Map<String, Object> queryParams = new HashMap<>();
         boolean first = true;
         int fkNum = 0;
@@ -90,12 +121,23 @@ public class QueryUtil {
         }
 
         String where = !whereClause.toString().isBlank() ? "(" + whereClause + ")" : null;
-        return new QueryConditions(where, queryParams);
+        return new QueryConditions(where, queryParams, orderBy);
+    }
+
+    public static String generateOrderBy(Sort sort, String defaultOrderBy){
+        if(sort == null || sort.getColumn() == null || sort.getColumn().isBlank()) return defaultOrderBy;
+
+        String tableAlias = getTableAlias(sort.getColumn());
+        String columnName = getColumnName(sort.getColumn());
+        String direction = sort.getDirection() == null || sort.getDirection().isBlank() ? "" : sort.getDirection();
+        String orderBy = String.format("%s%s%s %s", tableAlias, OP_DELIMITER, columnName, direction);
+
+        return orderBy.isBlank() ? defaultOrderBy : orderBy;
     }
 
     private static void handleSingleFilter(StringBuilder whereClause, Map<String, Object> queryParams, String keys, Filter.AgModel filter, boolean first, int paramNum, int fkNum){
         if(filter.getConditions() != null && !filter.getConditions().isEmpty()) return;
-        if("none".equals(filter.getType())) return;
+        if(FILTER_TYPE_NONE.equals(filter.getType())) return;
 
         String tableAlias = getTableAlias(keys);
         String columnName = getColumnName(keys);
@@ -111,42 +153,47 @@ public class QueryUtil {
     }
 
     private static void appendFKCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, Integer fkId, String tableAlias, int fkNum) {
-        if("blank".equals(filter.getType())) {
+        if(FILTER_TYPE_BLANK.equals(filter.getType())) {
             // handle the case of the whole row missing
             whereClause.append(tableAlias)
-                    .append(".id IS NULL OR ");
+                    .append(OP_DELIMITER)
+                    .append("id")
+                    .append(OP_IS_NULL)
+                    .append(OP_OR);
         }
         if (fkId != null) {
             String fkName = "fkid" + fkNum;
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(fkNames.get(tableAlias))
-                    .append(" != :")
+                    .append(OP_NOT_EQUAL)
+                    .append(OP_PARAM_START)
                     .append(fkName)
-                    .append(" OR ")
+                    .append(OP_OR)
                     .append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(fkNames.get(tableAlias))
-                    .append(" = :")
+                    .append(OP_EQUAL)
+                    .append(OP_PARAM_START)
                     .append(fkName)
-                    .append(" AND ");
+                    .append(OP_AND);
             queryParams.put(fkName, fkId);
         }
     }
 
     private static void appendFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
         switch (filter.getFilterType()) {
-            case "number" -> appendNumberOrBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
-            case "text" -> appendTextFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
-            case "date" -> appendDateFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
+            case DATA_TYPE_NUMBER -> appendNumberOrBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
+            case DATA_TYPE_STRING -> appendTextFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
+            case DATA_TYPE_DATE -> appendDateFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
             default -> throw new IllegalArgumentException("Unsupported filter type: " + filter.getFilterType());
         }
     }
 
     private static void appendNumberOrBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
-        if(columnName.startsWith("boolean")){
+        if(columnName.startsWith(DATA_TYPE_BOOLEAN)){
             appendBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
-        } else if(columnName.startsWith("number")) {
+        } else if(columnName.startsWith(DATA_TYPE_NUMBER)) {
             appendNumberFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
         }
         else {
@@ -155,34 +202,37 @@ public class QueryUtil {
     }
 
     private static void appendNumberFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
-        if ("blank".equals(filter.getType())) {
+        if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" IS NULL");
-        } else if ("notBlank".equals(filter.getType())) {
+                    .append(OP_IS_NULL);
+        } else if (FILTER_TYPE_NOT_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" IS NOT NULL");
-        } else if ("inRange".equals(filter.getType())) {
+                    .append(OP_IS_NOT_NULL);
+        } else if (FILTER_TYPE_IN_RANGE.equals(filter.getType())) {
             String parameterNameTo = parameterName + "_to";
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" BETWEEN :")
+                    .append(OP_BETWEEN)
+                    .append(OP_PARAM_START)
                     .append(parameterName)
-                    .append(" AND :")
+                    .append(OP_AND)
+                    .append(OP_PARAM_START)
                     .append(parameterNameTo);
             queryParams.put(parameterName, filter.getFilter());
             queryParams.put(parameterNameTo, filter.getFilterTo());
         } else {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" ")
+                    .append(SPACE)
                     .append(getNumericOperator(filter.getType()))
-                    .append(" :")
+                    .append(SPACE)
+                    .append(OP_PARAM_START)
                     .append(parameterName);
             queryParams.put(parameterName, filter.getFilter());
         }
@@ -190,71 +240,76 @@ public class QueryUtil {
 
     private static void appendTextFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
         whereClause.append(tableAlias)
-                .append(".")
+                .append(OP_DELIMITER)
                 .append(columnName)
-                .append(" ")
+                .append(SPACE)
                 .append(getTextOperator(filter.getType(), parameterName));
-        if (!"blank".equals(filter.getType()) && !"notBlank".equals(filter.getType())) {
+        if (!FILTER_TYPE_BLANK.equals(filter.getType()) && !FILTER_TYPE_NOT_BLANK.equals(filter.getType())) {
             queryParams.put(parameterName, getTextQueryValue(filter.getType(), filter.getFilter().toString()));
         }
     }
 
     private static void appendDateFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
-        if ("blank".equals(filter.getType())) {
+        if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" IS NULL");
-        } else if ("notBlank".equals(filter.getType())) {
+                    .append(OP_IS_NULL);
+        } else if (FILTER_TYPE_NOT_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" IS NOT NULL");
+                    .append(OP_IS_NOT_NULL);
         } else if (filter.getDateTo() != null) {
             String parameterNameTo = parameterName + "_to";
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" BETWEEN :")
+                    .append(OP_BETWEEN)
+                    .append(OP_PARAM_START)
                     .append(parameterName)
-                    .append(" AND :")
+                    .append(OP_AND)
+                    .append(OP_PARAM_START)
                     .append(parameterNameTo);
             queryParams.put(parameterName, filter.getDateFrom());
             queryParams.put(parameterNameTo, filter.getDateTo());
         } else {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" ")
+                    .append(SPACE)
                     .append(getDateOperator(filter.getType()))
-                    .append(" :")
+                    .append(SPACE)
+                    .append(OP_PARAM_START)
                     .append(parameterName);
             queryParams.put(parameterName, filter.getDateFrom());
         }
     }
 
     private static void appendBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
-        if ("blank".equals(filter.getType())) {
+        if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" IS NULL");
-        } else if ("notBlank".equals(filter.getType())) {
+                    .append(OP_IS_NULL);
+        } else if (FILTER_TYPE_NOT_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" IS NOT NULL");
+                    .append(OP_IS_NOT_NULL);
         } else if ("true".equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" = 1");
+                    .append(OP_EQUAL)
+                    .append("1");
         } else if ("false".equals(filter.getType())) {
             whereClause.append(tableAlias)
-                    .append(".")
+                    .append(OP_DELIMITER)
                     .append(columnName)
-                    .append(" = 0");
-        } else if ("none".equals(filter.getType())) {
+                    .append(OP_EQUAL)
+                    .append("0");
+        } else if (FILTER_TYPE_NONE.equals(filter.getType())) {
             throw new IllegalStateException("Boolean None filter type must reach here");
         }
         else {
@@ -292,46 +347,46 @@ public class QueryUtil {
 
     private static String getNumericOperator(String type) {
         return switch (type) {
-            case "equals" -> "=";
-            case "notEqual" -> "!=";
-            case "lessThan" -> "<";
-            case "lessThanOrEqual" -> "<=";
-            case "greaterThan" -> ">";
-            case "greaterThanOrEqual" -> ">=";
+            case FILTER_TYPE_EQUAL -> OP_EQUAL;
+            case FILTER_TYPE_NOT_EQUAL -> OP_NOT_EQUAL;
+            case FILTER_TYPE_LESS_THAN -> OP_LESS_THAN;
+            case FILTER_TYPE_LESS_THAN_OR_EQUAL -> OP_LESS_THAN_OR_EQUAL;
+            case FILTER_TYPE_GREATER_THAN -> OP_GREATER_THAN;
+            case FILTER_TYPE_GREATER_THAN_OR_EQUAL -> OP_GREATER_THAN_OR_EQUAL;
             default -> throw new IllegalArgumentException("Unsupported numeric filter type: " + type);
         };
     }
 
     private static String getTextOperator(String type, String parameterName) {
         return switch (type) {
-            case "equals" -> "= :" + parameterName;
-            case "notEqual" -> "!= :" + parameterName;
-            case "contains", "startsWith", "endsWith" -> "LIKE :" + parameterName;
-            case "notContains" -> "NOT LIKE :" + parameterName;
-            case "blank" -> "IS NULL";
-            case "notBlank" -> "IS NOT NULL";
+            case FILTER_TYPE_EQUAL -> OP_EQUAL + OP_PARAM_START + parameterName;
+            case FILTER_TYPE_NOT_EQUAL -> OP_NOT_EQUAL + OP_PARAM_START + parameterName;
+            case FILTER_TYPE_CONTAINS, FILTER_TYPE_STARTS_WITH, FILTER_TYPE_ENDS_WITH -> OP_LIKE + OP_PARAM_START + parameterName;
+            case FILTER_TYPE_NOT_CONTAINS -> OP_NOT_LIKE + OP_PARAM_START + parameterName;
+            case FILTER_TYPE_BLANK -> OP_IS_NULL;
+            case FILTER_TYPE_NOT_BLANK -> OP_IS_NOT_NULL;
             default -> throw new IllegalArgumentException("Unsupported text filter type: " + type);
         };
     }
 
     private static String getTextQueryValue(String type, String value) {
         return switch (type) {
-            case "contains", "notContains" -> "%" + value + "%";
-            case "startsWith" -> value + "%";
-            case "endsWith" -> "%" + value;
-            case "equals", "notEqual" -> value;
+            case FILTER_TYPE_CONTAINS, FILTER_TYPE_NOT_CONTAINS -> OP_FUZZY + value + OP_FUZZY;
+            case FILTER_TYPE_STARTS_WITH -> value + OP_FUZZY;
+            case FILTER_TYPE_ENDS_WITH -> OP_FUZZY + value;
+            case FILTER_TYPE_EQUAL, FILTER_TYPE_NOT_EQUAL -> value;
             default -> throw new IllegalArgumentException("Unsupported text filter type: " + type);
         };
     }
 
     private static String getDateOperator(String type) {
         return switch (type) {
-            case "equals" -> "=";
-            case "notEqual" -> "!=";
-            case "lessThan" -> "<";
-            case "lessThanOrEqual" -> "<=";
-            case "greaterThan" -> ">";
-            case "greaterThanOrEqual" -> ">=";
+            case FILTER_TYPE_EQUAL -> OP_EQUAL;
+            case FILTER_TYPE_NOT_EQUAL -> OP_NOT_EQUAL;
+            case FILTER_TYPE_LESS_THAN -> OP_LESS_THAN;
+            case FILTER_TYPE_LESS_THAN_OR_EQUAL -> OP_LESS_THAN_OR_EQUAL;
+            case FILTER_TYPE_GREATER_THAN -> OP_GREATER_THAN;
+            case FILTER_TYPE_GREATER_THAN_OR_EQUAL -> OP_GREATER_THAN_OR_EQUAL;
             default -> throw new IllegalArgumentException("Unsupported date filter type: " + type);
         };
     }
