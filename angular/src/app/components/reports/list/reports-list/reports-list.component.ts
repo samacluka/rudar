@@ -9,20 +9,19 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData, SortModel } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, MathData, SortModel, ReportListRequest } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
 import { ActionsCellComponent } from './actions-cell.component';
-import { FormsModule } from '@angular/forms';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { buildParameterColumns, buildExpressionColumns } from './reports-list.util';
+import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
 
 @Component({
   selector: 'app-reports-list',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatPaginatorModule, FormsModule, MatFormFieldModule, MatInputModule],
+  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatPaginatorModule, MatInputModule],
   templateUrl: './reports-list.component.html',
   styleUrl: './reports-list.component.scss'
 })
@@ -36,8 +35,8 @@ export class ReportsListComponent {
   private gridApi: GridApi;
   public anySelected: boolean;
 
-  private filterModel: FilterModel = null;
-  private sortModel: SortModel = null;
+  public filterModel: FilterModel = null;
+  public sortModel: SortModel = null;
   public pageIndex: number = 0;
   public pageSize: number = 50;
   public totalNumReports: number;
@@ -316,6 +315,22 @@ export class ReportsListComponent {
       a.click();
       URL.revokeObjectURL(objectUrl);
       this.toastr.success(`Your PDF has been downloaded.`, 'Success');
+    });
+  }
+
+  openManageFiltersDialog() {
+    this.dialogRef = this.dialog.open(ManageFiltersDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        that: this,
+        request: {
+          filters: this.filterModel,
+          sort: this.sortModel
+        } as ReportListRequest,
+        parameters: this.parameters,
+        expressions: this.expressions
+      }
     });
   }
 

@@ -88,14 +88,14 @@ public class QueryUtil {
         );
     }
 
-    public static QueryConditions generateQueryConditions(ReportListRequest reportListRequest, String defaultOrderBy, String startWhere) {
+    public static QueryConditions generateQueryConditions(ReportListRequest reportListRequest, String defaultWhere, String defaultOrderBy, String startWhere) {
         String orderBy = generateOrderBy(reportListRequest.getSort(), defaultOrderBy);
         Map<String, Filter.AgModel> filters = reportListRequest.getFilters();
         if (filters == null || filters.isEmpty()) {
-            return new QueryConditions(null, new HashMap<>(), orderBy);
+            return new QueryConditions(defaultWhere, new HashMap<>(), orderBy);
         }
 
-        StringBuilder whereClause = new StringBuilder(startWhere == null || startWhere.isBlank() ? "" : startWhere);
+        StringBuilder whereClause = new StringBuilder();
         Map<String, Object> queryParams = new HashMap<>();
         boolean first = true;
         int fkNum = 0;
@@ -120,7 +120,8 @@ public class QueryUtil {
             first = false;
         }
 
-        String where = !whereClause.toString().isBlank() ? "(" + whereClause + ")" : null;
+        String where = !whereClause.toString().isBlank() ? "(" + whereClause + ")" : defaultWhere;
+        where = (startWhere != null && !startWhere.isBlank() ? startWhere : "") + where;
         return new QueryConditions(where, queryParams, orderBy);
     }
 
@@ -193,7 +194,7 @@ public class QueryUtil {
     private static void appendNumberOrBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
         if(columnName.startsWith(DATA_TYPE_BOOLEAN)){
             appendBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
-        } else if(columnName.startsWith(DATA_TYPE_NUMBER)) {
+        } else if(columnName.startsWith(DATA_TYPE_NUMBER) || columnName.equals("value")) { // evaluation column value is always a number
             appendNumberFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
         }
         else {

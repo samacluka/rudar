@@ -1,0 +1,62 @@
+.dialog-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%; /* Ensure the container takes up the full height */
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #ccc;
+  margin-bottom: 0.5rem;
+}
+
+.body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem;
+
+  mat-list-item {
+    cursor: pointer;
+    &:hover {
+      background-color: rgba(0, 0, 0, 0.04);
+    }
+  }
+
+  .form-wrapper {
+    display: flex;
+    flex-direction: column;
+    width: 100%; /* Ensure the entire form takes up full width of the dialog */
+    padding: 0 1rem; /* Add padding to the sides */
+  }
+  
+  .input-button-row {
+    display: flex;
+    width: 95%; /* Ensure this row takes up the full width */
+    align-items: center; /* Vertically center the input and button */
+  }
+  
+  .full-width-input {
+    flex: 1; /* Input takes up the remaining space in the row */
+    margin-right: 1rem; /* Space between input and button */
+  }
+  
+  .full-width-hint {
+    width: 100%; /* Hint text takes up the full width */
+    padding-top: 0.05rem; /* Space between input/button and hint */
+    font-size: 0.875rem; /* Smaller font size for the hint */
+    color: rgba(0, 0, 0, 0.6); /* Hint text color similar to mat-hint */
+    box-sizing: border-box; /* Ensure padding is included in the width */
+  }
+  
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  border-top: 1px solid #ccc;
+}

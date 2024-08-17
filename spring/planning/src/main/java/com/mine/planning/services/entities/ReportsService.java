@@ -76,7 +76,7 @@ public class ReportsService {
     }
 
     public ReportListResponse getReportList(ReportListRequest reportListRequest) {
-        QueryConditions queryConditions = QueryUtil.generateQueryConditions(reportListRequest, "r.id", " AND ");
+        QueryConditions queryConditions = QueryUtil.generateQueryConditions(reportListRequest, "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
         queryParams.put("collision_proof_limit_param", reportListRequest.getLimit());

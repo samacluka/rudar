@@ -1,0 +1,44 @@
+<div class="dialog-container">
+  <div class="header">
+    <h1 mat-dialog-title>Manage Filters</h1>
+    <button mat-icon-button [mat-dialog-close]="true" tabindex="-1">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div mat-dialog-content class="body">
+    <div class="form-wrapper">
+      <div class="full-width-hint">
+        {{ generateDescription(data.request.filters, data.request.sort) }}
+      </div>
+      <div class="input-button-row">
+        <mat-form-field class="full-width-input">
+          <input type="text" matInput [(ngModel)]="name" name="name" placeholder="Name">
+        </mat-form-field>
+        <button mat-icon-button color="primary" (click)="save(data.request)">
+          <mat-icon>save</mat-icon>
+        </button>
+      </div>
+    </div>
+    
+
+    <mat-list *ngIf="filters && filters.length > 0">
+      <mat-list-item *ngFor="let filter of filters; let i = index" (click)="applyFilter(filter)">
+        <span matListItemTitle>{{ filter.name }}</span>
+        <span matListItemLine>{{ generateDescription(filter.request.filters, filter.request.sort) }}</span>
+        <div matListItemMeta>
+          <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i)">
+            <mat-icon>{{ filter.favourite ? 'star' : 'star_border' }}</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </mat-list-item>
+    </mat-list>
+  </div>
+
+  <div class="footer" *ngIf="!filters || filters.length === 0">
+    <h3 style="margin: auto;">You have no saved filters</h3>
+  </div>
+</div>

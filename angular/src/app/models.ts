@@ -1,3 +1,5 @@
+import { FilterModel } from 'ag-grid-community';
+
 export interface Budget {
     id: number,
     title: string,
@@ -176,6 +178,21 @@ export interface Constant {
 export interface SortModel {
     column: string,
     direction: string
+}
+
+export interface ReportListRequest {
+    filters: FilterModel,
+    sort: SortModel,
+    offset: number,
+    limit: number
+}
+
+export interface Filter {
+    id: number;
+    name: string;
+    request: ReportListRequest;
+    hash: string;
+    favourite: boolean;
 }
 
 export enum DATA_TYPE {

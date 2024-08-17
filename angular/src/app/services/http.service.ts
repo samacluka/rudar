@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, SortModel} from "../models";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, SortModel, Filter} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -109,9 +109,9 @@ export class HttpService {
   /* *** ******* PROMPTS ****** *** */
   /* *** ********************** *** */
 
-  public getPromptList(): Observable<Array<Prompt>> {
+  public getPromptList(): Observable<Prompt[]> {
     const url:string = HttpService.prepareSpringURL(`/api/prompts`);
-    return this.http.get<Array<Prompt>>(url);
+    return this.http.get<Prompt[]>(url);
   }
 
   public savePrompts(prompts: Prompt[]): Observable<Prompt[]> {
@@ -120,10 +120,38 @@ export class HttpService {
     return this.http.post<Prompt[]>(url, JSON.stringify(prompts), {headers});
   }
 
-  public deletePrompts(prompts: Array<Prompt>): Observable<void> {
+  public deletePrompts(prompts: Prompt[]): Observable<void> {
     const url: string = HttpService.prepareSpringURL(`/api/prompts`);
-    const promptIds: Array<number> = prompts.map(prompt => prompt.id);
+    const promptIds: number[] = prompts.map(prompt => prompt.id);
     return this.http.delete<void>(url, {body: promptIds});
+  }
+
+  /* *** ********************** *** */
+  /* *** ******* FILTERS ****** *** */
+  /* *** ********************** *** */
+
+  public getFilterList(): Observable<Filter[]> {
+    const url:string = HttpService.prepareSpringURL(`/api/filters`);
+    return this.http.get<Filter[]>(url);
+  }
+
+  public saveFilters(filters: Filter[]): Observable<Filter[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/filters`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Filter[]>(url, JSON.stringify(filters), {headers});
+  }
+
+  public toggleFavourite(filters: Filter[]): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/filters/favourite`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    const filterIds: number[] = filters.map(filter => filter.id);
+    return this.http.post<void>(url, JSON.stringify(filterIds), {headers});
+  }
+
+  public deleteFilters(filters: Filter[]): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/filters`);
+    const filterIds: number[] = filters.map(filter => filter.id);
+    return this.http.delete<void>(url, {body: filterIds});
   }
 
   /* *** ********************** *** */

@@ -163,6 +163,7 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   KEY `report_id` (`report_id`),
   KEY `expression_id` (`expression_id`),
   KEY `uom_id` (`uom_id`),
+  KEY `value` (`value`),
   CONSTRAINT `FK_evaluation_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`),
   CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`),
   CONSTRAINT `FK_evaluation_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
@@ -185,6 +186,21 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.filters
+CREATE TABLE IF NOT EXISTS `filters` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` VARCHAR(200) NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci',
+  `request_json` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `hash` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `favourite` tinyint(1) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Data exporting was unselected.
@@ -276,6 +292,10 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   KEY `parameter_id` (`parameter_id`) USING BTREE,
   KEY `data_type_id` (`data_type_id`) USING BTREE,
   KEY `uom_id` (`uom_id`),
+  KEY `date_value` (`date_value`),
+  KEY `string_value` (`string_value`),
+  KEY `number_value` (`number_value`),
+  KEY `boolean_value` (`boolean_value`),
   CONSTRAINT `FK_report_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
