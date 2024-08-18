@@ -18,23 +18,12 @@ public class ReportController {
     @Autowired
     ReportsService reportsService;
 
-    @PostMapping
-    public ResponseEntity<ReportListResponse> getReportList(@RequestBody ReportListRequest reportListRequest){
-        ReportListResponse res = reportsService.getReportList(reportListRequest, Boolean.TRUE, Boolean.TRUE);
-        if(res != null) {
-            return new ResponseEntity<>(res, HttpStatus.OK);
-        }
-        else {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
     @GetMapping("process_all_pdfs")
     public void processAllPDFs(){
         reportsService.processAllPDFs();
     }
 
-    @GetMapping("/download")
+    @GetMapping("download")
     public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
         Report report = reportsService.downloadPDF(id);
         if(report == null) ResponseEntity.notFound().build();
@@ -50,24 +39,46 @@ public class ReportController {
                 .body(report.getContent());
     }
 
+    @PostMapping
+    public ResponseEntity<ReportListResponse> getReportList(@RequestBody ReportListRequest reportListRequest){
+        ReportListResponse res = reportsService.getReportList(reportListRequest, Boolean.TRUE, Boolean.TRUE);
+        if(res != null) {
+            return new ResponseEntity<>(res, HttpStatus.OK);
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    @PostMapping("save")
+    public ResponseEntity<List<Report>> saveReports(@RequestBody List<Report> reports){
+        reports = reportsService.save(reports);
+        if(reports != null) {
+            return new ResponseEntity<>(reports, HttpStatus.OK);
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
     @PostMapping("upload")
     public void uploadPDFs(@RequestParam("pdfs") List<MultipartFile> pdfs) {
         reportsService.processUploadedPDFs(pdfs);
     }
 
-    @PostMapping("/exists")
+    @PostMapping("exists")
     public ResponseEntity<List<Report>> getReportList(@RequestBody List<String> names){
         List<Report> reports = reportsService.getByNames(names);
         return new ResponseEntity<>(reports, HttpStatus.OK);
     }
 
-    @PostMapping("/evaluate")
+    @PostMapping("evaluate")
     public ResponseEntity<List<Report>> evaluate(@RequestBody List<Report> reports){
         reports = reportsService.evaluate(reports);
         return new ResponseEntity<>(reports, HttpStatus.OK);
     }
 
-    @PostMapping("/evaluate/all")
+    @PostMapping("evaluate/all")
     public ResponseEntity<Void> evaluate(@RequestBody ReportListRequest request){
         reportsService.evaluateAll(request);
         return ResponseEntity.ok().build();

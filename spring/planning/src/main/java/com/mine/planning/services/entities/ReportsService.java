@@ -154,36 +154,47 @@ public class ReportsService {
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
         String insertSql = "INSERT INTO reports (name) VALUES (?)";
-        String updateSql = "UPDATE reports SET name = ? WHERE id = ?";
+//        String updateSql = "UPDATE reports SET name = ? WHERE id = ?";
+
+        Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
                 db.update(insertSql, report.getName());
                 // Retrieve the generated id and set it to the prompt object if needed
-                Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
+                generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
-            } else {
-                db.update(updateSql, report.getName(), report.getId());
             }
+//            else {
+//                db.update(updateSql, report.getName(), report.getId());
+//            }
+
+            if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
+                if(generatedId != null) {
+                    Long finalGeneratedId = generatedId;
+                    report.getReportParameters().values().forEach(rp -> rp.setReportId(finalGeneratedId));
+                }
+                List<ReportParameter> reportParameters = reportParametersService.save(report.getReportParameters().values().stream().toList());
+                report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getParameterId, Function.identity(), (newValue, oldValue) -> newValue)));
+            }
+
+            if (report.getEvaluations() != null && !report.getEvaluations().isEmpty()) {
+                if(generatedId != null) {
+                    Long finalGeneratedId = generatedId;
+                    report.getEvaluations().values().forEach(rp -> rp.setReportId(finalGeneratedId));
+                }
+                List<Evaluation> reportParameters = evaluationsService.save(report.getEvaluations().values().stream().toList());
+                report.setEvaluations(reportParameters.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (newValue, oldValue) -> newValue)));
+            }
+
             savedReports.add(report);
         }
         return savedReports;
     }
-    public List<Report> saveWithReportParameters(List<Report> reports){
-        if(reports == null || reports.isEmpty()) return reports;
-        reports = save(reports);
-        for(Report report : reports) {
-            if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
-                List<ReportParameter> reportParameters = reportParametersService.save(report.getReportParameters().values().stream().toList());
-                report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getParameterId, Function.identity(), (newValue, oldValue) -> newValue)));
-            }
-        }
-        return reports;
-    }
 
     public List<Report> evaluate(List<Report> reports){
         if(reports == null || reports.isEmpty()) return reports;
-        reports = saveWithReportParameters(reports);
+        reports = save(reports);
         for(Report report : reports){
             List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
             report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (oldValue, newValue) -> newValue)));

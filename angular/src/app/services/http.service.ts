@@ -197,6 +197,12 @@ export class HttpService {
     return this.http.post<Report[]>(url, JSON.stringify(reportListRequest), {headers});
   }
 
+  public saveReports(reports: Report[]): Observable<Report[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/reports/save`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
+  }
+
   public checkIfPDFExists(pdfNames: string[]): Observable<Report[]> {
     const url: string = HttpService.prepareSpringURL(`/api/reports/exists`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');

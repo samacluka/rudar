@@ -8,7 +8,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, CellValueChangedEvent } from 'ag-grid-community';
 import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ReportListRequest } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -41,6 +41,9 @@ export class ReportsListComponent {
   public pageSize: number = 50;
   public totalNumReports: number;
 
+  public dirtyRowIds: Set<number> = new Set();
+  public isGridDirty: boolean = false;
+
   private httpGetMathSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
   private httpDeleteReportSubscription: Subscription;
@@ -62,7 +65,7 @@ export class ReportsListComponent {
 
   getReports(){
     let oldReports: Report[] = [];
-    this.gridApi?.forEachNode(node => oldReports.push(node.data));
+    this.gridApi?.forEachNode(node => oldReports.push(node.data as Report));
     this.gridApi?.setGridOption("loading", true);
     this.httpGetReportListSubscription = this.httpService.getReports(this.filterModels, this.sortModels, this.pageIndex, this.pageSize)
       .pipe(finalize(() => this.gridApi?.setGridOption("loading", false)))
@@ -70,9 +73,29 @@ export class ReportsListComponent {
         this.totalNumReports = res.totalNumReports;
 
         this.reports = [...res.reports];
-        this.gridApi?.applyTransaction({remove: oldReports});
-        this.gridApi?.applyTransaction({add: this.reports});
+        this.applyGridTransaction({remove: oldReports});
+        this.applyGridTransaction({add: this.reports});
       });
+  }
+
+  public applyGridTransaction(transaction: any) {
+    const result = this.gridApi?.applyTransaction(transaction) ?? null;
+    if(result == null) return;
+    
+    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    
+    this.isGridDirty = this.dirtyRowIds.size > 0;
+  }
+
+  setRowAsDirty(id: number){
+    this.dirtyRowIds.add(id);
+  }
+
+  clearAllRowDirt(){
+    this.dirtyRowIds.clear();
+    this.isGridDirty = false;
   }
 
   paginate(event){
@@ -155,6 +178,15 @@ export class ReportsListComponent {
         const state: GridState = this.gridApi.getState();
         this.sortModels = state.sort?.sortModel ?? null;
         this.getReports();
+      },
+      onCellValueChanged: (event: CellValueChangedEvent) => {
+        if(event.newValue === event.oldValue) return;
+
+        const rowId = event.data.id; 
+        if (rowId) {
+          this.dirtyRowIds.add(rowId);
+          this.isGridDirty = true;
+        }
       }
     } as GridOptions;
   }
@@ -227,7 +259,7 @@ export class ReportsListComponent {
           text: `Yes`,
           callback: () => {
             this.sendPDFs(pdfs);
-            this.gridApi?.applyTransaction({remove: existingReports});
+            this.applyGridTransaction({remove: existingReports});
             this.dialogRef.close();
           },
           that: this,
@@ -265,11 +297,10 @@ export class ReportsListComponent {
       data: {
         title: `Run All Expressions?`,
         allowCloseWithoutAction: true,
-        message: `You are about to reprocess the expressions for ${this.totalNumReports} report(s). This may take some time, but no additional cost. Are you sure you would like to continue?`,
+        message: `You are about to reprocess the expressions for ${this.totalNumReports} report(s). This may take some time, but no additional cost. Are you sure you would like to continue?<br>Unsaved work on this page will not be computed. Please save first if you would like to see these values enter the calculations.`,
         confirm: {
           text: `Yes`,
           callback: () => {
-            this.toastr.info('This may take some time.', 'Please wait')
             this.evaluateAll({
               filterModels: this.filterModels,
               sortModels: this.sortModels,
@@ -296,19 +327,33 @@ export class ReportsListComponent {
   evaluateSelected(){
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
     this.httpEvaluateSelectedReportsSubscription = this.httpService.evaluateSelectedReports(selected).subscribe((reports: Report[]) => {
-      let newReportMap: Map<number, Report> = new Map( reports.map(r => [r.id, r]) );
-      this.reports.forEach((oldReport, index) => {
-        if(newReportMap.has(oldReport.id)){
-          this.reports[index] = newReportMap.get(oldReport.id);
-        }
-      });
-      
-      this.gridApi?.applyTransaction({update: reports});
+      this.substituteNewReports(reports);
     });
   }
 
   evaluateAll(reportListRequest: ReportListRequest){
+    this.toastr.info('This may take some time.', 'Please wait');
     this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(reportListRequest).subscribe(() => {});
+  }
+
+  save(){
+    let all: Report[] = [];
+    this.gridApi.forEachNode((node: IRowNode) => all.push(node.data as Report));
+    this.httpEvaluateSelectedReportsSubscription = this.httpService.saveReports(all).subscribe((reports: Report[]) => {
+      this.substituteNewReports(reports);
+      this.clearAllRowDirt();
+    });
+  }
+
+  private substituteNewReports(newReports: Report[]){
+    let newReportMap: Map<number, Report> = new Map( newReports.map(r => [r.id, r]) );
+    this.reports.forEach((oldReport, index) => {
+      if(newReportMap.has(oldReport.id)){
+        this.reports[index] = newReportMap.get(oldReport.id);
+      }
+    });
+    
+    this.applyGridTransaction({update: this.reports});
   }
 
   public uploadPDF(event: Event): void {
