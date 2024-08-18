@@ -35,7 +35,7 @@ export class ExpressionsListComponent implements OnInit {
   set constants(constants: Constant[]) {
     this._constants = constants;
     this.checkExpressionValidity();
-    this.gridApi?.refreshCells({ force: true, columns: ['expressions']});
+    this.gridApi?.refreshCells({ force: true, columns: ['expression']});
   }
   @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
 
@@ -48,7 +48,7 @@ export class ExpressionsListComponent implements OnInit {
   set parameters(parameters: Parameter[]) {
     this._parameters = parameters;
     this.checkExpressionValidity();
-    this.gridApi?.refreshCells({ force: true, columns: ['expressions']});
+    this.gridApi?.refreshCells({ force: true, columns: ['expression']});
   }
   @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
 
@@ -131,7 +131,7 @@ export class ExpressionsListComponent implements OnInit {
       });
   
       this.expressionValidityMap = newMap;
-      this.gridApi?.refreshCells({ force: true, columns: ['expressions']}); // necessary for cell styles
+      this.gridApi?.refreshCells({ force: true, columns: ['expression']}); // necessary for cell styles
       this.cdr.detectChanges(); // necessary for hasInvalidExpressions
     }, 50);
   }
@@ -145,10 +145,10 @@ export class ExpressionsListComponent implements OnInit {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
-          colId: 'variableNames',
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
@@ -165,7 +165,6 @@ export class ExpressionsListComponent implements OnInit {
           cellEditor: 'agTextCellEditor'
         },
         {
-          colId: 'expressions',
           headerName: 'Expression',
           field: 'expression',
           editable: true,
@@ -215,7 +214,7 @@ export class ExpressionsListComponent implements OnInit {
       singleClickEdit: true,
       onRowDragEnd: (params: RowDragEndEvent) => {
         this.checkExpressionValidity();
-        params.api.refreshCells({ force: true, columns: ['expressions'] });
+        params.api.refreshCells({ force: true, columns: ['expression'] });
       }
     } as GridOptions;
   }
@@ -262,12 +261,13 @@ export class ExpressionsListComponent implements OnInit {
     if(!this.anySelected) return;
 
     const selected: Expression[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Expression);
-    let html: string = selected.reduce((acc: string, c: Expression) => {
-      return acc +
-        `<li>` +
-        (c.id ? `${c.id}` : '') +
-        (c.id && c.displayName ? ` | ` : '') +
-        `</li>`;
+    let html: string = selected.reduce((acc: string, e: Expression) => {
+        return acc +
+          e.displayName ? `<li>` +
+          (e.id && e.id > 0 ? `${e.id}` : '') +
+          (e.id && e.id > 0 && e.displayName ? ` | ` : '') +
+          (e.displayName ? `${e.displayName}` : '') +
+          `</li>` : '';
     }, "");
 
     const theseItems = `these parameters`;

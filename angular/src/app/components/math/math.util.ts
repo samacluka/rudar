@@ -66,7 +66,7 @@ export function duplicityCheck(duplicates: string[], that: any){
     that.gridApi?.forEachNode((rowNode: IRowNode) => variableNames.push(rowNode.data.variableName));
     that.hasDuplicates = hasDuplicates(duplicates, variableNames);
     that.cdr.detectChanges();
-    setTimeout(() => that.gridApi?.refreshCells({ force: true, columns: ['variableNames'] }), 0);
+    setTimeout(() => that.gridApi?.refreshCells({ force: true, columns: ['variableName'] }), 0);
 }
 
 function hasDuplicates(duplicates: string[], variableNames: string[]): boolean {

@@ -1,9 +1,7 @@
 package com.mine.planning.services.entities;
 
-import com.mine.planning.mappers.EvaluationRowMapper;
 import com.mine.planning.mappers.ReportParameterRowMapper;
 import com.mine.planning.models.entities.DataType;
-import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.entities.ReportParameter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

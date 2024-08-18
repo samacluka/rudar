@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ReportListRequest} from "../models";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ReportListRequest, ReportParameter} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -229,6 +229,16 @@ export class HttpService {
     const similarityIds: number[] = similarities.map(s => s.id);
     const answerId: number = answer ? answer.id : null;
     return this.http.delete<void>(url, {body: { similarityIds, answerId }});
+  }
+
+  /* *** ******************************** *** */
+  /* *** ******* REPORT PARAMETERS ****** *** */
+  /* *** ******************************** *** */
+
+  public saveReportParameter(reportParameter: ReportParameter): Observable<ReportParameter> {
+    const url: string = HttpService.prepareSpringURL(`/api/reportParameters`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<ReportParameter>(url, JSON.stringify(reportParameter), {headers});
   }
 
   /* *** ********************** *** */

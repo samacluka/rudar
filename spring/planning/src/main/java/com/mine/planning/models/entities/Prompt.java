@@ -15,7 +15,7 @@ public class Prompt {
     private String searchPrompt;
     private double[] searchEmbedding;
     private String llmPrompt;
-    private Integer orderNum;
+    private Integer orderNumber;
 
     private List<Long> parameterIds;
 

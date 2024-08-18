@@ -1,0 +1,39 @@
+<div class="form-wrapper">
+    <div class="input-button-row">
+        @if (isStringType()) {
+            <mat-form-field class="full-width-input">
+                <mat-label>{{ reportParameter.displayName ?? parameter.displayName }}</mat-label>
+                <input type="text" matInput [(ngModel)]="value" [placeholder]="reportParameter.displayName ?? parameter.displayName">
+            </mat-form-field>
+        }
+        @if (isDateType()) {
+            <mat-form-field class="full-width-input">
+                <mat-label>{{ reportParameter.displayName ?? parameter.displayName }}</mat-label>
+                <input matInput [matDatepicker]="picker" [value]="value"]>
+                <mat-hint>MM/DD/YYYY</mat-hint>
+                <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+                <mat-datepicker #picker></mat-datepicker>
+            </mat-form-field>
+        }
+        @if (isNumberType()) {
+            <mat-form-field class="full-width-input">
+                <mat-label>{{ reportParameter.displayName ?? parameter.displayName }}</mat-label>
+                <input type="number" matInput [(ngModel)]="value" [placeholder]="reportParameter.displayName ?? parameter.displayName">
+            </mat-form-field>
+        }
+        @if (isBooleanType()) {
+            <mat-form-field class="full-width-input">
+                <mat-label>{{ reportParameter.displayName ?? parameter.displayName }}</mat-label>
+                <mat-select>
+                    <mat-option [value]="null">Neither</mat-option>
+                    <mat-option [value]="1">True</mat-option>
+                    <mat-option [value]="0">False</mat-option>
+                </mat-select>
+            </mat-form-field>
+        }
+        
+        <button mat-icon-button class="save-button" color="primary" (click)="save()">
+            <mat-icon>save</mat-icon>
+        </button>
+    </div>
+</div>

@@ -71,10 +71,10 @@ export class ConstantsListComponent implements OnInit {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
-          colId: 'variableNames',
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
@@ -168,11 +168,12 @@ export class ConstantsListComponent implements OnInit {
 
     const selected: Constant[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Constant);
     let html: string = selected.reduce((acc: string, c: Constant) => {
-      return acc +
-        `<li>` +
-        (c.id ? `${c.id}` : '') +
-        (c.id && c.displayName ? ` | ` : '') +
-        `</li>`;
+        return acc +
+        c.displayName ? `<li>` +
+        (c.id && c.id > 0 ? `${c.id}` : '') +
+        (c.id && c.id > 0 && c.displayName ? ` | ` : '') +
+        (c.displayName ? `${c.displayName}` : '') +
+        `</li>` : '';
     }, "");
 
     const theseItems = `these constants`;

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
 import { StaticData, Currency } from '../../../../models';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
@@ -47,27 +47,25 @@ export class CurrencyListComponent {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
-          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Abbreviation',
           field: 'abbreviation',
           filter: 'agTextColumnFilter',
-          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Precision',
           field: 'precision',
           filter: 'agNumberColumnFilter',
-          editable: (params) => params.data.id <= 0,
           cellEditor: 'agNumberCellEditor'
         }
       ],
@@ -122,12 +120,13 @@ export class CurrencyListComponent {
     if(!this.anySelected) return;
 
     const selected: Currency[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Currency);
-    let html: string = selected.reduce((acc: string, currency: Currency) => {
+    let html: string = selected.reduce((acc: string, c: Currency) => {
       return acc +
-        `<li>` +
-        (currency.id ? `${currency.id}` : '') +
-        (currency.id && currency.name ? ` | ` : '') +
-        `</li>`;
+        c.name ? `<li>` +
+        (c.id && c.id > 0 ? `${c.id}` : '') +
+        (c.id && c.id > 0 && c.name ? ` | ` : '') +
+        (c.name ? `${c.name}` : '') +
+        `</li>` : '';
     }, "");
 
     const theseItems = `these currencies`;

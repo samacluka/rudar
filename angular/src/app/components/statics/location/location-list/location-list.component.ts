@@ -57,19 +57,18 @@ export class LocationListComponent {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
-          editable: (params) => params.data.id <= 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Currency',
           field: 'currencyId',
-          editable: (params) => params.data.id <= 0,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
             getOptions: () => this.currencies,
@@ -131,12 +130,13 @@ export class LocationListComponent {
     if(!this.anySelected) return;
 
     const selected: Location[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Location);
-    let html: string = selected.reduce((acc: string, location: Location) => {
+    let html: string = selected.reduce((acc: string, l: Location) => {
       return acc +
-        `<li>` +
-        (location.id ? `${location.id}` : '') +
-        (location.id && location.name ? ` | ` : '') +
-        `</li>`;
+          l.name ? `<li>` +
+          (l.id && l.id > 0 ? `${l.id}` : '') +
+          (l.id && l.id > 0 && l.name ? ` | ` : '') +
+          (l.name ? `${l.name}` : '') +
+          `</li>` : '';
     }, "");
 
     const theseItems = `these locations`;

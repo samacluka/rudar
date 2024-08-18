@@ -65,8 +65,7 @@ export interface Prompt {
     id: number,
     searchPrompt: string,
     llmPrompt: string,
-    llmOutputFormat: string,
-    orderNum: number,
+    orderNumber: number,
     parameterIds: number[]
 }
 
@@ -84,7 +83,7 @@ export interface Similarity {
     id: number,
     block: Block,
     prompt: Prompt,
-    promptId: string,
+    promptId: number,
     promptText: string,
     hash: string,
     relatedness: number
@@ -170,7 +169,8 @@ export interface Parameter {
     variableName: string,
     displayName: string,
     dataTypeId: number,
-    uomId: number
+    uomId: number,
+    promptId: number
 }
 
 export interface Constant {

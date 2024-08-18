@@ -29,7 +29,7 @@ public class SimilarityRowMapper implements RowMapper<Similarity> {
 
         Prompt prompt = new Prompt();
         prompt.setId(getLong(rs,"prompt_id"));
-        prompt.setOrderNum(getInt(rs,"order_number"));
+        prompt.setOrderNumber(getInt(rs,"order_number"));
 
         similarity.setPrompt(prompt);
 

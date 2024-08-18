@@ -73,7 +73,8 @@ export class ParametersListComponent implements OnInit {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
           colId: 'variableNames',
@@ -177,12 +178,13 @@ export class ParametersListComponent implements OnInit {
     if(!this.anySelected) return;
 
     const selected: Parameter[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Parameter);
-    let html: string = selected.reduce((acc: string, c: Parameter) => {
+    let html: string = selected.reduce((acc: string, p: Parameter) => {
       return acc +
-        `<li>` +
-        (c.id ? `${c.id}` : '') +
-        (c.id && c.displayName ? ` | ` : '') +
-        `</li>`;
+        p.displayName ? `<li>` +
+        (p.id && p.id > 0 ? `${p.id}` : '') +
+        (p.id && p.id > 0 && p.displayName ? ` | ` : '') +
+        (p.displayName ? `${p.displayName}` : '') +
+        `</li>` : '';
     }, "");
 
     const theseItems = `these parameters`;

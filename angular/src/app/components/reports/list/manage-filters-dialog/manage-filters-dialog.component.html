@@ -1,6 +1,6 @@
 <div class="dialog-container">
   <div class="header">
-    <h1 mat-dialog-title>Manage Filters</h1>
+    <h1 mat-dialog-title class="header-title">Manage Filters</h1>
     <button mat-icon-button [mat-dialog-close]="true" tabindex="-1">
       <mat-icon>close</mat-icon>
     </button>
@@ -15,7 +15,7 @@
         <mat-form-field class="full-width-input">
           <input type="text" matInput [(ngModel)]="name" name="name" placeholder="Name">
         </mat-form-field>
-        <button mat-icon-button color="primary" (click)="save(data.request)">
+        <button mat-icon-button class="save-button" color="primary" (click)="save(data.request)">
           <mat-icon>save</mat-icon>
         </button>
       </div>

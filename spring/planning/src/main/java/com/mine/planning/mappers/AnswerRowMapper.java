@@ -20,7 +20,7 @@ public class AnswerRowMapper implements RowMapper<Answer> {
 
         Prompt prompt = new Prompt();
         prompt.setId(getLong(rs,"prompt_id"));
-        prompt.setOrderNum(getInt(rs,"order_number"));
+        prompt.setOrderNumber(getInt(rs,"order_number"));
 
         answer.setPrompt(prompt);
 

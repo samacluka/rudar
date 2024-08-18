@@ -1,40 +1,53 @@
 <app-toolbar></app-toolbar>
 
-<mat-grid-list cols="2" rowHeight="50px">
+<mat-grid-list cols="1" rowHeight="50px">
     <mat-grid-tile>
         <h2>Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
     </mat-grid-tile>
-    <mat-grid-tile></mat-grid-tile>
-    <mat-grid-tile colspan="2">
-        <form #searchForm="ngForm" (ngSubmit)="searchPDF()" class="w-75">
-            <mat-form-field class="w-100">
-                <input type="text" matInput [(ngModel)]="searchText" name="prompt" placeholder="Ask a new question..." [disabled]="searching">
-                <span matSuffix class="text-secondary spinner-border spinner-border-sm" [style.display]="searching ? 'inline-block' : 'none' "></span>
-            </mat-form-field>
-        </form>
-    </mat-grid-tile>
 </mat-grid-list>
 
-<div *ngIf="keys && keys.length" style="width: 80%; margin: 10px auto; overflow-y: visible;">
-    <div *ngFor="let key of keys" style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
-        <h3>
-            {{ key }}. {{ similarities[key][0]?.promptText ?? '' }}
-            <button mat-icon-button class="float-right" color="warn" aria-label="Delete" title="Delete" (click)="openDeleteResultsConfirmationDialog(key)">
-                <mat-icon>delete</mat-icon>
-            </button>
-        </h3>
-        <br>
+@if (prompts && prompts.length > 0) {
+    <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
+        @for (prompt of prompts; track prompt) {
+            <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
+                <h3 class="prompt-text">
+                    <strong>{{ prompt.orderNumber }}. {{ prompt.llmPrompt ?? '' }}</strong>
+                    <button mat-icon-button class="float-right" color="warn" aria-label="Delete" title="Delete" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
+                        <mat-icon>delete</mat-icon>
+                    </button>
+                </h3>
 
-        <h4 class="llm" *ngIf="answers[key] && answers[key]?.answer && answers[key]?.answer?.trim().length">{{ answers[key]?.answer }}</h4>
-        <h4 class="llm" *ngIf="key > 0 && (!answers[key] || !answers[key]?.answer || !answers[key]?.answer?.trim().length)">!!! Could not find an answer !!!</h4>
+                @if (answers) {
+                    @if (answers.get(prompt.id) == null) {
+                        <h4 class="answer">!!! Could not find an answer !!!</h4>
+                    }
+                    @else {
+                        <h4 class="answer">{{ answers.get(prompt.id).answer }}</h4>
+                    }
+                }
+                
 
-        <div style="height: 300px; flex: 1; overflow-y: auto;">
-            <ag-grid-angular
-                [rowData]="similarities[key]"
-                [gridOptions]="getGridOptions()"
-                class="ag-theme-quartz"
-                style="height: 100%;"
-            />
-        </div>
+                @if (report && parameters?.get(prompt.id)?.length > 0) {
+                    @for (parameter of parameters?.get(prompt.id); track parameter) {
+                        <app-report-parameter-edit
+                            [reportParameter]="getReportParameter(parameter.id)"
+                            [parameter]="parameter"
+                            [report]="report"
+                        ></app-report-parameter-edit>
+                    }
+                }
+
+                @if (similarities && similarities.size > 0){
+                    <div style="height: 300px; flex: 1; overflow-y: auto;">
+                        <ag-grid-angular
+                            [rowData]="similarities.get(prompt.id)"
+                            [gridOptions]="getGridOptions()"
+                            class="ag-theme-quartz"
+                            style="height: 100%;"
+                        />
+                    </div>
+                }
+            </div>
+        }
     </div>
-</div>
+}

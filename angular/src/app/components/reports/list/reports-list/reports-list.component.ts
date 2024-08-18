@@ -196,13 +196,13 @@ export class ReportsListComponent {
 
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
 
-    let html: string = selected.reduce((acc: string, report: Report) => {
-      return acc +
-        `<li>` +
-        (report.id ? `${report.id}` : '') +
-        (report.id && report.name ? ` | ` : '') +
-        (report.name ? `${report.name}` : '') +
-        `</li>`;
+    let html: string = selected.reduce((acc: string, r: Report) => {
+        return acc +
+          r.name ? `<li>` +
+          (r.id && r.id > 0 ? `${r.id}` : '') +
+          (r.id && r.id > 0 && r.name ? ` | ` : '') +
+          (r.name ? `${r.name}` : '') +
+          `</li>` : '';
     }, "");
 
     const theseItems = `these reports`;

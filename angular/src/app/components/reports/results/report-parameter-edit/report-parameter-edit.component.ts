@@ -1,0 +1,106 @@
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import {MatDatepickerModule} from '@angular/material/datepicker';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { DATA_TYPE, ReportParameter, Report, Parameter } from '../../../../models';
+import {provideNativeDateAdapter} from '@angular/material/core';
+import { MatSelectModule } from '@angular/material/select';
+import { Subscription } from 'rxjs';
+import { HttpService } from '../../../../services/http.service';
+
+@Component({
+  selector: 'app-report-parameter-edit',
+  standalone: true,
+  providers: [provideNativeDateAdapter()],
+  imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule],
+  templateUrl: './report-parameter-edit.component.html',
+  styleUrl: './report-parameter-edit.component.scss'
+})
+export class ReportParameterEditComponent {
+
+  @Input() report: Report;
+  @Input() parameter: Parameter;
+
+  private _reportParameter: ReportParameter;
+  @Input()
+  get reportParameter(): ReportParameter {
+    return this._reportParameter;
+  }
+  set reportParameter(reportParameter: ReportParameter) {
+    if(reportParameter){
+      this._reportParameter = reportParameter;
+    }
+    else {
+      this._reportParameter = {
+        id: null,
+        reportId: this.report?.id,
+        parameterId: this.parameter?.id,
+        dataTypeId: this.parameter?.dataTypeId,
+        uomId: this.parameter?.uomId,
+        variableName: this.parameter?.variableName,
+        displayName: this.parameter?.displayName,
+        dateValue: null,
+        stringValue: null,
+        numberValue: null,
+        booleanValue: null
+      } as ReportParameter;
+    }
+  }
+
+  get value(): any {
+    switch (this.parameter.dataTypeId) {
+      case DATA_TYPE.DATE:
+        return this.reportParameter.dateValue;
+      case DATA_TYPE.STRING:
+        return this.reportParameter.stringValue;
+      case DATA_TYPE.NUMBER:
+        return this.reportParameter.numberValue;
+      case DATA_TYPE.BOOLEAN:
+        return this.reportParameter.booleanValue;
+      default:
+        throw "Unexpected data type";
+    }
+  }
+  set value(newValue: any){
+    switch (this.parameter.dataTypeId) {
+      case DATA_TYPE.DATE:
+        this.reportParameter.dateValue = newValue;
+        break;
+      case DATA_TYPE.STRING:
+        this.reportParameter.stringValue = newValue;
+        break;
+      case DATA_TYPE.NUMBER:
+        this.reportParameter.numberValue = newValue;
+        break;
+      case DATA_TYPE.BOOLEAN:
+        this.reportParameter.booleanValue = newValue;
+        break;
+      default:
+        throw "Unexpected data type";
+    }
+  }
+
+  private httpSaveReportParameterSubscription: Subscription;
+
+  constructor(private httpService: HttpService){}
+
+  public isStringType = () => this.parameter.dataTypeId === DATA_TYPE.STRING;
+  public isDateType = () => this.parameter.dataTypeId === DATA_TYPE.DATE;
+  public isNumberType = () => this.parameter.dataTypeId === DATA_TYPE.NUMBER;
+  public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
+
+  save(){
+    this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter(this.reportParameter).subscribe((reportParameter: ReportParameter) => {
+      this.reportParameter = reportParameter;
+    });
+  }
+
+  ngOnDestroy(): void {
+    if(this.httpSaveReportParameterSubscription) this.httpSaveReportParameterSubscription.unsubscribe();
+  }
+
+}

@@ -53,11 +53,12 @@ export class PromptsComponent {
       columnDefs: [
         {
           headerName: 'Order',
-          field: 'orderNum',
+          field: 'orderNumber',
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
           headerName: 'Search Prompt',
@@ -130,7 +131,7 @@ export class PromptsComponent {
       id: --this.newId,
       searchPrompt: '',
       llmPrompt: '',
-      orderNum: numRows+1
+      orderNumber: numRows+1
     } as Prompt;
 
     let applyTransactionParams = { 
@@ -143,7 +144,7 @@ export class PromptsComponent {
 
   saveAll() {
     let allPrompts: Prompt[] = [];
-    this.gridApi.forEachNode((node, i) => allPrompts.push({...node.data, orderNum: i+1} as Prompt));
+    this.gridApi.forEachNode((node, i) => allPrompts.push({...node.data, orderNumber: i+1} as Prompt));
     this.httpSavePromptListSubscription = this.httpService.savePrompts(allPrompts).subscribe((newPrompts: Prompt[]) => {
       if(newPrompts.length){
         this.toastr.success(`Successfully saved prompt(s)`, 'Success');
@@ -160,13 +161,13 @@ export class PromptsComponent {
     if(!this.anySelected) return;
 
     const selected: Prompt[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Prompt);
-    let html: string = selected.reduce((acc: string, prompt: Prompt) => {
-      return acc +
-        `<li>` +
-        (prompt.id ? `${prompt.id}` : '') +
-        (prompt.id && prompt.searchPrompt ? ` | ` : '') +
-        (prompt.searchPrompt ? `${prompt.searchPrompt}` : '') +
-        `</li>`;
+    let html: string = selected.reduce((acc: string, p: Prompt) => {
+        return acc +
+        p.searchPrompt ? `<li>` +
+        (p.id && p.id > 0 ? `${p.id}` : '') +
+        (p.id && p.id > 0 && p.searchPrompt ? ` | ` : '') +
+        (p.searchPrompt ? `${p.searchPrompt}` : '') +
+        `</li>` : '';
     }, "");
 
     const theseItems = `these prompts`;

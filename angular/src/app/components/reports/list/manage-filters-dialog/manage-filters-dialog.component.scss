@@ -1,7 +1,7 @@
 .dialog-container {
   display: flex;
   flex-direction: column;
-  height: 100%; /* Ensure the container takes up the full height */
+  height: 100%;
 }
 
 .header {
@@ -10,6 +10,10 @@
   align-items: center;
   border-bottom: 1px solid #ccc;
   margin-bottom: 0.5rem;
+
+  .header-title {
+    margin-bottom: 0;
+  }
 }
 
 .body {
@@ -50,7 +54,10 @@
     color: rgba(0, 0, 0, 0.6); /* Hint text color similar to mat-hint */
     box-sizing: border-box; /* Ensure padding is included in the width */
   }
-  
+
+  .save-button {
+    margin-bottom: 1rem;
+  } 
 }
 
 .footer {

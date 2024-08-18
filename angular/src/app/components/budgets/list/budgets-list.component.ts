@@ -12,7 +12,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
 import { StaticService } from '../../../services/static.service';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ICellRendererParams, ValueGetterParams, CellClickedEvent, IRowNode } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, ICellRendererParams, ValueGetterParams, ValueFormatterParams, CellClickedEvent, IRowNode } from 'ag-grid-community';
 
 @Component({
   selector: 'app-budgets-list',
@@ -82,7 +82,8 @@ export class BudgetsListComponent implements OnInit {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
           headerName: 'Name',

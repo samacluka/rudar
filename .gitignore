@@ -3,6 +3,7 @@
 **/db/
 **/pdfs/
 **/*.bat
+**/launch.json
 **/.editorconfig
 
 # Compiled output
@@ -27,6 +28,7 @@ yarn-error.log
 
 # Visual Studio Code
 **/.vscode/*
+**/.vscode/
 !**/.vscode/settings.json
 !**/.vscode/tasks.json
 !**/.vscode/launch.json

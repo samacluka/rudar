@@ -14,5 +14,6 @@ public class Parameter {
     private String displayName;
     private Long dataTypeId;
     private Long uomId;
+    private Long promptId;
 
 }

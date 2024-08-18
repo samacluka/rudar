@@ -18,13 +18,13 @@ public class ExpressionsUtil {
 
     public static List<MathFunction> getMathFunctions(){
         return Arrays.stream(Math.class.getDeclaredMethods())
-                .filter(method -> method.getReturnType().equals(double.class))
+                .filter(method -> method.getReturnType().equals(double.class)
+                        && Arrays.stream(method.getParameterTypes()).allMatch(arg -> arg.equals(double.class)))
                 .sorted(Comparator.comparing(Method::getName))
                 .map(method -> {
                     Class<?>[] parameterTypes = method.getParameterTypes();
                     return new MathFunction(method.getName(), parameterTypes.length);
-                })
-                .toList();
+                }).toList();
     }
 
     // Public method to evaluate expressions
@@ -71,7 +71,8 @@ public class ExpressionsUtil {
         Method[] methods = Math.class.getDeclaredMethods();
 
         Arrays.stream(methods)
-                .filter(method -> method.getReturnType().equals(double.class))
+                .filter(method -> method.getReturnType().equals(double.class)
+                        && Arrays.stream(method.getParameterTypes()).allMatch(arg -> arg.equals(double.class)))
                 .forEach(method -> {
                     functions.put(method.getName(), args -> {
                         try {

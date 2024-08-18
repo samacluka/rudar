@@ -96,6 +96,7 @@ function reportParamsValueSetter(params: ValueSetterParams){
   if(levels.length === 3) levels.splice(2, 1); // remove the last index
   const reportParamKey = levels.join(".");
   let reportParameters = getNestedProperty(params.data, reportParamKey);
+  if(!reportParameters) return false;
 
   if(reportParameters.dataTypeId === DATA_TYPE.STRING){
     setNestedProperty(params.data, params.colDef.field, params.newValue);

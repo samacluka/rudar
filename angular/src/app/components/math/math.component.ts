@@ -67,24 +67,6 @@ export class MathComponent {
     return `https://docs.oracle.com/javase/8/docs/api/java/lang/Math.html#${func.name}-${args}`;
   }
 
-  getDisp(func: MathFunction){
-    if(func.numArgs === 0){
-      return `x = <strong>${func.name}</strong>()`;
-    }
-    else if(func.numArgs === 1){
-      return `y = <strong>${func.name}</strong>(x)`
-    }
-    else if(func.numArgs === 2){
-      return `z = <strong>${func.name}</strong>(x, y)`
-    }
-    else if(func.numArgs === 3){
-      return `a = <strong>${func.name}</strong>(x, y, z)`
-    }
-    else {
-      return func.name;
-    }
-  }
-
   onConstantsChange(constants: Constant[]){
     this.constants = constants;
     this.constantsVariableNames = constants?.map(c => c.variableName);

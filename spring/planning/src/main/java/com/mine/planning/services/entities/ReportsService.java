@@ -232,7 +232,7 @@ public class ReportsService {
             report.setName(name);
         }
         else {
-            this.deleteById(report.getId(), Boolean.TRUE);
+            deleteById(report.getId(), Boolean.TRUE);
             report.setId(null);
         }
 
@@ -249,8 +249,13 @@ public class ReportsService {
                     return;
                 }
                 Boolean success = flaskService.processReport(pdf.getOriginalFilename(), report.getId());
-                LOG.info("sent report " + pdf.getOriginalFilename() + " to AI service.");
-                if(success) evaluationsService.evaluateExpressions(report.getId());
+                if(success) {
+                    LOG.info("SUCCESS: AI service succeeded for " + pdf.getOriginalFilename());
+                    evaluationsService.evaluateExpressions(report.getId());
+                }
+                else {
+                    LOG.info("FAILURE: AI service failed for " + pdf.getOriginalFilename());
+                }
             } catch (IOException e) {
                 LOG.error(e.getMessage());
                 LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
@@ -295,26 +300,14 @@ public class ReportsService {
 
         String sql;
         if(hard){
-            sql = "DELETE FROM reports WHERE id = ?";
+            sql = "DELETE FROM reports WHERE id = :id";
         } else {
-            sql = "UPDATE reports SET deleted_at = NOW() WHERE id = ?";
+            sql = "UPDATE reports SET deleted_at = NOW() WHERE id = :id";
         }
 
-        try {
-            connection.setAutoCommit(false);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setLong(1, id);
-            statement.execute();
-
-            connection.commit();
-        } catch (SQLException e) {
-            LOG.error(e.getMessage());
-
-            try {
-                connection.rollback();
-            } catch (SQLException rollbackException) {
-                LOG.error(rollbackException.getMessage());
-            }
-        }
+        Map<String, Object> params = new HashMap<>();
+        params.put("id", id);
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        namedParameterJdbcTemplate.update(sql, params);
     }
 }

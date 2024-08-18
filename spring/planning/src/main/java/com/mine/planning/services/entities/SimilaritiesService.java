@@ -10,9 +10,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.SQLException;
 import java.sql.Types;
 import java.util.*;
 
@@ -24,25 +21,24 @@ public class SimilaritiesService {
     @Autowired
     private JdbcTemplate db;
 
-    @Autowired
-    private Connection connection;
-
     public List<Similarity> getByReportId(Long reportId){
-        String sql = "SELECT \n" +
-                "\ts.id AS similarity_id,\n" +
-                "\ts.prompt_id,\n" +
-                "\ts.prompt_text,\n" +
-                "\ts.hash,\n" +
-                "\ts.relatedness,\n" +
-                "\tb.id AS block_id,\n" +
-                "\tb.page_number,\n" +
-                "\tb.text,\n" +
-                "\tp.order_number\n" +
-                "FROM similarities s\n" +
-                "LEFT JOIN blocks b ON b.id = s.block_id\n" +
-                "LEFT JOIN prompts p ON p.id = s.prompt_id\n" +
-                "WHERE s.deleted_at IS NULL AND b.deleted_at IS NULL AND b.report_id = ?\n" +
-                "ORDER BY p.order_number, s.relatedness DESC";
+        String sql = """
+                    SELECT
+                        s.id AS similarity_id,
+                        s.prompt_id,
+                        s.prompt_text,
+                        s.hash,
+                        s.relatedness,
+                        b.id AS block_id,
+                        b.page_number,
+                        b.text,
+                        p.order_number
+                    FROM similarities s
+                    LEFT JOIN blocks b ON b.id = s.block_id
+                    LEFT JOIN prompts p ON p.id = s.prompt_id
+                    WHERE s.deleted_at IS NULL AND b.deleted_at IS NULL AND b.report_id = ?
+                    ORDER BY p.order_number, s.relatedness DESC
+                """;
 
         try {
             return db.query(sql, new Object[]{reportId}, new int[]{Types.BIGINT}, new SimilarityRowMapper());
@@ -93,33 +89,22 @@ public class SimilaritiesService {
         namedParameterJdbcTemplate.update(sql, params);
     }
 
-    public void deleteByReportId(long id, boolean hard) {
+    public void deleteByReportId(long reportId, boolean hard) {
         String sql;
         if(hard) {
-            sql = "DELETE s\n" +
-                "FROM similarities s\n" +
-                "WHERE s.block_id IN (SELECT b.id FROM blocks b WHERE b.report_id = ?)";
+            sql = """
+                DELETE FROM similarities
+                WHERE block_id IN (SELECT b.id FROM blocks b WHERE b.report_id = ?)
+            """;
         } else {
-            sql = "UPDATE similarities s\n" +
-                "SET deleted_at = NOW()\n" +
-                "WHERE s.block_id IN (SELECT b.id FROM blocks b WHERE b.report_id = ?)";
+            sql = """
+                UPDATE similarities
+                SET deleted_at = NOW()
+                WHERE block_id IN (SELECT b.id FROM blocks b WHERE b.report_id = ?)
+            """;
         }
 
-        try {
-            connection.setAutoCommit(false);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setLong(1, id);
-            statement.execute();
-
-            connection.commit();
-        } catch (SQLException e) {
-            LOG.error(e.getMessage());
-
-            try {
-                connection.rollback();
-            } catch (SQLException rollbackException) {
-                LOG.error(rollbackException.getMessage());
-            }
-        }
+        db.update(sql, reportId);
     }
+
 }

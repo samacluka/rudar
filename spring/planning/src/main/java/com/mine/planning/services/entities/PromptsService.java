@@ -76,11 +76,11 @@ public class PromptsService {
         List<Prompt> savedPrompts = new ArrayList<>();
         for (Prompt prompt : prompts) {
             if (prompt.getId() == null || prompt.getId() <= 0) {
-                db.update(insertSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getOrderNum());
+                db.update(insertSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 prompt.setId(generatedId);
             } else {
-                db.update(updateSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getOrderNum(), prompt.getId());
+                db.update(updateSql, prompt.getSearchPrompt(), prompt.getSearchEmbedding(), prompt.getLlmPrompt(), prompt.getOrderNumber(), prompt.getId());
             }
 
             updatePromptParameters(prompt.getId(), prompt.getParameterIds());

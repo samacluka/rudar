@@ -16,7 +16,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/similarities")
-public class SimilaritiesController {
+public class SimilarityController {
 
     @Autowired
     ReportsService reportsService;

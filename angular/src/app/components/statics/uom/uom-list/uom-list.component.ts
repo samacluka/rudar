@@ -3,7 +3,7 @@ import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode } from 'ag-grid-community';
+import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
 import { StaticData, UOM } from '../../../../models';
 import { HttpService } from '../../../../services/http.service';
 import { Subscription } from 'rxjs';
@@ -47,13 +47,14 @@ export class UomListComponent {
           headerCheckboxSelection: true,
           checkboxSelection: true,
           rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
         },
         {
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
-          editable: (params) => params.data.id <= 0,
+          editable: true,
           cellEditor: 'agTextCellEditor',
           flex: 1
         },
@@ -61,7 +62,7 @@ export class UomListComponent {
           headerName: 'Abbreviation',
           field: 'abbreviation',
           filter: 'agTextColumnFilter',
-          editable: (params) => params.data.id <= 0,
+          editable: true,
           cellEditor: 'agTextCellEditor',
           flex: 1
         },
@@ -69,8 +70,8 @@ export class UomListComponent {
           headerName: 'Description',
           field: 'description',
           filter: 'agTextColumnFilter',
-          editable: (params) => params.data.id <= 0,
-          cellEditor: 'agTextCellEditor',
+          editable: true,
+          cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
         }
@@ -126,10 +127,11 @@ export class UomListComponent {
     const selected: UOM[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as UOM);
     let html: string = selected.reduce((acc: string, uom: UOM) => {
       return acc +
-        `<li>` +
-        (uom.id ? `${uom.id}` : '') +
-        (uom.id && uom.name ? ` | ` : '') +
-        `</li>`;
+          uom.name ? `<li>` +
+          (uom.id && uom.id > 0 ? `${uom.id}` : '') +
+          (uom.id && uom.id > 0 && uom.name ? ` | ` : '') +
+          (uom.name ? `${uom.name}` : '') +
+          `</li>` : '';
     }, "");
 
     const theseItems = `these uoms`;

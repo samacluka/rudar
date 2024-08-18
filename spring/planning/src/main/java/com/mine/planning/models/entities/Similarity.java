@@ -5,12 +5,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.io.Serializable;
-
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class Similarity implements Serializable {
+public class Similarity {
 
     private Long id;
 
@@ -18,26 +16,18 @@ public class Similarity implements Serializable {
     private Block block;
 
     private Long promptId;
-    private Prompt prompt;
     private String promptText;
-    private String hash;
+    private Prompt prompt;
 
+    private String hash;
     private Double relatedness;
 
     public String getHash(){
-        if(this.hash == null || this.hash.isBlank()){
-            this.computeHash();
+        if(this.promptText != null && (this.hash == null || this.hash.isBlank())){
+            this.hash = CryptoUtil.SHA256(this.promptText);
         }
         return this.hash;
     }
 
-    public void computeHash(){
-        if(this.promptText == null) {
-            this.hash = null;
-            return;
-        }
-
-        this.hash = CryptoUtil.SHA256(this.promptText);
-    }
 
 }
