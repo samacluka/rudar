@@ -1,13 +1,14 @@
 package com.mine.planning.utils;
 
-import com.mine.planning.models.entities.Filter;
-import com.mine.planning.models.grouped.QueryConditions;
-import com.mine.planning.models.grouped.Sort;
-import com.mine.planning.models.requests.ReportListRequest;
+import com.mine.planning.models.filters.AgFilterModel;
+import com.mine.planning.models.filters.QueryConditions;
+import com.mine.planning.models.filters.AgSortModel;
+import com.mine.planning.models.filters.ReportListRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -89,8 +90,8 @@ public class QueryUtil {
     }
 
     public static QueryConditions generateQueryConditions(ReportListRequest reportListRequest, String defaultWhere, String defaultOrderBy, String startWhere) {
-        String orderBy = generateOrderBy(reportListRequest.getSort(), defaultOrderBy);
-        Map<String, Filter.AgModel> filters = reportListRequest.getFilters();
+        String orderBy = generateOrderBy(reportListRequest.getSortModels(), defaultOrderBy);
+        Map<String, AgFilterModel> filters = reportListRequest.getFilterModels();
         if (filters == null || filters.isEmpty()) {
             return new QueryConditions(defaultWhere, new HashMap<>(), orderBy);
         }
@@ -101,8 +102,8 @@ public class QueryUtil {
         int fkNum = 0;
         int paramNum = 0;
 
-        for (Map.Entry<String, Filter.AgModel> entry : filters.entrySet()) {
-            Filter.AgModel filter = entry.getValue();
+        for (Map.Entry<String, AgFilterModel> entry : filters.entrySet()) {
+            AgFilterModel filter = entry.getValue();
 
             if (!first) whereClause.append(") AND (");
 
@@ -125,18 +126,25 @@ public class QueryUtil {
         return new QueryConditions(where, queryParams, orderBy);
     }
 
-    public static String generateOrderBy(Sort sort, String defaultOrderBy){
-        if(sort == null || sort.getColumn() == null || sort.getColumn().isBlank()) return defaultOrderBy;
+    private static String generateOrderBy(List<AgSortModel> agSortModels, String defaultOrderBy){
+        if(agSortModels == null || agSortModels.isEmpty()) return defaultOrderBy;
 
-        String tableAlias = getTableAlias(sort.getColumn());
-        String columnName = getColumnName(sort.getColumn());
-        String direction = sort.getDirection() == null || sort.getDirection().isBlank() ? "" : sort.getDirection();
-        String orderBy = String.format("%s%s%s %s", tableAlias, OP_DELIMITER, columnName, direction);
+        List<String> order = agSortModels.stream().map(QueryUtil::handleSingleSortModel).toList();
+        String orderBy = String.join(", ", order);
 
         return orderBy.isBlank() ? defaultOrderBy : orderBy;
     }
 
-    private static void handleSingleFilter(StringBuilder whereClause, Map<String, Object> queryParams, String keys, Filter.AgModel filter, boolean first, int paramNum, int fkNum){
+    private static String handleSingleSortModel(AgSortModel agSortModel){
+        if(agSortModel == null || agSortModel.getColId() == null || agSortModel.getColId().isBlank()) return null;
+
+        String tableAlias = getTableAlias(agSortModel.getColId());
+        String columnName = getColumnName(agSortModel.getColId());
+        String direction = agSortModel.getSort() == null || agSortModel.getSort().isBlank() ? "" : agSortModel.getSort();
+        return String.format("%s%s%s %s", tableAlias, OP_DELIMITER, columnName, direction);
+    }
+
+    private static void handleSingleFilter(StringBuilder whereClause, Map<String, Object> queryParams, String keys, AgFilterModel filter, boolean first, int paramNum, int fkNum){
         if(filter.getConditions() != null && !filter.getConditions().isEmpty()) return;
         if(FILTER_TYPE_NONE.equals(filter.getType())) return;
 
@@ -153,7 +161,7 @@ public class QueryUtil {
         return columnName.replaceAll("[^a-zA-Z0-9]", "") + "_param" + paramNum;
     }
 
-    private static void appendFKCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, Integer fkId, String tableAlias, int fkNum) {
+    private static void appendFKCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, Integer fkId, String tableAlias, int fkNum) {
         if(FILTER_TYPE_BLANK.equals(filter.getType())) {
             // handle the case of the whole row missing
             whereClause.append(tableAlias)
@@ -182,7 +190,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         switch (filter.getFilterType()) {
             case DATA_TYPE_NUMBER -> appendNumberOrBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
             case DATA_TYPE_STRING -> appendTextFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
@@ -191,7 +199,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendNumberOrBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendNumberOrBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         if(columnName.startsWith(DATA_TYPE_BOOLEAN)){
             appendBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
         } else if(columnName.startsWith(DATA_TYPE_NUMBER) || columnName.equals("value")) { // evaluation column value is always a number
@@ -202,7 +210,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendNumberFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendNumberFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)
@@ -239,7 +247,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendTextFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendTextFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         whereClause.append(tableAlias)
                 .append(OP_DELIMITER)
                 .append(columnName)
@@ -250,7 +258,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendDateFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendDateFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)
@@ -287,7 +295,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, Filter.AgModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)

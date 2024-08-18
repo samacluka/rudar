@@ -1,4 +1,4 @@
-package com.mine.planning.models.grouped;
+package com.mine.planning.models.filters;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

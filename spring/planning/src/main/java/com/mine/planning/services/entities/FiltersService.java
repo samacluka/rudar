@@ -1,10 +1,7 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.FilterRowMapper;
-import com.mine.planning.models.entities.Filter;
-import com.mine.planning.models.requests.ReportListRequest;
-import com.mine.planning.utils.QueryUtil;
-import com.mine.planning.utils.VariableNameUtil;
+import com.mine.planning.models.filters.Filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

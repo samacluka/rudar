@@ -9,7 +9,7 @@
   <div mat-dialog-content class="body">
     <div class="form-wrapper">
       <div class="full-width-hint">
-        {{ generateDescription(data.request.filters, data.request.sort) }}
+        {{ generateDescription(data.request?.filterModels, data.request?.sortModels) }}
       </div>
       <div class="input-button-row">
         <mat-form-field class="full-width-input">
@@ -25,7 +25,7 @@
     <mat-list *ngIf="filters && filters.length > 0">
       <mat-list-item *ngFor="let filter of filters; let i = index" (click)="applyFilter(filter); $event.stopPropagation()">
         <span matListItemTitle>{{ filter.name }}</span>
-        <span matListItemLine>{{ generateDescription(filter.request.filters, filter.request.sort) }}</span>
+        <span matListItemLine>{{ generateDescription(filter.request?.filterModels, filter.request?.sortModels) }}</span>
         <div matListItemMeta>
           <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i); $event.stopPropagation()">
             <mat-icon>{{ filter.favourite ? 'star' : 'star_border' }}</mat-icon>

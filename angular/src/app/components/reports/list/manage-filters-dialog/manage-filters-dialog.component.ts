@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Filter, ReportListRequest, SortModel } from '../../../../models';
+import { Filter, ReportListRequest, AgSortModel } from '../../../../models';
 import { MatListModule } from '@angular/material/list';
 import { FilterModel } from 'ag-grid-community';
 import { generateDescription } from './filter-description';
@@ -43,18 +43,21 @@ export class ManageFiltersDialogComponent implements OnInit {
     this.expressions = new Map( this.data.expressions?.map(e => [e.id, e.displayName]) );
   }
 
-  generateDescription(filters: FilterModel, sort: SortModel): string {
-    return generateDescription(filters, sort, this.parameters, this.expressions);
+  generateDescription(filterModel: FilterModel, sortModels: AgSortModel[]): string {
+    return generateDescription(filterModel, sortModels, this.parameters, this.expressions);
   }
 
   applyFilter(filter: Filter): void {
-    this.data.that.filterModel = filter.request.filters;
-    this.data.that.sortModel = filter.request.sort;
+    this.data.that.filterModels = filter.request.filterModels;
+    this.data.that.sortModels = filter.request.sortModels;
 
-    this.data.that.gridApi.setFilterModel(this.data.that.filterModel);
-    if(filter.request.sort){
+    if(filter.request.filterModels){
+      this.data.that.gridApi.setFilterModel(filter.request.filterModels);
+    }
+
+    if(filter.request.sortModels){
       this.data.that.gridApi.applyColumnState({
-        state: [{ colId: filter.request.sort.column, sort: filter.request.sort.direction.toLowerCase() }],
+        state: filter.request.sortModels,
         defaultState: { sort: null },
       });
     }

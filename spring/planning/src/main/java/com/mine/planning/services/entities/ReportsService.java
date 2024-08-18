@@ -2,8 +2,8 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.entities.*;
-import com.mine.planning.models.grouped.QueryConditions;
-import com.mine.planning.models.requests.ReportListRequest;
+import com.mine.planning.models.filters.QueryConditions;
+import com.mine.planning.models.filters.ReportListRequest;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.storage.interfaces.FileStorageService;

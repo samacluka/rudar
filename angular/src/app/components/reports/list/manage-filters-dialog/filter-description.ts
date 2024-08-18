@@ -1,4 +1,7 @@
-export function generateDescription(filterModel: { [key: string]: any }, sort: { column: string, direction: string }, parameters: Map<number, string>, expressions: Map<number, string>): string {
+import { FilterModel } from 'ag-grid-community';
+import { AgSortModel } from '../../../../models';
+
+export function generateDescription(filterModel: FilterModel, sortModel: AgSortModel[], parameters: Map<number, string>, expressions: Map<number, string>): string {
     let filterDescription = "";
     if(filterModel){
         const filterDescriptions = Object.keys(filterModel)?.map(column => {
@@ -10,10 +13,8 @@ export function generateDescription(filterModel: { [key: string]: any }, sort: {
     }
 
     let sortDescription = "";
-    if(sort){
-        const columnName: string = getColumnName(sort.column, parameters, expressions);
-        sort.column = columnName;
-        sortDescription = describeSort(sort);
+    if(sortModel && sortModel.length){
+        sortDescription = describeSort(sortModel, parameters, expressions);
     }
 
     if(filterDescription.length && sortDescription){
@@ -94,7 +95,19 @@ function describeFilterValue(filter: any): string {
     }
 }
 
-function describeSort(sort: { column: string, direction: string }): string {
-    const direction = sort.direction === 'ASC' ? 'ascending' : 'descending';
-    return `${sort.column} ${direction}`;
+function describeSort(sortModels: AgSortModel[], parameters: Map<number, string>, expressions: Map<number, string>): string {
+    let columnName: string;
+    
+    let order = [];
+    for(let sortModel of sortModels){
+        columnName = getColumnName(sortModel.colId, parameters, expressions);
+        order.push(describeSingleSortModel(sortModel, columnName))
+    }
+    
+    return order.join(" then ");
+}
+
+function describeSingleSortModel(sortModel: AgSortModel, columnName: string){
+    const direction = sortModel.sort === 'asc' ? 'ascending' : 'descending';
+    return `${columnName} ${direction}`;
 }

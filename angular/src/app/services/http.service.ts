@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, SortModel, Filter} from "../models";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -158,10 +158,10 @@ export class HttpService {
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
 
-  public getReports(filters: FilterModel, sort: SortModel, offset: number, limit: number): Observable<ReportListResponse> {
+  public getReports(filterModel: FilterModel, sortModel: AgSortModel[], offset: number, limit: number): Observable<ReportListResponse> {
     const url:string = HttpService.prepareSpringURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<ReportListResponse>(url, JSON.stringify({filters, sort, offset, limit}), {headers});
+    return this.http.post<ReportListResponse>(url, JSON.stringify({filterModel, sortModel, offset, limit}), {headers});
   }
 
   public getReportResults(report_id: number): Observable<Report> {

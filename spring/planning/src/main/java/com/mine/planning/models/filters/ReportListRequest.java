@@ -1,11 +1,10 @@
-package com.mine.planning.models.requests;
+package com.mine.planning.models.filters;
 
-import com.mine.planning.models.entities.Filter;
-import com.mine.planning.models.grouped.Sort;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -13,8 +12,8 @@ import java.util.Map;
 @AllArgsConstructor
 public class ReportListRequest {
 
-    private Map<String, Filter.AgModel> filters;
-    private Sort sort;
+    private Map<String, AgFilterModel> filterModels;
+    private List<AgSortModel> sortModels;
     private Integer limit;
     private Integer offset;
 

@@ -1,7 +1,7 @@
 package com.mine.planning.controllers;
 
 import com.mine.planning.models.entities.Report;
-import com.mine.planning.models.requests.ReportListRequest;
+import com.mine.planning.models.filters.ReportListRequest;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.entities.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;

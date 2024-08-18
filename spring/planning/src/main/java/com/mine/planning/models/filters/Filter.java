@@ -1,15 +1,9 @@
-package com.mine.planning.models.entities;
+package com.mine.planning.models.filters;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.mine.planning.models.grouped.QueryConditions;
-import com.mine.planning.models.requests.ReportListRequest;
 import com.mine.planning.utils.CryptoUtil;
 import com.mine.planning.utils.JSON;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
-
-import java.util.List;
+import lombok.*;
 
 @Data
 @NoArgsConstructor
@@ -20,9 +14,15 @@ public class Filter {
     private String name;
 
     @JsonIgnore
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private String requestJson;
+
+    @Getter(AccessLevel.NONE)
+    @Setter(AccessLevel.NONE)
     private ReportListRequest request;
 
+    @Getter(AccessLevel.NONE)
     private String hash;
     private Boolean favourite;
 
@@ -60,20 +60,4 @@ public class Filter {
         }
         return this.hash;
     }
-
-    @Data
-    @NoArgsConstructor
-    @AllArgsConstructor
-    public static class AgModel {
-        private Object filter;
-        private Object filterTo;
-        private String filterType;
-        private String type;
-        private String dateFrom;
-        private String dateTo;
-
-        private List<Filter.AgModel> conditions;
-        private String operator;
-    }
-
 }

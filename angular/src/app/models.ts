@@ -149,6 +149,13 @@ export interface ReportParameter {
     booleanValue: boolean
 }
 
+export enum DATA_TYPE {
+    STRING = 1,
+    DATE = 2,
+    NUMBER = 3,
+    BOOLEAN = 4
+}
+
 export interface Expression {
     id: number,
     variableName: string,
@@ -175,14 +182,14 @@ export interface Constant {
     orderNumber: number
 }
 
-export interface SortModel {
-    column: string,
-    direction: string
+export interface AgSortModel {
+    colId: string,
+    sort: string
 }
 
 export interface ReportListRequest {
-    filters: FilterModel,
-    sort: SortModel,
+    filterModels: FilterModel,
+    sortModels: AgSortModel[],
     offset: number,
     limit: number
 }
@@ -193,11 +200,4 @@ export interface Filter {
     request: ReportListRequest;
     hash: string;
     favourite: boolean;
-}
-
-export enum DATA_TYPE {
-    STRING = 1,
-    DATE = 2,
-    NUMBER = 3,
-    BOOLEAN = 4
 }
