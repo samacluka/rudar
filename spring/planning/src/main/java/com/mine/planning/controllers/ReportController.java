@@ -9,7 +9,6 @@ import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.*;
 import java.util.List;
 
 @RestController
@@ -21,7 +20,7 @@ public class ReportController {
 
     @PostMapping
     public ResponseEntity<ReportListResponse> getReportList(@RequestBody ReportListRequest reportListRequest){
-        ReportListResponse res = reportsService.getReportList(reportListRequest);
+        ReportListResponse res = reportsService.getReportList(reportListRequest, Boolean.TRUE, Boolean.TRUE);
         if(res != null) {
             return new ResponseEntity<>(res, HttpStatus.OK);
         }
@@ -36,7 +35,7 @@ public class ReportController {
     }
 
     @GetMapping("/download")
-    public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) throws IOException {
+    public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
         Report report = reportsService.downloadPDF(id);
         if(report == null) ResponseEntity.notFound().build();
 
@@ -66,6 +65,12 @@ public class ReportController {
     public ResponseEntity<List<Report>> evaluate(@RequestBody List<Report> reports){
         reports = reportsService.evaluate(reports);
         return new ResponseEntity<>(reports, HttpStatus.OK);
+    }
+
+    @PostMapping("/evaluate/all")
+    public ResponseEntity<Void> evaluate(@RequestBody ReportListRequest request){
+        reportsService.evaluateAll(request);
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping

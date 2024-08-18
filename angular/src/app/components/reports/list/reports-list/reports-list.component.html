@@ -6,7 +6,7 @@
     </mat-grid-tile>
     <mat-grid-tile>
         <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteReportsConfirmationDialog()">Delete</button>
-        <button mat-raised-button *ngIf="anySelected" color="primary" (click)="evaluateSelected()">Run Expressions</button>
+        <button mat-raised-button *ngIf="totalNumReports > 0" color="{{anySelected ? 'primary' : 'warn' }}" (click)="checkRunExpressionType()">Run Expressions</button>
         <div class="csv-upload-container">
             <button mat-raised-button color="primary" (click)="fileInput.click()">Upload PDF</button>
             <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file">

@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter} from "../models";
+import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ReportListRequest} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -158,10 +158,10 @@ export class HttpService {
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
 
-  public getReports(filterModel: FilterModel, sortModel: AgSortModel[], offset: number, limit: number): Observable<ReportListResponse> {
+  public getReports(filterModels: FilterModel, sortModels: AgSortModel[], offset: number, limit: number): Observable<ReportListResponse> {
     const url:string = HttpService.prepareSpringURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<ReportListResponse>(url, JSON.stringify({filterModel, sortModel, offset, limit}), {headers});
+    return this.http.post<ReportListResponse>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
   }
 
   public getReportResults(report_id: number): Observable<Report> {
@@ -185,10 +185,16 @@ export class HttpService {
     return this.http.post<any>(url, formData);
   }
 
-  public evaluateReports(reports: Report[]): Observable<Report[]> {
+  public evaluateSelectedReports(reports: Report[]): Observable<Report[]> {
     const url: string = HttpService.prepareSpringURL(`/api/reports/evaluate`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
+  }
+
+  public evaluateAllReports(reportListRequest: ReportListRequest): Observable<Report[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/reports/evaluate/all`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify(reportListRequest), {headers});
   }
 
   public checkIfPDFExists(pdfNames: string[]): Observable<Report[]> {

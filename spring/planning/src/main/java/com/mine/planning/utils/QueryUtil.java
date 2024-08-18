@@ -89,10 +89,9 @@ public class QueryUtil {
         );
     }
 
-    public static QueryConditions generateQueryConditions(ReportListRequest reportListRequest, String defaultWhere, String defaultOrderBy, String startWhere) {
-        String orderBy = generateOrderBy(reportListRequest.getSortModels(), defaultOrderBy);
-        Map<String, AgFilterModel> filters = reportListRequest.getFilterModels();
-        if (filters == null || filters.isEmpty()) {
+    public static QueryConditions generateQueryConditions(Map<String, AgFilterModel> agFilterModels, List<AgSortModel> agSortModels, String defaultWhere, String defaultOrderBy, String startWhere) {
+        String orderBy = generateOrderBy(agSortModels, defaultOrderBy);
+        if (agFilterModels == null || agFilterModels.isEmpty()) {
             return new QueryConditions(defaultWhere, new HashMap<>(), orderBy);
         }
 
@@ -102,7 +101,7 @@ public class QueryUtil {
         int fkNum = 0;
         int paramNum = 0;
 
-        for (Map.Entry<String, AgFilterModel> entry : filters.entrySet()) {
+        for (Map.Entry<String, AgFilterModel> entry : agFilterModels.entrySet()) {
             AgFilterModel filter = entry.getValue();
 
             if (!first) whereClause.append(") AND (");

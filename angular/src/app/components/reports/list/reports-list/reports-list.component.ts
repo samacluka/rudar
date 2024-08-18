@@ -44,7 +44,8 @@ export class ReportsListComponent {
   private httpGetMathSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
   private httpDeleteReportSubscription: Subscription;
-  private httpEvaluateReportsSubscription: Subscription;
+  private httpEvaluateSelectedReportsSubscription: Subscription;
+  private httpEvaluateAllReportsSubscription: Subscription;
   private httpUploadReportSubscription: Subscription;
   private httpDownloadReportSubscription: Subscription;
 
@@ -252,9 +253,49 @@ export class ReportsListComponent {
       });
   }
 
+  checkRunExpressionType(){
+    if(this.anySelected) this.evaluateSelected();
+    else if(this.totalNumReports > 0) this.openRunExpressionsConfirmationDialog();
+  }
+
+  openRunExpressionsConfirmationDialog(){
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "60%",
+      width: "40%",
+      data: {
+        title: `Run All Expressions?`,
+        allowCloseWithoutAction: true,
+        message: `You are about to reprocess the expressions for ${this.totalNumReports} report(s). This may take some time, but no additional cost. Are you sure you would like to continue?`,
+        confirm: {
+          text: `Yes`,
+          callback: () => {
+            this.toastr.info('This may take some time.', 'Please wait')
+            this.evaluateAll({
+              filterModels: this.filterModels,
+              sortModels: this.sortModels,
+              limit: this.pageSize,
+              offset: this.pageIndex
+            } as ReportListRequest);
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
   evaluateSelected(){
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-    this.httpEvaluateReportsSubscription = this.httpService.evaluateReports(selected).subscribe((reports: Report[]) => {
+    this.httpEvaluateSelectedReportsSubscription = this.httpService.evaluateSelectedReports(selected).subscribe((reports: Report[]) => {
       let newReportMap: Map<number, Report> = new Map( reports.map(r => [r.id, r]) );
       this.reports.forEach((oldReport, index) => {
         if(newReportMap.has(oldReport.id)){
@@ -264,6 +305,10 @@ export class ReportsListComponent {
       
       this.gridApi?.applyTransaction({update: reports});
     });
+  }
+
+  evaluateAll(reportListRequest: ReportListRequest){
+    this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(reportListRequest).subscribe(() => {});
   }
 
   public uploadPDF(event: Event): void {
@@ -330,7 +375,8 @@ export class ReportsListComponent {
     if(this.httpGetMathSubscription) this.httpGetMathSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
     if(this.httpDeleteReportSubscription) this.httpDeleteReportSubscription.unsubscribe();
-    if(this.httpEvaluateReportsSubscription) this.httpEvaluateReportsSubscription.unsubscribe();
+    if(this.httpEvaluateSelectedReportsSubscription) this.httpEvaluateSelectedReportsSubscription.unsubscribe();
+    if(this.httpEvaluateAllReportsSubscription) this.httpEvaluateAllReportsSubscription.unsubscribe();
     if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
     if(this.httpDownloadReportSubscription) this.httpDownloadReportSubscription.unsubscribe();
   }
