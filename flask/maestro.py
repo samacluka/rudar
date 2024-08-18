@@ -4,12 +4,18 @@ import os
 import pandas as pd
 import time
 
+from multiprocessing import Pool, cpu_count
+
 from pdf_service import get_blocks_from_pdf
 from ai_service import generate_embeddings, get_top_search_results, ask
 from db import insert_blocks, insert_similarities, get_all_prompts, get_blocks_by_report_id, get_prompts_with_similarities_text_by_report_id, insert_answers, save_prompt_embeddings, insert_report_parameters
 from crypto import sha256
 
-## PRIVATE ###
+### GLOBALS ###
+
+num_workers = min(4, cpu_count())
+
+### PRIVATE ###
 
 def build_hash_map(list_of_dicts):
     hash_map = {}
@@ -27,9 +33,21 @@ def get_blocks(file_name):
     print(f'Found {len(blocks)} blocks')
     print('Building block dataframe')
     blocks = pd.DataFrame(blocks)
-    print('Generating block embeddings')
-    embeddings = generate_embeddings(blocks['text'])
-    blocks['embedding'] = embeddings.tolist()
+    
+    print(f'Generating block embeddings with {num_workers} workers using multiprocessing')
+    # Reset the index of the DataFrame
+    blocks.reset_index(drop=True, inplace=True)
+    
+    # Batch the blocks into num_workers groups
+    batch_size = len(blocks) // num_workers + (len(blocks) % num_workers > 0)
+    batches = [blocks['text'][i:i + batch_size].reset_index(drop=True) for i in range(0, len(blocks), batch_size)]
+    
+    with Pool(processes=num_workers) as pool:
+        embeddings_batches = pool.map(generate_embeddings, batches)
+    
+    # Flatten the list of lists to a single list of embeddings
+    embeddings = [embedding for batch in embeddings_batches for embedding in batch]
+    blocks['embedding'] = embeddings
     return blocks
 
 def get_similarities(blocks, prompts, hash_map):
@@ -51,7 +69,7 @@ def get_similarities(blocks, prompts, hash_map):
     
     return similarities
 
-## PUBLIC ###
+### PUBLIC ###
 
 def generate_prompt_embeddings(prompt_ids):
     if len(prompt_ids) == 0:
@@ -93,10 +111,10 @@ def ask_llm(report_id):
     prompts = get_prompts_with_similarities_text_by_report_id(report_id)
     answers = []
     for prompt in prompts:
-        if prompt['prompt'] and prompt['blocks'] and len(prompt['blocks']) > 0:
+        if 'llm_prompt' in prompt and 'blocks' in prompt and len(prompt['blocks']) > 0:
             answer, report_params = ask(prompt)
-            answers.append({'report_id': report_id, 'prompt_id': prompt['id'], 'prompt': prompt['prompt'], 'answer': answer})
-            if report_params:
+            answers.append({'report_id': report_id, 'prompt_id': prompt['id'], 'prompt': prompt['llm_prompt'], 'answer': answer})
+            if report_params and len(report_params) > 0:
                 insert_report_parameters(report_id, report_params)
                 
     insert_answers(answers)

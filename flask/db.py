@@ -137,12 +137,15 @@ def insert_report_parameters(report_id, parameters):
         insert_values = []
 
         # Fetch all necessary fields for each parameter in a batch
+        parameter_data = {}
         parameter_ids = tuple(param['parameter_id'] for param in parameters)
-        cursor.execute(
-            "SELECT id, variable_name, display_name, uom_id FROM parameters WHERE id IN %s",
-            (parameter_ids,)
-        )
-        parameter_data = {row[0]: row[1:] for row in cursor.fetchall()}
+        if parameter_ids:
+            query = (
+                f"SELECT id, variable_name, display_name, uom_id FROM parameters "
+                f"WHERE id IN ({','.join(['%s'] * len(parameter_ids))})"
+            )
+            cursor.execute(query, parameter_ids)            
+            parameter_data = {row[0]: row[1:] for row in cursor.fetchall()}
 
         for param in parameters:
             parameter_id = param['parameter_id']
@@ -168,20 +171,20 @@ def insert_report_parameters(report_id, parameters):
                     boolean_value = 0
 
             # Get the additional fields from the fetched data
-            variable_name, display_name, uom_id = parameter_data[parameter_id]
+            variable_name, display_name, uom_id = parameter_data.get(parameter_id, (None, None, 1))
 
             # Append the values to the list for batch insert
             insert_values.append((
                 report_id, 
                 parameter_id, 
                 data_type_id, 
+                uom_id,
+                variable_name,
+                display_name,
                 date_value, 
                 string_value, 
                 number_value, 
-                boolean_value,
-                variable_name,
-                display_name,
-                uom_id
+                boolean_value
             ))
 
         # Insert all values in a batch
@@ -305,7 +308,7 @@ def get_prompts_with_similarities_text_by_report_id(report_id):
         if connection is not None and connection.is_connected():
             cursor = connection.cursor(dictionary=True)
             
-            cursor.execute("SELECT id, llm_prompt AS prompt FROM prompts WHERE deleted_at IS NULL")
+            cursor.execute("SELECT id, llm_prompt FROM prompts WHERE deleted_at IS NULL")
             prompts = cursor.fetchall()
             
             similarity_sql = '''
@@ -323,15 +326,16 @@ def get_prompts_with_similarities_text_by_report_id(report_id):
                 SELECT 
                     p.id AS parameter_id,
                     p.variable_name, 
-                    dt.name AS data_type_name, 
+                    p.display_name, 
                     dt.id AS data_type_id, 
+                    dt.name AS data_type_name, 
+                    uom.id AS uom_id, 
                     uom.name AS uom_name, 
                     uom.abbreviation AS uom_abbreviation
                 FROM parameters p
                 LEFT JOIN data_types dt ON dt.id = p.data_type_id
                 LEFT JOIN uoms uom ON uom.id = p.uom_id
-                LEFT JOIN prompt_parameters pp ON p.id = pp.parameter_id
-                WHERE pp.prompt_id = %s
+                WHERE p.prompt_id = %s
             '''
             
             for prompt in prompts:

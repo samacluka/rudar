@@ -17,8 +17,11 @@ from report_parameters_service import ReportParametersService
 # embedding_model = SentenceTransformer('all-mpnet-base-v2') @ medium
 embedding_model = SentenceTransformer("avsolatorio/GIST-large-Embedding-v0", revision=None) # large
 
-def generate_embeddings(blocks):
-    return embedding_model.encode(blocks, convert_to_tensor=False)
+def generate_embeddings(texts):
+    if isinstance(texts, pd.Series):
+        texts = texts.tolist()
+        
+    return embedding_model.encode(texts, convert_to_tensor=False)
 
 def get_top_search_results(
     query_embedding,
@@ -48,14 +51,14 @@ def num_tokens(text, model):
     return len(encoding.encode(text))
 
 def ask(prompt_d):
-    if not prompt_d['prompt'] or not prompt_d['blocks'] or len(prompt_d['blocks']) <= 0:
+    if 'llm_prompt' not in prompt_d or 'blocks' not in prompt_d or len(prompt_d['blocks']) <= 0:
         print('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
     
     client = OpenAI(api_key=os.getenv('OPENAI_API_KEY'))
     token_budget = 4096 - 500
     
-    prompt = prompt_d['prompt']
+    prompt = prompt_d['llm_prompt']
     blocks = prompt_d['blocks']
     not_found_message = '!IDK!'
     temperature = 0.5
@@ -91,6 +94,7 @@ def ask(prompt_d):
     elif has_params:
         report_params, json_string = ReportParametersService.process_answer_and_parse_json(response_message, prompt_d['parameters'])
         if json_string:
-            response_message.replace(json_string, "")
-        
+            response_message = response_message.replace(json_string, "")
+            response_message = response_message.replace("```json```", "")
+    
     return response_message, report_params
