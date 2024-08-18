@@ -235,10 +235,10 @@ export class HttpService {
   /* *** ******* REPORT PARAMETERS ****** *** */
   /* *** ******************************** *** */
 
-  public saveReportParameter(reportParameter: ReportParameter): Observable<ReportParameter> {
+  public saveReportParameter(reportParameters: ReportParameter[]): Observable<ReportParameter> {
     const url: string = HttpService.prepareSpringURL(`/api/reportParameters`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<ReportParameter>(url, JSON.stringify(reportParameter), {headers});
+    return this.http.post<ReportParameter>(url, JSON.stringify(reportParameters), {headers});
   }
 
   /* *** ********************** *** */

@@ -51,7 +51,7 @@ export class ReportResultsComponent {
         }, new Map<number, Similarity[]>())
       );
 
-      this.answers = new Map( report.answers?.map(a => a[a.prompId, a.answer]) );
+      this.answers = new Map( report.answers?.map(a => [a.prompId, a]) );
     });
 
     this.getMathDataSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {

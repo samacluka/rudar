@@ -11,6 +11,7 @@ import {provideNativeDateAdapter} from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
   selector: 'app-report-parameter-edit',
@@ -86,7 +87,7 @@ export class ReportParameterEditComponent {
 
   private httpSaveReportParameterSubscription: Subscription;
 
-  constructor(private httpService: HttpService){}
+  constructor(private httpService: HttpService, private toastr: ToastrService){}
 
   public isStringType = () => this.parameter.dataTypeId === DATA_TYPE.STRING;
   public isDateType = () => this.parameter.dataTypeId === DATA_TYPE.DATE;
@@ -94,8 +95,9 @@ export class ReportParameterEditComponent {
   public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
 
   save(){
-    this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter(this.reportParameter).subscribe((reportParameter: ReportParameter) => {
+    this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter([this.reportParameter]).subscribe((reportParameter: ReportParameter) => {
       this.reportParameter = reportParameter;
+      this.toastr.success(`Successfully saved ${reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Success');
     });
   }
 
