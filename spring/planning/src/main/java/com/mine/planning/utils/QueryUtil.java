@@ -127,12 +127,12 @@ public class QueryUtil {
             if (!first) whereClause.append(") AND (");
 
             if(filter.getConditions() == null || filter.getConditions().isEmpty()) {
-                handleSingleFilter(whereClause, queryParams, entry.getKey(), filter, first, paramNum++, fkNum++);
+                handleSingleFilter(whereClause, queryParams, entry.getKey(), filter, paramNum++, fkNum++);
             } else {
                 whereClause.append("(");
                 for(int i  = 0; i < filter.getConditions().size(); i++){
                     if(i != 0) whereClause.append(") ").append(filter.getOperator()).append(" (");
-                    handleSingleFilter(whereClause, queryParams, entry.getKey(), filter.getConditions().get(i), first, paramNum++, fkNum++);
+                    handleSingleFilter(whereClause, queryParams, entry.getKey(), filter.getConditions().get(i), paramNum++, fkNum++);
                 }
                 whereClause.append(")");
             }
@@ -140,8 +140,11 @@ public class QueryUtil {
             first = false;
         }
 
-        String where = !whereClause.toString().isBlank() ? "(" + whereClause + ")" : defaultWhere;
-        where = (startWhere != null && !startWhere.isBlank() ? startWhere : "") + where;
+        String where = defaultWhere;
+        if(!whereClause.toString().isBlank()) {
+            where = "(" + whereClause + ")";
+            where = (startWhere != null && !startWhere.isBlank() ? startWhere : "") + where;
+        }
         return new QueryConditions(where, queryParams, orderBy);
     }
 
@@ -163,7 +166,7 @@ public class QueryUtil {
         return String.format("%s%s%s %s", tableAlias, OP_DELIMITER, columnName, direction);
     }
 
-    private static void handleSingleFilter(StringBuilder whereClause, Map<String, Object> queryParams, String keys, AgFilterModel filter, boolean first, int paramNum, int fkNum){
+    private static void handleSingleFilter(StringBuilder whereClause, Map<String, Object> queryParams, String keys, AgFilterModel filter, int paramNum, int fkNum){
         if(filter.getConditions() != null && !filter.getConditions().isEmpty()) return;
         if(FILTER_TYPE_NONE.equals(filter.getType())) return;
 
@@ -221,7 +224,7 @@ public class QueryUtil {
     private static void appendNumberOrBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         List<String> numberColumns = columnNames.values().stream().filter(k -> !k.matches("[a-z]+_value")).toList();
         if(columnName.startsWith(DATA_TYPE_BOOLEAN)){
-            appendBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
+            appendBooleanFilterCondition(whereClause, filter, tableAlias, columnName);
         } else if(columnName.startsWith(DATA_TYPE_NUMBER) || numberColumns.contains(columnName)) {
             appendNumberFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
         }
@@ -326,7 +329,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
+    private static void appendBooleanFilterCondition(StringBuilder whereClause, AgFilterModel filter, String tableAlias, String columnName) {
         if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)
@@ -350,7 +353,7 @@ public class QueryUtil {
                     .append(OP_EQUAL)
                     .append("0");
         } else if (FILTER_TYPE_NONE.equals(filter.getType())) {
-            throw new IllegalStateException("Boolean None filter type must reach here");
+            // DNGN - Boolean None filter type must reach here
         }
         else {
             throw new IllegalStateException("Boolean filter type must be either blank, not blank, true, false, or none");
