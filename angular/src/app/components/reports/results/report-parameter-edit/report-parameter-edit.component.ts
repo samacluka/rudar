@@ -95,9 +95,14 @@ export class ReportParameterEditComponent {
   public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
 
   save(){
-    this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter([this.reportParameter]).subscribe((reportParameter: ReportParameter) => {
-      this.reportParameter = reportParameter;
-      this.toastr.success(`Successfully saved ${reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Success');
+    this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter([this.reportParameter]).subscribe((reportParameters: ReportParameter[]) => {
+      if(reportParameters.length){
+        this.reportParameter = reportParameters[0];
+        this.toastr.success(`Successfully saved ${this.reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Success');
+      }
+      else {
+        this.toastr.error(`Failed to save ${this.reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Error');
+      }
     });
   }
 

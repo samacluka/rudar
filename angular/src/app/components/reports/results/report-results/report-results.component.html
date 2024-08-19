@@ -20,8 +20,8 @@
                 </h3>
 
                 @if (answers?.size > 0 && answers.has(prompt.id)) {
-                    @if (answers.get(prompt.id) == null) {
-                        <h4 class="answer">!!! Could not find an answer !!!</h4>
+                    @if (!answers.get(prompt.id)?.answer) {
+                        <h5 class="answer">Could not find an answer</h5>
                     }
                     @else {
                         <h4 class="answer">{{ answers.get(prompt.id).answer }}</h4>
@@ -32,7 +32,7 @@
                 }
                 
 
-                @if (report && parameters?.get(prompt.id)?.length > 0) {
+                @if (parameters?.get(prompt.id)?.length > 0) {
                     @for (parameter of parameters?.get(prompt.id); track parameter) {
                         <app-report-parameter-edit
                             [parameter]="parameter"

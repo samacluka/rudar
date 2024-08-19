@@ -54,7 +54,7 @@ public class ReportParametersService {
     public List<ReportParameter> save(List<ReportParameter> reportParameters) {
         if(reportParameters == null || reportParameters.isEmpty()) return reportParameters;
         String insertSql = "INSERT INTO report_parameters (report_id, parameter_id, data_type_id, uom_id, variable_name, display_name, date_value, string_value, number_value, boolean_value) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE report_parameters SET report_id = ?, parameter_id = ?, data_type_id = ?, uom_id, variable_name = ?, display_name = ?, date_value = ?, string_value = ?, number_value = ?, boolean_value = ? WHERE id = ?";
+        String updateSql = "UPDATE report_parameters SET report_id = ?, parameter_id = ?, data_type_id = ?, uom_id = ?, variable_name = ?, display_name = ?, date_value = ?, string_value = ?, number_value = ?, boolean_value = ? WHERE id = ?";
         List<ReportParameter> savedReportParameters = new ArrayList<>();
         for (ReportParameter reportParameter : reportParameters) {
             if (reportParameter.getId() == null || reportParameter.getId() <= 0) {

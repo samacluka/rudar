@@ -1,6 +1,7 @@
 package com.mine.planning.mappers;
 
 import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.entities.ReportStatus;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
@@ -14,6 +15,22 @@ public class ReportRowMapper implements RowMapper<Report> {
         Report report = new Report();
         report.setId(getLong(rs,"id"));
         report.setName(getString(rs,"name"));
+        report.setReportStatusId(getLong(rs,"report_status_id"));
+        report.setNotes(getString(rs,"notes"));
+        report.setProcessingMilliseconds(getInt(rs,"processing_milliseconds"));
+        report.setIsIgnored(getBoolean(rs,"is_ignored"));
+
+        try {
+            ReportStatus reportStatus = new ReportStatus();
+            reportStatus.setId(getLong(rs, "report_status_id"));
+            reportStatus.setName(getString(rs, "report_status_name"));
+            reportStatus.setDescription(getString(rs, "report_status_description"));
+
+            report.setReportStatus(reportStatus);
+        } catch (Exception e){
+            report.setReportStatus(null);
+        }
+
         return report;
     }
 }

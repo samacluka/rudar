@@ -3,7 +3,7 @@ package com.mine.planning.services.entities;
 import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.entities.*;
 import com.mine.planning.models.filters.QueryConditions;
-import com.mine.planning.models.filters.ReportListRequest;
+import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
@@ -56,8 +56,18 @@ public class ReportsService {
     private FileStorageService fileStorageService;
 
     public Report getById(long id) {
+        String sql = """
+                SELECT
+                    r.*,
+                    rs.name AS report_status_name,
+                    rs.description AS report_status_description
+                FROM reports r
+                LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
+                WHERE r.id = ?
+                """;
+
         try {
-            return db.queryForObject("SELECT id, name FROM reports WHERE id = ?", new Object[]{id}, new int[]{Types.BIGINT}, new ReportRowMapper());
+            return db.queryForObject(sql, new Object[]{id}, new int[]{Types.BIGINT}, new ReportRowMapper());
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
             return null;
@@ -68,32 +78,43 @@ public class ReportsService {
         if(names == null) return Collections.emptyList();
         names = names.stream().filter(Objects::nonNull).toList();
         if(names.isEmpty()) return Collections.emptyList();
-        String sql = "SELECT id, name FROM reports WHERE name IN (:names) AND deleted_at IS NULL";
+
+        String sql = """
+                SELECT *
+                FROM reports
+                WHERE name IN (:names) AND deleted_at IS NULL
+                """;
+
         Map<String, Object> params = new HashMap<>();
         params.put("names", names);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public ReportListResponse getReportList(ReportListRequest reportListRequest, Boolean includeReportParameters, Boolean includeEvaluations) {
-        QueryConditions queryConditions = QueryUtil.generateQueryConditions(reportListRequest.getFilterModels(), reportListRequest.getSortModels(), "", "r.id", " AND ");
+    public ReportListResponse getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
+        QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
-        queryParams.put("collision_proof_limit_param", reportListRequest.getLimit() != null ? reportListRequest.getLimit() : 50);
-        queryParams.put("collision_proof_offset_param", reportListRequest.getOffset() != null ? reportListRequest.getOffset() : 0);
+        queryParams.put("collision_proof_limit_param", listQuery.getLimit() != null ? listQuery.getLimit() : 50);
+        queryParams.put("collision_proof_offset_param", listQuery.getOffset() != null ? listQuery.getOffset() : 0);
 
         try {
             String countSQL = String.format("""
                     SELECT COUNT(DISTINCT r.id)
                     FROM reports r
+                    LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
                     WHERE r.deleted_at IS NULL %s
                     """, queryConditions.getWhereClause());
 
             String reportListSQL = String.format("""
-                    SELECT r.*
+                    SELECT
+                        r.*,
+                        rs.name AS report_status_name,
+                        rs.description AS report_status_description
                     FROM reports r
+                    LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
                     WHERE r.deleted_at IS NULL %s
@@ -153,8 +174,8 @@ public class ReportsService {
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (name) VALUES (?)";
-//        String updateSql = "UPDATE reports SET name = ? WHERE id = ?";
+        String insertSql = "INSERT INTO reports (name, report_status_id, notes, processing_milliseconds, is_ignored) VALUES (?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, processing_milliseconds = ?, is_ignored = ? WHERE id = ?";
 
         Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
@@ -165,9 +186,10 @@ public class ReportsService {
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
             }
-//            else {
-//                db.update(updateSql, report.getName(), report.getId());
-//            }
+            else {
+                boolean ignore = report.getIsIgnored() == null ? Boolean.FALSE : report.getIsIgnored();
+                db.update(updateSql, report.getReportStatusId(), report.getNotes(), report.getProcessingMilliseconds(), ignore, report.getId());
+            }
 
             if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
                 if(generatedId != null) {
@@ -202,17 +224,17 @@ public class ReportsService {
         return reports;
     }
 
-    public void evaluateAll(ReportListRequest reportListRequest){
+    public void evaluateAll(ListQuery listQuery){
         int limit = 50;
         int offset = 0;
         ReportListResponse reportListResponse;
 
         List<Report> reports;
         do {
-            reportListRequest.setLimit(limit);
-            reportListRequest.setOffset(offset);
+            listQuery.setLimit(limit);
+            listQuery.setOffset(offset);
 
-            reportListResponse = getReportList(reportListRequest, Boolean.FALSE, Boolean.FALSE);
+            reportListResponse = getReportList(listQuery, Boolean.FALSE, Boolean.FALSE);
             reports = reportListResponse.getReports();
 
             for(Report report : reports){
@@ -243,24 +265,46 @@ public class ReportsService {
         for (MultipartFile pdf : pdfs) {
             try {
                 boolean saved = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
-                Report report = createNewReport(pdf.getOriginalFilename());
-                if(!saved || report == null) {
-                    LOG.info("Failed to create report.");
+                if(!saved) {
+                    LOG.info("Failed to save report.");
                     return;
                 }
-                Boolean success = flaskService.processReport(pdf.getOriginalFilename(), report.getId());
-                if(success) {
-                    LOG.info("SUCCESS: AI service succeeded for " + pdf.getOriginalFilename());
-                    evaluationsService.evaluateExpressions(report.getId());
-                }
-                else {
-                    LOG.info("FAILURE: AI service failed for " + pdf.getOriginalFilename());
-                }
+
+                processPDF(pdf.getOriginalFilename());
             } catch (IOException e) {
                 LOG.error(e.getMessage());
                 LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
             }
         }
+    }
+
+    public void processAllPDFs() {
+        fileStorageService.forEachPDF((fileName) -> {
+            List<Report> existingReports = getByNames(Collections.singletonList(fileName));
+            if(existingReports != null && !existingReports.isEmpty()) {
+                Report existingReport = existingReports.getFirst();
+                LOG.info(fileName + " already exists in status " + existingReport.getReportStatusId());
+                return;
+            }
+
+            processPDF(fileName);
+        });
+    }
+
+    private void processPDF(String fileName){
+        Report report = createNewReport(fileName);
+        if(report == null) {
+            LOG.error("Failed to create report new report.");
+            return;
+        }
+
+        long startTime = System.currentTimeMillis();
+        Boolean success = flaskService.processReport(fileName, report.getId());
+        report.setProcessingMilliseconds((int) (System.currentTimeMillis() - startTime));
+        LOG.info("{}{} processed in {} minutes and {} seconds", (success ? "SUCCESS: " : "FAILURE: "), fileName, report.getProcessingMilliseconds() / 6000, report.getProcessingMilliseconds() % 6000);
+        if(success) evaluationsService.evaluateExpressions(report.getId());
+        report.setReportStatusId(ReportStatus.values.PROCESSED.getValue());
+        save(Collections.singletonList(report));
     }
 
     public Report downloadPDF(Long id){
@@ -274,21 +318,6 @@ public class ReportsService {
 
         report.setContent(content);
         return report;
-    }
-
-    public void processAllPDFs() {
-        fileStorageService.forEachPDF((fileName) -> {
-            List<Report> existing = getByNames(Collections.singletonList(fileName));
-            if(existing != null && !existing.isEmpty()) {
-                LOG.info(fileName + " already exists in the database");
-                return;
-            }
-
-            Report report = createNewReport(fileName);
-            Boolean success = flaskService.processReport(fileName, report.getId());
-            LOG.info((success ? "SUCCESS: " : "FAILURE: ") + fileName);
-            if(success) evaluationsService.evaluateExpressions(report.getId());
-        });
     }
 
     public void deleteById(long id, boolean hard) {

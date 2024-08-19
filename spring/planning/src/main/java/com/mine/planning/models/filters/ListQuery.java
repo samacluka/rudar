@@ -10,7 +10,7 @@ import java.util.Map;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReportListRequest {
+public class ListQuery {
 
     private Map<String, AgFilterModel> filterModels;
     private List<AgSortModel> sortModels;

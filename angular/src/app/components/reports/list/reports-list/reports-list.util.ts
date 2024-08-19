@@ -1,4 +1,4 @@
-import { Parameter, Expression, DATA_TYPE } from "../../../../models";
+import { Parameter, Expression, DATA_TYPE, REPORT_STATUS } from "../../../../models";
 import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueGetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
 
 export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
@@ -151,7 +151,7 @@ function setNestedProperty(obj: any, path: string, value: any): boolean {
 
 const numberValueParser = (params: ValueParserParams) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;
 
-const booleanFilter: INumberFilterParams = {
+export const booleanFilter: INumberFilterParams = {
   filterOptions: [
       {
         displayKey: 'none',
@@ -182,6 +182,42 @@ const booleanFilter: INumberFilterParams = {
           displayName: 'False',
           predicate: (_, cellValue) => +cellValue === 0,
           numberOfInputs: 0,
+      }
+  ] as IFilterOptionDef[]
+}
+
+export const statusFilter: INumberFilterParams = {
+  maxNumConditions: 1,
+  filterOptions: [
+      {
+        displayKey: 'none',
+        displayName: '<None>',
+        predicate: (_, cellValue) => true,
+        numberOfInputs: 0,
+      },
+      {
+          displayKey: 'unprocessed',
+          displayName: 'Unprocessed',
+          predicate: (_, cellValue) => +cellValue === REPORT_STATUS.UNPROCESSED,
+          numberOfInputs: 0
+      },
+      {
+        displayKey: 'processing',
+        displayName: 'Processing',
+        predicate: (_, cellValue) => +cellValue === REPORT_STATUS.PROCESSING,
+        numberOfInputs: 0
+      },
+      {
+        displayKey: 'processed',
+        displayName: 'Processed',
+        predicate: (_, cellValue) => +cellValue === REPORT_STATUS.PROCESSED,
+        numberOfInputs: 0
+      },
+      {
+        displayKey: 'failure',
+        displayName: 'Failure',
+        predicate: (_, cellValue) => +cellValue === REPORT_STATUS.FAILURE,
+        numberOfInputs: 0
       }
   ] as IFilterOptionDef[]
 }

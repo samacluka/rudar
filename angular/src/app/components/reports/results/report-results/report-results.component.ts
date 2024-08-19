@@ -41,6 +41,7 @@ export class ReportResultsComponent {
 
   ngOnInit(): void {
     const id: number = new Number(this.route.snapshot.params['id']).valueOf();
+
     this.getReportResultsSubscription = this.httpService.getReportResults(id).subscribe((report: Report) => {
       this.report = report;
 
@@ -51,7 +52,7 @@ export class ReportResultsComponent {
         }, new Map<number, Similarity[]>())
       );
 
-      this.answers = new Map( report.answers?.map(a => [a.prompId, a]) );
+      this.answers = new Map( report.answers?.map(a => [a.promptId, a]) );
     });
 
     this.getParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
@@ -109,7 +110,7 @@ export class ReportResultsComponent {
   }
 
   getReportParameter(parameterId: number): ReportParameter {
-    return this.report?.reportParameters?.get(parameterId) ?? null;
+    return this.report?.reportParameters?.[parameterId] ?? null;
   }
 
   openDeleteResultsConfirmationDialog(promptId: number){

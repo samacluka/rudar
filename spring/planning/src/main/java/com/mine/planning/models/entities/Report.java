@@ -15,6 +15,14 @@ public class Report {
 
     private Long id;
     private String name;
+    private Long reportStatusId;
+    private String notes;
+
+    @JsonIgnore
+    private Integer processingMilliseconds;
+    private Boolean isIgnored;
+
+    private ReportStatus reportStatus;
 
     private List<Block> blocks;
     private List<Similarity> similarities;

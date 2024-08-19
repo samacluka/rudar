@@ -12,11 +12,11 @@ import java.util.List;
 public class AgFilterModel {
     private Object filter;
     private Object filterTo;
-    private String filterType;
-    private String type;
+    private String filterType; // number, text, boolean
+    private String type; //
     private String dateFrom;
     private String dateTo;
 
     private List<AgFilterModel> conditions;
-    private String operator;
+    private String operator; // AND, OR
 }

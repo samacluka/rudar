@@ -9,14 +9,15 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, CellValueChangedEvent } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ReportListRequest } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ReportListRequest, REPORT_STATUS } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
 import { ActionsCellComponent } from './actions-cell.component';
 import { MatInputModule } from '@angular/material/input';
-import { buildParameterColumns, buildExpressionColumns } from './reports-list.util';
+import { buildParameterColumns, buildExpressionColumns, booleanFilter, statusFilter } from './reports-list.util';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
+import { StatusCellComponent } from '../../../partials/report-status/status-cell.component';
 
 @Component({
   selector: 'app-reports-list',
@@ -127,6 +128,25 @@ export class ReportsListComponent {
               cellStyle: (_) => { return { color: '#416AD3' } },
               onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
               width: 400
+            },
+            { 
+              headerName: 'Status',
+              field: 'reportStatusId',
+              cellRenderer: StatusCellComponent,
+              width: 120,
+              tooltipValueGetter: params => params.data.reportStatusId !== REPORT_STATUS.FAILURE ? params.data.reportStatus.description : params.data.notes,
+              filter: 'agNumberColumnFilter', 
+              filterParams: statusFilter
+            },
+            {
+              headerName: 'Ignore',
+              headerTooltip: 'Check this field to remove this report from future processing',
+              field: `isIgnored`,
+              editable: true,
+              cellDataType: 'boolean',
+              filter: 'agNumberColumnFilter', 
+              filterParams: booleanFilter,
+              width: 120
             }
           ]
         },
@@ -166,7 +186,7 @@ export class ReportsListComponent {
       suppressRowClickSelection: true,
       singleClickEdit: true,
       tooltipShowDelay: 0,
-      tooltipHideDelay: 1500,
+      tooltipHideDelay: 3000,
       tooltipMouseTrack: true,
       onFilterChanged: (event: FilterChangedEvent) => {
         if(event.source === 'api') return;
@@ -342,6 +362,7 @@ export class ReportsListComponent {
     this.httpEvaluateSelectedReportsSubscription = this.httpService.saveReports(all).subscribe((reports: Report[]) => {
       this.substituteNewReports(reports);
       this.clearAllRowDirt();
+      this.toastr.success('Successfully saved report(s)', 'Success');
     });
   }
 

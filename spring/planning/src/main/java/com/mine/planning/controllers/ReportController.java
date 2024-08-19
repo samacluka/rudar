@@ -1,7 +1,7 @@
 package com.mine.planning.controllers;
 
 import com.mine.planning.models.entities.Report;
-import com.mine.planning.models.filters.ReportListRequest;
+import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.entities.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,8 +40,8 @@ public class ReportController {
     }
 
     @PostMapping
-    public ResponseEntity<ReportListResponse> getReportList(@RequestBody ReportListRequest reportListRequest){
-        ReportListResponse res = reportsService.getReportList(reportListRequest, Boolean.TRUE, Boolean.TRUE);
+    public ResponseEntity<ReportListResponse> getReportList(@RequestBody ListQuery listQuery){
+        ReportListResponse res = reportsService.getReportList(listQuery, Boolean.TRUE, Boolean.TRUE);
         if(res != null) {
             return new ResponseEntity<>(res, HttpStatus.OK);
         }
@@ -79,7 +79,7 @@ public class ReportController {
     }
 
     @PostMapping("evaluate/all")
-    public ResponseEntity<Void> evaluate(@RequestBody ReportListRequest request){
+    public ResponseEntity<Void> evaluate(@RequestBody ListQuery request){
         reportsService.evaluateAll(request);
         return ResponseEntity.ok().build();
     }

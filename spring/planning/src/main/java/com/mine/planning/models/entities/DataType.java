@@ -2,6 +2,7 @@ package com.mine.planning.models.entities;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 @Data
@@ -13,6 +14,7 @@ public class DataType {
     private String abbreviation;
     private String description;
 
+    @Getter
     public enum values {
         STRING(1L),
         DATE(2L),
@@ -25,8 +27,5 @@ public class DataType {
             this.value = value;
         }
 
-        public Long getValue() {
-            return value;
-        }
     }
 }

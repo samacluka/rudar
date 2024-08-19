@@ -24,7 +24,17 @@ public class AnswersService {
     private JdbcTemplate db;
 
     public List<Answer> getByReportId(Long reportId){
-        String sql = "SELECT a.id, a.prompt_id, a.prompt_text, a.answer, p.order_number FROM answers a LEFT JOIN prompts p ON a.prompt_id = p.id WHERE report_id = ?";
+        String sql = """
+                SELECT
+                    a.id,
+                    a.prompt_id,
+                    a.prompt_text,
+                    a.answer,
+                    p.order_number
+                FROM answers a
+                LEFT JOIN prompts p ON a.prompt_id = p.id
+                WHERE report_id = ?
+                """;
 
         try {
             return db.query(sql, new Object[]{reportId}, new int[]{Types.BIGINT}, new AnswerRowMapper());

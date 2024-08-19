@@ -21,7 +21,7 @@ export interface StaticData {
 
 export interface Answer {
     id: number,
-    prompId: number,
+    promptId: number,
     promptText: string,
     answer: string,
     prompt: Prompt
@@ -45,11 +45,28 @@ export interface Prompt {
 export interface Report {
     id: number,
     name: string,
+    reportStatusId: number,
+    notes: string,
+    isIgnored: boolean,
+    reportStatus: ReportStatus,
     blocks: Block[],
     similarities: Similarity[],
     answers: Answer[],
     reportParameters: Map<number, ReportParameter>,
     evaluations: Map<number, Evaluation>
+}
+
+export interface ReportStatus {
+    id: number,
+    name: string,
+    description: string
+}
+
+export enum REPORT_STATUS {
+    UNPROCESSED = 1,
+    PROCESSING = 2,
+    PROCESSED = 3,
+    FAILURE = 4
 }
 
 export interface Similarity {

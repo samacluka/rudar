@@ -20,7 +20,7 @@ public class Filter {
 
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
-    private ReportListRequest request;
+    private ListQuery request;
 
     @Getter(AccessLevel.NONE)
     private String hash;
@@ -34,18 +34,18 @@ public class Filter {
     }
 
     public void setRequestJson(String requestJson) {
-        this.request = JSON.parse(requestJson, ReportListRequest.class);
+        this.request = JSON.parse(requestJson, ListQuery.class);
         this.requestJson = requestJson;
     }
 
-    public ReportListRequest getRequest(){
+    public ListQuery getRequest(){
         if(this.request == null && this.requestJson != null && !this.requestJson.isBlank()){
-            this.request = JSON.parse(this.requestJson, ReportListRequest.class);
+            this.request = JSON.parse(this.requestJson, ListQuery.class);
         }
         return this.request;
     }
 
-    public void setRequest(ReportListRequest request){
+    public void setRequest(ListQuery request){
         this.requestJson = JSON.stringify(request);
         this.hash = CryptoUtil.SHA256(this.requestJson);
         this.request = request;

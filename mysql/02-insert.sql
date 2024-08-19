@@ -41,6 +41,14 @@ SELECT 3, 'Number', 'NUM', 'Numerical value' UNION ALL
 SELECT 4, 'Boolean', 'BOOL', 'Representing something that can be only and exclusively in one of two states. True or False. 1 or 0. Red or Blue.'
 WHERE NOT EXISTS (SELECT 1 FROM `data_types`);
 
+-- Insert into report_statuses if table is empty
+INSERT INTO `report_statuses` (`id`, `name`, `description`)
+SELECT 1, 'Unprocessed', 'Yet to be processed' UNION ALL
+SELECT 2, 'Processing', 'Processing in progress' UNION ALL
+SELECT 3, 'Processed', 'Processing completed successfully' UNION ALL
+SELECT 4, 'Failed', 'Processing completed with error(s)'
+WHERE NOT EXISTS (SELECT 1 FROM `report_statuses`);
+
 -- Insert into uoms if table is empty
 INSERT INTO `uoms` (`id`, `name`, `abbreviation`, `description`)
 SELECT 1, 'Void', 'N/A', 'No units applicable' UNION ALL

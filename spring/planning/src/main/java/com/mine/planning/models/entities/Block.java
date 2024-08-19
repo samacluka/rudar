@@ -22,19 +22,9 @@ public class Block {
     private List<Similarity> similarities;
 
     public String getHash(){
-        if(this.hash == null || this.hash.isBlank()){
-            this.computeHash();
+        if(this.text != null && (this.hash == null || this.hash.isBlank())){
+            this.hash = CryptoUtil.SHA256(this.text);
         }
-        return this.hash;
-    }
-
-    public String computeHash(){
-        if(this.text == null) {
-            this.hash = null;
-            return null;
-        }
-
-        this.hash = CryptoUtil.SHA256(this.text);
         return this.hash;
     }
 }

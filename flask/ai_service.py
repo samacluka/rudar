@@ -9,6 +9,8 @@ import pandas as pd
 from openai import OpenAI
 import tiktoken
 
+import re
+
 from report_parameters_service import ReportParametersService
 
 ### EMBEDDING ###
@@ -95,6 +97,6 @@ def ask(prompt_d):
         report_params, json_string = ReportParametersService.process_answer_and_parse_json(response_message, prompt_d['parameters'])
         if json_string:
             response_message = response_message.replace(json_string, "")
-            response_message = response_message.replace("```json```", "")
+            response_message = re.sub(r'```json\s*?```', "", response_message)
     
     return response_message, report_params
