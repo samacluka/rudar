@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
-import { MathData, Parameter, Prompt } from '../../models';
+import { Parameter, Prompt } from '../../models';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
@@ -31,7 +31,7 @@ export class PromptsComponent {
 
   private dialogRef: MatDialogRef<any> = null;
   private httpGetPromptListSubscription: Subscription;
-  private httpGetMathDataSubscription: Subscription;
+  private httpParametersSubscription: Subscription;
   private httpSavePromptListSubscription: Subscription;
   private httpDeletePromptSubscription: Subscription;
 
@@ -42,8 +42,8 @@ export class PromptsComponent {
       this.prompts = prompts;
     });
 
-    this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
-      this.parameters = data.parameters;
+    this.httpParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
+      this.parameters = parameters;
       this.parameterMap = new Map( this.parameters?.map(c => [c.id, c.displayName ?? '']) );
     });
   }
@@ -213,7 +213,7 @@ export class PromptsComponent {
 
   ngOnDestroy(): void {
     if(this.httpGetPromptListSubscription) this.httpGetPromptListSubscription.unsubscribe();
-    if(this.httpGetMathDataSubscription) this.httpGetMathDataSubscription.unsubscribe();
+    if(this.httpParametersSubscription) this.httpParametersSubscription.unsubscribe();
     if(this.httpSavePromptListSubscription) this.httpSavePromptListSubscription.unsubscribe();
     if(this.httpDeletePromptSubscription) this.httpDeletePromptSubscription.unsubscribe();
   }

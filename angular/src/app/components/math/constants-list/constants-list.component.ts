@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, CellClassParams} from 'ag-grid-community';
-import { Constant, MathData, UOM } from '../../../models';
+import { Constant, UOM } from '../../../models';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -148,14 +148,13 @@ export class ConstantsListComponent implements OnInit {
   }
 
   saveAll() {
-    let all: Constant[] = [];
-    this.gridApi.forEachNode((node, i) => all.push({...node.data, orderNumber: i+1} as Constant));
-    this.httpSaveSubscription = this.httpService.saveMathData({constants: all} as MathData).subscribe((staticData: MathData) => {
-      let newRows: Constant[] = staticData?.constants ?? [];
-      if(newRows.length){
+    let allConstants: Constant[] = [];
+    this.gridApi.forEachNode((node, i) => allConstants.push({...node.data, orderNumber: i+1} as Constant));
+    this.httpSaveSubscription = this.httpService.saveConstants(allConstants).subscribe((constants: Constant[]) => {
+      if(constants.length){
         this.toastr.success(`Successfully saved constants`, 'Success');
-        this.gridApi.applyTransaction({remove: all});
-        this.gridApi.applyTransaction({add: newRows});
+        this.gridApi.applyTransaction({remove: allConstants});
+        this.gridApi.applyTransaction({add: constants});
       }
       else {
         this.toastr.error(`There was a problem while saving the constants`, 'Error');
@@ -209,11 +208,10 @@ export class ConstantsListComponent implements OnInit {
     });
   }
 
-  private deleteSelected(constantsToRemove: Constant[]){
-    this.httpDeleteSubscription = this.httpService.deleteMathData({constants: constantsToRemove} as MathData).subscribe(() => {
-      this.toastr.success(`${constantsToRemove.length} Constants deleted`, 'Success');
-      const selectedIds = new Set<number>(constantsToRemove.map(c => c.id));
-      this.constants = this.constants.filter(c => !selectedIds.has(c.id));
+  private deleteSelected(toRemove: Constant[]){
+    this.httpDeleteSubscription = this.httpService.deleteConstants(toRemove).subscribe(() => {
+      this.toastr.success(`${toRemove.length} Constants deleted`, 'Success');
+      this.gridApi.applyTransaction({remove: toRemove});
       this.updateList();
     });
   }

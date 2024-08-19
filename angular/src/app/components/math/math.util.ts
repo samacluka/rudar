@@ -32,7 +32,7 @@ export function variableNameValueSetter(params: ValueSetterParams, that: any): b
     params.data.variableName = newValue;
     that.updateList();
     return newValue !== params.oldValue;
-  }
+}
 
 function isValidVariableName(str: string) {
     const regex = /^[a-zA-Z0-9_]+$/;

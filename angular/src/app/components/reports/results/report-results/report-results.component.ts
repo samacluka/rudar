@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
-import { Answer, MathData, Parameter, Prompt, Report, ReportParameter, Similarity } from "../../../../models";
+import { Answer, Parameter, Prompt, Report, ReportParameter, Similarity } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -33,7 +33,7 @@ export class ReportResultsComponent {
   private dialogRef: MatDialogRef<any> = null;
 
   private getReportResultsSubscription: Subscription;
-  private getMathDataSubscription: Subscription;
+  private getParametersSubscription: Subscription;
   private getPromptsSubscription: Subscription;
   private deleteSimilaritiesAndAnswersSubscription: Subscription;
 
@@ -54,9 +54,9 @@ export class ReportResultsComponent {
       this.answers = new Map( report.answers?.map(a => [a.prompId, a]) );
     });
 
-    this.getMathDataSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {
+    this.getParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
       this.parameters = new Map(
-        mathData?.parameters?.reduce((acc, parameter) => {
+        parameters?.reduce((acc, parameter) => {
           acc.set(parameter.promptId, [...(acc.get(parameter.promptId) || []), parameter]);
           return acc;
         }, new Map<number, Parameter[]>())
@@ -149,7 +149,7 @@ export class ReportResultsComponent {
 
   ngDestroy(): void {
     if(this.getReportResultsSubscription) this.getReportResultsSubscription.unsubscribe();
-    if(this.getMathDataSubscription) this.getMathDataSubscription.unsubscribe();
+    if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
     if(this.deleteSimilaritiesAndAnswersSubscription) this.deleteSimilaritiesAndAnswersSubscription.unsubscribe();
   }

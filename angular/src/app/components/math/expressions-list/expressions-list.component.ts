@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Constant, DATA_TYPE, Expression, MathData, Parameter, UOM } from '../../../models';
+import { Constant, Expression, Parameter, UOM } from '../../../models';
 import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
@@ -242,14 +242,13 @@ export class ExpressionsListComponent implements OnInit {
   }
 
   saveAll() {
-    let all: Expression[] = [];
-    this.gridApi.forEachNode((node, i) => all.push({...node.data, orderNumber: i+1} as Expression));
-    this.httpSaveSubscription = this.httpService.saveMathData({expressions: all} as MathData).subscribe((mathData: MathData) => {
-      let newRows: Expression[] = mathData?.expressions ?? [];
-      if(newRows.length){
+    let allExpressions: Expression[] = [];
+    this.gridApi.forEachNode((node, i) => allExpressions.push({...node.data, orderNumber: i+1} as Expression));
+    this.httpSaveSubscription = this.httpService.saveExpressions(allExpressions).subscribe((expressions: Expression[]) => {
+      if(expressions.length){
         this.toastr.success(`Successfully saved expressions`, 'Success');
-        this.gridApi.applyTransaction({remove: all});
-        this.gridApi.applyTransaction({add: newRows});
+        this.gridApi.applyTransaction({remove: allExpressions});
+        this.gridApi.applyTransaction({add: expressions});
       }
       else {
         this.toastr.error(`There was a problem while saving the expressions`, 'Error');
@@ -304,10 +303,9 @@ export class ExpressionsListComponent implements OnInit {
   }
 
   private deleteSelected(toRemove: Expression[]){
-    this.httpDeleteSubscription = this.httpService.deleteMathData({expressions: toRemove} as MathData).subscribe(() => {
+    this.httpDeleteSubscription = this.httpService.deleteExpressions(toRemove).subscribe(() => {
       this.toastr.success(`${toRemove.length} Expressions deleted`, 'Success');
-      const selectedIds = new Set<number>(toRemove.map(c => c.id));
-      this.expressions = this.expressions.filter(c => !selectedIds.has(c.id));
+      this.gridApi.applyTransaction({remove: toRemove});
       this.updateList();
       this.checkExpressionValidity();
     });

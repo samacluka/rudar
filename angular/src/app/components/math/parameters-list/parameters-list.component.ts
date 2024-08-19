@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { DataType, MathData, Parameter, UOM } from '../../../models';
+import { DataType, Parameter, UOM } from '../../../models';
 import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, CellClassParams } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
@@ -159,14 +159,13 @@ export class ParametersListComponent implements OnInit {
   }
 
   saveAll() {
-    let all: Parameter[] = [];
-    this.gridApi.forEachNode((node, i) => all.push({...node.data, orderNumber: i+1} as Parameter));
-    this.httpSaveSubscription = this.httpService.saveMathData({parameters: all} as MathData).subscribe((staticData: MathData) => {
-      let newRows: Parameter[] = staticData?.parameters ?? [];
-      if(newRows.length){
+    let allParameters: Parameter[] = [];
+    this.gridApi.forEachNode((node, i) => allParameters.push({...node.data, orderNumber: i+1} as Parameter));
+    this.httpSaveSubscription = this.httpService.saveParameters(allParameters).subscribe((parameters: Parameter[]) => {
+      if(parameters.length){
         this.toastr.success(`Successfully saved parameters`, 'Success');
-        this.gridApi.applyTransaction({remove: all});
-        this.gridApi.applyTransaction({add: newRows});
+        this.gridApi.applyTransaction({remove: allParameters});
+        this.gridApi.applyTransaction({add: parameters});
       }
       else {
         this.toastr.error(`There was a problem while saving the parameters`, 'Error');
@@ -221,10 +220,9 @@ export class ParametersListComponent implements OnInit {
   }
 
   private deleteSelected(toRemove: Parameter[]){
-    this.httpDeleteSubscription = this.httpService.deleteMathData({parameters: toRemove} as MathData).subscribe(() => {
+    this.httpDeleteSubscription = this.httpService.deleteParameters(toRemove).subscribe(() => {
       this.toastr.success(`${toRemove.length} Parameters deleted`, 'Success');
-      const selectedIds = new Set<number>(toRemove.map(c => c.id));
-      this.parameters = this.parameters.filter(c => !selectedIds.has(c.id));
+      this.gridApi.applyTransaction({remove: toRemove});
       this.updateList();
     });
   }
