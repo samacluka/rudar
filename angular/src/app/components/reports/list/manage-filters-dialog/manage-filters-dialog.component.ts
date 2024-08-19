@@ -11,7 +11,7 @@ import { HttpService } from '../../../../services/http.service';
 import { Filter, ReportListRequest, AgSortModel } from '../../../../models';
 import { MatListModule } from '@angular/material/list';
 import { FilterModel } from 'ag-grid-community';
-import { generateDescription } from './filter-description';
+import { generateDescription } from './filter-description.util';
 
 @Component({
   selector: 'app-manage-filters-dialog',
