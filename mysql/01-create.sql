@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   KEY `prompt_id` (`prompt_id`) USING BTREE,
   CONSTRAINT `FK_llm_results_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_llm_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -46,53 +46,12 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `page_number` int(10) unsigned DEFAULT NULL,
-  `text` mediumtext CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `hash` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `text` mediumtext DEFAULT NULL,
+  `hash` varchar(64) DEFAULT NULL,
   `embedding` mediumblob DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `report_id` (`report_id`),
   CONSTRAINT `FK_block_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Data exporting was unselected.
-
--- Dumping structure for table mine.budgets
-CREATE TABLE IF NOT EXISTS `budgets` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `title` varchar(250) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `total` decimal(20,6) DEFAULT NULL,
-  `location_id` bigint(20) unsigned NOT NULL,
-  `is_template` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
-  KEY `location_id` (`location_id`) USING BTREE,
-  CONSTRAINT `FK_budgets_location` FOREIGN KEY (`location_id`) REFERENCES `locations` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- Data exporting was unselected.
-
--- Dumping structure for table mine.budget_lines
-CREATE TABLE IF NOT EXISTS `budget_lines` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `budget_id` bigint(20) unsigned NOT NULL,
-  `parent_id` bigint(20) unsigned DEFAULT NULL,
-  `title` varchar(250) NOT NULL,
-  `rate` decimal(20,6) DEFAULT 0.000000,
-  `quantity` decimal(20,6) DEFAULT 0.000000,
-  `line_total` decimal(20,6) NOT NULL DEFAULT 0.000000,
-  `notes` text DEFAULT NULL,
-  `line_num` int(10) unsigned NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`),
-  KEY `budget_id` (`budget_id`),
-  KEY `parent_id` (`parent_id`),
-  KEY `lineNum` (`line_num`) USING BTREE,
-  CONSTRAINT `FK_budget_lines_budget` FOREIGN KEY (`budget_id`) REFERENCES `budgets` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_budget_lines_parent` FOREIGN KEY (`parent_id`) REFERENCES `budget_lines` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -103,8 +62,8 @@ CREATE TABLE IF NOT EXISTS `constants` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `variable_name` varchar(75) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `display_name` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `variable_name` varchar(75) DEFAULT NULL,
+  `display_name` varchar(100) DEFAULT NULL,
   `value` decimal(50,20) DEFAULT NULL,
   `uom_id` bigint(20) unsigned NOT NULL,
   `order_number` int(10) unsigned NOT NULL,
@@ -112,7 +71,7 @@ CREATE TABLE IF NOT EXISTS `constants` (
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_constants_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -136,11 +95,11 @@ CREATE TABLE IF NOT EXISTS `data_types` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(250) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `abbreviation` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `description` text COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `name` varchar(250) DEFAULT NULL,
+  `abbreviation` varchar(50) DEFAULT NULL,
+  `description` text DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -152,12 +111,12 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `expression_id` bigint(20) unsigned NOT NULL,
-  `variable_name` varchar(75) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `display_name` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `expression` text COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `variable_name` varchar(75) DEFAULT NULL,
+  `display_name` varchar(100) DEFAULT NULL,
+  `expression` text DEFAULT NULL,
   `value` decimal(50,20) DEFAULT NULL,
   `uom_id` bigint(20) unsigned NOT NULL,
-  `notes` text COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `notes` text DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   KEY `report_id` (`report_id`),
@@ -167,7 +126,7 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   CONSTRAINT `FK_evaluation_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`),
   CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`),
   CONSTRAINT `FK_evaluation_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -177,16 +136,16 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `variable_name` varchar(75) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `display_name` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `expression` text CHARACTER SET utf8mb4 DEFAULT NULL,
+  `variable_name` varchar(75) DEFAULT NULL,
+  `display_name` varchar(100) DEFAULT NULL,
+  `expression` text DEFAULT NULL,
   `uom_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -196,12 +155,12 @@ CREATE TABLE IF NOT EXISTS `filters` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` VARCHAR(200) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
-  `request_json` text COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `hash` varchar(64) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `name` varchar(200) DEFAULT NULL,
+  `request_json` text DEFAULT NULL,
+  `hash` varchar(64) DEFAULT NULL,
   `favourite` tinyint(1) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -211,7 +170,7 @@ CREATE TABLE IF NOT EXISTS `locations` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(250) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `name` varchar(250) DEFAULT NULL,
   `currency_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `currency_id` (`currency_id`),
@@ -226,8 +185,8 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `variable_name` varchar(75) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `display_name` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `variable_name` varchar(75) DEFAULT NULL,
+  `display_name` varchar(100) DEFAULT NULL,
   `data_type_id` bigint(20) unsigned NOT NULL,
   `uom_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned DEFAULT NULL,
@@ -239,7 +198,7 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   CONSTRAINT `FK_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_paramter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_paramter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -249,7 +208,7 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `search_prompt` text CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `search_prompt` text DEFAULT NULL,
   `search_embedding` mediumblob DEFAULT NULL,
   `llm_prompt` text DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
@@ -281,10 +240,10 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `parameter_id` bigint(20) unsigned NOT NULL,
   `data_type_id` bigint(20) unsigned NOT NULL,
   `uom_id` bigint(20) unsigned NOT NULL,
-  `variable_name` varchar(75) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `display_name` varchar(100) COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `variable_name` varchar(75) DEFAULT NULL,
+  `display_name` varchar(100) DEFAULT NULL,
   `date_value` timestamp NULL DEFAULT NULL,
-  `string_value` varchar(250) CHARACTER SET utf8mb4 DEFAULT NULL,
+  `string_value` varchar(250) DEFAULT NULL,
   `number_value` decimal(50,20) DEFAULT NULL,
   `boolean_value` tinyint(1) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
@@ -300,7 +259,7 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   CONSTRAINT `FK_report_paramter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -330,22 +289,22 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(250) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `abbreviation` varchar(50) COLLATE utf8mb4_general_ci DEFAULT NULL,
-  `description` text COLLATE utf8mb4_general_ci DEFAULT NULL,
+  `name` varchar(250) DEFAULT NULL,
+  `abbreviation` varchar(50) DEFAULT NULL,
+  `description` text DEFAULT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
 -- Dumping structure for table mine.variable_name_registry
 CREATE TABLE IF NOT EXISTS `variable_name_registry` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `variable_name` varchar(75) COLLATE utf8mb4_general_ci NOT NULL,
-  `table_name` varchar(50) COLLATE utf8mb4_general_ci NOT NULL,
+  `variable_name` varchar(75) NOT NULL,
+  `table_name` varchar(50) NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `unique_variable_name` (`variable_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 

@@ -1,32 +1,5 @@
 import { FilterModel } from 'ag-grid-community';
 
-export interface Budget {
-    id: number,
-    title: string,
-    total: number,
-    locationId: number,
-    isTemplate: boolean,
-
-    // non-persistent fields
-    lines: Array<BudgetLine>,
-    location: Location
-}
-
-export interface BudgetLine {
-    id: number,
-    budgetId: number,
-    parentId: number,
-    title: string,
-    rate: number,
-    quantity: number,
-    lineTotal: number,
-    notes: string,
-    lineNum: number,
-
-    // non-persistent
-    children: Array<BudgetLine>
-}
-
 export interface Currency {
     id: number,
     abbreviation: string,

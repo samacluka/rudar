@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import {Budget, Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ReportListRequest, ReportParameter} from "../models";
+import { Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ReportListRequest, ReportParameter} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -13,32 +13,6 @@ import { FilterModel } from 'ag-grid-community';
 export class HttpService {
 
   constructor(private http: HttpClient, private staticService: StaticService) { }
-
-  /* *** ********************** *** */
-  /* *** ******* BUDGETS ****** *** */
-  /* *** ********************** *** */
-
-  public getBudgetList(): Observable<Array<Budget>> {
-    const url:string = HttpService.prepareSpringURL(`/api/budgets`);
-    return this.http.get<Array<Budget>>(url);
-  }
-
-  public getBudgetById(id: number): Observable<Budget> {
-    const url:string = HttpService.prepareSpringURL(`/api/budgets/${id}`);
-    return this.http.get<Budget>(url);
-  }
-
-  public commitBudget(budget: Budget): Observable<Budget> {
-    const url:string = HttpService.prepareSpringURL(`/api/budgets`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Budget>(url, JSON.stringify(budget), {headers});
-  }
-
-  public deleteBudgets(budgets: Array<Budget>): Observable<Boolean> {
-    const url: string = HttpService.prepareSpringURL(`/api/budgets`);
-    const budgetIds: Array<number> = budgets.map(budget => budget.id);
-    return this.http.delete<Boolean>(url, {body: budgetIds});
-  }
 
   /* *** ********************** *** */
   /* *** ********* MATH ******* *** */
