@@ -73,7 +73,7 @@ def ask(prompt_d):
     
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
-        introduction += f'Along with your answer respond with a JSON object in the format: `{output_format}`. To fit this JSON structure convert values to the specified units-of-measure/format if neccessary. '
+        introduction += f'Along with your answer respond with a JSON object in the format: `{output_format}`. To fit this JSON structure convert values to the specified units-of-measure/format if neccessary. This is very important, DO NOT forget to convert to the correct unit-of-measure/format. '
     introduction += f'If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else. '
     
     question = f"\n\nQuestion: {prompt}"
@@ -85,7 +85,7 @@ def ask(prompt_d):
         else:
             message += next_block
     message += question
-    messages = [{"role": "system", "content": "You answer questions about the mining report."}, {"role": "user", "content": message}]
+    messages = [{"role": "system", "content": "You answer questions about this Canadian NI 43-101 mining report."}, {"role": "user", "content": message}]
     
     response = client.chat.completions.create(model=llm_model, messages=messages, temperature=temperature)
     response_message = response.choices[0].message.content
