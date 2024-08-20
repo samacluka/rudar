@@ -15,6 +15,7 @@ public class ConstantRowMapper implements RowMapper<Constant> {
         constant.setId(getLong(rs,"id"));
         constant.setVariableName(getString(rs,"variable_name"));
         constant.setDisplayName(getString(rs,"display_name"));
+        constant.setShortDescription(getString(rs,"short_description"));
         constant.setValue(getDouble(rs,"value"));
         constant.setUomId(getLong(rs,"uom_id"));
         constant.setOrderNumber(getInt(rs,"order_number"));

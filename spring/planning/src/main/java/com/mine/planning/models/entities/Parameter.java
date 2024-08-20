@@ -12,6 +12,7 @@ public class Parameter {
     private Long id;
     private String variableName;
     private String displayName;
+    private String shortDescription;
     private Long dataTypeId;
     private Long uomId;
     private Long promptId;

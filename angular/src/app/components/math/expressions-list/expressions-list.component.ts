@@ -165,6 +165,14 @@ export class ExpressionsListComponent implements OnInit {
           cellEditor: 'agTextCellEditor'
         },
         {
+          headerName: 'Short Description',
+          field: 'shortDescription',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: 'agTextCellEditor',
+          flex: 2
+        },
+        {
           headerName: 'Expression',
           field: 'expression',
           editable: true,

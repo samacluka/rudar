@@ -12,6 +12,7 @@ public class Constant {
     private Long id;
     private String variableName;
     private String displayName;
+    private String shortDescription;
     private Double value;
     private Long uomId;
     private Integer orderNumber;

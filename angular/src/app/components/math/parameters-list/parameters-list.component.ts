@@ -94,6 +94,15 @@ export class ParametersListComponent implements OnInit {
           cellEditor: 'agTextCellEditor'
         },
         {
+          headerName: 'Short Description',
+          headerTooltip: 'This will be used in prompting the LLM to better describe the desired parameter.',
+          field: 'shortDescription',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: 'agTextCellEditor',
+          flex: 2
+        },
+        {
           headerName: 'Data Type',
           field: 'dataTypeId',
           editable: true,

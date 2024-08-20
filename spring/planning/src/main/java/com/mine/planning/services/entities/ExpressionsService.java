@@ -35,16 +35,16 @@ public class ExpressionsService {
     public List<Expression> save(List<Expression> expressions) {
         if(expressions == null || expressions.isEmpty()) return expressions;
         expressions.forEach(e -> e.setVariableName(VariableNameUtil.removeNonAlphaNumeric(e.getVariableName())));
-        String insertSql = "INSERT INTO expressions (variable_name, display_name, expression, uom_id, order_number) VALUES (?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, expression = ?, uom_id = ?, order_number = ? WHERE id = ?";
+        String insertSql = "INSERT INTO expressions (variable_name, display_name, short_description, expression, uom_id, order_number) VALUES (?, ?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, short_description = ?, expression = ?, uom_id = ?, order_number = ? WHERE id = ?";
         List<Expression> savedExpressions = new ArrayList<>();
         for (Expression expression : expressions) {
             if (expression.getId() == null || expression.getId() <= 0) {
-                db.update(insertSql, expression.getVariableName(), expression.getDisplayName(), expression.getExpression(), expression.getUomId(), expression.getOrderNumber());
+                db.update(insertSql, expression.getVariableName(), expression.getDisplayName(), expression.getShortDescription(),  expression.getExpression(), expression.getUomId(), expression.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 expression.setId(generatedId);
             } else {
-                db.update(updateSql, expression.getVariableName(), expression.getDisplayName(), expression.getExpression(), expression.getUomId(), expression.getOrderNumber(), expression.getId());
+                db.update(updateSql, expression.getVariableName(), expression.getDisplayName(), expression.getShortDescription(), expression.getExpression(), expression.getUomId(), expression.getOrderNumber(), expression.getId());
             }
             savedExpressions.add(expression);
         }

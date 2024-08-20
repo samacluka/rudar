@@ -330,6 +330,7 @@ def get_prompts_with_similarities_text_by_report_id(report_id):
                     p.id AS parameter_id,
                     p.variable_name, 
                     p.display_name, 
+                    p.short_description, 
                     dt.id AS data_type_id, 
                     dt.name AS data_type_name, 
                     uom.id AS uom_id,

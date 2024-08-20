@@ -149,6 +149,7 @@ export interface Expression {
     id: number,
     variableName: string,
     displayName: string,
+    shortDescription: string,
     expression: string,
     uomId: number,
     orderNumber: number
@@ -158,6 +159,7 @@ export interface Parameter {
     id: number,
     variableName: string,
     displayName: string,
+    shortDescription: string,
     dataTypeId: number,
     uomId: number,
     promptId: number
@@ -167,6 +169,7 @@ export interface Constant {
     id: number,
     variableName: string,
     displayName: string,
+    shortDescription: string,
     value: number,
     uomId: number,
     orderNumber: number

@@ -35,16 +35,16 @@ public class ParametersService {
     public List<Parameter> save(List<Parameter> parameters) {
         if(parameters == null || parameters.isEmpty()) return parameters;
         parameters.forEach(p -> p.setVariableName(VariableNameUtil.removeNonAlphaNumeric(p.getVariableName())));
-        String insertSql = "INSERT INTO parameters (variable_name, display_name, data_type_id, uom_id) VALUES (?, ?, ?, ?)";
-        String updateSql = "UPDATE parameters SET variable_name = ?, display_name = ?, data_type_id = ?, uom_id = ? WHERE id = ?";
+        String insertSql = "INSERT INTO parameters (variable_name, display_name, short_description, data_type_id, uom_id) VALUES (?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE parameters SET variable_name = ?, display_name = ?, short_description = ?, data_type_id = ?, uom_id = ? WHERE id = ?";
         List<Parameter> savedParameters = new ArrayList<>();
         for (Parameter parameter : parameters) {
             if (parameter.getId() == null || parameter.getId() <= 0) {
-                db.update(insertSql, parameter.getVariableName(), parameter.getDisplayName(), parameter.getDataTypeId(), parameter.getUomId());
+                db.update(insertSql, parameter.getVariableName(), parameter.getDisplayName(), parameter.getShortDescription(), parameter.getDataTypeId(), parameter.getUomId());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 parameter.setId(generatedId);
             } else {
-                db.update(updateSql, parameter.getVariableName(), parameter.getDisplayName(), parameter.getDataTypeId(), parameter.getUomId(), parameter.getId());
+                db.update(updateSql, parameter.getVariableName(), parameter.getDisplayName(), parameter.getShortDescription(), parameter.getDataTypeId(), parameter.getUomId(), parameter.getId());
             }
             savedParameters.add(parameter);
         }

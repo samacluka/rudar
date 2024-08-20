@@ -91,11 +91,20 @@ export class ConstantsListComponent implements OnInit {
           cellEditor: 'agTextCellEditor'
         },
         {
+          headerName: 'Short Description',
+          field: 'shortDescription',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: 'agTextCellEditor',
+          flex: 2
+        },
+        {
           headerName: 'Value',
           field: 'value',
           filter: 'agNumberColumnFilter',
           editable: true,
-          cellEditor: 'agNumberCellEditor'
+          cellEditor: 'agNumberCellEditor',
+          type: 'rightAligned'
         },
         {
           headerName: 'UOM',

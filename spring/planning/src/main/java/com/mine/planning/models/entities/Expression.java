@@ -12,6 +12,7 @@ public class Expression {
     private Long id;
     private String variableName;
     private String displayName;
+    private String shortDescription;
     private String expression;
     private Long uomId;
     private Integer orderNumber;
