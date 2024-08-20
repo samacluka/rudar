@@ -162,12 +162,15 @@ def insert_report_parameters(report_id, parameters):
                 date_value = datetime.strptime(value, "%Y-%m-%d")
             elif data_type_id == ReportParametersService.DATA_TYPE_STRING:                
                 string_value = value
-            elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:                
-                number_value = value
+            elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:
+                try:
+                    number_value = float(value)
+                except FloatingPointError as e:
+                    print(f"Error while parsing number value: {e}")
             elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:
-                if value == True:
+                if value == True or (isinstance(value, str) and value.lower() == 'true'):
                     boolean_value = 1
-                elif value == False:
+                elif value == False or (isinstance(value, str) and value.lower() == 'false'):
                     boolean_value = 0
 
             # Get the additional fields from the fetched data
@@ -329,9 +332,10 @@ def get_prompts_with_similarities_text_by_report_id(report_id):
                     p.display_name, 
                     dt.id AS data_type_id, 
                     dt.name AS data_type_name, 
-                    uom.id AS uom_id, 
+                    uom.id AS uom_id,
                     uom.name AS uom_name, 
-                    uom.abbreviation AS uom_abbreviation
+                    uom.abbreviation AS uom_abbreviation,
+                    uom.description AS uom_description
                 FROM parameters p
                 LEFT JOIN data_types dt ON dt.id = p.data_type_id
                 LEFT JOIN uoms uom ON uom.id = p.uom_id
