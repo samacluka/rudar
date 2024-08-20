@@ -20,17 +20,21 @@ class ReportParametersService:
         for item in dict_list:
             variable_name = item.get('variable_name')
             data_type_id = item.get('data_type_id')
+            uom_id = item.get('uom_id')
             uom_name = item.get('uom_name')
             uom_abbreviation = item.get('uom_abbreviation')
-            if variable_name and data_type_id and uom_name:
+            uom_description = item.get('uom_descripton')
+            if variable_name and data_type_id:
+                if uom_id != 1:
+                    uom = f" the unit of measure: [name: '{uom_name}', abbreviation: '{uom_abbreviation}', description: '{uom_description}']"
                 if data_type_id == ReportParametersService.DATA_TYPE_STRING:
-                    result[variable_name] = f"<a string representing {uom_name} ({uom_abbreviation})>"
+                    result[variable_name] = f"<a string {('representing' + uom) if uom else ''}>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_DATE:
                     result[variable_name] = f"<a date-string in YYYY-MM-DD format>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:
-                    result[variable_name] = f"<a number in {uom_name} ({uom_abbreviation}) units>"
+                    result[variable_name] = f"<a number {('in' + uom) if uom else ''}>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:
-                    result[variable_name] = f"<a boolean represented as either true or false>"
+                    result[variable_name] = f"<a boolean represented as either true, false or none (if it's neither or not found)>"
         
         return json.dumps(result, indent=4)
 
