@@ -9,7 +9,7 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, CellValueChangedEvent } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ReportListRequest, REPORT_STATUS } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -326,7 +326,7 @@ export class ReportsListComponent {
               sortModels: this.sortModels,
               limit: this.pageSize,
               offset: this.pageIndex
-            } as ReportListRequest);
+            } as ListQuery);
             this.dialogRef.close();
           },
           that: this,
@@ -351,9 +351,9 @@ export class ReportsListComponent {
     });
   }
 
-  evaluateAll(reportListRequest: ReportListRequest){
+  evaluateAll(listQUery: ListQuery){
     this.toastr.info('This may take some time.', 'Please wait');
-    this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(reportListRequest).subscribe(() => {});
+    this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(listQUery).subscribe(() => {});
   }
 
   save(){
@@ -430,7 +430,7 @@ export class ReportsListComponent {
         request: {
           filterModels: this.filterModels,
           sortModels: this.sortModels
-        } as ReportListRequest,
+        } as ListQuery,
         parameters: this.parameters,
         expressions: this.expressions
       }

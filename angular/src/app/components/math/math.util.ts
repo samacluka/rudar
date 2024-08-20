@@ -19,7 +19,7 @@ function getVariables(expression: string): string[] {
 }
 
 function isSubset<T>(larger: T[], smaller: T[]): boolean {
-    if(!larger?.length || !smaller?.length) return false;
+    if(larger === undefined || larger === null || smaller === undefined || smaller === null) return false;
     return smaller.every(e => larger.includes(e));
 }
 

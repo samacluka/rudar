@@ -177,7 +177,7 @@ export interface AgSortModel {
     sort: string
 }
 
-export interface ReportListRequest {
+export interface ListQuery {
     filterModels: FilterModel,
     sortModels: AgSortModel[],
     offset: number,
@@ -187,7 +187,7 @@ export interface ReportListRequest {
 export interface Filter {
     id: number;
     name: string;
-    request: ReportListRequest;
+    request: ListQuery;
     hash: string;
     favourite: boolean;
 }

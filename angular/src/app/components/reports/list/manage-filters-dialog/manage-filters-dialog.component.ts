@@ -8,7 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Filter, ReportListRequest, AgSortModel } from '../../../../models';
+import { Filter, ListQuery, AgSortModel } from '../../../../models';
 import { MatListModule } from '@angular/material/list';
 import { FilterModel } from 'ag-grid-community';
 import { generateDescription } from './filter-description.util';
@@ -66,7 +66,7 @@ export class ManageFiltersDialogComponent implements OnInit {
     this.dialogRef.close();
   }
 
-  save(unsaved: ReportListRequest): void {
+  save(unsaved: ListQuery): void {
     let filter = {
       id: null,
       name: this.name,
