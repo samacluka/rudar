@@ -165,7 +165,7 @@ def insert_report_parameters(report_id, parameters):
             elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:
                 try:
                     number_value = float(value)
-                except FloatingPointError as e:
+                except ValueError as e:
                     print(f"Error while parsing number value: {e}")
             elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:
                 if value == True or (isinstance(value, str) and value.lower() == 'true'):
