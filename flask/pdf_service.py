@@ -8,7 +8,11 @@ from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from nltk.corpus import stopwords
 import nltk
-from storage_service import read_pdf
+import pytesseract
+from PIL import Image
+
+pytesseract.pytesseract.tesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+# from storage_service import read_pdf
 
 ### GLOBALS ###
 
@@ -18,7 +22,7 @@ stop_words = set(stopwords.words('english'))
 ### HELPERS ###
 
 def get_pdf_document(file_name):
-    return read_pdf(file_name)
+    return pymupdf.open(file_name)
 
 def expand_bbox(bbox, upwards: bool, margin: int):
     x0, y0, x1, y1 = bbox
@@ -325,13 +329,13 @@ def remove_headers_and_footers(pdf_document, page_offset):
 
 ### IMAGES && TABLES ###
 
-def extract_images_and_captions(page, page_num):
+def extract_images_and_captions(pdf_document, page, page_num):
     caption_start_text = "Figure"
     y_threshold = 15
     x_threshold = 10
 
     captions = []
-
+    image_texts = []
     # Step 1: Find images using PyMuPDF's get_images method
     image_list = page.get_images(full=True)
     for img_index, img in enumerate(image_list):
@@ -348,12 +352,30 @@ def extract_images_and_captions(page, page_num):
         if page_text_above and page_text_above.startswith(caption_start_text):
             captions.append({"text": page_text_above, "page_num": page_num})
             page = redact_bbox_from_page(page, above_bbox)
+            # xref = img[0]
+            # base_image = pdf_document.extract_image(xref)
+            # image_bytes = base_image["image"]
+            # image = Image.open(io.BytesIO(image_bytes))
+            # text = pytesseract.image_to_string(image)
+            # print(text)  
             
         if page_text_below and page_text_below.startswith(caption_start_text):
             captions.append({"text": page_text_below, "page_num": page_num})
             page = redact_bbox_from_page(page, below_bbox)
+            # xref = img[0]
+            # base_image = pdf_document.extract_image(xref)
+            # image_bytes = base_image["image"]
+            # image = Image.open(io.BytesIO(image_bytes))
+            # text = pytesseract.image_to_string(image)
+            # print(text)  
+            
+        
+        
+        
         
     return captions, page
+
+
 
 def extract_tables_from_pdf_page(page, page_num):
     # Step 1: Find tables using PyMuPDF's find_tables method
@@ -403,7 +425,7 @@ def remove_tables_and_image_captions(pdf_document, page_offset):
     for page_num in range(pdf_document.page_count):
         page = pdf_document.load_page(page_num)
         tables, pdf_page = extract_tables_from_pdf_page(page, page_num + page_offset)
-        captions, pdf_page = extract_images_and_captions(page, page_num + page_offset)
+        captions, pdf_page = extract_images_and_captions(pdf_document, page, page_num + page_offset)
 
         if tables or captions:
             all_tables.extend(tables)

@@ -23,6 +23,7 @@ class ReportParametersService:
             uom_name = item.get('uom_name')
             uom_abbreviation = item.get('uom_abbreviation')
             if variable_name and data_type_id and uom_name:
+                
                 if data_type_id == ReportParametersService.DATA_TYPE_STRING:
                     result[variable_name] = f"<a string representing {uom_name} ({uom_abbreviation})>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_DATE:

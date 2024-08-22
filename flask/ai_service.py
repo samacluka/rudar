@@ -5,10 +5,10 @@ import os
 from sentence_transformers import SentenceTransformer
 from scipy import spatial
 import pandas as pd
-
+import numpy as np
 from openai import OpenAI
 import tiktoken
-
+from joblib import Parallel, delayed
 from report_parameters_service import ReportParametersService
 
 ### EMBEDDING ###
@@ -17,8 +17,23 @@ from report_parameters_service import ReportParametersService
 # embedding_model = SentenceTransformer('all-mpnet-base-v2') @ medium
 embedding_model = SentenceTransformer("avsolatorio/GIST-large-Embedding-v0", revision=None) # large
 
-def generate_embeddings(blocks):
-    return embedding_model.encode(blocks, convert_to_tensor=False)
+def generate_embedding(text):
+    return embedding_model.encode(text, convert_to_tensor=False)
+
+def generate_embeddings(blocks, n_jobs=6):
+    embeddings = Parallel(n_jobs=n_jobs)(delayed(generate_embedding)(block) for block in blocks)
+    return embeddings
+
+# def generate_embeddings(blocks):
+#     return embedding_model.encode(blocks, convert_to_tensor=False)
+# def generate_embeddings(blocks, batch_size=1):
+#     embeddings = []
+#     for i in range(0, len(blocks), batch_size):
+#         batch = blocks[i:i+batch_size]
+#         batch_embeddings = embedding_model.encode(batch, convert_to_tensor=False)
+#         embeddings.extend(batch_embeddings)
+#         print(i)
+#     return np.array(embeddings)
 
 def get_top_search_results(
     query_embedding,
@@ -68,7 +83,7 @@ def ask(prompt_d):
     
     introduction = 'Use the below text from the mining report to answer the subsequent question. '
     if output_format:
-        introduction += f'Along with your answer respond with a JSON object in the format: `{output_format}`. To fit this JSON structure convert values to the specified units-of-measure/format if neccessary. '
+        introduction += f'Along with your answer, respond with a JSON object in the format: `{output_format}`. To fit this JSON structure convert values to the specified units-of-measure/format if neccessary. '
     introduction += f'If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else. '
     
     question = f"\n\nQuestion: {prompt}"
