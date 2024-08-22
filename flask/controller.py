@@ -15,8 +15,11 @@ CORS(app)
 def processReport():
     data = request.json
     print("Processing report:", data['file_name'])
-    process_report(data['file_name'], data['report_id'])
-    return jsonify({'success': True})
+    try:
+        process_report(data['file_name'], data['report_id'])
+        return jsonify({'successful': True})
+    except Exception as e:
+        return jsonify({'successful': False, 'errorMessage': e})
 
 @app.route('/api/generatePromptEmbeddings', methods=['POST'])
 def generatePromptEmbeddings():

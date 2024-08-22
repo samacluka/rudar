@@ -5,37 +5,47 @@ from typing import List, Dict, Any
 
 class ReportParametersService:
     
+    UOM_VOID = 1
+    UOM_DATE = 2
+    UOM_BOOLEAN = 3
+    
     DATA_TYPE_STRING = 1
     DATA_TYPE_DATE = 2
     DATA_TYPE_NUMBER = 3
     DATA_TYPE_BOOLEAN = 4
     
     @staticmethod
-    def generate_json(dict_list: List[Dict[str, Any]]) -> str:
-        """
-        Generates a JSON string from a list of dictionary objects.
-        The dictionary objects should have keys: "variable_name", "data_type_name", and "uom_name".
-        """
+    def generate_json(parameters: List[Dict[str, Any]]) -> str:
         result = {}
-        for item in dict_list:
-            variable_name = item.get('variable_name')
-            short_description = item.get('short_description')
-            data_type_id = item.get('data_type_id')
-            uom_id = item.get('uom_id')
-            uom_name = item.get('uom_name')
-            uom_abbreviation = item.get('uom_abbreviation')
-            uom_description = item.get('uom_descripton')
+        for parameter in parameters:
+            variable_name = parameter.get('variable_name')
+            short_description = parameter.get('short_description')
+            data_type_id = parameter.get('data_type_id')
+            uom_id = parameter.get('uom_id')
+            uom_name = parameter.get('uom_name')
+            uom_abbreviation = parameter.get('uom_abbreviation')
+            uom_description = parameter.get('uom_descripton')
+            
             if variable_name and data_type_id:
-                if uom_id != 1:
+                has_uom = False
+                uom = ''
+                if uom_id != ReportParametersService.UOM_VOID and uom_id != ReportParametersService.UOM_DATE and uom_id != ReportParametersService.UOM_BOOLEAN:
+                    has_uom = uom_name and uom_description
                     uom = f" in the unit of measure: [name: '{uom_name}', abbreviation: '{uom_abbreviation}', description: '{uom_description}']"
+                
+                has_sd = False
+                if short_description:
+                    has_sd = True
+                    sd = f"described as: '{short_description}'"
+                    
                 if data_type_id == ReportParametersService.DATA_TYPE_STRING:
-                    result[variable_name] = f"<a string {('representing ' + short_description) if short_description else ''} {uom if uom else ''}>"
+                    result[variable_name] = f"<a string {sd if has_sd else ''} {uom if has_uom else ''}>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_DATE:
-                    result[variable_name] = f"<a date-string in YYYY-MM-DD format>"
+                    result[variable_name] = f"<a date-string in YYYY-MM-DD format {sd if has_sd else ''}>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_NUMBER:
-                    result[variable_name] = f"<a number {('representing ' + short_description) if short_description else ''} {uom if uom else ''}>"
+                    result[variable_name] = f"<a number {sd if has_sd else ''} {uom if has_uom else ''}>"
                 elif data_type_id == ReportParametersService.DATA_TYPE_BOOLEAN:
-                    result[variable_name] = f"<a boolean represented as either true or false>"
+                    result[variable_name] = f"<a boolean represented as either true or false {sd if has_sd else ''}>"
         
         return json.dumps(result, indent=4)
 

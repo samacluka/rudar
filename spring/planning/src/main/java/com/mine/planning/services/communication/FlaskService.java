@@ -2,6 +2,7 @@ package com.mine.planning.services.communication;
 
 import com.mine.planning.models.requests.GeneratePromptEmbeddingsRequest;
 import com.mine.planning.models.requests.ProcessReportRequest;
+import com.mine.planning.models.responses.ProcessReportResponse;
 import com.mine.planning.models.responses.SuccessResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.net.http.HttpResponse;
 import java.util.List;
 
 @Service
@@ -25,15 +27,16 @@ public class FlaskService {
     @Autowired
     private HttpClientService httpClientService;
 
-    public Boolean processReport(String reportName, Long reportId){
+    public String processReport(String reportName, Long reportId){
         ProcessReportRequest processReportRequest = new ProcessReportRequest(reportName, reportId);
         String url = buildURL("/api/processReport");
         try {
             LOG.info("Request sent to " + url);
-            return httpClientService.post(url, processReportRequest, SuccessResponse.class).body().getSuccess();
+            ProcessReportResponse processReportResponse = httpClientService.post(url, processReportRequest, ProcessReportResponse.class).body();
+            return processReportResponse.getErrorMessage();
         } catch(Exception e){
             LOG.error(e.getMessage());
-            return Boolean.FALSE;
+            return e.getMessage();
         }
     }
 

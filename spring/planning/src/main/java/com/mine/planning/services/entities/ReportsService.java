@@ -181,7 +181,7 @@ public class ReportsService {
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
-                db.update(insertSql, report.getName());
+                db.update(insertSql, report.getName(), report.getReportStatusId(), report.getNotes(), report.getProcessingMilliseconds(), report.getIsIgnored());
                 // Retrieve the generated id and set it to the prompt object if needed
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
@@ -245,7 +245,7 @@ public class ReportsService {
         } while(!reports.isEmpty());
     }
 
-    public Report createNewReport(String name){
+    public Report createNewReport(String name, Boolean directToProcessing){
         List<Report> reports = getByNames(Collections.singletonList(name));
         Report report = !reports.isEmpty() ? reports.getFirst() : null;
 
@@ -256,7 +256,13 @@ public class ReportsService {
         else {
             deleteById(report.getId(), Boolean.TRUE);
             report.setId(null);
+            report.setProcessingMilliseconds(null);
+            report.setNotes(null);
         }
+
+        Long status = directToProcessing ? ReportStatus.values.PROCESSING.getValue() : ReportStatus.values.UNPROCESSED.getValue();
+        report.setReportStatusId(status);
+        report.setIsIgnored(Boolean.FALSE);
 
         return save(Collections.singletonList(report)).getFirst();
     }
@@ -292,18 +298,31 @@ public class ReportsService {
     }
 
     private void processPDF(String fileName){
-        Report report = createNewReport(fileName);
+        Report report = createNewReport(fileName, Boolean.TRUE);
         if(report == null) {
             LOG.error("Failed to create report new report.");
             return;
         }
 
         long startTime = System.currentTimeMillis();
-        Boolean success = flaskService.processReport(fileName, report.getId());
-        report.setProcessingMilliseconds((int) (System.currentTimeMillis() - startTime));
-        LOG.info("{}{} processed in {} minutes and {} seconds", (success ? "SUCCESS: " : "FAILURE: "), fileName, report.getProcessingMilliseconds() / 6000, report.getProcessingMilliseconds() % 6000);
-        if(success) evaluationsService.evaluateExpressions(report.getId());
-        report.setReportStatusId(ReportStatus.values.PROCESSED.getValue());
+        String errorMessage = flaskService.processReport(fileName, report.getId());
+        boolean success = errorMessage == null || errorMessage.isBlank();
+
+        if(success) {
+            evaluationsService.evaluateExpressions(report.getId());
+            report.setReportStatusId(ReportStatus.values.PROCESSED.getValue());
+        }
+        else {
+            report.setNotes(errorMessage);
+            report.setReportStatusId(ReportStatus.values.FAILED.getValue());
+        }
+
+        int executionMillis = (int) (System.currentTimeMillis() - startTime);
+        int minutes = executionMillis / (60 * 1000);
+        int seconds = minutes % (60 * 1000);
+        LOG.info("{}{} processed in {} minutes and {} seconds", (success ? "SUCCESS: " : "FAILURE: "), fileName, minutes, seconds);
+
+        report.setProcessingMilliseconds(executionMillis);
         save(Collections.singletonList(report));
     }
 

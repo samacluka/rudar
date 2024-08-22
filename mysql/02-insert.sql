@@ -52,8 +52,8 @@ WHERE NOT EXISTS (SELECT 1 FROM `report_statuses`);
 -- Insert into uoms if table is empty
 INSERT INTO `uoms` (`id`, `name`, `abbreviation`, `description`)
 SELECT 1, 'Void', 'N/A', 'No units applicable' UNION ALL
-SELECT 2, 'Canadian Dollar', 'CAD', 'The official currency of Canada' UNION ALL
-SELECT 3, 'American Dollar', 'USD', 'The official currency of the USA'
+SELECT 2, 'Date', 'date', 'A specific moment in time with precision to the day' UNION ALL
+SELECT 3, 'Boolean', 'bool', 'A value that is either True or False'
 WHERE NOT EXISTS (SELECT 1 FROM `uoms`);
 
 -- Insert into constants if table is empty
