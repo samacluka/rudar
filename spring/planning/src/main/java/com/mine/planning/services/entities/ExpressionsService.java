@@ -2,7 +2,7 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ExpressionRowMapper;
 import com.mine.planning.models.entities.Expression;
-import com.mine.planning.utils.VariableNameUtil;
+import com.mine.planning.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +34,7 @@ public class ExpressionsService {
 
     public List<Expression> save(List<Expression> expressions) {
         if(expressions == null || expressions.isEmpty()) return expressions;
-        expressions.forEach(e -> e.setVariableName(VariableNameUtil.removeNonAlphaNumeric(e.getVariableName())));
+        expressions.forEach(e -> e.setVariableName(StringUtil.removeAndCamelCase(e.getVariableName())));
         String insertSql = "INSERT INTO expressions (variable_name, display_name, short_description, expression, uom_id, order_number) VALUES (?, ?, ?, ?, ?, ?)";
         String updateSql = "UPDATE expressions SET variable_name = ?, display_name = ?, short_description = ?, expression = ?, uom_id = ?, order_number = ? WHERE id = ?";
         List<Expression> savedExpressions = new ArrayList<>();

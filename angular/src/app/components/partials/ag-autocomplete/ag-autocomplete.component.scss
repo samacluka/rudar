@@ -1,0 +1,45 @@
+mat-form-field.multiautocomplete {
+    height: 100%;
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-top: 0;
+    padding-bottom: 0;
+
+    mat-chip-grid {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        max-height: 100%;
+    }
+
+    mat-chip {
+        margin: 0; 
+        line-height: 1.5;
+    }
+    
+    input {
+        padding: 0;
+        height: 24px;
+        line-height: 24px;
+    }
+}
+
+mat-form-field:not(.multiautocomplete) {
+    height: auto;
+    width: 100%;
+    display: flex;
+    position: relative;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: stretch;
+    padding-top: 0;
+    padding-bottom: 0;
+    
+    input {
+        padding: 0;
+        height: auto;
+        line-height: normal;
+    }
+}

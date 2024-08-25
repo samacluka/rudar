@@ -1,9 +1,11 @@
 package com.mine.planning.services.entities;
 
+import com.mine.planning.config.AppProperties;
 import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.entities.*;
 import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.filters.ListQuery;
+import com.mine.planning.models.responses.ProcessReportResponse;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
@@ -33,6 +35,9 @@ public class ReportsService {
 
     @Autowired
     private Connection connection;
+
+    @Autowired
+    private AppProperties appProperties;
 
     @Autowired
     private AnswersService answersService;
@@ -174,21 +179,21 @@ public class ReportsService {
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (name, report_status_id, notes, processing_milliseconds, is_ignored) VALUES (?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, processing_milliseconds = ?, is_ignored = ? WHERE id = ?";
+        String insertSql = "INSERT INTO reports (name, report_status_id, notes, is_ignored, processing_milliseconds, processing_cost) VALUES (?, ?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, is_ignored = ?, processing_milliseconds = ?, processing_cost = ? WHERE id = ?";
 
         Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
-                db.update(insertSql, report.getName(), report.getReportStatusId(), report.getNotes(), report.getProcessingMilliseconds(), report.getIsIgnored());
+                db.update(insertSql, report.getName(), report.getReportStatusId(), report.getNotes(), report.getIsIgnored(), report.getProcessingMilliseconds(), report.getProcessingCost());
                 // Retrieve the generated id and set it to the prompt object if needed
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
             }
             else {
                 boolean ignore = report.getIsIgnored() == null ? Boolean.FALSE : report.getIsIgnored();
-                db.update(updateSql, report.getReportStatusId(), report.getNotes(), report.getProcessingMilliseconds(), ignore, report.getId());
+                db.update(updateSql, report.getReportStatusId(), report.getNotes(), ignore, report.getProcessingMilliseconds(), report.getProcessingCost(), report.getId());
             }
 
             if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
@@ -249,13 +254,14 @@ public class ReportsService {
         List<Report> reports = getByNames(Collections.singletonList(name));
         Report report = !reports.isEmpty() ? reports.getFirst() : null;
 
+        boolean deleted = Boolean.TRUE;
         if(report == null) {
             report = new Report();
             report.setName(name);
         }
         else {
-            deleteById(report.getId(), Boolean.TRUE);
-            report.setId(null);
+            deleted = deleteById(report.getId(), Boolean.TRUE);
+            if(deleted) report.setId(null);
             report.setProcessingMilliseconds(null);
             report.setNotes(null);
         }
@@ -264,7 +270,10 @@ public class ReportsService {
         report.setReportStatusId(status);
         report.setIsIgnored(Boolean.FALSE);
 
-        return save(Collections.singletonList(report)).getFirst();
+        if(deleted){
+            return save(Collections.singletonList(report)).getFirst();
+        }
+        return report;
     }
 
     public void processUploadedPDFs(List<MultipartFile> pdfs){
@@ -305,15 +314,16 @@ public class ReportsService {
         }
 
         long startTime = System.currentTimeMillis();
-        String errorMessage = flaskService.processReport(fileName, report.getId());
-        boolean success = errorMessage == null || errorMessage.isBlank();
+        ProcessReportResponse response = flaskService.processReport(report.getId());
+        boolean success = response.getSuccessful();
 
         if(success) {
             evaluationsService.evaluateExpressions(report.getId());
             report.setReportStatusId(ReportStatus.values.PROCESSED.getValue());
+            report.setProcessingCost(response.getProcessingCost());
         }
         else {
-            report.setNotes(errorMessage);
+            report.setNotes(response.getErrorMessage());
             report.setReportStatusId(ReportStatus.values.FAILED.getValue());
         }
 
@@ -339,12 +349,17 @@ public class ReportsService {
         return report;
     }
 
-    public void deleteById(long id, boolean hard) {
+    public boolean deleteById(long id, boolean hard) {
         answersService.deleteByReportId(id, hard);
         similaritiesService.deleteByReportId(id, hard);
-        blockService.deleteByReportId(id, hard);
         reportParametersService.deleteByReportId(id, hard);
         evaluationsService.deleteByReportId(id, hard);
+
+        if("dev".equals(appProperties.getActiveProfile())) {
+            return Boolean.FALSE;
+        }
+
+        blockService.deleteByReportId(id, hard);
 
         String sql;
         if(hard){
@@ -357,5 +372,6 @@ public class ReportsService {
         params.put("id", id);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
+        return Boolean.TRUE;
     }
 }

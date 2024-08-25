@@ -17,8 +17,9 @@ public class ReportRowMapper implements RowMapper<Report> {
         report.setName(getString(rs,"name"));
         report.setReportStatusId(getLong(rs,"report_status_id"));
         report.setNotes(getString(rs,"notes"));
-        report.setProcessingMilliseconds(getInt(rs,"processing_milliseconds"));
         report.setIsIgnored(getBoolean(rs,"is_ignored"));
+        report.setProcessingCost(getDouble(rs,"processing_cost"));
+        report.setProcessingMilliseconds(getInt(rs,"processing_milliseconds"));
 
         try {
             ReportStatus reportStatus = new ReportStatus();

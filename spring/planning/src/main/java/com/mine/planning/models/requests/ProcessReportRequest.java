@@ -9,10 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ProcessReportRequest {
-
-    @JsonProperty("file_name")
-    private String fileName;
-
     @JsonProperty("report_id")
     private Long reportId;
 }

@@ -12,3 +12,10 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Necessary to avoid ::ng-deep */
+.multiautocomplete {
+    .mat-mdc-form-field-infix {
+        padding: 0 !important;
+    }
+}

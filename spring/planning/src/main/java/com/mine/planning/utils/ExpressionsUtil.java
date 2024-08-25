@@ -106,7 +106,7 @@ public class ExpressionsUtil {
     }
 
     public static List<String> getVariables(String expression) {
-        Pattern pattern = Pattern.compile(VariableNameUtil.EXPRESSION_VARIABLE_STRUCTURE_REGEX);
+        Pattern pattern = Pattern.compile(StringUtil.EXPRESSION_VARIABLE_STRUCTURE_REGEX);
         Matcher matcher = pattern.matcher(expression);
 
         List<String> matches = new ArrayList<>();

@@ -12,5 +12,5 @@ VOLUME ["/data/pdfs"]
 
 EXPOSE 5000
 
-CMD ["python", "controller.py"]
+CMD ["python", "app.py"]
 

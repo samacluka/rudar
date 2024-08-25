@@ -1,5 +1,3 @@
-# -*- coding: utf-8 -*-
-
 import hashlib
 
 def sha256(input_string):

@@ -22,6 +22,9 @@ public class Report {
     private Integer processingMilliseconds;
     private Boolean isIgnored;
 
+    @JsonIgnore
+    private Double processingCost;
+
     private ReportStatus reportStatus;
 
     private List<Block> blocks;

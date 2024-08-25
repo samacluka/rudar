@@ -1,0 +1,66 @@
+import datetime
+import json
+from typing import List
+from sqlalchemy.orm import Session
+from flask import g
+from app.models import Parameter, ReportParameter, DataType, Report
+from app.models.ReportParameter import ReportParameter
+from app.utils.units_util import converter
+    
+def insert_report_parameters(report_parameters: List[ReportParameter]) -> List[ReportParameter]:
+    session: Session = g.db_session
+
+    try:
+        session.add_all(report_parameters)
+        session.flush()
+        session.commit()
+        
+        print(f"{len(report_parameters)} record(s) inserted successfully into report_parameters table")
+
+    except Exception as e:
+        session.rollback()
+        print(f"Error while inserting blocks: {e}")
+    
+    return report_parameters
+
+def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
+    report_parameters = []
+    
+    parsed_json = json.loads(json_str)
+    print(parsed_json)
+    for parameter in parameters:
+        report_param = ReportParameter(
+            report_id=report.id,
+            parameter_id=parameter.id,
+            data_type_id=parameter.data_type_id,
+            uom_id=parameter.uom_id,
+            variable_name=parameter.variable_name,
+            display_name=parameter.display_name
+        )
+        
+        if parameter.data_type_id == DataType.STRING:
+            report_param.string_value = parsed_json[parameter.variable_name]
+            
+        elif parameter.data_type_id == DataType.DATE:
+            if parsed_json[parameter.variable_name]:
+                report_param.date_value = datetime.strptime(parsed_json[parameter.variable_name], "%Y-%m-%d")
+                
+        elif parameter.data_type_id == DataType.BOOLEAN:
+            report_param.boolean_value = parsed_json[parameter.variable_name]
+            
+        elif parameter.data_type_id == DataType.NUMBER:            
+            try:
+                report_param.number_value = converter(parsed_json[parameter.variable_name], parsed_json[f"{parameter.variable_name}_units"], parameter.uom.get_unit())
+            except Exception as e:
+                print(f"Failed to convert units: {e}")
+                report_param.number_value = parsed_json[parameter.variable_name]
+        
+        report_parameters.append(report_param)
+    
+    return report_parameters
+    
+
+def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
+    report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report)
+    report_parameters = insert_report_parameters(report_parameters)
+    return report_parameters

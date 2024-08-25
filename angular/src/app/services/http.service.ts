@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter} from "../models";
+import { Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, UOMDimension} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -272,6 +272,69 @@ export class HttpService {
       uomIds: staticData.uoms?.map(uom => uom.id) ?? []
     };
     return this.http.delete<void>(url, {body});
+  }
+
+  /* *** ********************************* *** */
+  /* *** ********* UOM DIMENSIONS ******** *** */
+  /* *** ********************************* *** */
+
+  public getUOMDimensions(): Observable<UOMDimension[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/uomDimensions`);
+    return this.http.get<UOMDimension[]>(url);
+  }
+
+  public saveUOMDimensions(uomDimensions: UOMDimension[]): Observable<UOMDimension[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/uomDimensions`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<UOMDimension[]>(url, JSON.stringify(uomDimensions), {headers});
+  }
+
+  public deleteUOMDimensions(uomDimensions: UOMDimension[]): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/uomDimensions`);
+    const body = uomDimensions?.map(uomDimension => uomDimension.id) ?? [];
+    return this.http.delete<void>(url, {body});
+  }
+
+  /* *** *********************** *** */
+  /* *** ********* UOMS ******** *** */
+  /* *** *********************** *** */
+
+  public getUOMs(): Observable<UOM[]> {
+    if(this.staticService?.getUOM()?.length){
+      return this.staticService.UOM;
+    }
+
+    const url: string = HttpService.prepareSpringURL(`/api/uoms`);
+    return this.http.get<UOM[]>(url).pipe(tap(uoms => {
+      this.staticService.setUOM(uoms);
+    }));
+  }
+
+  public saveUOMs(uoms: UOM[]): Observable<UOM[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/uoms`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<UOM[]>(url, JSON.stringify(uoms), {headers}).pipe(tap((saved: UOM[]) => {
+      let cached = this.staticService.getUOM();
+      saved.forEach((newUOM) => {
+        cached.push(newUOM);
+      });
+      this.staticService.setUOM(cached);
+    }));
+  }
+
+  public deleteUOMs(uoms: UOM[]): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/uoms`);
+    const body = uoms?.map(uom => uom.id) ?? [];
+    return this.http.delete<void>(url, {body}).pipe(tap(() => {
+      const oldCache = this.staticService.getUOM();
+      let newCache = [];
+      oldCache.forEach((oldUOM) => {
+        if(!body.includes(oldUOM.id)){
+          newCache.push(oldUOM);
+        }
+      });
+      this.staticService.setUOM(newCache);
+    }));
   }
 
   /* *** ********************** *** */

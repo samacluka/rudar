@@ -1,0 +1,56 @@
+<!-- @if (multiple) {
+  <mat-form-field appearance="fill" class="multiautocomplete">
+    <mat-chip-grid #chipGrid aria-label="Selected options">
+      <mat-chip *ngFor="let key of selectedOptions" [removable]="true" (removed)="remove(key)">
+        {{ dispMap.get(key) }}
+        <mat-icon matChipRemove>cancel</mat-icon>
+      </mat-chip>
+      <input
+        placeholder="Select options"
+        #inputElement
+        [formControl]="formControl"
+        [matAutocomplete]="auto"
+        [matChipInputFor]="chipGrid"
+        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+        [matChipInputAddOnBlur]="true"
+        (matChipInputTokenEnd)="add($event)">
+    </mat-chip-grid>
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelect($event)">
+      <ng-container *ngTemplateOutlet="options"></ng-container>
+    </mat-autocomplete>
+  </mat-form-field>
+}
+@else { -->
+  <mat-form-field appearance="fill">
+    <input
+      placeholder="Select options"
+      #inputElement
+      matInput
+      [formControl]="formControl"
+      [matAutocomplete]="auto">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelect($event)">
+      <ng-container *ngTemplateOutlet="options"></ng-container>
+    </mat-autocomplete>
+  </mat-form-field>
+<!-- } -->
+
+<ng-template #options>
+  @if (groupField) {
+    @for (groupTitle of filteredGroupKeys | async; track groupTitle) {
+      <mat-optgroup [label]="groupTitle">
+        @for (option of groupedOptions[groupTitle]; track option) {
+          <mat-option [value]="getKey(option)" [disabled]="disabledKeys.includes(getKey(option))">
+            {{ getDisp(option) }}
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
+  }
+  @else {
+    @for (option of filteredOptions | async; track option) {
+      <mat-option [value]="getKey(option)" [disabled]="disabledKeys.includes(getKey(option))">
+        {{ getDisp(option) }}
+      </mat-option>
+    }
+  }
+</ng-template>

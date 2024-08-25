@@ -2,7 +2,7 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ParameterRowMapper;
 import com.mine.planning.models.entities.Parameter;
-import com.mine.planning.utils.VariableNameUtil;
+import com.mine.planning.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +34,7 @@ public class ParametersService {
 
     public List<Parameter> save(List<Parameter> parameters) {
         if(parameters == null || parameters.isEmpty()) return parameters;
-        parameters.forEach(p -> p.setVariableName(VariableNameUtil.removeNonAlphaNumeric(p.getVariableName())));
+        parameters.forEach(p -> p.setVariableName(StringUtil.removeAndCamelCase(p.getVariableName())));
         String insertSql = "INSERT INTO parameters (variable_name, display_name, short_description, data_type_id, uom_id) VALUES (?, ?, ?, ?, ?)";
         String updateSql = "UPDATE parameters SET variable_name = ?, display_name = ?, short_description = ?, data_type_id = ?, uom_id = ? WHERE id = ?";
         List<Parameter> savedParameters = new ArrayList<>();

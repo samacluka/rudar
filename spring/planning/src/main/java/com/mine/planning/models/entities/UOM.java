@@ -10,6 +10,11 @@ import lombok.NoArgsConstructor;
 public class UOM {
     private Long id;
     private String name;
-    private String abbreviation;
-    private String description;
+    private String pintName;
+    private String symbol;
+    private String pintSymbol;
+    private Long uomDimensionId;
+    private Boolean fromPint;
+
+    private UOMDimension uomDimension;
 }

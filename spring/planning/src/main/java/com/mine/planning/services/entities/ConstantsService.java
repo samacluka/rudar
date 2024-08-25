@@ -2,7 +2,7 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ConstantRowMapper;
 import com.mine.planning.models.entities.Constant;
-import com.mine.planning.utils.VariableNameUtil;
+import com.mine.planning.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,7 +34,7 @@ public class ConstantsService {
 
     public List<Constant> save(List<Constant> constants) {
         if(constants == null || constants.isEmpty()) return constants;
-        constants.forEach(c -> c.setVariableName(VariableNameUtil.removeNonAlphaNumeric(c.getVariableName())));
+        constants.forEach(c -> c.setVariableName(StringUtil.removeAndCamelCase(c.getVariableName())));
         String insertSql = "INSERT INTO constants (variable_name, display_name, short_description, value, uom_id, order_number) VALUES (?, ?, ?, ?, ?, ?)";
         String updateSql = "UPDATE constants SET variable_name = ?, display_name = ?, short_description = ?, value = ?, uom_id = ?, order_number = ? WHERE id = ?";
         List<Constant> savedConstants = new ArrayList<>();

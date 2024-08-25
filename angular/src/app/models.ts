@@ -84,11 +84,19 @@ export interface ReportListResponse {
     totalNumReports: number
 }
 
+export interface UOMDimension {
+    id: number,
+    name: string
+}
+
 export interface UOM {
     id: number,
     name: string,
-    abbreviation: string,
-    description: string
+    pintName: string,
+    symbol: string,
+    pintSymbol: string,
+    uomDimensionId: number,
+    uomDimension: UOMDimension
 }
 
 export interface MathData {

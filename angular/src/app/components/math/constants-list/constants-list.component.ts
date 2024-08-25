@@ -116,11 +116,12 @@ export class ConstantsListComponent implements OnInit {
             that: this,
             multiple: false,
             keyField: 'id',
-            dispField: 'abbreviation'
+            dispField: 'name'
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';
-          }
+          },
+          flex: 2
         }
       ],
       defaultColDef: { flex: 1 },

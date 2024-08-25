@@ -1,0 +1,11 @@
+<app-toolbar></app-toolbar>
+
+<app-dimensions-list
+    (uomDimensionsChange)="onUomDimensionsChange($event)"
+></app-dimensions-list>
+
+@if (dimensionsLoaded) {
+    <app-uom-list
+        [dimension$]="dimensions"
+    ></app-uom-list>
+}

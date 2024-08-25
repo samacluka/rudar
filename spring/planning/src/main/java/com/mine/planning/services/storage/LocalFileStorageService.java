@@ -1,8 +1,10 @@
 package com.mine.planning.services.storage;
 
+import com.mine.planning.config.AppProperties;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -18,18 +20,18 @@ public class LocalFileStorageService implements FileStorageService {
 
     private static final Logger LOG = LoggerFactory.getLogger(LocalFileStorageService.class);
 
-    @Value("${file.storage.directory}")
-    private String storageLocation;
+    @Autowired
+    private AppProperties appProperties;
 
     @Override
     public boolean saveFile(String filename, byte[] content) {
-        if (!new File(storageLocation).exists()){
-            LOG.info(String.format("Invalid storage directory (%s).", storageLocation));
+        if (!new File(appProperties.getFileStorageDirectory()).exists()){
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageDirectory()));
             return Boolean.FALSE;
         }
 
         try {
-            Files.write(Paths.get(storageLocation, filename), content);
+            Files.write(Paths.get(appProperties.getFileStorageDirectory(), filename), content);
             return Boolean.TRUE;
         } catch (IOException e) {
             LOG.error(e.getMessage());
@@ -40,13 +42,13 @@ public class LocalFileStorageService implements FileStorageService {
 
     @Override
     public byte[] readFile(String filename) {
-        if (!new File(storageLocation).exists()){
-            LOG.info(String.format("Invalid storage directory (%s).", storageLocation));
+        if (!new File(appProperties.getFileStorageDirectory()).exists()){
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageDirectory()));
             return null;
         }
 
         try {
-            return Files.readAllBytes(Paths.get(storageLocation, filename));
+            return Files.readAllBytes(Paths.get(appProperties.getFileStorageDirectory(), filename));
         } catch (IOException e) {
             LOG.error(e.getMessage());
             return null;
@@ -56,7 +58,7 @@ public class LocalFileStorageService implements FileStorageService {
     @Override
     public void forEachPDF(Consumer<String> method){
         pullPDFsToRoot();
-        Path pdfRoot = Paths.get(storageLocation);
+        Path pdfRoot = Paths.get(appProperties.getFileStorageDirectory());
         try (Stream<Path> stream = Files.walk(pdfRoot)) {
             stream.filter(this::isPDF)
                     .map(Path::getFileName)
@@ -68,7 +70,7 @@ public class LocalFileStorageService implements FileStorageService {
     }
 
     private void pullPDFsToRoot(){
-        Path pdfRoot = Paths.get(storageLocation);
+        Path pdfRoot = Paths.get(appProperties.getFileStorageDirectory());
 
         if(!Files.exists(pdfRoot)){
             LOG.info("Directory does not exist");

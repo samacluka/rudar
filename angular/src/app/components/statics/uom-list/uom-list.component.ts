@@ -1,40 +1,50 @@
-import { Component } from '@angular/core';
-import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
+import { Component, Input } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
-import { StaticData, UOM } from '../../../../models';
-import { HttpService } from '../../../../services/http.service';
-import { Subscription } from 'rxjs';
+import { UOM, UOMDimension } from '../../../models';
+import { HttpService } from '../../../services/http.service';
+import { Observable, Subscription } from 'rxjs';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { CommonModule } from '@angular/common';
+import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 
 @Component({
   selector: 'app-uom-list',
   standalone: true,
-  imports: [CommonModule, ToolbarComponent, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule],
   templateUrl: './uom-list.component.html',
   styleUrl: './uom-list.component.scss'
 })
 export class UomListComponent {
 
   public uoms: UOM[];
+  public uomDimensions: UOMDimension[];
+  public uomDimensionsMap: Map<number, string>;
   gridApi: GridApi;
   anySelected: boolean;
 
+  @Input() dimension$: Observable<UOMDimension[]>;
+
   private dialogRef: MatDialogRef<any> = null;
-  private httpGetStaticDataSubscription: Subscription;
-  private httpSaveStaticDataSubscription: Subscription;
-  private httpDeleteStaticDataSubscription: Subscription;
+  private httpGetUOMsSubscription: Subscription;
+  private httpSaveUOMsSubscription: Subscription;
+  private httpDeleteUOMsSubscription: Subscription;
+  private dimensionsSubscription: Subscription;
 
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
   ngOnInit(): void {
-    this.httpGetStaticDataSubscription = this.httpService.getStaticData().subscribe((data: StaticData) => {
-      this.uoms = data?.uoms;
+    this.httpGetUOMsSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
+      this.uoms = uoms;
+    });
+
+    this.dimensionsSubscription = this.dimension$.subscribe((dimensions: UOMDimension[]) => {
+      this.uomDimensions = dimensions;
+      this.uomDimensionsMap = new Map( dimensions?.map(c => [c.id, c.name ?? '']) );
     });
   }
 
@@ -59,21 +69,28 @@ export class UomListComponent {
           flex: 1
         },
         {
-          headerName: 'Abbreviation',
-          field: 'abbreviation',
+          headerName: 'Symbol',
+          field: 'symbol',
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agTextCellEditor',
           flex: 1
         },
         {
-          headerName: 'Description',
-          field: 'description',
-          filter: 'agTextColumnFilter',
+          headerName: 'UOM Dimension',
+          field: 'uomDimensionId',
           editable: true,
-          cellEditor: 'agLargeTextCellEditor',
-          cellEditorPopup: true,
-          flex: 2
+          cellEditor: AgSelectComponent,
+          cellEditorParams: {
+            getOptions: () => this.uomDimensions,
+            that: this,
+            multiple: false,
+            keyField: 'id',
+            dispField: 'name'
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            return this.uomDimensionsMap?.get(params.value) ?? '';
+          }
         }
       ],
       defaultColDef: { flex: 1 },
@@ -93,8 +110,10 @@ export class UomListComponent {
     let newUOM = {
       id: --this.newId,
       name: '',
-      abbreviation: '',
-      description: ''
+      pintName: '',
+      symbol: '',
+      pintSymbol: '',
+      uomDimensionId: null
     } as UOM;
 
     let applyTransactionParams = { 
@@ -108,8 +127,7 @@ export class UomListComponent {
   saveAll() {
     let allUOMs: UOM[] = [];
     this.gridApi.forEachNode((node, i) => allUOMs.push({...node.data} as UOM));
-    this.httpSaveStaticDataSubscription = this.httpService.saveStaticData({uoms: allUOMs} as StaticData).subscribe((staticData: StaticData) => {
-      let newUOMs: UOM[] = staticData?.uoms ?? [];
+    this.httpSaveUOMsSubscription = this.httpService.saveUOMs(allUOMs).subscribe((newUOMs: UOM[]) => {
       if(newUOMs.length){
         this.toastr.success(`Successfully saved UOMs`, 'Success');
         this.gridApi.applyTransaction({remove: allUOMs});
@@ -168,17 +186,17 @@ export class UomListComponent {
   }
 
   private deleteSelected(uomsToRemove: UOM[]){
-    this.httpDeleteStaticDataSubscription = this.httpService.deleteStaticData({uoms: uomsToRemove} as StaticData).subscribe(() => {
-      this.toastr.success(`${uomsToRemove.length} Currencies deleted`, 'Success');
-      const selectedIds = new Set<number>(uomsToRemove.map(c => c.id));
-      this.uoms = this.uoms.filter(c => !selectedIds.has(c.id));
+    this.httpDeleteUOMsSubscription = this.httpService.deleteUOMs(uomsToRemove).subscribe(() => {
+      this.toastr.success(`${uomsToRemove.length} UOM deleted`, 'Success');
+      this.gridApi.applyTransaction({ remove: uomsToRemove });
     });
   }
 
   ngOnDestroy(): void {
-    if(this.httpGetStaticDataSubscription) this.httpGetStaticDataSubscription.unsubscribe();
-    if(this.httpSaveStaticDataSubscription) this.httpSaveStaticDataSubscription.unsubscribe();
-    if(this.httpDeleteStaticDataSubscription) this.httpDeleteStaticDataSubscription.unsubscribe();
+    if(this.httpGetUOMsSubscription) this.httpGetUOMsSubscription.unsubscribe();
+    if(this.httpSaveUOMsSubscription) this.httpSaveUOMsSubscription.unsubscribe();
+    if(this.httpDeleteUOMsSubscription) this.httpDeleteUOMsSubscription.unsubscribe();
+    if(this.dimensionsSubscription) this.dimensionsSubscription.unsubscribe();
   }
 
 }

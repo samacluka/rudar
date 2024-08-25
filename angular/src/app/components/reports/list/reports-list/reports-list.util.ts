@@ -1,5 +1,6 @@
 import { Parameter, Expression, DATA_TYPE, REPORT_STATUS } from "../../../../models";
 import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueGetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
+import { StaticService } from "../../../../services/static.service";
 
 export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
   return parameters?.map((parameter) => {
@@ -95,58 +96,22 @@ function reportParamsValueSetter(params: ValueSetterParams){
   const levels = params.colDef.field.split(".");
   if(levels.length === 3) levels.splice(2, 1); // remove the last index
   const reportParamKey = levels.join(".");
-  let reportParameters = getNestedProperty(params.data, reportParamKey);
+  let reportParameters = StaticService.getNestedProperty(params.data, reportParamKey);
   if(!reportParameters) return false;
 
   if(reportParameters.dataTypeId === DATA_TYPE.STRING){
-    setNestedProperty(params.data, params.colDef.field, params.newValue);
+    StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
   } else if(reportParameters.dataTypeId === DATA_TYPE.DATE){
-    setNestedProperty(params.data, params.colDef.field, params.newValue);
+    StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
   } else if(reportParameters.dataTypeId === DATA_TYPE.NUMBER){
     if(!isNaN(Number(params.newValue))) {
-      setNestedProperty(params.data, params.colDef.field, Number(params.newValue));
+      StaticService.setNestedProperty(params.data, params.colDef.field, Number(params.newValue));
     }
   } else if(reportParameters.dataTypeId === DATA_TYPE.BOOLEAN){
-    setNestedProperty(params.data, params.colDef.field, params.newValue);
+    StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
   }
   
   return params.newValue !== params.oldValue;
-}
-
-function getNestedProperty(obj: any, path: string){
-  if (!obj || typeof path !== 'string') {
-    return undefined;
-  }
-  return path.split('.').reduce((acc, prop) => acc && acc[prop], obj);
-}
-
-function setNestedProperty(obj: any, path: string, value: any): boolean {
-  if (!obj || typeof path !== 'string') {
-    return false;
-  }
-
-  const properties = path.split('.');
-  let current = obj;
-
-  for (let i = 0; i < properties.length; i++) {
-    const prop = properties[i];
-
-    // If we're at the last property, set the value
-    if (i === properties.length - 1) {
-      current[prop] = value;
-      return true;
-    }
-
-    // If the property doesn't exist, create it as an object
-    if (!current[prop] || typeof current[prop] !== 'object') {
-      current[prop] = {};
-    }
-
-    // Move to the next property in the path
-    current = current[prop];
-  }
-
-  return false;
 }
 
 const numberValueParser = (params: ValueParserParams) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;

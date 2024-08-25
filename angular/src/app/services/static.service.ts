@@ -99,7 +99,7 @@ export class StaticService {
       retVal = StaticService.lscache.get(key);
     }
 
-    if(behaviourSubject != null) behaviourSubject.next(retVal); // we want the observable's value to be derived from the localStorage value
+    // if(behaviourSubject != null) behaviourSubject.next(retVal); // we want the observable's value to be derived from the localStorage value
 
     return retVal;
   }
@@ -154,5 +154,52 @@ export class StaticService {
       hash |= 0; // Convert to 32bit integer
     }
     return hash;
+  }
+
+  public static groupBy<T>(array: T[], key: keyof T): any {
+    return array.reduce((result, currentItem) => {
+        const groupKey = String(StaticService.getNestedProperty(currentItem, String(key)));
+        if (!result[groupKey]) {
+            result[groupKey] = [];
+        }
+        result[groupKey].push(currentItem);
+        return result;
+    }, {});
+  }
+
+  public static getNestedProperty(obj: any, path: string){
+    if (!obj || typeof path !== 'string') {
+      return undefined;
+    }
+    return path.split('.').reduce((acc, prop) => acc && acc[prop], obj);
+  }
+  
+  public static setNestedProperty(obj: any, path: string, value: any): boolean {
+    if (!obj || typeof path !== 'string') {
+      return false;
+    }
+  
+    const properties = path.split('.');
+    let current = obj;
+  
+    for (let i = 0; i < properties.length; i++) {
+      const prop = properties[i];
+  
+      // If we're at the last property, set the value
+      if (i === properties.length - 1) {
+        current[prop] = value;
+        return true;
+      }
+  
+      // If the property doesn't exist, create it as an object
+      if (!current[prop] || typeof current[prop] !== 'object') {
+        current[prop] = {};
+      }
+  
+      // Move to the next property in the path
+      current = current[prop];
+    }
+  
+    return false;
   }
 }

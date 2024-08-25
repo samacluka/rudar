@@ -19,8 +19,6 @@ import { ExpressionsListComponent } from './expressions-list/expressions-list.co
 })
 export class MathComponent {
 
-  locations: Location[];
-  currencies: Currency[];
   uoms: UOM[];
 
   functions: MathFunction[];
@@ -39,17 +37,15 @@ export class MathComponent {
   private _duplicates = new BehaviorSubject<string[]>([]);
   duplicates: Observable<string[]> = this._duplicates.asObservable();
 
-  private httpGetStaticDataSubscription: Subscription;
+  private httpGetUOMsDataSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
   constructor(private httpService: HttpService) {}
 
   ngOnInit(): void {
-    this.httpGetStaticDataSubscription = this.httpService.getStaticData().subscribe((data: StaticData) => {
-      this.locations = data?.locations ?? [];
-      this.currencies = data?.currencies ?? [];
-      this.uoms = data?.uoms ?? [];
-      this.uomMap = new Map( this.uoms?.map(c => [c.id, c.abbreviation ?? '']) );
+    this.httpGetUOMsDataSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
+      this.uoms = uoms ?? [];
+      this.uomMap = new Map( this.uoms?.map(c => [c.id, c.name ?? '']) );
     });
 
     this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
@@ -103,7 +99,7 @@ export class MathComponent {
   }
 
   ngOnDestroy(): void {
-    if(this.httpGetStaticDataSubscription) this.httpGetStaticDataSubscription.unsubscribe();
+    if(this.httpGetUOMsDataSubscription) this.httpGetUOMsDataSubscription.unsubscribe();
     if(this.httpGetMathDataSubscription) this.httpGetMathDataSubscription.unsubscribe();
   }
 

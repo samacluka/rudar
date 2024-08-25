@@ -10,4 +10,5 @@ import lombok.NoArgsConstructor;
 public class ProcessReportResponse {
     private Boolean successful;
     private String errorMessage;
+    private Double processingCost;
 }
