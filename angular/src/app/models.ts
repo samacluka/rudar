@@ -86,7 +86,8 @@ export interface ReportListResponse {
 
 export interface Dimension {
     id: number,
-    name: string
+    name: string,
+    fromPint: boolean,
 }
 
 export interface UOM {
@@ -95,6 +96,7 @@ export interface UOM {
     pintName: string,
     symbol: string,
     pintSymbol: string,
+    fromPint: boolean,
     dimensionId: number,
     dimension: Dimension
 }

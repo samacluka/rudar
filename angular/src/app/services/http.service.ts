@@ -301,6 +301,9 @@ export class HttpService {
 
   public getUOMs(): Observable<UOM[]> {
     if(this.staticService?.getUOM()?.length){
+      setTimeout(() => {
+        this.staticService.triggerUOM();
+      });
       return this.staticService.UOM;
     }
 
@@ -314,11 +317,22 @@ export class HttpService {
     const url: string = HttpService.prepareSpringURL(`/api/uoms`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<UOM[]>(url, JSON.stringify(uoms), {headers}).pipe(tap((saved: UOM[]) => {
-      let cached = this.staticService.getUOM();
+      let cache = this.staticService.getUOM();
+      let cacheIndexMap: Map<number, number>;
+      for(let i = 0; i < cache.length; i++){
+        cacheIndexMap.set(cache[i], i);
+      }
+
       saved.forEach((newUOM) => {
-        cached.push(newUOM);
+        if(cacheIndexMap.has(newUOM.id)){
+          cache.splice(cacheIndexMap.get(newUOM.id),1)
+        }
+        cache.push(newUOM);
       });
-      this.staticService.setUOM(cached);
+
+      cache.sort((a, b) => a.dimensionId == b.dimensionId ? (a.name > b.name) : (a.dimensionId > b.dimensionId));
+
+      this.staticService.setUOM(cache);
     }));
   }
 

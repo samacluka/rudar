@@ -89,17 +89,13 @@ export class StaticService {
     return StaticService.lscache.set(key, value, this.defaultExpiryMinutes);
   }
 
-  // retrieve the value from localStorage and sync it with the observables
-  // this method ensures we're making the best use of the lscache's expiry system
-  private static lsGetAndSync(key:string, behaviourSubject:BehaviorSubject<any> = null){
-    let retVal:any = null; // if not in localStorage we return an empty array
+  private static lsGetAndSync(key:string){
+    let retVal:any = null;
 
     key = StaticService.prepareLsCacheKey(key);
     if(StaticService.lsKeyExists(key)){
       retVal = StaticService.lscache.get(key);
     }
-
-    // if(behaviourSubject != null) behaviourSubject.next(retVal); // we want the observable's value to be derived from the localStorage value
 
     return retVal;
   }
@@ -121,22 +117,23 @@ export class StaticService {
   private _locations = new BehaviorSubject<Array<Location>>([]);
   public locations = this._locations.asObservable(); // observable (subscribable) object exposed externally
   public setLocations(locations:Array<Location>){ StaticService.lsSetAndSync('locations', locations, this._locations); }
-  public getLocations(){ return StaticService.lsGetAndSync('locations', this._locations); }
+  public getLocations(){ return StaticService.lsGetAndSync('locations'); }
   public unsetLocations(){ return StaticService.lsUnsetAndSync('locations', this._locations); }
 
   // Currencies
   private _currencies = new BehaviorSubject<Array<Currency>>([]);
   public currencies = this._currencies.asObservable(); // observable (subscribable) object exposed externally
   public setCurrencies(currencies:Array<Currency>){ StaticService.lsSetAndSync('currencies', currencies, this._currencies); }
-  public getCurrencies(){ return StaticService.lsGetAndSync('currencies', this._currencies); }
+  public getCurrencies(){ return StaticService.lsGetAndSync('currencies'); }
   public unsetCurrencies(){ return StaticService.lsUnsetAndSync('currencies', this._currencies); }
 
   // UOM
   private _UOM = new BehaviorSubject<Array<UOM>>([]);
   public UOM = this._UOM.asObservable(); // observable (subscribable) object exposed externally
   public setUOM(UOM:Array<UOM>){ StaticService.lsSetAndSync('UOM', UOM, this._UOM); }
-  public getUOM(){ return StaticService.lsGetAndSync('UOM', this._UOM); }
+  public getUOM(){ return StaticService.lsGetAndSync('UOM'); }
   public unsetUOM(){ return StaticService.lsUnsetAndSync('UOM', this._UOM); }
+  public triggerUOM(){ this._UOM.next(this.getUOM()); }
 
   /* *** ******************** *** */
   /* *** SEARCH PARAM HELPERS *** */
