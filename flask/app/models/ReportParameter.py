@@ -13,6 +13,7 @@ class ReportParameter(Base):
     uom_id = Column(BigInteger, ForeignKey('uoms.id'), nullable=False)
     variable_name = Column(String(75))
     display_name = Column(String(100))
+    notes = Column(String(300))
     date_value = Column(TIMESTAMP)
     string_value = Column(String(250))
     number_value = Column(DECIMAL(50, 20))

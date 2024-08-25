@@ -140,6 +140,7 @@ export interface ReportParameter {
     uomId: number,
     variableName: string,
     displayName: string,
+    notes: string,
     dateValue: Date,
     stringValue: string,
     numberValue: number,

@@ -53,16 +53,25 @@ public class ReportParametersService {
 
     public List<ReportParameter> save(List<ReportParameter> reportParameters) {
         if(reportParameters == null || reportParameters.isEmpty()) return reportParameters;
-        String insertSql = "INSERT INTO report_parameters (report_id, parameter_id, data_type_id, uom_id, variable_name, display_name, date_value, string_value, number_value, boolean_value) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE report_parameters SET report_id = ?, parameter_id = ?, data_type_id = ?, uom_id = ?, variable_name = ?, display_name = ?, date_value = ?, string_value = ?, number_value = ?, boolean_value = ? WHERE id = ?";
+        String insertSql = "INSERT INTO report_parameters (report_id, parameter_id, data_type_id, uom_id, variable_name, display_name, notes, date_value, string_value, number_value, boolean_value) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE report_parameters SET report_id = ?, parameter_id = ?, data_type_id = ?, uom_id = ?, variable_name = ?, display_name = ?, notes = ?, date_value = ?, string_value = ?, number_value = ?, boolean_value = ? WHERE id = ?";
         List<ReportParameter> savedReportParameters = new ArrayList<>();
         for (ReportParameter reportParameter : reportParameters) {
             if (reportParameter.getId() == null || reportParameter.getId() <= 0) {
-                db.update(insertSql, reportParameter.getReportId(), reportParameter.getParameterId(), reportParameter.getDataTypeId(), reportParameter.getUomId(), reportParameter.getVariableName(), reportParameter.getDisplayName(), reportParameter.getDateValue(), reportParameter.getStringValue(), reportParameter.getNumberValue(), reportParameter.getBooleanValue());
+                db.update(insertSql, reportParameter.getReportId(), reportParameter.getParameterId(), reportParameter.getDataTypeId(), reportParameter.getUomId(), reportParameter.getVariableName(), reportParameter.getDisplayName(), reportParameter.getNotes(), reportParameter.getDateValue(), reportParameter.getStringValue(), reportParameter.getNumberValue(), reportParameter.getBooleanValue());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 reportParameter.setId(generatedId);
             } else {
-                db.update(updateSql, reportParameter.getReportId(), reportParameter.getParameterId(), reportParameter.getDataTypeId(), reportParameter.getUomId(), reportParameter.getVariableName(), reportParameter.getDisplayName(), reportParameter.getDateValue(), reportParameter.getStringValue(), reportParameter.getNumberValue(), reportParameter.getBooleanValue(), reportParameter.getId());
+                if(
+                        reportParameter.getDateValue() != null
+                        && reportParameter.getStringValue() != null
+                        && reportParameter.getNumberValue() != null
+                        && reportParameter.getBooleanValue() != null
+                ){
+                    reportParameter.setNotes(null);
+                }
+
+                db.update(updateSql, reportParameter.getReportId(), reportParameter.getParameterId(), reportParameter.getDataTypeId(), reportParameter.getUomId(), reportParameter.getVariableName(), reportParameter.getDisplayName(), reportParameter.getNotes(), reportParameter.getDateValue(), reportParameter.getStringValue(), reportParameter.getNumberValue(), reportParameter.getBooleanValue(), reportParameter.getId());
             }
             savedReportParameters.add(reportParameter);
         }

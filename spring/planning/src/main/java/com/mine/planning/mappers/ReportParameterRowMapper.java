@@ -19,12 +19,11 @@ public class ReportParameterRowMapper implements RowMapper<ReportParameter> {
         reportParameter.setUomId(getLong(rs, "uom_id"));
         reportParameter.setVariableName(getString(rs, "variable_name"));
         reportParameter.setDisplayName(getString(rs, "display_name"));
+        reportParameter.setNotes(getString(rs, "notes"));
         reportParameter.setDateValue(getDate(rs, "date_value"));
         reportParameter.setStringValue(getString(rs, "string_value"));
         reportParameter.setNumberValue(getDouble(rs, "number_value"));
         reportParameter.setBooleanValue(getBoolean(rs, "boolean_value"));
-
-        reportParameter.setVariableName(getString(rs, "variable_name"));
 
         return reportParameter;
     }

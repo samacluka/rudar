@@ -1,5 +1,6 @@
 from typing import List
 from sqlalchemy import Column, BigInteger, ForeignKey, String
+from sqlalchemy.dialects.mysql import BOOLEAN
 from sqlalchemy.orm import relationship, Session
 from flask import g
 from app.models.Base import Base
@@ -15,6 +16,7 @@ class UOM(Base):
     symbol = Column(String(50))
     pint_symbol = Column(String(50))
     uom_dimension_id = Column(BigInteger, ForeignKey('uom_dimensions.id'))
+    from_pint = Column(BOOLEAN)
     
     uom_dimension = relationship("UOMDimension")
     parameters = relationship('Parameter', back_populates='uom')

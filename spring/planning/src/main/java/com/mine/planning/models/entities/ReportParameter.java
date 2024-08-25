@@ -18,6 +18,7 @@ public class ReportParameter {
     private Long uomId;
     private String variableName;
     private String displayName;
+    private String notes;
     private Date dateValue;
     private String stringValue;
     private Double numberValue;

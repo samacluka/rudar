@@ -1,4 +1,4 @@
-import { Parameter, Expression, DATA_TYPE, REPORT_STATUS } from "../../../../models";
+import { Parameter, Expression, DATA_TYPE, REPORT_STATUS, ReportParameter } from "../../../../models";
 import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueGetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
 import { StaticService } from "../../../../services/static.service";
 
@@ -11,7 +11,14 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
       cellDataType: getCellDataType(parameter.dataTypeId),
       ...getDataTypeSpecificProperties(parameter.dataTypeId),
       editable: true,
-      valueSetter: reportParamsValueSetter
+      valueSetter: reportParamsValueSetter,
+      tooltipValueGetter: (params) => params.data.reportParameters ? (params.data.reportParameters[parameter.id]?.notes || '') : '',
+      cellStyle: params => {
+        if(params.data.reportParameters && !!params.data.reportParameters[parameter.id]?.notes){
+          return {'border-color': 'red'};
+        }
+        return {'border-color': ''};
+      }
     } as ColDef;
   })?.filter(cd => cd !== null) ?? [];
 }

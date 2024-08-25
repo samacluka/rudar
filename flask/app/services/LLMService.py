@@ -133,15 +133,12 @@ def ask_structured(client, prompt, report):
     print("response_format: ", response_format)
     
     try:
-        print()
-        # response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
+        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
     except Exception as e:
         print(f"Failed to get OpenAI response: {e}")
 
-    parse_and_save_json('{"totalMass": 2845, "totalMass_units": "kilogram", "averageOreGrade": 3.61, "averageOreGrade_units": "gram / tonne"}', prompt.parameters, report)    
-    return 100
-    # parse_and_save_json(response.choices[0].message.content, prompt.parameters, report)    
-    # return get_cost(response.usage.total_tokens, model)
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report)    
+    return get_cost(response.usage.total_tokens, model)
     
 def ask_unstructure(client, prompt, report):
     model = Config.LLM_STANDARD_MODEL
