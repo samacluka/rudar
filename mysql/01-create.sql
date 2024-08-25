@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `prompt_text` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
-  `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
+  `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
@@ -99,6 +99,20 @@ CREATE TABLE IF NOT EXISTS `data_types` (
   `name` varchar(250) DEFAULT NULL,
   `abbreviation` varchar(50) DEFAULT NULL,
   `description` text DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.dimensions
+CREATE TABLE IF NOT EXISTS `dimensions` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(100) DEFAULT NULL,
+  `pint_name` varchar(100) DEFAULT NULL,
+  `from_pint` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -229,8 +243,9 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `name` varchar(100) NOT NULL,
   `report_status_id` bigint(20) unsigned NOT NULL,
   `notes` text DEFAULT NULL,
-  `processing_milliseconds` int(10) unsigned DEFAULT NULL,
   `is_ignored` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `processing_milliseconds` int(10) unsigned DEFAULT NULL,
+  `processing_cost` decimal(20,6) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`),
   KEY `status` (`report_status_id`) USING BTREE,
@@ -251,6 +266,7 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `uom_id` bigint(20) unsigned NOT NULL,
   `variable_name` varchar(75) DEFAULT NULL,
   `display_name` varchar(100) DEFAULT NULL,
+  `notes` varchar(300) DEFAULT NULL,
   `date_value` timestamp NULL DEFAULT NULL,
   `string_value` varchar(250) DEFAULT NULL,
   `number_value` decimal(50,20) DEFAULT NULL,
@@ -311,10 +327,15 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(250) DEFAULT NULL,
-  `abbreviation` varchar(50) DEFAULT NULL,
-  `description` text DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  `name` varchar(100) DEFAULT NULL,
+  `pint_name` varchar(100) DEFAULT NULL,
+  `symbol` varchar(50) DEFAULT NULL,
+  `pint_symbol` varchar(50) DEFAULT NULL,
+  `from_pint` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `dimension_id` bigint(20) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `uom_dimension_id` (`dimension_id`) USING BTREE,
+  CONSTRAINT `FK_uom_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
