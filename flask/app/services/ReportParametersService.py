@@ -31,11 +31,11 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
         notes = None
         report_param = ReportParameter()
         try:
-            report_param.report_id = report.id,
-            report_param.parameter_id = parameter.id,
-            report_param.data_type_id = parameter.data_type_id,
-            report_param.uom_id = parameter.uom_id,
-            report_param.variable_name = parameter.variable_name,
+            report_param.report_id = report.id
+            report_param.parameter_id = parameter.id
+            report_param.data_type_id = parameter.data_type_id
+            report_param.uom_id = parameter.uom_id
+            report_param.variable_name = parameter.variable_name
             report_param.display_name = parameter.display_name
         except Exception as e:
             print(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
@@ -54,7 +54,11 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                 
             elif parameter.data_type_id == DataType.NUMBER:            
                 try:
-                    report_param.number_value = converter(parsed_json[parameter.variable_name], parsed_json[f"{parameter.variable_name}_units"], parameter.uom.get_unit())
+                    report_param.number_value = converter(
+                        value       = parsed_json[parameter.variable_name], 
+                        from_unit   = parsed_json[f"{parameter.variable_name}_units"], 
+                        to_unit     = parameter.uom.get_unit()
+                    )
                 except Exception as e:
                     print(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
                     report_param.number_value = parsed_json[parameter.variable_name]
