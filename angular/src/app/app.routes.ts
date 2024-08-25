@@ -14,6 +14,6 @@ export const routes: Routes = [
     { path: 'prompts', component: PromptsComponent, title: `Mine - Prompts` },
     { path: 'math', component: MathComponent, title: 'Mine - Math'},
     { path: 'locations', component: LocationListComponent, title: 'Mine - Locations'},
-    { path: 'uoms', component: UomsComponent, title: 'Mine - UOMs'},
+    { path: 'units', component: UomsComponent, title: 'Mine - Units'},
     { path: 'currencies', component: CurrencyListComponent, title: 'Mine - Currencies'}
 ];
