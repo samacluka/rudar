@@ -213,11 +213,6 @@ export class HttpService {
     return this.http.post<Report[]>(url, JSON.stringify(pdfNames), {headers});
   }
 
-  public searchPDF(report_id: number, prompt: string): Observable<Similarity[]> {
-    const url: string = HttpService.prepareFlaskURL(`/api/searchPDF`, { report_id, prompt });
-    return this.http.get<Similarity[]>(url);
-  }
-
   public deleteReports(reports: Report[]): Observable<void> {
     const url: string = HttpService.prepareSpringURL(`/api/reports`);
     const reportIds: number[] = reports.map(report => report.id);

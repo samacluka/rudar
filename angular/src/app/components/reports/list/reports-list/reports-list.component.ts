@@ -201,11 +201,8 @@ export class ReportsListComponent {
       },
       onCellValueChanged: (event: CellValueChangedEvent) => {
         if(event.newValue === event.oldValue) return;
-
-        const rowId = event.data.id; 
-        if (rowId) {
-          this.dirtyRowIds.add(rowId);
-          this.isGridDirty = true;
+        if (event.data.id) {
+          this.setRowAsDirty(event.data.id);
         }
       }
     } as GridOptions;
