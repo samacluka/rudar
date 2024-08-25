@@ -2,8 +2,8 @@ from sqlalchemy import Column, BigInteger, String
 from sqlalchemy.dialects.mysql import BOOLEAN
 from app.models.Base import Base
 
-class UOMDimension(Base):
-    __tablename__ = 'uom_dimensions'
+class Dimension(Base):
+    __tablename__ = 'dimensions'
     
     VOID = 1
 

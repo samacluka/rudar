@@ -1,6 +1,7 @@
 from typing import List
 from sqlalchemy import Column, Integer, BigInteger, BLOB, Text
 from app.utils.db_util import pack_blob_data, unpack_blob_data
+from sqlalchemy import event
 
 from app.models.Base import Base
 from app.models.Similarity import Similarity
@@ -15,10 +16,10 @@ class Prompt(Base):
     llm_prompt = Column(Text)
     order_number = Column(Integer, nullable=False)
     
-    similarities: List[Similarity] = []
-    parameters: List[Parameter] = []
-    
-    _search_embedding = None
+    def __init__(self):
+        self.similarities: List[Similarity] = []
+        self.parameters: List[Parameter] = []
+        self._search_embedding = None
     
     @property
     def search_embedding(self):    
@@ -34,4 +35,8 @@ class Prompt(Base):
     def search_embedding(self, value):
         self._search_embedding = value
         self._search_embedding_blob = pack_blob_data(value)
-    
+
+
+@event.listens_for(Prompt, 'load')
+def receive_load(target, context):
+    target._search_embedding = None

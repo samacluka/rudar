@@ -25,12 +25,12 @@ public class UOMsService {
         String sql = """
                 SELECT
                     u.*,
-                    ud.name AS uom_dimension_name,
-                    ud.pint_name AS uom_dimension_pint_name
+                    ud.name AS dimension_name,
+                    ud.pint_name AS dimension_pint_name
                 FROM uoms AS u
-                LEFT JOIN uom_dimensions AS ud ON u.uom_dimension_id = ud.id
+                LEFT JOIN dimensions AS ud ON u.dimension_id = ud.id
                 WHERE u.deleted_at IS NULL
-                ORDER BY u.uom_dimension_id
+                ORDER BY u.dimension_id
                 """;
 
         try {
@@ -43,8 +43,8 @@ public class UOMsService {
 
     public List<UOM> save(List<UOM> uoms) {
         if(uoms == null || uoms.isEmpty()) return uoms;
-        String insertSql = "INSERT INTO uoms (name, pint_name, symbol, pint_symbol, uom_dimension_id) VALUES (?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE uoms SET name = ?, pint_name = ?, symbol = ?, pint_symbol = ?, uom_dimension_id = ? WHERE id = ?";
+        String insertSql = "INSERT INTO uoms (name, pint_name, symbol, pint_symbol, dimension_id) VALUES (?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE uoms SET name = ?, pint_name = ?, symbol = ?, pint_symbol = ?, dimension_id = ? WHERE id = ?";
         List<UOM> savedUOMs = new ArrayList<>();
         for (UOM uom : uoms) {
             if(!uom.getFromPint() || uom.getPintName() == null){
@@ -54,11 +54,11 @@ public class UOMsService {
             }
 
             if (uom.getId() == null || uom.getId() <= 0) {
-                db.update(insertSql, uom.getName(), uom.getPintName(), uom.getSymbol(), uom.getPintSymbol(), uom.getUomDimensionId());
+                db.update(insertSql, uom.getName(), uom.getPintName(), uom.getSymbol(), uom.getPintSymbol(), uom.getDimensionId());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 uom.setId(generatedId);
             } else {
-                db.update(updateSql, uom.getName(), uom.getPintName(), uom.getSymbol(), uom.getPintSymbol(), uom.getUomDimensionId(), uom.getId());
+                db.update(updateSql, uom.getName(), uom.getPintName(), uom.getSymbol(), uom.getPintSymbol(), uom.getDimensionId(), uom.getId());
             }
             savedUOMs.add(uom);
         }

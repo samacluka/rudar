@@ -3,7 +3,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { UOMDimension } from '../../../models';
+import { Dimension } from '../../../models';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
@@ -20,11 +20,11 @@ import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/c
 })
 export class DimensionsListComponent {
 
-  public uomDimensions: UOMDimension[];
+  public dimensions: Dimension[];
   gridApi: GridApi;
   anySelected: boolean;
 
-  @Output() uomDimensionsChange: EventEmitter<UOMDimension[]> = new EventEmitter<UOMDimension[]>();
+  @Output() dimensionsChange: EventEmitter<Dimension[]> = new EventEmitter<Dimension[]>();
 
   private dialogRef: MatDialogRef<any> = null;
   private httpGetUOMsSubscription: Subscription;
@@ -34,17 +34,17 @@ export class DimensionsListComponent {
   constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService) {}
 
   ngOnInit(): void {
-    this.httpGetUOMsSubscription = this.httpService.getUOMDimensions().subscribe((uomDimensions: UOMDimension[]) => {
-      this.uomDimensions = uomDimensions;
-      this.uomDimensionsChange.emit(this.uomDimensions);
+    this.httpGetUOMsSubscription = this.httpService.getDimensions().subscribe((dimensions: Dimension[]) => {
+      this.dimensions = dimensions;
+      this.dimensionsChange.emit(this.dimensions);
     });
   }
 
   updateList(){
-    let uomDimensions: UOMDimension[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode) => uomDimensions.push({...rowNode.data} as UOMDimension));
-    this.uomDimensions = uomDimensions;
-    this.uomDimensionsChange.emit(this.uomDimensions);
+    let dimensions: Dimension[] = [];
+    this.gridApi.forEachNode((rowNode: IRowNode) => dimensions.push({...rowNode.data} as Dimension));
+    this.dimensions = dimensions;
+    this.dimensionsChange.emit(this.dimensions);
   }
 
   getGridOptions(): GridOptions {
@@ -85,7 +85,7 @@ export class DimensionsListComponent {
       id: --this.newId,
       name: '',
       pintName: ''
-    } as UOMDimension;
+    } as Dimension;
 
     let applyTransactionParams = { 
       add: [newUOM],
@@ -97,13 +97,13 @@ export class DimensionsListComponent {
   }
 
   saveAll() {
-    let allUOMUOMDimensions: UOMDimension[] = [];
-    this.gridApi.forEachNode((node, i) => allUOMUOMDimensions.push({...node.data} as UOMDimension));
-    this.httpSaveUOMsSubscription = this.httpService.saveUOMDimensions(allUOMUOMDimensions).subscribe((newUOMs: UOMDimension[]) => {
-      if(newUOMs.length){
+    let allDimensions: Dimension[] = [];
+    this.gridApi.forEachNode((node, i) => allDimensions.push({...node.data} as Dimension));
+    this.httpSaveUOMsSubscription = this.httpService.saveDimensions(allDimensions).subscribe((newDimensions: Dimension[]) => {
+      if(newDimensions.length){
         this.toastr.success(`Successfully saved UOM Dimensions`, 'Success');
-        this.gridApi.applyTransaction({remove: allUOMUOMDimensions});
-        this.gridApi.applyTransaction({add: newUOMs});
+        this.gridApi.applyTransaction({remove: allDimensions});
+        this.gridApi.applyTransaction({add: newDimensions});
       }
       else {
         this.toastr.error(`There was a problem while saving the UOM Dimensions`, 'Error');
@@ -114,13 +114,13 @@ export class DimensionsListComponent {
   openDeleteConfirmationDialog(){
     if(!this.anySelected) return;
 
-    const selected: UOMDimension[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as UOMDimension);
-    let html: string = selected.reduce((acc: string, UOMDimension: UOMDimension) => {
+    const selected: Dimension[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Dimension);
+    let html: string = selected.reduce((acc: string, dimension: Dimension) => {
       return acc +
-          UOMDimension.name ? `<li>` +
-          (UOMDimension.id && UOMDimension.id > 0 ? `${UOMDimension.id}` : '') +
-          (UOMDimension.id && UOMDimension.id > 0 && UOMDimension.name ? ` | ` : '') +
-          (UOMDimension.name ? `${UOMDimension.name}` : '') +
+          dimension.name ? `<li>` +
+          (dimension.id && dimension.id > 0 ? `${dimension.id}` : '') +
+          (dimension.id && dimension.id > 0 && dimension.name ? ` | ` : '') +
+          (dimension.name ? `${dimension.name}` : '') +
           `</li>` : '';
     }, "");
 
@@ -157,11 +157,11 @@ export class DimensionsListComponent {
     });
   }
 
-  private deleteSelected(uomDimensionsToRemove: UOMDimension[]){
-    this.httpDeleteUOMsSubscription = this.httpService.deleteUOMDimensions(uomDimensionsToRemove).subscribe(() => {
-      this.toastr.success(`${uomDimensionsToRemove.length} Currencies deleted`, 'Success');
-      const selectedIds = new Set<number>(uomDimensionsToRemove.map(c => c.id));
-      this.uomDimensions = this.uomDimensions.filter(c => !selectedIds.has(c.id));
+  private deleteSelected(dimensionsToRemove: Dimension[]){
+    this.httpDeleteUOMsSubscription = this.httpService.deleteDimensions(dimensionsToRemove).subscribe(() => {
+      this.toastr.success(`${dimensionsToRemove.length} Currencies deleted`, 'Success');
+      const selectedIds = new Set<number>(dimensionsToRemove.map(c => c.id));
+      this.dimensions = this.dimensions.filter(c => !selectedIds.has(c.id));
     });
   }
 

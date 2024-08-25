@@ -12,3 +12,5 @@ sentence_transformers==3.0.1
 tiktoken==0.7.0
 azure-storage-blob==12.21.0
 python-dateutil==2.9.0
+Pint==0.24.3
+SQLAlchemy==2.0.32

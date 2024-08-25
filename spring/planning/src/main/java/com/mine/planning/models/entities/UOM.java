@@ -13,8 +13,8 @@ public class UOM {
     private String pintName;
     private String symbol;
     private String pintSymbol;
-    private Long uomDimensionId;
+    private Long dimensionId;
     private Boolean fromPint;
 
-    private UOMDimension uomDimension;
+    private Dimension dimension;
 }

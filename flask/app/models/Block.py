@@ -3,6 +3,7 @@ from sqlalchemy.dialects.mysql import INTEGER, MEDIUMTEXT
 from sqlalchemy.orm import relationship
 from app.utils.db_util import pack_blob_data, unpack_blob_data
 from app.models.Base import Base
+from sqlalchemy import event
 
 class Block(Base):
     __tablename__ = 'blocks'
@@ -16,7 +17,8 @@ class Block(Base):
 
     report = relationship("Report")
 
-    _embedding = None
+    def __init__(self):
+        self._embedding = None
 
     @property
     def embedding(self):
@@ -32,3 +34,7 @@ class Block(Base):
     def embedding(self, value):
         self._embedding = value
         self._embedding_blob = pack_blob_data(value)
+        
+@event.listens_for(Block, 'load')
+def receive_load(target, context):
+    target._embedding = None

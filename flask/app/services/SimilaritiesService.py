@@ -42,7 +42,7 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt]):
     if len(prompts_to_generate_embeddings_for) > 0:
         print(f'Prompt Search Embedding is empty for {prompt_ids_to_generate_embeddings_for}. Generating and committing to database.')
         unModifiedPrompts = [prompt for prompt in prompts if prompt.id not in prompt_ids_to_generate_embeddings_for]
-        modifiedPrompts = PromptsService.generate_and_save_prompt_embeddings_given_prompts(prompts_to_generate_embeddings_for)
+        modifiedPrompts = PromptsService.generate_and_save_prompt_embeddings(prompts_to_generate_embeddings_for)
         prompts = unModifiedPrompts + modifiedPrompts
     
     similarities: List[Similarity] = []

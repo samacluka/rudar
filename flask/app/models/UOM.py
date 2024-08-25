@@ -15,10 +15,10 @@ class UOM(Base):
     pint_name = Column(String(100))
     symbol = Column(String(50))
     pint_symbol = Column(String(50))
-    uom_dimension_id = Column(BigInteger, ForeignKey('uom_dimensions.id'))
+    dimension_id = Column(BigInteger, ForeignKey('dimensions.id'))
     from_pint = Column(BOOLEAN)
     
-    uom_dimension = relationship("UOMDimension")
+    dimension = relationship("Dimension")
     parameters = relationship('Parameter', back_populates='uom')
     
     def get_unit(self) -> str:
@@ -27,7 +27,7 @@ class UOM(Base):
     def get_siblings(self) -> List:
         session: Session = g.db_session
         return session.query(UOM).filter(
-            UOM.uom_dimension_id == self.uom_dimension_id,
+            UOM.dimension_id == self.dimension_id,
             UOM.id != self.id,
             UOM.deleted_at.is_(None)
         ).all()

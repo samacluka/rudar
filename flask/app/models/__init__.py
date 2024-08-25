@@ -8,4 +8,4 @@ from .ReportParameter import ReportParameter
 from .ReportStatus import ReportStatus
 from .Similarity import Similarity
 from .UOM import UOM
-from .UOMDimension import UOMDimension
+from .Dimension import Dimension

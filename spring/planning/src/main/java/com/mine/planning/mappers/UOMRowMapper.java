@@ -1,8 +1,7 @@
 package com.mine.planning.mappers;
 
-import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.models.entities.UOM;
-import com.mine.planning.models.entities.UOMDimension;
+import com.mine.planning.models.entities.Dimension;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
@@ -19,14 +18,14 @@ public class UOMRowMapper implements RowMapper<UOM> {
         uom.setPintName(getString(rs,"pint_name"));
         uom.setSymbol(getString(rs,"symbol"));
         uom.setPintSymbol(getString(rs,"pint_symbol"));
-        uom.setUomDimensionId(getLong(rs,"uom_dimension_id"));
+        uom.setDimensionId(getLong(rs,"dimension_id"));
         uom.setFromPint(getBoolean(rs, "from_pint"));
 
-        UOMDimension uomDimension = new UOMDimension();
-        uomDimension.setId(getLong(rs,"uom_dimension_id"));
-        uomDimension.setName(getString(rs,"uom_dimension_name"));
-        uomDimension.setPintName(getString(rs,"uom_dimension_pint_name"));
-        uom.setUomDimension(uomDimension);
+        Dimension dimension = new Dimension();
+        dimension.setId(getLong(rs,"dimension_id"));
+        dimension.setName(getString(rs,"dimension_name"));
+        dimension.setPintName(getString(rs,"dimension_pint_name"));
+        uom.setDimension(dimension);
 
         return uom;
     }

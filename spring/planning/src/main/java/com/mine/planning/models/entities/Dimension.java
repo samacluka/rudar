@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class UOMDimension {
+public class Dimension {
     private Long id;
     private String name;
     private String pintName;

@@ -30,5 +30,5 @@ def get_top_search_results(
     ]
     objs_and_relatednesses.sort(key=lambda x: x[1], reverse=True)
     # objs = [{**row, 'relatedness': f} for row, f in objs_and_relatednesses]
-    objs = [{'id': row['id'], 'relatedness': f} for row, f in objs_and_relatednesses]
+    objs = [{**row, 'relatedness': f} for row, f in objs_and_relatednesses]
     return objs[:top_n]

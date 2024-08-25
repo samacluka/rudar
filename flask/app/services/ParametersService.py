@@ -8,7 +8,6 @@ class ParametersService:
     @staticmethod
     def get_all_parameters_with_uoms() -> List[Parameter]:
         session: Session = g.db_session
-        uom_alias = aliased(UOM)
 
         try:
             parameters = (

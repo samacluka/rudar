@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, UOMDimension} from "../models";
+import { Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -278,20 +278,20 @@ export class HttpService {
   /* *** ********* UOM DIMENSIONS ******** *** */
   /* *** ********************************* *** */
 
-  public getUOMDimensions(): Observable<UOMDimension[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/uomDimensions`);
-    return this.http.get<UOMDimension[]>(url);
+  public getDimensions(): Observable<Dimension[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/dimensions`);
+    return this.http.get<Dimension[]>(url);
   }
 
-  public saveUOMDimensions(uomDimensions: UOMDimension[]): Observable<UOMDimension[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/uomDimensions`);
+  public saveDimensions(dimensions: Dimension[]): Observable<Dimension[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/dimensions`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<UOMDimension[]>(url, JSON.stringify(uomDimensions), {headers});
+    return this.http.post<Dimension[]>(url, JSON.stringify(dimensions), {headers});
   }
 
-  public deleteUOMDimensions(uomDimensions: UOMDimension[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/uomDimensions`);
-    const body = uomDimensions?.map(uomDimension => uomDimension.id) ?? [];
+  public deleteDimensions(dimensions: Dimension[]): Observable<void> {
+    const url: string = HttpService.prepareSpringURL(`/api/dimensions`);
+    const body = dimensions?.map(dimension => dimension.id) ?? [];
     return this.http.delete<void>(url, {body});
   }
 

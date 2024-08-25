@@ -70,6 +70,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
     
 
 def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
+    print(f"Parsing JSON: {json_str}")
     report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report)
     report_parameters = insert_report_parameters(report_parameters)
     return report_parameters

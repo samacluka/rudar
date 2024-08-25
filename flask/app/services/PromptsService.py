@@ -31,7 +31,7 @@ class PromptsService:
         return prompts
     
     @staticmethod
-    def generate_and_save_prompt_embeddings_given_prompts(prompt_ids: List[int]) -> List[Prompt]:
+    def generate_and_save_prompt_embeddings_by_ids(prompt_ids: List[int]) -> List[Prompt]:
         if len(prompt_ids) == 0:
             return []
         

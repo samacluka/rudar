@@ -3,7 +3,7 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
 import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, IRowNode, ValueFormatterParams } from 'ag-grid-community';
-import { UOM, UOMDimension } from '../../../models';
+import { UOM, Dimension } from '../../../models';
 import { HttpService } from '../../../services/http.service';
 import { Observable, Subscription } from 'rxjs';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -22,12 +22,12 @@ import { AgSelectComponent } from '../../partials/ag-select/ag-select.component'
 export class UomListComponent {
 
   public uoms: UOM[];
-  public uomDimensions: UOMDimension[];
-  public uomDimensionsMap: Map<number, string>;
+  public dimensions: Dimension[];
+  public dimensionsMap: Map<number, string>;
   gridApi: GridApi;
   anySelected: boolean;
 
-  @Input() dimension$: Observable<UOMDimension[]>;
+  @Input() dimension$: Observable<Dimension[]>;
 
   private dialogRef: MatDialogRef<any> = null;
   private httpGetUOMsSubscription: Subscription;
@@ -42,9 +42,9 @@ export class UomListComponent {
       this.uoms = uoms;
     });
 
-    this.dimensionsSubscription = this.dimension$.subscribe((dimensions: UOMDimension[]) => {
-      this.uomDimensions = dimensions;
-      this.uomDimensionsMap = new Map( dimensions?.map(c => [c.id, c.name ?? '']) );
+    this.dimensionsSubscription = this.dimension$.subscribe((dimensions: Dimension[]) => {
+      this.dimensions = dimensions;
+      this.dimensionsMap = new Map( dimensions?.map(c => [c.id, c.name ?? '']) );
     });
   }
 
@@ -78,18 +78,18 @@ export class UomListComponent {
         },
         {
           headerName: 'UOM Dimension',
-          field: 'uomDimensionId',
+          field: 'dimensionId',
           editable: true,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
-            getOptions: () => this.uomDimensions,
+            getOptions: () => this.dimensions,
             that: this,
             multiple: false,
             keyField: 'id',
             dispField: 'name'
           },
           valueFormatter: (params: ValueFormatterParams) => {
-            return this.uomDimensionsMap?.get(params.value) ?? '';
+            return this.dimensionsMap?.get(params.value) ?? '';
           }
         }
       ],
@@ -113,7 +113,7 @@ export class UomListComponent {
       pintName: '',
       symbol: '',
       pintSymbol: '',
-      uomDimensionId: null
+      dimensionId: null
     } as UOM;
 
     let applyTransactionParams = { 
