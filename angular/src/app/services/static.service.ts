@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Currency, Location, UOM } from '../models';
+import { UOM } from '../models';
 
 interface Cache {
   flushExpired: () => void;
@@ -112,21 +112,7 @@ export class StaticService {
   /* *** ***************** *** */
   /* *** GLOBALS VARIABLES *** */
   /* *** ***************** *** */
-
-  // Locations
-  private _locations = new BehaviorSubject<Array<Location>>([]);
-  public locations = this._locations.asObservable(); // observable (subscribable) object exposed externally
-  public setLocations(locations:Array<Location>){ StaticService.lsSetAndSync('locations', locations, this._locations); }
-  public getLocations(){ return StaticService.lsGetAndSync('locations'); }
-  public unsetLocations(){ return StaticService.lsUnsetAndSync('locations', this._locations); }
-
-  // Currencies
-  private _currencies = new BehaviorSubject<Array<Currency>>([]);
-  public currencies = this._currencies.asObservable(); // observable (subscribable) object exposed externally
-  public setCurrencies(currencies:Array<Currency>){ StaticService.lsSetAndSync('currencies', currencies, this._currencies); }
-  public getCurrencies(){ return StaticService.lsGetAndSync('currencies'); }
-  public unsetCurrencies(){ return StaticService.lsUnsetAndSync('currencies', this._currencies); }
-
+  
   // UOM
   private _UOM = new BehaviorSubject<Array<UOM>>([]);
   public UOM = this._UOM.asObservable(); // observable (subscribable) object exposed externally

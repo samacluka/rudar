@@ -76,18 +76,6 @@ CREATE TABLE IF NOT EXISTS `constants` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.currencies
-CREATE TABLE IF NOT EXISTS `currencies` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `abbreviation` varchar(50) NOT NULL,
-  `name` varchar(50) NOT NULL,
-  `precision` tinyint(3) unsigned NOT NULL DEFAULT 0,
-  PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 -- Data exporting was unselected.
 
 -- Dumping structure for table mine.data_types
@@ -179,19 +167,6 @@ CREATE TABLE IF NOT EXISTS `filters` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
-
--- Dumping structure for table mine.locations
-CREATE TABLE IF NOT EXISTS `locations` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(250) DEFAULT NULL,
-  `currency_id` bigint(20) unsigned DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `currency_id` (`currency_id`),
-  CONSTRAINT `FK_locations_currency` FOREIGN KEY (`currency_id`) REFERENCES `currencies` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 

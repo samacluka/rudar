@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, StaticData, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension} from "../models";
+import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -243,35 +243,6 @@ export class HttpService {
     const similarityIds: number[] = similarities.map(s => s.id);
     const answerId: number = answer ? answer.id : null;
     return this.http.delete<void>(url, {body: { similarityIds, answerId }});
-  }
-
-  /* *** ********************** *** */
-  /* *** ******* STATICS ****** *** */
-  /* *** ********************** *** */
-
-  public getStaticData(): Observable<StaticData> {
-    const url: string = HttpService.prepareSpringURL(`/api/staticData`);
-    return this.http.get<StaticData>(url).pipe(tap(staticData => {
-      this.staticService.setCurrencies(staticData.currencies);
-      this.staticService.setLocations(staticData.locations);
-      this.staticService.setUOM(staticData.uoms);
-    }));
-  }
-
-  public saveStaticData(staticData: StaticData): Observable<StaticData> {
-    const url: string = HttpService.prepareSpringURL(`/api/staticData`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<StaticData>(url, JSON.stringify(staticData), {headers});
-  }
-
-  public deleteStaticData(staticData: StaticData): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/staticData`);
-    const body = {
-      currencyIds: staticData.currencies?.map(c => c.id) ?? [],
-      locationIds: staticData.locations?.map(l => l.id) ?? [],
-      uomIds: staticData.uoms?.map(uom => uom.id) ?? []
-    };
-    return this.http.delete<void>(url, {body});
   }
 
   /* *** ********************************* *** */

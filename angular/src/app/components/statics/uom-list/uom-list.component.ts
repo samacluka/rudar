@@ -113,6 +113,7 @@ export class UomListComponent {
       pintName: '',
       symbol: '',
       pintSymbol: '',
+      fromPint: false,
       dimensionId: null
     } as UOM;
 

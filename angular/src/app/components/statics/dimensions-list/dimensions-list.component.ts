@@ -84,7 +84,8 @@ export class DimensionsListComponent {
     let newUOM = {
       id: --this.newId,
       name: '',
-      pintName: ''
+      pintName: '',
+      fromPint: false
     } as Dimension;
 
     let applyTransactionParams = { 

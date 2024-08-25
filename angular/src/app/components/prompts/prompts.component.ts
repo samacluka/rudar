@@ -10,7 +10,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
-import { CommonModule, Location as NgLocation } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 
 @Component({

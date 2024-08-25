@@ -1,24 +1,5 @@
 import { FilterModel } from 'ag-grid-community';
 
-export interface Currency {
-    id: number,
-    abbreviation: string,
-    name: string,
-    precision: number
-}
-
-export interface Location {
-    id: number,
-    name: string,
-    currencyId: number
-}
-
-export interface StaticData {
-    locations: Array<Location>,
-    currencies: Array<Currency>,
-    uoms: Array<UOM>
-}
-
 export interface Answer {
     id: number,
     promptId: number,
