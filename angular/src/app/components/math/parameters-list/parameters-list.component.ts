@@ -12,6 +12,7 @@ import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
+import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 
 @Component({
   selector: 'app-parameters-list',
@@ -122,13 +123,14 @@ export class ParametersListComponent implements OnInit {
           headerName: 'UOM',
           field: 'uomId',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
             that: this,
             multiple: false,
             keyField: 'id',
-            dispField: 'name'
+            dispField: 'name',
+            groupField: 'dimension.name'
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';

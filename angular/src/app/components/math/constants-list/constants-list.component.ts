@@ -10,8 +10,8 @@ import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
-import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { variableNameValueSetter, variableNameCellStyles, duplicityCheck} from '../math.util';
+import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 
 @Component({
   selector: 'app-constants-list',
@@ -110,13 +110,14 @@ export class ConstantsListComponent implements OnInit {
           headerName: 'UOM',
           field: 'uomId',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
             that: this,
             multiple: false,
             keyField: 'id',
-            dispField: 'name'
+            dispField: 'name',
+            groupField: 'dimension.name'
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';

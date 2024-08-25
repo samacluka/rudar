@@ -9,10 +9,10 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { TestExpressionsDialogComponent } from './test-expressions-dialog/test-expressions-dialog.component';
+import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 
 @Component({
   selector: 'app-expressions-list',
@@ -198,13 +198,14 @@ export class ExpressionsListComponent implements OnInit {
           headerName: 'UOM',
           field: 'uomId',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
             that: this,
             multiple: false,
             keyField: 'id',
-            dispField: 'name'
+            dispField: 'name',
+            groupField: 'dimension.name'
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';
