@@ -30,10 +30,9 @@ public class StringUtil {
         for (int i = 0; i < words.length; i++) {
             String word = words[i];
             if (i == 0) {
-                // Lowercase for the first word
-                camelCaseStr.append(word.toLowerCase());
+                camelCaseStr.append(word.substring(0, 1).toLowerCase());
+                camelCaseStr.append(word.substring(1));
             } else {
-                // Capitalize the first letter of subsequent words and lowercase the rest
                 camelCaseStr.append(word.substring(0, 1).toUpperCase());
                 camelCaseStr.append(word.substring(1).toLowerCase());
             }

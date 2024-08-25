@@ -1,0 +1,17 @@
+<ng-template #deleteButton>
+    <button mat-mini-fab *ngIf="anySelected" color="warn" (click)="onDelete.emit()">
+        <mat-icon>delete</mat-icon>
+    </button>
+</ng-template>
+
+<ng-template #addRowButton>
+    <button mat-mini-fab color="primary" (click)="onAdd.emit()">
+        <mat-icon>plus</mat-icon>
+    </button>
+</ng-template>
+
+<ng-template #saveButton>
+    <button mat-mini-fab *ngIf="isGridDirty" color="primary" (click)="onSave.emit()">
+        <mat-icon>save</mat-icon>
+    </button>
+</ng-template>

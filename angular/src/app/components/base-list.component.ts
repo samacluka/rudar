@@ -1,0 +1,190 @@
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode } from 'ag-grid-community';
+import { ToastrService } from 'ngx-toastr';
+import { Observable, Subscription } from 'rxjs';
+import { ConfirmationDialogComponent } from './dialogs/confirmation-dialog/confirmation-dialog.component';
+
+@Component({
+    template: '',
+    standalone: true,
+    imports: [CommonModule, MatButtonModule, MatIconModule]
+})
+export abstract class BaseListComponent<T extends { id: number }> {
+  
+  abstract listData: T[];
+
+  gridApi: GridApi;
+  anySelected: boolean = false;
+  isGridDirty: boolean = false;
+  dirtyRowIds: Set<number> = new Set();
+
+  abstract getGridOptions(): GridOptions;
+
+//   abstract httpGet(): Observable<T[]>;
+  abstract httpSave(list: T[]): Observable<T[]>;
+  abstract httpDelete(list: T[]): Observable<void>;
+
+  private dialogRef: MatDialogRef<any> = null;
+
+  httpGetSubscription: Subscription;
+  httpSaveSubscription: Subscription;
+  httpDeleteSubscription: Subscription;
+
+  constructor(protected toastr: ToastrService, protected dialog: MatDialog) {}
+
+  syncList(): T[] {
+    let all: T[] = [];
+    this.gridApi.forEachNode((rowNode: IRowNode, i: number) => all.push({...rowNode.data, orderNumber: i+1} as T));
+    this.listData = all;
+    return all;
+  }
+
+  getIDColDef(): ColDef {
+    return {
+        headerName: 'ID',
+        field: 'id',
+        headerCheckboxSelection: true,
+        checkboxSelection: true,
+        rowDrag: true,
+        filter: 'agNumberColumnFilter',
+        valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+    };
+  }
+
+  getDefaultGridParameters(): any {
+    return {
+        defaultColDef: { flex: 1 },
+        getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+        onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
+        onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
+        rowDragManaged: true,
+        rowDragMultiRow: true,
+        rowSelection: "multiple",
+        suppressRowClickSelection: true,
+        singleClickEdit: true,
+        onCellValueChanged: (event: CellValueChangedEvent) => {
+            if(event.newValue === event.oldValue) return;
+            else if(event.data.id) this.setRowAsDirty(event.data.id);
+        }
+    }
+  }
+
+  applyGridTransaction(transaction: any) {
+    const result = this.gridApi?.applyTransaction(transaction) ?? null;
+    if(result == null) return;
+    
+    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    
+    this.isGridDirty = this.dirtyRowIds.size > 0;
+  }
+
+  setRowAsDirty(id: number){
+    this.dirtyRowIds.add(id);
+    this.isGridDirty = true;
+  }
+
+  clearAllRowDirt(){
+    this.dirtyRowIds.clear();
+    this.isGridDirty = false;
+  }
+
+  newId: number = 0;
+  addNewRow(){
+    let index = this.gridApi.getDisplayedRowCount();
+    let newRow = { id: --this.newId } as T;
+    newRow['orderNumber'] = index + 1;
+    this.applyGridTransaction({ add: [newRow], addIndex: index });
+  }
+
+  saveDirty() {
+    let toBeSaved: T[] = [];
+    this.gridApi.forEachNode((node, i) => {
+        let item = {...node.data, orderNumber: i+1} as T
+        if(this.dirtyRowIds.has(node.data.id)){
+            toBeSaved.push(item);
+        }
+    });
+
+    if(toBeSaved.length == 0) return;
+
+    const toRemove: T[] = toBeSaved.filter(t => t.id < 0);
+    const toUpdateIds: number[] = toBeSaved.filter(t => t.id > 0).map(t => t.id);
+
+    this.httpSaveSubscription = this.httpSave(toBeSaved).subscribe((saved: T[]) => {
+      if(saved.length){
+        let toAdd: T[] = [];
+        let toUpdate: T[] = [];
+
+        for(const s of saved){
+            if(toUpdateIds.includes(s.id)){
+                toUpdate.push(s);
+            }
+            else {
+                toAdd.push(s);
+            }
+        }
+
+        this.toastr.success(`Successfully saved constants`, 'Success');
+        this.applyGridTransaction({add: toAdd, update: toUpdate, remove: toRemove});
+      }
+      else {
+        this.toastr.error(`There was a problem while saving the constants`, 'Error');
+      }
+    });
+  }
+
+  openDeleteConfirmationDialog(){
+    if(!this.anySelected) return;
+
+    const selected: T[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as T);
+    const message = `Are you sure you would like to delete ${selected.length} row${selected.length > 1 ? 's' : ''}?`;
+
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      height: "30%",
+      width: "30%",
+      data: {
+        title: `Delete?`,
+        allowCloseWithoutAction: true,
+        message: message,
+        confirm: {
+          text: `Confirm`,
+          callback: () => {
+            this.deleteSelected(selected);
+            this.gridApi.deselectAll();
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `Cancel`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  deleteSelected(toRemove: T[]){
+    this.httpDeleteSubscription = this.httpDelete(toRemove).subscribe(() => {
+      this.toastr.success(`${toRemove.length} deleted`, 'Success');
+      this.gridApi.applyTransaction({remove: toRemove});
+      this.syncList();
+    });
+  }
+
+  ngOnDelete(): void {
+    if(this.httpGetSubscription) this.httpGetSubscription.unsubscribe()
+    if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe()
+    if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe()
+  }
+}

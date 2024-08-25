@@ -328,9 +328,10 @@ public class ReportsService {
         }
 
         int executionMillis = (int) (System.currentTimeMillis() - startTime);
-        int minutes = executionMillis / (60 * 1000);
-        int seconds = minutes % (60 * 1000);
-        LOG.info("{}{} processed in {} minutes and {} seconds", (success ? "SUCCESS: " : "FAILURE: "), fileName, minutes, seconds);
+        int seconds = executionMillis / 1000;
+        int minutes = seconds / 60;
+        seconds = seconds % 60;
+        LOG.info("{}{} processed in {} minutes and {} seconds at a cost of {} USD", (success ? "SUCCESS: " : "FAILURE: "), fileName, minutes, seconds, report.getProcessingCost());
 
         report.setProcessingMilliseconds(executionMillis);
         save(Collections.singletonList(report));

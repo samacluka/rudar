@@ -175,9 +175,7 @@ def ask_and_save(prompt: Prompt, report: Report):
     cost = 0
     if prompt.parameters is not None and len(prompt.parameters) > 0:
         cost = ask_structured(client, prompt, report)
-        return cost
     else:
-        return cost
         cost = ask_unstructure(client, prompt, report)
     
     return cost

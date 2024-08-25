@@ -27,12 +27,8 @@
                         <h4 class="answer">{{ answers.get(prompt.id).answer }}</h4>
                     }
                 }
-                @else {
+                @else if (parameters?.get(prompt.id)?.length > 0) {
                     <br>
-                }
-                
-
-                @if (parameters?.get(prompt.id)?.length > 0) {
                     @for (parameter of parameters?.get(prompt.id); track parameter) {
                         <app-report-parameter-edit
                             [parameter]="parameter"
@@ -40,6 +36,9 @@
                             [reportParameter]="getReportParameter(parameter.id)"
                         ></app-report-parameter-edit>
                     }
+                }
+                @else {
+                    <br>
                 }
 
                 @if (similarities?.size > 0){
