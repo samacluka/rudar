@@ -47,7 +47,7 @@ public class UOMsService {
         String updateSql = "UPDATE uoms SET name = ?, pint_name = ?, symbol = ?, pint_symbol = ?, dimension_id = ? WHERE id = ?";
         List<UOM> savedUOMs = new ArrayList<>();
         for (UOM uom : uoms) {
-            if(!uom.getFromPint() || uom.getPintName() == null){
+            if(!uom.getFromPint() && uom.getPintName() == null){
                 String singularName = StringUtil.singularizeString(uom.getName());
                 if(singularName != null) singularName = singularName.toLowerCase();
                 uom.setPintName(singularName);

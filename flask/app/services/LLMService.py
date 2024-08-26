@@ -6,7 +6,6 @@ import tiktoken
 from app.config.config import Config
 from app.models import Answer, Prompt, Report, DataType, Parameter, Similarity
 from app.services.ReportParametersService import parse_and_save_json
-from app.utils.units_util import find_unit_siblings
 
 
 not_found_message = '!IDK!'
@@ -109,8 +108,8 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                     self_name = parameter.uom.get_unit()
                     enums = [*sibling_names, self_name, "null"]
                     filtered_enums = [enum for enum in enums if enum is not None and enum != '']
-                    if enums is not None and len(filtered_enums) > 1:
-                        units_entry["enum"] = enums
+                    if filtered_enums is not None and len(filtered_enums) > 1:
+                        units_entry["enum"] = filtered_enums
                 else:
                     print(f"No uom on parameter {parameter.id}")
         
