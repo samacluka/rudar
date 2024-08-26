@@ -3,7 +3,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode } from 'ag-grid-community';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -19,8 +19,10 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   abstract itemNameSingular: string;
   abstract itemNamePlural: string;
+  abstract hasOrderNumber: boolean;
   
   abstract listData: T[];
+  private listDataOrderMap: Map<number, number>;
 
   gridApi: GridApi;
   anySelected: boolean = false;
@@ -36,8 +38,9 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   syncListDataCallback?(allListData?: T[]): void;
   applyGridTransactionCallback?(transaction: any, result: any): void;
-  httpGetCallback?(retrievedListData?: T[]): void;
   addNewRowCallback?(newRow: T, index: number): void;
+  onRowDragEndCallback?(params: RowDragEndEvent): void;
+  httpGetCallback?(retrievedListData?: T[]): void;
   httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
   httpDeleteCallback?(setToBeRemove: T[]): void;
 
@@ -53,19 +56,29 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     if(!this.httpGet) return;
     this.httpGetSubscription = this.httpGet().subscribe((newListData: T[]) => {
       this.listData = newListData;
+      this.initListDataOrderMap();
       if(this.httpGetCallback) this.httpGetCallback(newListData);
     });
   }
 
+  initListDataOrderMap(): void {
+    this.listDataOrderMap = new Map( this.listData.map((ld: T, i: number) => [ld.id, i]) );
+  }
+
   syncListData(): T[] {
     let all: T[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode, i: number) => all.push({...rowNode.data, orderNumber: i+1} as T));
+    this.gridApi.forEachNode((rowNode: IRowNode, i: number) => {
+      const row = {...rowNode.data} as T;
+      if(this.hasOrderNumber) row['orderNumber'] = i+1;
+      all.push()
+    });
     this.listData = all;
+    this.initListDataOrderMap();
     if(this.syncListDataCallback) this.syncListDataCallback(all);
     return all;
   }
 
-  getIDColDef(): ColDef {
+  getDefaultIDColDef(): ColDef {
     return {
         headerName: 'ID',
         field: 'id',
@@ -74,6 +87,17 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         rowDrag: true,
         filter: 'agNumberColumnFilter',
         valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+    };
+  }
+
+  getDefaultOrderNumberColDef(): ColDef {
+    return {
+      headerName: 'Order',
+      field: 'orderNumber',
+      headerCheckboxSelection: true,
+      checkboxSelection: true,
+      rowDrag: true,
+      filter: 'agNumberColumnFilter'
     };
   }
 
@@ -88,6 +112,20 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         rowSelection: "multiple",
         suppressRowClickSelection: true,
         singleClickEdit: true,
+        tooltipShowDelay: 0,
+        tooltipHideDelay: 2000,
+        tooltipMouseTrack: true,
+        onRowDragEnd: (params: RowDragEndEvent) => {
+          if(this.hasOrderNumber){
+            this.gridApi.forEachNode(node => {
+              if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
+                this.listDataOrderMap.set(node.data.id, node.rowIndex);
+                this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: node.rowIndex + 1} as T);
+              }
+            });
+          }
+          if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
+        },
         onCellValueChanged: (event: CellValueChangedEvent) => {
             if(event.newValue === event.oldValue){
               return;
@@ -115,7 +153,14 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     if(this.applyGridTransactionCallback) this.applyGridTransactionCallback(transaction, result);
   }
 
-  setRowAsDirty(oldRow: T, newRow: T){
+  setRowAsDirty(oldRow: T, newRow: T = null): void {
+    if(newRow === null){
+      this.dirtyRows.set(oldRow.id, StaticService.unsecureHash(oldRow));
+      this.isGridDirty = true;
+      this.onGridDirtyChange.emit(this.isGridDirty);
+      return;
+    }
+
     if(oldRow.id !== newRow.id){
       console.error(`Indeterminite dirty state on ${this.itemNamePlural} list. [oldRow.id: ${oldRow.id} | newRow.id: ${newRow.id}]`);
       return;
@@ -123,6 +168,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
     const id: number = oldRow.id;
     const newHash: number = StaticService.unsecureHash(newRow);
+
     if(this.dirtyRows.get(id) === newHash){
       this.dirtyRows.delete(id);
       this.isGridDirty = this.dirtyRows.size > 0;
@@ -136,17 +182,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     }
   }
 
-  clearAllRowDirt(){
-    this.dirtyRows.clear();
-    this.isGridDirty = false;
-    this.onGridDirtyChange.emit(this.isGridDirty);
-  }
-
   newId: number = 0;
   addNewRow(){
-    let index = this.gridApi.getDisplayedRowCount();
+    let index: number = this.gridApi.getDisplayedRowCount();
     let newRow = { id: --this.newId } as T;
-    newRow['orderNumber'] = index + 1;
+    if(this.hasOrderNumber) newRow['orderNumber'] = index+1;
     this.applyGridTransaction({ add: [newRow], addIndex: index });
     if(this.addNewRowCallback) this.addNewRowCallback(newRow, index);
   }
@@ -156,7 +196,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
     let toBeSaved: T[] = [];
     this.gridApi.forEachNode((node, i) => {
-        let item = {...node.data, orderNumber: i+1} as T
+        let item = {...node.data} as T
+        if(this.hasOrderNumber) item['orderNumber'] = i+1;
         if(this.dirtyRows.has(node.data.id)){
             toBeSaved.push(item);
         }

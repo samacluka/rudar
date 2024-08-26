@@ -25,6 +25,7 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
 
   override itemNamePlural: string = 'constants';
   override itemNameSingular: string = 'constant';
+  override hasOrderNumber: boolean = true;
   override listData: Constant[] = [];
 
   @Input() uoms: UOM[];
@@ -36,6 +37,7 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   }
   set constants(constants: Constant[]) {
     this.listData = constants;
+    this.initListDataOrderMap();
     this.constantsChange.emit(constants);
   }
   @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
@@ -62,7 +64,7 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
     return {
       columnDefs: [
         {
-          ...this.getIDColDef()
+          ...this.getDefaultOrderNumberColDef()
         },
         {
           headerName: 'Variable Name',

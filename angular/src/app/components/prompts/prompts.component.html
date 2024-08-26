@@ -5,18 +5,19 @@
         <h2>List of Standard Prompts</h2>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteConfirmationDialog()">Delete</button>
-        <button mat-raised-button color="primary" (click)="addNewRow()">Add New Row</button>
-        <button mat-raised-button color="primary" (click)="saveAll()">Save All</button>
-    </mat-grid-tile>
-    <mat-grid-tile colspan="2">
-        <h5>(These prompts will be applied to each processed PDF)</h5>
+        <app-editable-list-buttons
+            [anySelected]="anySelected"
+            [isGridDirty]="isGridDirty"
+            (onSave)="saveDirty()"
+            (onDelete)="openDeleteConfirmationDialog()"
+            (onAdd)="addNewRow()"
+        ></app-editable-list-buttons>
     </mat-grid-tile>
 </mat-grid-list>
 
 @if (parameterMap?.size > 0 || (parameters && !parameters?.length)) {
     <ag-grid-angular
-        [rowData]="prompts"
+        [rowData]="listData"
         [gridOptions]="getGridOptions()"
         class="ag-theme-quartz"
         style="height: 100%;"

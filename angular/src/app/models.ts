@@ -154,7 +154,8 @@ export interface Parameter {
     shortDescription: string,
     dataTypeId: number,
     uomId: number,
-    promptId: number
+    promptId: number,
+    orderNumber: number
 }
 
 export interface Constant {

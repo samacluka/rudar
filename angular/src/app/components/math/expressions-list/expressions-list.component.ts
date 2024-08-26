@@ -28,6 +28,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
 
   override itemNamePlural: string = 'expressions';
   override itemNameSingular: string = 'expression';
+  override hasOrderNumber: boolean = true;
   override listData: Expression[] = [];
 
   @Input() uoms: UOM[];
@@ -66,6 +67,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   }
   set expressions(expressions: Expression[]) {
     this.listData = expressions;
+    this.initListDataOrderMap();
     this.expressionsChange.emit(expressions);
   }
   @Output() expressionsChange: EventEmitter<Expression[]> = new EventEmitter<Expression[]>();
@@ -140,7 +142,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     return {
       columnDefs: [
         {
-          ...this.getIDColDef()
+          ...this.getDefaultOrderNumberColDef()
         },
         {
           headerName: 'Variable Name',
@@ -207,12 +209,13 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           flex: 2
         }
       ],
-      ...this.getDefaultGridParameters(),
-      onRowDragEnd: (params: RowDragEndEvent) => {
-        this.checkExpressionValidity();
-        params.api.refreshCells({ force: true, columns: ['expression'] });
-      }
+      ...this.getDefaultGridParameters()
     } as GridOptions;
+  }
+
+  override onRowDragEndCallback(params: RowDragEndEvent): void {
+    this.checkExpressionValidity();
+    params.api.refreshCells({ force: true, columns: ['expression'] });
   }
 
   override addNewRowCallback(newRow: Expression, index: number): void {

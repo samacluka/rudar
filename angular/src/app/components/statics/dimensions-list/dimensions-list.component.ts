@@ -20,10 +20,10 @@ import { BaseEditableListComponent } from '../../base/base-editable-list.compone
 })
 export class DimensionsListComponent extends BaseEditableListComponent<Dimension> implements OnInit {
 
-  itemNameSingular: string = 'dimension';
-  itemNamePlural: string = 'dimensions';
-
-  public listData: Dimension[];
+  override itemNameSingular: string = 'dimension';
+  override itemNamePlural: string = 'dimensions';
+  override hasOrderNumber: boolean = true;
+  override listData: Dimension[];
 
   @Output() dimensionsChange: EventEmitter<Dimension[]> = new EventEmitter<Dimension[]>();
 
@@ -51,7 +51,7 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
     return {
       columnDefs: [
         {
-          ...this.getIDColDef()
+          ...this.getDefaultIDColDef()
         },
         {
           headerName: 'Name',

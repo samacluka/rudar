@@ -19,6 +19,7 @@ public class ParameterRowMapper implements RowMapper<Parameter> {
         parameter.setDataTypeId(getLong(rs,"data_type_id"));
         parameter.setUomId(getLong(rs,"uom_id"));
         parameter.setPromptId(getLong(rs,"prompt_id"));
+        parameter.setOrderNumber(getInt(rs,"order_number"));
         return parameter;
     }
 }

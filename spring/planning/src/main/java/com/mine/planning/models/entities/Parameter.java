@@ -16,5 +16,6 @@ public class Parameter {
     private Long dataTypeId;
     private Long uomId;
     private Long promptId;
+    private Integer orderNumber;
 
 }

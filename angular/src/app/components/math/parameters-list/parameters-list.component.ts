@@ -26,6 +26,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
 
   override itemNamePlural: string = 'parameters';
   override itemNameSingular: string = 'parameter';
+  override hasOrderNumber: boolean = true;
   override listData: Parameter[] = [];
 
   @Input() uoms: UOM[];
@@ -39,6 +40,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   }
   set parameters(parameters: Parameter[]) {
     this.listData = parameters;
+    this.initListDataOrderMap();
     this.parametersChange.emit(parameters);
   }
   @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
@@ -65,7 +67,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
     return {
       columnDefs: [
         {
-          ...this.getIDColDef()
+          ...this.getDefaultOrderNumberColDef()
         },
         {
           colId: 'variableNames',

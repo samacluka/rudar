@@ -23,10 +23,10 @@ import { EditableListButtonsComponent } from '../../base/editable-list-buttons/e
 })
 export class UomListComponent extends BaseEditableListComponent<UOM> implements OnInit {
 
-  itemNameSingular: string = 'unit';
-  itemNamePlural: string = 'units';
-
-  public listData: UOM[];
+  override itemNameSingular: string = 'unit';
+  override itemNamePlural: string = 'units';
+  override hasOrderNumber: boolean = true;
+  override listData: UOM[];
 
   public dimensions: Dimension[];
   public dimensionsMap: Map<number, string>;
@@ -55,7 +55,7 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
     return {
       columnDefs: [
         {
-          ...this.getIDColDef()
+          ...this.getDefaultIDColDef()
         },
         {
           headerName: 'Name',

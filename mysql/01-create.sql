@@ -182,6 +182,7 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   `data_type_id` bigint(20) unsigned NOT NULL,
   `uom_id` BIGINT(20) UNSIGNED NULL DEFAULT NULL,
   `prompt_id` bigint(20) unsigned DEFAULT NULL,
+  `order_number` INT(10) UNSIGNED NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `data_type_id` (`data_type_id`) USING BTREE,
