@@ -15,15 +15,15 @@
             <mat-icon>menu</mat-icon>
         </button>
         <mat-menu #menu="matMenu">
-            <button mat-menu-item [disabled]="anySelected" (click)="openDeleteReportsConfirmationDialog()">
+            <button mat-menu-item [disabled]="!anySelected" (click)="openDeleteReportsConfirmationDialog()">
                 <mat-icon>delete</mat-icon>
                 <span>Delete</span>
             </button>
-            <button mat-menu-item [disabled]="totalNumReports > 0" (click)="checkRunExpressionType()">
+            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="checkRunExpressionType()">
                 <mat-icon>science</mat-icon>
                 <span>{{ anySelected ? 'Evaluate for Selected' : 'Evaluate for All' }}</span>
             </button>
-            <button mat-menu-item [disabled]="isGridDirty" (click)="save()">
+            <button mat-menu-item [disabled]="!isGridDirty" (click)="save()">
                 <mat-icon>save</mat-icon>
                 <span>Save</span>
             </button>

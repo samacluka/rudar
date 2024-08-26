@@ -9,3 +9,8 @@
 button {
     margin-left: 4px;
 }
+
+::ng-deep .mat-mdc-menu-panel {
+    width: 250px !important;
+    overflow: hidden !important;
+}
