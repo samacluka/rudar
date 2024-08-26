@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { UomsComponent } from './uoms.component';
+import { UnitsComponent } from './units.component';
 
 describe('UomsComponent', () => {
-  let component: UomsComponent;
-  let fixture: ComponentFixture<UomsComponent>;
+  let component: UnitsComponent;
+  let fixture: ComponentFixture<UnitsComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UomsComponent]
+      imports: [UnitsComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(UomsComponent);
+    fixture = TestBed.createComponent(UnitsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

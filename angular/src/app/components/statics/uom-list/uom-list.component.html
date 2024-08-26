@@ -3,14 +3,18 @@
         <h2>UOMs</h2>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteConfirmationDialog()">Delete</button>
-        <button mat-raised-button color="primary" (click)="addNewRow()">Add New Row</button>
-        <button mat-raised-button color="primary" (click)="saveAll()">Save All</button>
+        <app-editable-list-buttons
+            [anySelected]="anySelected"
+            [isGridDirty]="isGridDirty"
+            (onSave)="saveDirty()"
+            (onDelete)="openDeleteConfirmationDialog()"
+            (onAdd)="addNewRow()"
+        ></app-editable-list-buttons>
     </mat-grid-tile>
 </mat-grid-list>
 
 <ag-grid-angular
-    [rowData]="uoms"
+    [rowData]="listData"
     [gridOptions]="getGridOptions()"
     class="ag-theme-quartz"
     style="height: 50%; width: 80%; margin: 0 auto 5% auto;"

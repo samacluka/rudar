@@ -83,9 +83,9 @@ export class ReportsListComponent {
     const result = this.gridApi?.applyTransaction(transaction) ?? null;
     if(result == null) return;
     
-    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.id));
-    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.id));
-    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
+    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
+    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
     
     this.isGridDirty = this.dirtyRowIds.size > 0;
   }

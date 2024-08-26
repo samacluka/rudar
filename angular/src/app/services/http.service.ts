@@ -284,9 +284,9 @@ export class HttpService {
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<UOM[]>(url, JSON.stringify(uoms), {headers}).pipe(tap((saved: UOM[]) => {
       let cache = this.staticService.getUOM();
-      let cacheIndexMap: Map<number, number>;
+      let cacheIndexMap: Map<number, number> = new Map();
       for(let i = 0; i < cache.length; i++){
-        cacheIndexMap.set(cache[i], i);
+        cacheIndexMap.set(cache[i].id, i);
       }
 
       saved.forEach((newUOM) => {

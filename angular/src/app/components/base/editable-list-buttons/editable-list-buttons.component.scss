@@ -1,0 +1,17 @@
+.button-wrapper {
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-end;
+
+    button {
+        margin: 4px;
+    
+        &.hide-button {
+            display: none;
+        }
+    
+        &:not(.hide-button){
+            display: block;
+        }
+    }
+}

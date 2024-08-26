@@ -1,19 +1,23 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
-import { ConfirmationDialogComponent } from './dialogs/confirmation-dialog/confirmation-dialog.component';
+import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 
 @Component({
     template: '',
     standalone: true,
     imports: [CommonModule, MatButtonModule, MatIconModule]
 })
-export abstract class BaseListComponent<T extends { id: number }> {
+export abstract class BaseEditableListComponent<T extends { id: number }> implements CanComponentDeactivate {
+
+  abstract itemNameSingular: string;
+  abstract itemNamePlural: string;
   
   abstract listData: T[];
 
@@ -21,10 +25,11 @@ export abstract class BaseListComponent<T extends { id: number }> {
   anySelected: boolean = false;
   isGridDirty: boolean = false;
   dirtyRowIds: Set<number> = new Set();
+  @Output() onGridDirtyChange: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   abstract getGridOptions(): GridOptions;
 
-//   abstract httpGet(): Observable<T[]>;
+  abstract httpGet(): Observable<T[]>;
   abstract httpSave(list: T[]): Observable<T[]>;
   abstract httpDelete(list: T[]): Observable<void>;
 
@@ -35,6 +40,13 @@ export abstract class BaseListComponent<T extends { id: number }> {
   httpDeleteSubscription: Subscription;
 
   constructor(protected toastr: ToastrService, protected dialog: MatDialog) {}
+
+  onInit(){
+    if(!this.httpGet) return;
+    this.httpGetSubscription = this.httpGet().subscribe((newListData: T[]) => {
+      this.listData = newListData;
+    })
+  }
 
   syncList(): T[] {
     let all: T[] = [];
@@ -70,28 +82,31 @@ export abstract class BaseListComponent<T extends { id: number }> {
             if(event.newValue === event.oldValue) return;
             else if(event.data.id) this.setRowAsDirty(event.data.id);
         }
-    }
+    };
   }
 
   applyGridTransaction(transaction: any) {
     const result = this.gridApi?.applyTransaction(transaction) ?? null;
     if(result == null) return;
     
-    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.id));
-    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.id));
-    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.id));
+    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
+    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
+    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
     
     this.isGridDirty = this.dirtyRowIds.size > 0;
+    this.onGridDirtyChange.emit(this.isGridDirty);
   }
 
   setRowAsDirty(id: number){
     this.dirtyRowIds.add(id);
     this.isGridDirty = true;
+    this.onGridDirtyChange.emit(this.isGridDirty);
   }
 
   clearAllRowDirt(){
     this.dirtyRowIds.clear();
     this.isGridDirty = false;
+    this.onGridDirtyChange.emit(this.isGridDirty);
   }
 
   newId: number = 0;
@@ -103,6 +118,8 @@ export abstract class BaseListComponent<T extends { id: number }> {
   }
 
   saveDirty() {
+    if(!this.httpSave) return;
+
     let toBeSaved: T[] = [];
     this.gridApi.forEachNode((node, i) => {
         let item = {...node.data, orderNumber: i+1} as T
@@ -130,24 +147,25 @@ export abstract class BaseListComponent<T extends { id: number }> {
             }
         }
 
-        this.toastr.success(`Successfully saved constants`, 'Success');
+        this.toastr.success(`Successfully saved ${toBeSaved.length > 1 ? this.itemNamePlural : this.itemNameSingular}`, 'Success');
         this.applyGridTransaction({add: toAdd, update: toUpdate, remove: toRemove});
       }
       else {
-        this.toastr.error(`There was a problem while saving the constants`, 'Error');
+        this.toastr.error(`There was a problem while saving the ${toBeSaved.length > 1 ? this.itemNamePlural : this.itemNameSingular}`, 'Error');
       }
     });
   }
 
   openDeleteConfirmationDialog(){
+    if(!this.httpDelete) return;
     if(!this.anySelected) return;
 
     const selected: T[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as T);
-    const message = `Are you sure you would like to delete ${selected.length} row${selected.length > 1 ? 's' : ''}?`;
+    const message = `Are you sure you would like to delete ${selected.length} ${selected.length > 1 ? this.itemNamePlural : this.itemNameSingular}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "30%",
-      width: "30%",
+      height: "50%",
+      width: "50%",
       data: {
         title: `Delete?`,
         allowCloseWithoutAction: true,
@@ -175,9 +193,10 @@ export abstract class BaseListComponent<T extends { id: number }> {
   }
 
   deleteSelected(toRemove: T[]){
+    if(!this.httpDelete) return;
     this.httpDeleteSubscription = this.httpDelete(toRemove).subscribe(() => {
       this.toastr.success(`${toRemove.length} deleted`, 'Success');
-      this.gridApi.applyTransaction({remove: toRemove});
+      this.applyGridTransaction({remove: toRemove});
       this.syncList();
     });
   }
@@ -186,5 +205,9 @@ export abstract class BaseListComponent<T extends { id: number }> {
     if(this.httpGetSubscription) this.httpGetSubscription.unsubscribe()
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe()
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe()
+  }
+
+  canDeactivate(): boolean {
+    return this.isGridDirty;
   }
 }

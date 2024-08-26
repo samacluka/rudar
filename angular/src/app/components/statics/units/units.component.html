@@ -7,5 +7,6 @@
 @if (dimensionsLoaded) {
     <app-uom-list
         [dimension$]="dimensions"
+        (onGridDirtyChange)="uomListDirty = $event"
     ></app-uom-list>
 }
