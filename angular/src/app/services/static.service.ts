@@ -125,11 +125,8 @@ export class StaticService {
   /* *** SEARCH PARAM HELPERS *** */
   /* *** ******************** *** */
 
-  public static unsecureHash(str: any): number {
-    if (str == null) return 0;
-    if (typeof str === 'number' && Number.isFinite(str)) return Math.floor(str);
-    if (typeof str !== 'string') str = JSON.stringify(str);
-
+  public static unsecureHash(obj: any): number {
+    const str = JSON.stringify(obj);
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       const chr = str.charCodeAt(i);
@@ -150,16 +147,16 @@ export class StaticService {
     }, {});
   }
 
-  public static getNestedProperty(obj: any, path: string){
+  public static getNestedProperty(obj: any, path: string): any {
     if (!obj || typeof path !== 'string') {
       return undefined;
     }
     return path.split('.').reduce((acc, prop) => acc && acc[prop], obj);
   }
   
-  public static setNestedProperty(obj: any, path: string, value: any): boolean {
+  public static setNestedProperty<T>(obj: T, path: string, value: any): T {
     if (!obj || typeof path !== 'string') {
-      return false;
+      return obj;
     }
   
     const properties = path.split('.');
@@ -171,7 +168,7 @@ export class StaticService {
       // If we're at the last property, set the value
       if (i === properties.length - 1) {
         current[prop] = value;
-        return true;
+        return obj;
       }
   
       // If the property doesn't exist, create it as an object
@@ -183,6 +180,6 @@ export class StaticService {
       current = current[prop];
     }
   
-    return false;
+    return obj;
   }
 }

@@ -8,6 +8,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
+import { StaticService } from '../../services/static.service';
 
 @Component({
     template: '',
@@ -24,7 +25,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   gridApi: GridApi;
   anySelected: boolean = false;
   isGridDirty: boolean = false;
-  dirtyRowIds: Set<number> = new Set();
+  dirtyRows: Map<number, number> = new Map();
   @Output() onGridDirtyChange: EventEmitter<boolean> = new EventEmitter<boolean>();
 
   abstract getGridOptions(): GridOptions;
@@ -41,11 +42,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   constructor(protected toastr: ToastrService, protected dialog: MatDialog) {}
 
-  onInit(){
+  getListData(){
     if(!this.httpGet) return;
     this.httpGetSubscription = this.httpGet().subscribe((newListData: T[]) => {
       this.listData = newListData;
-    })
+    });
   }
 
   syncList(): T[] {
@@ -79,8 +80,14 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         suppressRowClickSelection: true,
         singleClickEdit: true,
         onCellValueChanged: (event: CellValueChangedEvent) => {
-            if(event.newValue === event.oldValue) return;
-            else if(event.data.id) this.setRowAsDirty(event.data.id);
+            if(event.newValue === event.oldValue){
+              return;
+            }
+            else if(event.data.id) {
+              const oldRow: T = StaticService.setNestedProperty({...event.data} as T, event.colDef.field, event.oldValue);
+              const newRow: T = StaticService.setNestedProperty({...event.data} as T, event.colDef.field, event.newValue);
+              this.setRowAsDirty(oldRow, newRow);
+            }
         }
     };
   }
@@ -89,22 +96,37 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     const result = this.gridApi?.applyTransaction(transaction) ?? null;
     if(result == null) return;
     
-    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
-    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
-    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
+    result.add.forEach((row: any) => this.dirtyRows.delete(row.data.id));
+    result.update.forEach((row: any) => this.dirtyRows.delete(row.data.id));
+    result.remove.forEach((row: any) => this.dirtyRows.delete(row.data.id));
     
-    this.isGridDirty = this.dirtyRowIds.size > 0;
+    this.isGridDirty = this.dirtyRows.size > 0;
     this.onGridDirtyChange.emit(this.isGridDirty);
   }
 
-  setRowAsDirty(id: number){
-    this.dirtyRowIds.add(id);
-    this.isGridDirty = true;
-    this.onGridDirtyChange.emit(this.isGridDirty);
+  setRowAsDirty(oldRow: T, newRow: T){
+    if(oldRow.id !== newRow.id){
+      console.error(`Indeterminite dirty state on ${this.itemNamePlural} list. [oldRow.id: ${oldRow.id} | newRow.id: ${newRow.id}]`);
+      return;
+    }
+
+    const id: number = oldRow.id;
+    const newHash: number = StaticService.unsecureHash(newRow);
+    if(this.dirtyRows.get(id) === newHash){
+      this.dirtyRows.delete(id);
+      this.isGridDirty = this.dirtyRows.size > 0;
+      this.onGridDirtyChange.emit(this.isGridDirty);
+    }
+    else if(!this.dirtyRows.has(id)) {
+      const oldHash: number = StaticService.unsecureHash(oldRow);
+      this.dirtyRows.set(id, oldHash);
+      this.isGridDirty = true;
+      this.onGridDirtyChange.emit(this.isGridDirty);
+    }
   }
 
   clearAllRowDirt(){
-    this.dirtyRowIds.clear();
+    this.dirtyRows.clear();
     this.isGridDirty = false;
     this.onGridDirtyChange.emit(this.isGridDirty);
   }
@@ -123,7 +145,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     let toBeSaved: T[] = [];
     this.gridApi.forEachNode((node, i) => {
         let item = {...node.data, orderNumber: i+1} as T
-        if(this.dirtyRowIds.has(node.data.id)){
+        if(this.dirtyRows.has(node.data.id)){
             toBeSaved.push(item);
         }
     });

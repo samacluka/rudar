@@ -44,7 +44,7 @@ export class UomListComponent extends BaseEditableListComponent<UOM> {
   }
 
   ngOnInit(): void {
-    super.onInit();
+    super.getListData();
     this.dimensionsSubscription = this.dimension$.subscribe((dimensions: Dimension[]) => {
       this.dimensions = dimensions;
       this.dimensionsMap = new Map( dimensions?.map(c => [c.id, c.name ?? '']) );
