@@ -34,6 +34,13 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   abstract httpSave(list: T[]): Observable<T[]>;
   abstract httpDelete(list: T[]): Observable<void>;
 
+  syncListCallback?(allListData?: T[]): void;
+  applyGridTransactionCallback?(transaction: any, result: any): void;
+  httpGetCallback?(retrievedListData?: T[]): void;
+  addNewRowCallback?(newRow: T): void;
+  httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
+  httpDeleteCallback?(setToBeRemove: T[]): void;
+
   private dialogRef: MatDialogRef<any> = null;
 
   httpGetSubscription: Subscription;
@@ -46,6 +53,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     if(!this.httpGet) return;
     this.httpGetSubscription = this.httpGet().subscribe((newListData: T[]) => {
       this.listData = newListData;
+      if(this.httpGetCallback) this.httpGetCallback(newListData);
     });
   }
 
@@ -53,6 +61,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     let all: T[] = [];
     this.gridApi.forEachNode((rowNode: IRowNode, i: number) => all.push({...rowNode.data, orderNumber: i+1} as T));
     this.listData = all;
+    if(this.syncListCallback) this.syncListCallback(all);
     return all;
   }
 
@@ -102,6 +111,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     
     this.isGridDirty = this.dirtyRows.size > 0;
     this.onGridDirtyChange.emit(this.isGridDirty);
+
+    if(this.applyGridTransactionCallback) this.applyGridTransactionCallback(transaction, result);
   }
 
   setRowAsDirty(oldRow: T, newRow: T){
@@ -137,6 +148,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     let newRow = { id: --this.newId } as T;
     newRow['orderNumber'] = index + 1;
     this.applyGridTransaction({ add: [newRow], addIndex: index });
+    if(this.addNewRowCallback) this.addNewRowCallback(newRow);
   }
 
   saveDirty() {
@@ -175,6 +187,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       else {
         this.toastr.error(`There was a problem while saving the ${toBeSaved.length > 1 ? this.itemNamePlural : this.itemNameSingular}`, 'Error');
       }
+
+      if(this.httpSaveCallback) this.httpSaveCallback(toBeSaved, saved);
     });
   }
 
@@ -217,9 +231,10 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   deleteSelected(toRemove: T[]){
     if(!this.httpDelete) return;
     this.httpDeleteSubscription = this.httpDelete(toRemove).subscribe(() => {
-      this.toastr.success(`${toRemove.length} deleted`, 'Success');
+      this.toastr.success(`${toRemove.length} ${toRemove.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
       this.applyGridTransaction({remove: toRemove});
       this.syncList();
+      if(this.httpDeleteCallback) this.httpDeleteCallback(toRemove);
     });
   }
 

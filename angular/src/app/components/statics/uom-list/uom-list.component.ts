@@ -23,8 +23,8 @@ import { EditableListButtonsComponent } from '../../base/editable-list-buttons/e
 })
 export class UomListComponent extends BaseEditableListComponent<UOM> {
 
-  itemNameSingular: string = 'Unit';
-  itemNamePlural: string = 'Units';
+  itemNameSingular: string = 'unit';
+  itemNamePlural: string = 'units';
 
   public listData: UOM[];
 
