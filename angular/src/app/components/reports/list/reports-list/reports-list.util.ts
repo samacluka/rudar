@@ -7,6 +7,7 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
     if(parameter === null || parameter === undefined) return null;
     return {
       headerName: parameter.displayName || "Parameter",
+      headerTooltip: parameter.shortDescription,
       field: `reportParameters.${parameter.id}.${getDataTypeName(parameter.dataTypeId)}Value`,
       cellDataType: getCellDataType(parameter.dataTypeId),
       ...getDataTypeSpecificProperties(parameter.dataTypeId),
@@ -28,6 +29,7 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
     if(expression === null || expression === undefined) return null;
     return {
       headerName: expression.displayName || 'Expression',
+      headerTooltip: expression.shortDescription,
       field: `evaluations.${expression.id}.value`,
       cellDataType: 'number',
       filter: 'agNumberColumnFilter',
