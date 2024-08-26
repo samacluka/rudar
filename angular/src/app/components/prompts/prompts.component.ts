@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { Parameter, Prompt } from '../../models';
 import { MatDialog } from '@angular/material/dialog';
-import { GridOptions, IRowNode, ValueFormatterParams } from 'ag-grid-community';
+import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { HttpService } from '../../services/http.service';
@@ -82,7 +82,6 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
         {
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
-          field: 'parameterIds',
           editable: true,
           cellEditor: AgSelectComponent,
           flex: 2,
@@ -101,6 +100,13 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
             multiple: true,
             keyField: 'id',
             dispField: 'displayName'
+          },
+          valueGetter: (params: ValueGetterParams) => {
+            return params.data.parameterIds;
+          },
+          valueSetter: (params: ValueSetterParams) => {
+            params.data.parameterIds = params.newValue;
+            return params.newValue !== params.oldValue;
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return params.value?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');

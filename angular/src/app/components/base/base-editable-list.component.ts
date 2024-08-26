@@ -286,6 +286,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   }
 
   canDeactivate(): boolean {
-    return this.isGridDirty;
+    return !this.isGridDirty;
   }
 }
