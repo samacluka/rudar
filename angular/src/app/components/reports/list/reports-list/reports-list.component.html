@@ -1,20 +1,38 @@
 <app-toolbar></app-toolbar>
 
-<mat-grid-list cols="2" rowHeight="50px">
+<mat-grid-list cols="2" rowHeight="70px">
     <mat-grid-tile>
         <h2>Reports</h2>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteReportsConfirmationDialog()">Delete</button>
-        <button mat-raised-button *ngIf="totalNumReports > 0" color="{{anySelected ? 'primary' : 'warn' }}" (click)="checkRunExpressionType()">{{anySelected ? 'Evaluate' : 'Evaluate for All'}}</button>
-        <button mat-raised-button *ngIf="isGridDirty" color="primary" (click)="save()">Save</button>
         <div class="csv-upload-container">
-            <button mat-raised-button color="primary" (click)="fileInput.click()">Upload PDF</button>
+            <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload PDF">
+                <mat-icon>upload_file</mat-icon>
+            </button>
             <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file">
         </div>
+        <button mat-mini-fab [matMenuTriggerFor]="menu">
+            <mat-icon>menu</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+            <button mat-menu-item [disabled]="anySelected" (click)="openDeleteReportsConfirmationDialog()">
+                <mat-icon>delete</mat-icon>
+                <span>Delete</span>
+            </button>
+            <button mat-menu-item [disabled]="totalNumReports > 0" (click)="checkRunExpressionType()">
+                <mat-icon>science</mat-icon>
+                <span>{{ anySelected ? 'Evaluate for Selected' : 'Evaluate for All' }}</span>
+            </button>
+            <button mat-menu-item [disabled]="isGridDirty" (click)="save()">
+                <mat-icon>save</mat-icon>
+                <span>Save</span>
+            </button>
+        </mat-menu>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button color="primary" (click)="openManageFiltersDialog()">Manage Filters</button>
+        <button mat-mini-fab color="primary" (click)="openManageFiltersDialog()" matTooltip="Manage Filters">
+            <mat-icon>filter_list</mat-icon>
+        </button>
     </mat-grid-tile>
     <mat-grid-tile>
         <mat-paginator

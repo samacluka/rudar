@@ -18,11 +18,14 @@ import { MatInputModule } from '@angular/material/input';
 import { buildParameterColumns, buildExpressionColumns, booleanFilter, statusFilter } from './reports-list.util';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
 import { StatusCellComponent } from '../../../partials/report-status/status-cell.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatMenuModule } from '@angular/material/menu';
 
 @Component({
   selector: 'app-reports-list',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatPaginatorModule, MatInputModule],
+  imports: [CommonModule, AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule],
   templateUrl: './reports-list.component.html',
   styleUrl: './reports-list.component.scss'
 })
@@ -212,19 +215,7 @@ export class ReportsListComponent {
     if(!this.anySelected) return;
 
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-
-    let html: string = selected.reduce((acc: string, r: Report) => {
-        return acc +
-          r.name ? `<li>` +
-          (r.id && r.id > 0 ? `${r.id}` : '') +
-          (r.id && r.id > 0 && r.name ? ` | ` : '') +
-          (r.name ? `${r.name}` : '') +
-          `</li>` : '';
-    }, "");
-
-    const theseItems = `these reports`;
-    const thisItem = `this report`;
-    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
+    const message = `Are you sure you would like to delete ${selected.length} ${selected.length > 1 ? 'reports' : 'report'}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       height: "60%",
@@ -232,7 +223,7 @@ export class ReportsListComponent {
       data: {
         title: `Delete?`,
         allowCloseWithoutAction: true,
-        message: `${message} <ul>${html}</ul>`,
+        message: message,
         confirm: {
           text: `Confirm`,
           callback: () => {
@@ -296,10 +287,10 @@ export class ReportsListComponent {
 
   private deleteSelectedReports(reportsToRemove: Array<Report>){
     this.httpDeleteReportSubscription = this.httpService.deleteReports(reportsToRemove).subscribe(() => {
-        this.toastr.success(`${reportsToRemove.length} Report(s) deleted`, 'Success');
-        const selectedReportIds = new Set<number>(reportsToRemove.map(report => report.id));
-        this.reports = this.reports.filter(report => !selectedReportIds.has(report.id));
-      });
+      this.toastr.success(`${reportsToRemove.length} Report(s) deleted`, 'Success');
+      const selectedReportIds = new Set<number>(reportsToRemove.map(report => report.id));
+      this.reports = this.reports.filter(report => !selectedReportIds.has(report.id));
+    });
   }
 
   checkRunExpressionType(){
@@ -404,18 +395,6 @@ export class ReportsListComponent {
   public sendPDFs(pdfs: File[]){
     this.httpUploadReportSubscription = this.httpService.postPDFs(pdfs).subscribe(() => {});
     this.toastr.success(`Your PDF(s) have been sent to the backend. Please wait while they are being processed.`, 'Success');
-  }
-
-  public downloadPDF(params): void {
-    this.httpDownloadReportSubscription = this.httpService.downloadReport(params?.data?.id).subscribe((blob) => {
-      const a = document.createElement('a');
-      const objectUrl = URL.createObjectURL(blob);
-      a.href = objectUrl;
-      a.download = params?.data?.name;
-      a.click();
-      URL.revokeObjectURL(objectUrl);
-      this.toastr.success(`Your PDF has been downloaded.`, 'Success');
-    });
   }
 
   openManageFiltersDialog() {
