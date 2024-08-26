@@ -30,7 +30,7 @@ export function variableNameValueSetter(params: ValueSetterParams, that: any): b
       newValue = removeAndCamelCase(newValue);
     }
     params.data.variableName = newValue;
-    that.updateList();
+    that.syncListData();
     return newValue !== params.oldValue;
 }
 

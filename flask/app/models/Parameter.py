@@ -10,7 +10,7 @@ class Parameter(Base):
     display_name = Column(String(100))
     short_description = Column(String(250))
     data_type_id = Column(BigInteger, ForeignKey('data_types.id'), nullable=False)
-    uom_id = Column(BigInteger, ForeignKey('uoms.id'), nullable=False)
+    uom_id = Column(BigInteger, ForeignKey('uoms.id'))
     prompt_id = Column(BigInteger, ForeignKey('prompts.id'))
 
     data_type = relationship("DataType")

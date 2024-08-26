@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -18,7 +18,7 @@ import { BaseEditableListComponent } from '../../base/base-editable-list.compone
   templateUrl: './dimensions-list.component.html',
   styleUrl: './dimensions-list.component.scss'
 })
-export class DimensionsListComponent extends BaseEditableListComponent<Dimension> {
+export class DimensionsListComponent extends BaseEditableListComponent<Dimension> implements OnInit {
 
   itemNameSingular: string = 'dimension';
   itemNamePlural: string = 'dimensions';
@@ -27,9 +27,9 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
 
   @Output() dimensionsChange: EventEmitter<Dimension[]> = new EventEmitter<Dimension[]>();
 
-  httpGet = this.httpService.getDimensions.bind(this.httpService); 
-  httpSave = this.httpService.saveDimensions.bind(this.httpService); 
-  httpDelete = this.httpService.deleteDimensions.bind(this.httpService);
+  override httpGet = this.httpService.getDimensions.bind(this.httpService); 
+  override httpSave = this.httpService.saveDimensions.bind(this.httpService); 
+  override httpDelete = this.httpService.deleteDimensions.bind(this.httpService);
 
   constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
     super(toastr, dialog)
@@ -43,7 +43,7 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
     this.dimensionsChange.emit(retrievedListData);
   }
 
-  override syncListCallback(allListData?: Dimension[]): void {
+  override syncListDataCallback(allListData?: Dimension[]): void {
     this.dimensionsChange.emit(allListData);
   }
 

@@ -16,6 +16,10 @@ export class EditableListButtonsComponent {
   @Input() anySelected: boolean;
   @Input() isGridDirty: boolean;
 
+  @Input() isDeleteDisabled: boolean = false;
+  @Input() isAddDisabled: boolean = false;
+  @Input() isSaveDisabled: boolean = false;
+
   @Output() onDelete: EventEmitter<void> = new EventEmitter<void>();
   @Output() onAdd: EventEmitter<void> = new EventEmitter<void>();
   @Output() onSave: EventEmitter<void> = new EventEmitter<void>();

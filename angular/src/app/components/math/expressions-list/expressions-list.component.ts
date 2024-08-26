@@ -4,24 +4,31 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Constant, Expression, Parameter, UOM } from '../../../models';
-import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { TestExpressionsDialogComponent } from './test-expressions-dialog/test-expressions-dialog.component';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
+import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
+import { BaseEditableListComponent } from '../../base/base-editable-list.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-expressions-list',
   standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
   templateUrl: './expressions-list.component.html',
   styleUrl: './expressions-list.component.scss'
 })
-export class ExpressionsListComponent implements OnInit {
+export class ExpressionsListComponent extends BaseEditableListComponent<Expression> implements OnInit {
+
+  override itemNamePlural: string = 'expressions';
+  override itemNameSingular: string = 'expression';
+  override listData: Expression[] = [];
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
@@ -53,13 +60,12 @@ export class ExpressionsListComponent implements OnInit {
   @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
 
   // EXPRESSIONS
-  private _expressions: Expression[] = [];
   @Input()
   get expressions(): Expression[] {
-    return this._expressions;
+    return this.listData;
   }
   set expressions(expressions: Expression[]) {
-    this._expressions = expressions;
+    this.listData = expressions;
     this.expressionsChange.emit(expressions);
   }
   @Output() expressionsChange: EventEmitter<Expression[]> = new EventEmitter<Expression[]>();
@@ -70,27 +76,21 @@ export class ExpressionsListComponent implements OnInit {
 
   hasInvalidExpressions: boolean = false;
   expressionValidityMap: Map<number, boolean>;
+  duplicatesSubscription: Subscription;
 
-  gridApi: GridApi;
-  anySelected: boolean;
+  override dialogRef: MatDialogRef<any> = null;
 
-  private dialogRef: MatDialogRef<any> = null;
-  private duplicatesSubscription: Subscription;
-  private httpSaveSubscription: Subscription;
-  private httpDeleteSubscription: Subscription;
+  override httpSave = this.httpService.saveExpressions.bind(this.httpService);
+  override httpDelete = this.httpService.deleteExpressions.bind(this.httpService);
 
-  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
+  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
+    super(toastr, dialog);
+  }
 
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
       duplicityCheck(duplicates, this);
     });
-  }
-
-  updateList(){
-    let expressions: Expression[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode) => expressions.push({...rowNode.data} as Expression));
-    this.expressions = expressions;
   }
 
   debounceCEV: any;
@@ -140,13 +140,7 @@ export class ExpressionsListComponent implements OnInit {
     return {
       columnDefs: [
         {
-          headerName: 'ID',
-          field: 'id',
-          headerCheckboxSelection: true,
-          checkboxSelection: true,
-          rowDrag: true,
-          filter: 'agNumberColumnFilter',
-          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+          ...this.getIDColDef()
         },
         {
           headerName: 'Variable Name',
@@ -213,15 +207,7 @@ export class ExpressionsListComponent implements OnInit {
           flex: 2
         }
       ],
-      defaultColDef: { flex: 1 },
-      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
-      rowDragManaged: true,
-      rowDragMultiRow: true,
-      rowSelection: "multiple",
-      suppressRowClickSelection: true,
-      singleClickEdit: true,
+      ...this.getDefaultGridParameters(),
       onRowDragEnd: (params: RowDragEndEvent) => {
         this.checkExpressionValidity();
         params.api.refreshCells({ force: true, columns: ['expression'] });
@@ -229,100 +215,16 @@ export class ExpressionsListComponent implements OnInit {
     } as GridOptions;
   }
 
-  newId: number = 0;
-  addNewRow(){
-    let index = this.gridApi.getDisplayedRowCount();
-
-    let newRow = {
-      id: --this.newId,
-      variableName: '',
-      displayName: '',
-      expression: '',
-      uomId: null
-    } as Expression;
-
-    let applyTransactionParams = { 
-      add: [newRow],
-      addIndex: index
-    };
-    
+  override addNewRowCallback(newRow: Expression, index: number): void {
     this.checkExpressionValidity([newRow], index);
-
-    this.gridApi.applyTransaction(applyTransactionParams);
   }
 
-  saveAll() {
-    let allExpressions: Expression[] = [];
-    this.gridApi.forEachNode((node, i) => allExpressions.push({...node.data, orderNumber: i+1} as Expression));
-    this.httpSaveSubscription = this.httpService.saveExpressions(allExpressions).subscribe((expressions: Expression[]) => {
-      if(expressions.length){
-        this.toastr.success(`Successfully saved expressions`, 'Success');
-        this.gridApi.applyTransaction({remove: allExpressions});
-        this.gridApi.applyTransaction({add: expressions});
-      }
-      else {
-        this.toastr.error(`There was a problem while saving the expressions`, 'Error');
-      }
-    });
-  }
-
-  openDeleteConfirmationDialog(){
-    if(!this.anySelected) return;
-
-    const selected: Expression[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Expression);
-    let html: string = selected.reduce((acc: string, e: Expression) => {
-        return acc +
-          e.displayName ? `<li>` +
-          (e.id && e.id > 0 ? `${e.id}` : '') +
-          (e.id && e.id > 0 && e.displayName ? ` | ` : '') +
-          (e.displayName ? `${e.displayName}` : '') +
-          `</li>` : '';
-    }, "");
-
-    const theseItems = `these parameters`;
-    const thisItem = `this parameter`;
-    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
-
-    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
-      data: {
-        title: `Delete?`,
-        allowCloseWithoutAction: true,
-        message: `${message} <ul>${html}</ul>`,
-        confirm: {
-          text: `Confirm`,
-          callback: () => {
-            this.deleteSelected(selected);
-            this.gridApi.deselectAll();
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        },
-        cancel: {
-          text: `Cancel`,
-          callback: () => {
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        }
-      }
-    });
-  }
-
-  private deleteSelected(toRemove: Expression[]){
-    this.httpDeleteSubscription = this.httpService.deleteExpressions(toRemove).subscribe(() => {
-      this.toastr.success(`${toRemove.length} Expressions deleted`, 'Success');
-      this.gridApi.applyTransaction({remove: toRemove});
-      this.updateList();
-      this.checkExpressionValidity();
-    });
+  override httpDeleteCallback(): void {
+    this.checkExpressionValidity();
   }
 
   openTestExpressionsDialog(){
-    this.updateList();
+    this.syncListData();
     this.dialogRef = this.dialog.open(TestExpressionsDialogComponent, {
       height: "80%",
       width: "80%",

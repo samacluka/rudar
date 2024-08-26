@@ -30,18 +30,18 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   abstract getGridOptions(): GridOptions;
 
-  abstract httpGet(): Observable<T[]>;
-  abstract httpSave(list: T[]): Observable<T[]>;
-  abstract httpDelete(list: T[]): Observable<void>;
+  httpGet?(): Observable<T[]>;
+  httpSave?(list: T[]): Observable<T[]>;
+  httpDelete?(list: T[]): Observable<void>;
 
-  syncListCallback?(allListData?: T[]): void;
+  syncListDataCallback?(allListData?: T[]): void;
   applyGridTransactionCallback?(transaction: any, result: any): void;
   httpGetCallback?(retrievedListData?: T[]): void;
-  addNewRowCallback?(newRow: T): void;
+  addNewRowCallback?(newRow: T, index: number): void;
   httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
   httpDeleteCallback?(setToBeRemove: T[]): void;
 
-  private dialogRef: MatDialogRef<any> = null;
+  dialogRef: MatDialogRef<any> = null;
 
   httpGetSubscription: Subscription;
   httpSaveSubscription: Subscription;
@@ -57,11 +57,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     });
   }
 
-  syncList(): T[] {
+  syncListData(): T[] {
     let all: T[] = [];
     this.gridApi.forEachNode((rowNode: IRowNode, i: number) => all.push({...rowNode.data, orderNumber: i+1} as T));
     this.listData = all;
-    if(this.syncListCallback) this.syncListCallback(all);
+    if(this.syncListDataCallback) this.syncListDataCallback(all);
     return all;
   }
 
@@ -148,7 +148,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     let newRow = { id: --this.newId } as T;
     newRow['orderNumber'] = index + 1;
     this.applyGridTransaction({ add: [newRow], addIndex: index });
-    if(this.addNewRowCallback) this.addNewRowCallback(newRow);
+    if(this.addNewRowCallback) this.addNewRowCallback(newRow, index);
   }
 
   saveDirty() {
@@ -233,7 +233,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     this.httpDeleteSubscription = this.httpDelete(toRemove).subscribe(() => {
       this.toastr.success(`${toRemove.length} ${toRemove.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
       this.applyGridTransaction({remove: toRemove});
-      this.syncList();
+      this.syncListData();
       if(this.httpDeleteCallback) this.httpDeleteCallback(toRemove);
     });
   }

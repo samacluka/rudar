@@ -3,35 +3,39 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, CellClassParams} from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams} from 'ag-grid-community';
 import { Constant, UOM } from '../../../models';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
-import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { variableNameValueSetter, variableNameCellStyles, duplicityCheck} from '../math.util';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
+import { BaseEditableListComponent } from '../../base/base-editable-list.component';
+import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
+import { HttpService } from '../../../services/http.service';
 
 @Component({
   selector: 'app-constants-list',
   standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
   templateUrl: './constants-list.component.html',
   styleUrl: './constants-list.component.scss'
 })
-export class ConstantsListComponent implements OnInit {
+export class ConstantsListComponent extends BaseEditableListComponent<Constant> implements OnInit {
+
+  override itemNamePlural: string = 'constants';
+  override itemNameSingular: string = 'constant';
+  override listData: Constant[] = [];
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
 
-  private _constants: Constant[] = [];
   @Input()
   get constants(): Constant[] {
-    return this._constants;
+    return this.listData;
   }
   set constants(constants: Constant[]) {
-    this._constants = constants;
+    this.listData = constants;
     this.constantsChange.emit(constants);
   }
   @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
@@ -39,16 +43,14 @@ export class ConstantsListComponent implements OnInit {
   hasDuplicates: boolean;
   duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
+  duplicatesSubscription: Subscription;
 
-  gridApi: GridApi;
-  anySelected: boolean;
+  override httpSave = this.httpService.saveConstants.bind(this.httpService);
+  override httpDelete = this.httpService.deleteConstants.bind(this.httpService);
 
-  private dialogRef: MatDialogRef<any> = null;
-  private duplicatesSubscription: Subscription;
-  private httpSaveSubscription: Subscription;
-  private httpDeleteSubscription: Subscription;
-
-  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
+  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
+    super(toastr, dialog)
+  }
 
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
@@ -56,23 +58,11 @@ export class ConstantsListComponent implements OnInit {
     });
   }
 
-  updateList(){
-    let constants: Constant[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode) => constants.push({...rowNode.data} as Constant));
-    this.constants = constants;
-  }
-
   getGridOptions(): GridOptions {
     return {
       columnDefs: [
         {
-          headerName: 'ID',
-          field: 'id',
-          headerCheckboxSelection: true,
-          checkboxSelection: true,
-          rowDrag: true,
-          filter: 'agNumberColumnFilter',
-          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+          ...this.getIDColDef()
         },
         {
           headerName: 'Variable Name',
@@ -125,112 +115,12 @@ export class ConstantsListComponent implements OnInit {
           flex: 2
         }
       ],
-      defaultColDef: { flex: 1 },
-      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
-      rowDragManaged: true,
-      rowDragMultiRow: true,
-      rowSelection: "multiple",
-      suppressRowClickSelection: true,
-      singleClickEdit: true
+      ...this.getDefaultGridParameters()
     } as GridOptions;
-  }
-
-  newId: number = 0;
-  addNewRow(){
-    let index = this.gridApi.getDisplayedRowCount();
-
-    let newRow = {
-      id: --this.newId,
-      variableName: '',
-      displayName: '',
-      value: null,
-      uomId: null,
-      orderNumber: index + 1
-    } as Constant;
-
-    let applyTransactionParams = { 
-      add: [newRow],
-      addIndex: index
-    };
-    
-    this.gridApi.applyTransaction(applyTransactionParams);
-  }
-
-  saveAll() {
-    let allConstants: Constant[] = [];
-    this.gridApi.forEachNode((node, i) => allConstants.push({...node.data, orderNumber: i+1} as Constant));
-    this.httpSaveSubscription = this.httpService.saveConstants(allConstants).subscribe((constants: Constant[]) => {
-      if(constants.length){
-        this.toastr.success(`Successfully saved constants`, 'Success');
-        this.gridApi.applyTransaction({remove: allConstants});
-        this.gridApi.applyTransaction({add: constants});
-      }
-      else {
-        this.toastr.error(`There was a problem while saving the constants`, 'Error');
-      }
-    });
-  }
-
-  openDeleteConfirmationDialog(){
-    if(!this.anySelected) return;
-
-    const selected: Constant[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Constant);
-    let html: string = selected.reduce((acc: string, c: Constant) => {
-        return acc +
-        c.displayName ? `<li>` +
-        (c.id && c.id > 0 ? `${c.id}` : '') +
-        (c.id && c.id > 0 && c.displayName ? ` | ` : '') +
-        (c.displayName ? `${c.displayName}` : '') +
-        `</li>` : '';
-    }, "");
-
-    const theseItems = `these constants`;
-    const thisItem = `this constant`;
-    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
-
-    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
-      data: {
-        title: `Delete?`,
-        allowCloseWithoutAction: true,
-        message: `${message} <ul>${html}</ul>`,
-        confirm: {
-          text: `Confirm`,
-          callback: () => {
-            this.deleteSelected(selected);
-            this.gridApi.deselectAll();
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        },
-        cancel: {
-          text: `Cancel`,
-          callback: () => {
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        }
-      }
-    });
-  }
-
-  private deleteSelected(toRemove: Constant[]){
-    this.httpDeleteSubscription = this.httpService.deleteConstants(toRemove).subscribe(() => {
-      this.toastr.success(`${toRemove.length} Constants deleted`, 'Success');
-      this.gridApi.applyTransaction({remove: toRemove});
-      this.updateList();
-    });
   }
 
   ngOnDestroy(): void {
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
-    if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
-    if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();
   }
 
 }

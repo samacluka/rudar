@@ -3,38 +3,42 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { DataType, Parameter, UOM } from '../../../models';
-import { GridOptions, GridApi, GetRowIdParams, IRowNode, GridReadyEvent, ValueFormatterParams, CellClassParams } from 'ag-grid-community';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { DATA_TYPE, DataType, Parameter, UOM } from '../../../models';
+import { GridOptions, ValueFormatterParams, CellClassParams } from 'ag-grid-community';
+import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
-import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
+import { BaseEditableListComponent } from '../../base/base-editable-list.component';
+import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 
 @Component({
   selector: 'app-parameters-list',
   standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule],
+  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
   templateUrl: './parameters-list.component.html',
   styleUrl: './parameters-list.component.scss'
 })
-export class ParametersListComponent implements OnInit {
+export class ParametersListComponent extends BaseEditableListComponent<Parameter> implements OnInit {
+
+  override itemNamePlural: string = 'parameters';
+  override itemNameSingular: string = 'parameter';
+  override listData: Parameter[] = [];
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
   @Input() dataTypes: DataType[];
   @Input() dataTypeMap: Map<number, string>;
 
-  private _parameters: Parameter[] = [];
   @Input()
   get parameters(): Parameter[] {
-    return this._parameters;
+    return this.listData;
   }
   set parameters(parameters: Parameter[]) {
-    this._parameters = parameters;
+    this.listData = parameters;
     this.parametersChange.emit(parameters);
   }
   @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
@@ -42,16 +46,14 @@ export class ParametersListComponent implements OnInit {
   hasDuplicates: boolean;
   duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
+  duplicatesSubscription: Subscription;
 
-  gridApi: GridApi;
-  anySelected: boolean;
+  override httpSave = this.httpService.saveParameters.bind(this.httpService);
+  override httpDelete = this.httpService.deleteParameters.bind(this.httpService);
 
-  private dialogRef: MatDialogRef<any> = null;
-  private duplicatesSubscription: Subscription;
-  private httpSaveSubscription: Subscription;
-  private httpDeleteSubscription: Subscription;
-
-  constructor(private httpService: HttpService, private dialog: MatDialog, private toastr: ToastrService, private cdr: ChangeDetectorRef) {}
+  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
+    super(toastr, dialog);
+  }
 
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
@@ -59,23 +61,11 @@ export class ParametersListComponent implements OnInit {
     });
   }
 
-  updateList(){
-    let parameters: Parameter[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode) => parameters.push({...rowNode.data} as Parameter));
-    this.parameters = parameters;
-  }
-
   getGridOptions(): GridOptions {
     return {
       columnDefs: [
         {
-          headerName: 'ID',
-          field: 'id',
-          headerCheckboxSelection: true,
-          checkboxSelection: true,
-          rowDrag: true,
-          filter: 'agNumberColumnFilter',
-          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+          ...this.getIDColDef()
         },
         {
           colId: 'variableNames',
@@ -122,7 +112,10 @@ export class ParametersListComponent implements OnInit {
         {
           headerName: 'UOM',
           field: 'uomId',
-          editable: true,
+          editable: (params) => {
+            return params.data.dataTypeId === DATA_TYPE.NUMBER
+            || params.data.dataTypeId === DATA_TYPE.STRING
+          },
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
@@ -133,116 +126,19 @@ export class ParametersListComponent implements OnInit {
             groupField: 'dimension.name'
           },
           valueFormatter: (params: ValueFormatterParams) => {
+            if(params.data.dataTypeId === DATA_TYPE.BOOLEAN || params.data.dataTypeId === DATA_TYPE.DATE){
+              return 'N/A';
+            }
             return this.uomMap?.get(params.value) ?? '';
           },
           flex: 2
         }
       ],
-      defaultColDef: { flex: 1 },
-      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
-      rowDragManaged: true,
-      rowDragMultiRow: true,
-      rowSelection: "multiple",
-      suppressRowClickSelection: true,
-      singleClickEdit: true
+      ...this.getDefaultGridParameters()
     } as GridOptions;
-  }
-
-  newId: number = 0;
-  addNewRow(){
-    let index = this.gridApi.getDisplayedRowCount();
-
-    let newRow = {
-      id: --this.newId,
-      variableName: '',
-      displayName: '',
-      dataTypeId: null,
-      uomId: null
-    } as Parameter;
-
-    let applyTransactionParams = { 
-      add: [newRow],
-      addIndex: index
-    };
-    
-    this.gridApi.applyTransaction(applyTransactionParams);
-  }
-
-  saveAll() {
-    let allParameters: Parameter[] = [];
-    this.gridApi.forEachNode((node, i) => allParameters.push({...node.data, orderNumber: i+1} as Parameter));
-    this.httpSaveSubscription = this.httpService.saveParameters(allParameters).subscribe((parameters: Parameter[]) => {
-      if(parameters.length){
-        this.toastr.success(`Successfully saved parameters`, 'Success');
-        this.gridApi.applyTransaction({remove: allParameters});
-        this.gridApi.applyTransaction({add: parameters});
-      }
-      else {
-        this.toastr.error(`There was a problem while saving the parameters`, 'Error');
-      }
-    });
-  }
-
-  openDeleteConfirmationDialog(){
-    if(!this.anySelected) return;
-
-    const selected: Parameter[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Parameter);
-    let html: string = selected.reduce((acc: string, p: Parameter) => {
-      return acc +
-        p.displayName ? `<li>` +
-        (p.id && p.id > 0 ? `${p.id}` : '') +
-        (p.id && p.id > 0 && p.displayName ? ` | ` : '') +
-        (p.displayName ? `${p.displayName}` : '') +
-        `</li>` : '';
-    }, "");
-
-    const theseItems = `these parameters`;
-    const thisItem = `this parameter`;
-    const message = `Are you sure you would like to delete ${selected.length > 1 ? theseItems : thisItem}?`;
-
-    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
-      data: {
-        title: `Delete?`,
-        allowCloseWithoutAction: true,
-        message: `${message} <ul>${html}</ul>`,
-        confirm: {
-          text: `Confirm`,
-          callback: () => {
-            this.deleteSelected(selected);
-            this.gridApi.deselectAll();
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        },
-        cancel: {
-          text: `Cancel`,
-          callback: () => {
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        }
-      }
-    });
-  }
-
-  private deleteSelected(toRemove: Parameter[]){
-    this.httpDeleteSubscription = this.httpService.deleteParameters(toRemove).subscribe(() => {
-      this.toastr.success(`${toRemove.length} Parameters deleted`, 'Success');
-      this.gridApi.applyTransaction({remove: toRemove});
-      this.updateList();
-    });
   }
 
   ngOnDestroy(): void {
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
-    if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
-    if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();
   }
-
 }

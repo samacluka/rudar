@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,7 +21,7 @@ import { EditableListButtonsComponent } from '../../base/editable-list-buttons/e
   templateUrl: './uom-list.component.html',
   styleUrl: './uom-list.component.scss'
 })
-export class UomListComponent extends BaseEditableListComponent<UOM> {
+export class UomListComponent extends BaseEditableListComponent<UOM> implements OnInit {
 
   itemNameSingular: string = 'unit';
   itemNamePlural: string = 'units';
@@ -35,9 +35,9 @@ export class UomListComponent extends BaseEditableListComponent<UOM> {
 
   private dimensionsSubscription: Subscription;
 
-  httpGet = this.httpService.getUOMs.bind(this.httpService); 
-  httpSave = this.httpService.saveUOMs.bind(this.httpService); 
-  httpDelete = this.httpService.deleteUOMs.bind(this.httpService);
+  override httpGet = this.httpService.getUOMs.bind(this.httpService); 
+  override httpSave = this.httpService.saveUOMs.bind(this.httpService); 
+  override httpDelete = this.httpService.deleteUOMs.bind(this.httpService);
 
   constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
     super(toastr, dialog);

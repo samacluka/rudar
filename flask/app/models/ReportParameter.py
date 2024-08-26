@@ -10,7 +10,7 @@ class ReportParameter(Base):
     report_id = Column(BigInteger, ForeignKey('reports.id'), nullable=False)
     parameter_id = Column(BigInteger, ForeignKey('parameters.id'), nullable=False)
     data_type_id = Column(BigInteger, ForeignKey('data_types.id'), nullable=False)
-    uom_id = Column(BigInteger, ForeignKey('uoms.id'), nullable=False)
+    uom_id = Column(BigInteger, ForeignKey('uoms.id'))
     variable_name = Column(String(75))
     display_name = Column(String(100))
     notes = Column(String(300))

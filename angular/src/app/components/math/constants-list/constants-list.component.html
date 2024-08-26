@@ -3,9 +3,14 @@
         <h2>Constants</h2>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteConfirmationDialog()">Delete</button>
-        <button mat-raised-button color="primary" (click)="addNewRow()">Add New Row</button>
-        <button mat-raised-button color="primary" (click)="saveAll()" [disabled]="hasDuplicates">Save All</button>
+        <app-editable-list-buttons
+            [anySelected]="anySelected"
+            [isGridDirty]="isGridDirty"
+            [isSaveDisabled]="hasDuplicates"
+            (onSave)="saveDirty()"
+            (onDelete)="openDeleteConfirmationDialog()"
+            (onAdd)="addNewRow()"
+        ></app-editable-list-buttons>
     </mat-grid-tile>
     <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates">
         <ul>
