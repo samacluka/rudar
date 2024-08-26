@@ -15,7 +15,7 @@
             <mat-icon>menu</mat-icon>
         </button>
         <mat-menu #menu="matMenu">
-            <button mat-menu-item [disabled]="!anySelected" (click)="openDeleteReportsConfirmationDialog()">
+            <button mat-menu-item [disabled]="!anySelected" (click)="openDeleteConfirmationDialog()">
                 <mat-icon>delete</mat-icon>
                 <span>Delete</span>
             </button>
@@ -23,7 +23,7 @@
                 <mat-icon>science</mat-icon>
                 <span>{{ anySelected ? 'Evaluate for Selected' : 'Evaluate for All' }}</span>
             </button>
-            <button mat-menu-item [disabled]="!isGridDirty" (click)="save()">
+            <button mat-menu-item [disabled]="!isGridDirty" (click)="saveDirty()">
                 <mat-icon>save</mat-icon>
                 <span>Save</span>
             </button>
@@ -49,7 +49,7 @@
     
 @if (mathDataLoaded) {
     <ag-grid-angular
-    [rowData]="reports"
+    [rowData]="listData"
     [gridOptions]="getGridOptions()"
     class="ag-theme-quartz"
     style="height: 100%;"

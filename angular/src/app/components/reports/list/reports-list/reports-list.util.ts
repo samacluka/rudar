@@ -41,6 +41,7 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
         }
         return {'border-color': ''};
       },
+      valueFormatter: numberValueFormatter,
       type: 'rightAligned'
     } as ColDef;
   })?.filter(cd => cd !== null) ?? [];
@@ -89,7 +90,8 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
     case DATA_TYPE.NUMBER:
       return { 
         filter: 'agNumberColumnFilter', 
-        type: 'rightAligned'
+        type: 'rightAligned',
+        valueFormatter: numberValueFormatter
       };
     case DATA_TYPE.BOOLEAN:
       return { 
@@ -124,6 +126,14 @@ function reportParamsValueSetter(params: ValueSetterParams){
 }
 
 const numberValueParser = (params: ValueParserParams) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;
+
+const numberValueFormatter = (params: ValueFormatterParams) => {
+  if(isNaN(Number(params.value))) return '';
+  return new Intl.NumberFormat('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(params.value);
+}
 
 export const booleanFilter: INumberFilterParams = {
   filterOptions: [

@@ -356,7 +356,10 @@ public class ReportsService {
         reportParametersService.deleteByReportId(id, hard);
         evaluationsService.deleteByReportId(id, hard);
 
-        if("dev".equals(appProperties.getActiveProfile())) {
+        // hard deletion is only used when processing reports
+        // therefore we actually want to (soft) delete when we
+        // get a request from the frontend for deletion
+        if("dev".equals(appProperties.getActiveProfile()) && hard) {
             return Boolean.FALSE;
         }
 

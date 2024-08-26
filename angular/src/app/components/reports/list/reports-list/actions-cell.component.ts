@@ -6,15 +6,22 @@ import { ICellRendererAngularComp } from "ag-grid-angular";
 import { HttpService } from "../../../../services/http.service";
 import { ToastrService } from "ngx-toastr";
 import { Subscription } from "rxjs";
+import { MatTooltipModule } from "@angular/material/tooltip";
 
 @Component({
     standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule],
+    imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
     template: `
-        <button mat-icon-button color="primary" aria-label="Download" title="Download" (click)="downloadPDF(params)">
+        <button mat-icon-button color="primary" aria-label="Download" matTooltip="Save" [disabled]="!params.that.dirtyRows.has(params.data?.id)" (click)="params.that.saveDirty()">
+            <mat-icon>save</mat-icon>
+        </button>
+        <button mat-icon-button color="primary" aria-label="Evaluate" matTooltip="Evaluate" (click)="triggerEvaluation()">
+            <mat-icon>science</mat-icon>
+        </button>
+        <button mat-icon-button color="primary" aria-label="Download" matTooltip="Download" (click)="downloadPDF(params)">
             <mat-icon>file_download</mat-icon>
         </button>
-        <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="params.that.openDeleteReportsConfirmationDialog(params)">
+        <button mat-icon-button color="warn" aria-label="Delete" matTooltip="Delete" (click)="triggerDeletionDialog()">
             <mat-icon>delete</mat-icon>
         </button>
     `,
@@ -34,6 +41,15 @@ export class ActionsCellComponent implements ICellRendererAngularComp {
     private httpDownloadReportSubscription: Subscription;
 
     constructor(private httpService: HttpService, private toastr: ToastrService){}
+
+    triggerEvaluation(): void {
+        this.params.that.evaluateReprots([{...this.params.data}]);
+    }
+
+    triggerDeletionDialog(): void {
+        console.log("triggering...");
+        this.params.that.openDeleteConfirmationDialog([{...this.params.data}])
+    }
 
     downloadPDF(params): void {
         this.httpDownloadReportSubscription = this.httpService.downloadReport(params?.data?.id).subscribe((blob) => {

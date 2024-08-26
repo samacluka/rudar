@@ -66,16 +66,16 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   }
 
   syncListData(): T[] {
-    let all: T[] = [];
+    let listData: T[] = [];
     this.gridApi.forEachNode((rowNode: IRowNode, i: number) => {
       const row = {...rowNode.data} as T;
       if(this.hasOrderNumber) row['orderNumber'] = i+1;
-      all.push()
+      listData.push(row);
     });
-    this.listData = all;
+    this.listData = listData;
     this.initListDataOrderMap();
-    if(this.syncListDataCallback) this.syncListDataCallback(all);
-    return all;
+    if(this.syncListDataCallback) this.syncListDataCallback(listData);
+    return listData;
   }
 
   getDefaultIDColDef(): ColDef {
@@ -113,7 +113,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         suppressRowClickSelection: true,
         singleClickEdit: true,
         tooltipShowDelay: 0,
-        tooltipHideDelay: 2000,
+        tooltipHideDelay: 3000,
         tooltipMouseTrack: true,
         onRowDragEnd: (params: RowDragEndEvent) => {
           if(this.hasOrderNumber){
@@ -193,6 +193,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   saveDirty() {
     if(!this.httpSave) return;
+    if(!this.isGridDirty) return;
 
     let toBeSaved: T[] = [];
     this.gridApi.forEachNode((node, i) => {
@@ -233,16 +234,24 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     });
   }
 
-  openDeleteConfirmationDialog(){
+  openDeleteConfirmationDialog(manualDelete: T[] = null){
     if(!this.httpDelete) return;
-    if(!this.anySelected) return;
+    const manualMode = manualDelete && manualDelete.length;
+    if(!this.anySelected && !manualMode) return;
 
-    const selected: T[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as T);
-    const message = `Are you sure you would like to delete ${selected.length} ${selected.length > 1 ? this.itemNamePlural : this.itemNameSingular}?`;
+    let toDelete: T[];
+    if(manualMode){
+      toDelete = [...manualDelete];
+    }
+    else {
+      toDelete = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as T);
+    }
+     
+    const message = `Are you sure you would like to delete ${toDelete.length} ${toDelete.length > 1 ? this.itemNamePlural : this.itemNameSingular}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "50%",
-      width: "50%",
+      height: "60%",
+      width: "45%",
       data: {
         title: `Delete?`,
         allowCloseWithoutAction: true,
@@ -250,8 +259,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         confirm: {
           text: `Confirm`,
           callback: () => {
-            this.deleteSelected(selected);
-            this.gridApi.deselectAll();
+            this.deleteRows(toDelete);
+            if(!manualMode) this.gridApi.deselectAll();
             this.dialogRef.close();
           },
           that: this,
@@ -269,13 +278,14 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     });
   }
 
-  deleteSelected(toRemove: T[]){
+  deleteRows(toDelete: T[]){
+    console.log(toDelete);
     if(!this.httpDelete) return;
-    this.httpDeleteSubscription = this.httpDelete(toRemove).subscribe(() => {
-      this.toastr.success(`${toRemove.length} ${toRemove.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
-      this.applyGridTransaction({remove: toRemove});
+    this.httpDeleteSubscription = this.httpDelete(toDelete).subscribe(() => {
+      this.toastr.success(`${toDelete.length} ${toDelete.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
+      this.applyGridTransaction({remove: toDelete});
       this.syncListData();
-      if(this.httpDeleteCallback) this.httpDeleteCallback(toRemove);
+      if(this.httpDeleteCallback) this.httpDeleteCallback(toDelete);
     });
   }
 

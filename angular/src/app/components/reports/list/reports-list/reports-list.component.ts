@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { MatPaginatorModule } from '@angular/material/paginator'; 
 import { HttpService } from '../../../../services/http.service';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridApi, GridOptions, GetRowIdParams, GridReadyEvent, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, CellValueChangedEvent } from 'ag-grid-community';
+import { GridOptions, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState } from 'ag-grid-community';
 import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -21,6 +21,7 @@ import { StatusCellComponent } from '../../../partials/report-status/status-cell
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
+import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 
 @Component({
   selector: 'app-reports-list',
@@ -29,15 +30,19 @@ import { MatMenuModule } from '@angular/material/menu';
   templateUrl: './reports-list.component.html',
   styleUrl: './reports-list.component.scss'
 })
-export class ReportsListComponent {
+export class ReportsListComponent extends BaseEditableListComponent<Report> implements OnInit {
 
-  public reports: Report[];
+  override itemNamePlural: string = 'reports';
+  override itemNameSingular: string = 'report';
+  override listData: Report[];
+  override hasOrderNumber: boolean = false;
+
+  override httpSave = this.httpService.saveReports.bind(this.httpService); 
+  override httpDelete = this.httpService.deleteReports.bind(this.httpService);
+
   public parameters: Parameter[];
   public expressions: Expression[];
   public mathDataLoaded: boolean = false;
-  private dialogRef: MatDialogRef<any> = null;
-  private gridApi: GridApi;
-  public anySelected: boolean;
 
   public filterModels: FilterModel = null;
   public sortModels: AgSortModel[] = null;
@@ -45,18 +50,16 @@ export class ReportsListComponent {
   public pageSize: number = 50;
   public totalNumReports: number;
 
-  public dirtyRowIds: Set<number> = new Set();
-  public isGridDirty: boolean = false;
-
   private httpGetMathSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
-  private httpDeleteReportSubscription: Subscription;
   private httpEvaluateSelectedReportsSubscription: Subscription;
   private httpEvaluateAllReportsSubscription: Subscription;
   private httpUploadReportSubscription: Subscription;
   private httpDownloadReportSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private router: Router, private dialog: MatDialog, private toastr: ToastrService){}
+  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog){
+    super(toastr, dialog);
+  }
 
   ngOnInit(): void {
     this.getReports();
@@ -76,30 +79,10 @@ export class ReportsListComponent {
       .subscribe((res: ReportListResponse) => {
         this.totalNumReports = res.totalNumReports;
 
-        this.reports = [...res.reports];
+        this.listData = [...res.reports];
         this.applyGridTransaction({remove: oldReports});
-        this.applyGridTransaction({add: this.reports});
+        this.applyGridTransaction({add: this.listData});
       });
-  }
-
-  public applyGridTransaction(transaction: any) {
-    const result = this.gridApi?.applyTransaction(transaction) ?? null;
-    if(result == null) return;
-    
-    result.add.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
-    result.update.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
-    result.remove.forEach((row: any) => this.dirtyRowIds.delete(row.data.id));
-    
-    this.isGridDirty = this.dirtyRowIds.size > 0;
-  }
-
-  setRowAsDirty(id: number){
-    this.dirtyRowIds.add(id);
-  }
-
-  clearAllRowDirt(){
-    this.dirtyRowIds.clear();
-    this.isGridDirty = false;
   }
 
   paginate(event){
@@ -116,12 +99,7 @@ export class ReportsListComponent {
           openByDefault: true,
           children: [
             {
-              headerName: 'ID',
-              field: 'id',
-              headerCheckboxSelection: true,
-              checkboxSelection: true,
-              rowDrag: true,
-              filter: 'agNumberColumnFilter',
+              ...this.getDefaultIDColDef(),
               width: 200
             },
             {
@@ -179,18 +157,7 @@ export class ReportsListComponent {
           ]
         }
       ],
-      defaultColDef: { width: 225 },
-      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
-      rowDragManaged: true,
-      rowDragMultiRow: true,
-      rowSelection: "multiple",
-      suppressRowClickSelection: true,
-      singleClickEdit: true,
-      tooltipShowDelay: 0,
-      tooltipHideDelay: 3000,
-      tooltipMouseTrack: true,
+      ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225 } }),
       onFilterChanged: (event: FilterChangedEvent) => {
         if(event.source === 'api') return;
         this.filterModels = this.gridApi.getFilterModel();
@@ -201,49 +168,8 @@ export class ReportsListComponent {
         const state: GridState = this.gridApi.getState();
         this.sortModels = state.sort?.sortModel ?? null;
         this.getReports();
-      },
-      onCellValueChanged: (event: CellValueChangedEvent) => {
-        if(event.newValue === event.oldValue) return;
-        if (event.data.id) {
-          this.setRowAsDirty(event.data.id);
-        }
       }
     } as GridOptions;
-  }
-
-  openDeleteReportsConfirmationDialog(){
-    if(!this.anySelected) return;
-
-    let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-    const message = `Are you sure you would like to delete ${selected.length} ${selected.length > 1 ? 'reports' : 'report'}?`;
-
-    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
-      data: {
-        title: `Delete?`,
-        allowCloseWithoutAction: true,
-        message: message,
-        confirm: {
-          text: `Confirm`,
-          callback: () => {
-            this.deleteSelectedReports(selected);
-            this.gridApi.deselectAll();
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        },
-        cancel: {
-          text: `Cancel`,
-          callback: () => {
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        }
-      }
-    });
   }
 
   openReprocessReportsConfirmationDialog(existingReports: Report[], pdfs: File[]){
@@ -282,14 +208,6 @@ export class ReportsListComponent {
           args: []
         }
       }
-    });
-  }
-
-  private deleteSelectedReports(reportsToRemove: Array<Report>){
-    this.httpDeleteReportSubscription = this.httpService.deleteReports(reportsToRemove).subscribe(() => {
-      this.toastr.success(`${reportsToRemove.length} Report(s) deleted`, 'Success');
-      const selectedReportIds = new Set<number>(reportsToRemove.map(report => report.id));
-      this.reports = this.reports.filter(report => !selectedReportIds.has(report.id));
     });
   }
 
@@ -334,8 +252,12 @@ export class ReportsListComponent {
 
   evaluateSelected(){
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-    this.httpEvaluateSelectedReportsSubscription = this.httpService.evaluateSelectedReports(selected).subscribe((reports: Report[]) => {
-      this.substituteNewReports(reports);
+    this.evaluateReprots(selected);
+  }
+
+  evaluateReprots(reports: Report[]){
+    this.httpEvaluateSelectedReportsSubscription = this.httpService.evaluateSelectedReports(reports).subscribe((evaluated: Report[]) => {
+      this.substituteNewReports(evaluated);
     });
   }
 
@@ -344,25 +266,15 @@ export class ReportsListComponent {
     this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(listQUery).subscribe(() => {});
   }
 
-  save(){
-    let all: Report[] = [];
-    this.gridApi.forEachNode((node: IRowNode) => all.push(node.data as Report));
-    this.httpEvaluateSelectedReportsSubscription = this.httpService.saveReports(all).subscribe((reports: Report[]) => {
-      this.substituteNewReports(reports);
-      this.clearAllRowDirt();
-      this.toastr.success('Successfully saved report(s)', 'Success');
-    });
-  }
-
   private substituteNewReports(newReports: Report[]){
     let newReportMap: Map<number, Report> = new Map( newReports.map(r => [r.id, r]) );
-    this.reports.forEach((oldReport, index) => {
+    this.listData.forEach((oldReport, index) => {
       if(newReportMap.has(oldReport.id)){
-        this.reports[index] = newReportMap.get(oldReport.id);
+        this.listData[index] = newReportMap.get(oldReport.id);
       }
     });
     
-    this.applyGridTransaction({update: this.reports});
+    this.applyGridTransaction({update: this.listData});
   }
 
   public uploadPDF(event: Event): void {
@@ -416,7 +328,6 @@ export class ReportsListComponent {
   ngDestroy(): void {
     if(this.httpGetMathSubscription) this.httpGetMathSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
-    if(this.httpDeleteReportSubscription) this.httpDeleteReportSubscription.unsubscribe();
     if(this.httpEvaluateSelectedReportsSubscription) this.httpEvaluateSelectedReportsSubscription.unsubscribe();
     if(this.httpEvaluateAllReportsSubscription) this.httpEvaluateAllReportsSubscription.unsubscribe();
     if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
