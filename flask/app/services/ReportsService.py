@@ -24,7 +24,7 @@ class ReportsService:
         blocks_map = {block.id: block for block in blocks}
         
         print('=== Getting similarities ===')
-        similarities: List[Similarity] = generate_and_save_similarities(blocks, prompts)
+        similarities: List[Similarity] = generate_and_save_similarities(blocks, prompts, report)
         
         for similarty in similarities:
             similarty.block = blocks_map.get(similarty.block_id)

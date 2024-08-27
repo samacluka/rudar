@@ -52,12 +52,15 @@ export enum REPORT_STATUS {
 
 export interface Similarity {
     id: number,
-    block: Block,
-    prompt: Prompt,
+    reportId: number,
+    blockId: number,
     promptId: number,
     promptText: string,
     hash: string,
-    relatedness: number
+    relatedness: number,
+    report: Report,
+    block: Block,
+    prompt: Prompt,
 }
 
 export interface ReportListResponse {

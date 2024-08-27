@@ -1,23 +1,21 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="report_statuses")
-public class ReportStatus {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class ReportStatus extends BaseModel {
 
     @Column(name="name", length=50)
     private String name;
@@ -26,6 +24,8 @@ public class ReportStatus {
     private String description;
 
     @OneToMany(mappedBy="reportStatus")
+    @ToString.Exclude
+    @JsonIgnore
     private List<Report> reports;
 
     @Getter

@@ -2,7 +2,7 @@ from typing import List
 import pandas as pd
 from sqlalchemy.orm import Session
 from flask import g
-from app.models import Block, Prompt, Similarity
+from app.models import Block, Prompt, Similarity, Report
 from app.services import PromptsService
 from app.services.EmbeddingService import get_top_search_results
 from app.utils.crypto_util import sha256
@@ -29,7 +29,7 @@ def insert_similarities(similarities: List[Similarity]):
     
     return similarities
 
-def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt]):
+def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], report: Report):
     blockDict = [
         {column.name: getattr(block, column.name) for column in Block.__table__.columns}
         for block in blocks
@@ -51,6 +51,7 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt]):
         for result in results:
             similarities.append(
                 Similarity(
+                    report_id=report.id,
                     block_id=result['id'],
                     prompt_id=prompt.id,
                     prompt_text=prompt.search_prompt,

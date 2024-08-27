@@ -1,28 +1,29 @@
 package com.mine.planning.services.entities;
 
+import com.mine.planning.models.entities.Block;
+import com.mine.planning.repositories.BlocksRepository;
+import com.mine.planning.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
-public class BlockService {
+public class BlockService extends BaseServiceImpl<Block, BlocksRepository>  {
 
     private static final Logger LOG = LoggerFactory.getLogger(BlockService.class);
 
-    @Autowired
-    private JdbcTemplate db;
+    public List<Block> getByReportId(Long reportId){
+        return this.repository.findAllByReportId(reportId);
+    }
 
-    public void deleteByReportId(long reportId, boolean hard) {
-        String sql;
-
+    public void deleteByReportId(Long reportId, boolean hard) {
         if(hard){
-            sql = "DELETE FROM blocks WHERE report_id = ?";
-        } else {
-            sql = "UPDATE blocks SET deleted_at = NOW() WHERE report_id = ?";
+            this.repository.deleteByReportId(reportId);
         }
-
-        db.update(sql, reportId);
+        else {
+            this.repository.softDeleteByReportId(reportId);
+        }
     }
 }

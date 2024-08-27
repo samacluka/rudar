@@ -1,20 +1,18 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="answers")
-public class Answer {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Answer extends BaseModel {
 
     @Basic
     @Column(name="report_id", nullable=false, insertable=false, updatable=false)
@@ -34,7 +32,9 @@ public class Answer {
     @JoinColumn(name="report_id")
     private Report report;
 
-    @ManyToOne
+    @ManyToOne(fetch=FetchType.EAGER)
     @JoinColumn(name="prompt_id")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"parameters", "answers"})
     private Prompt prompt;
 }

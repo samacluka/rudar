@@ -1,21 +1,19 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="similarities")
-public class Similarity {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Similarity extends BaseModel {
 
     @Basic
     @Column(name="report_id", nullable=false, insertable=false, updatable=false)
@@ -40,14 +38,19 @@ public class Similarity {
 
     @ManyToOne
     @JoinColumn(name="report_id")
+    @JsonIgnoreProperties({"uoms", "blocks", "similarities", "answers", "reportParameters", "evaluations"})
     private Report report;
 
-    @ManyToOne
+    @ManyToOne(fetch=FetchType.EAGER)
     @JoinColumn(name="block_id")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "similarities"})
     private Block block;
 
-    @ManyToOne
+    @ManyToOne(fetch=FetchType.EAGER)
     @JoinColumn(name="prompt_id")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"parameters", "answers"})
     private Prompt prompt;
 
     public void setPromptText(String promptText){

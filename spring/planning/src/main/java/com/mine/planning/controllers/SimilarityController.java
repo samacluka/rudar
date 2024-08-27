@@ -49,17 +49,6 @@ public class SimilarityController {
         return new ResponseEntity<>(report, HttpStatus.OK);
     }
 
-    @PostMapping
-    public ResponseEntity<List<Similarity>> saveResults(@RequestBody List<Similarity> similarity) {
-        similarity = similaritiesService.save(similarity);
-        if(similarity != null) {
-            return new ResponseEntity<>(similarity, HttpStatus.OK);
-        }
-        else {
-            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
     @DeleteMapping
     public ResponseEntity<Void> deleteSimilarities(@RequestBody DeleteSimilaritiesAndAnswersRequest request){
         if(request.getAnswerId() != null) {
@@ -67,7 +56,7 @@ public class SimilarityController {
         }
 
         if(request.getSimilarityIds() != null && !request.getSimilarityIds().isEmpty()) {
-            similaritiesService.deleteByIds(request.getSimilarityIds(), Boolean.FALSE);
+            similaritiesService.deleteById(request.getSimilarityIds(), Boolean.FALSE);
         }
 
         return new ResponseEntity<>(HttpStatus.OK);

@@ -266,13 +266,13 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
 
 -- Dumping structure for table mine.report_statuses
 CREATE TABLE IF NOT EXISTS `report_statuses` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(250) DEFAULT NULL,
-  `description` text DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE
+	`id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+	`created_at` TIMESTAMP NOT NULL DEFAULT current_timestamp(),
+	`updated_at` TIMESTAMP NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+	`deleted_at` TIMESTAMP NULL DEFAULT NULL,
+	`name` VARCHAR(50) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`description` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.

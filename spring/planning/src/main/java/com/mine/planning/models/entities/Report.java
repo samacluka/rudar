@@ -1,24 +1,22 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 import java.util.Map;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="reports")
-public class Report {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Report extends BaseModel {
 
     @Column(name="name", nullable=false, unique=true, length=100)
     private String name;
@@ -43,24 +41,36 @@ public class Report {
 
     @ManyToOne
     @JoinColumn(name="report_status_id")
+    @JsonIgnore // Properties({"reports"})
     private ReportStatus reportStatus;
 
     @OneToMany(mappedBy="report")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "similarities"})
     private List<Block> blocks;
 
     @OneToMany(mappedBy="report")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "block", "prompt"})
     private List<Similarity> similarities;
 
     @OneToMany(mappedBy="report")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "prompt"})
     private List<Answer> answers;
 
     @Transient
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "parameter", "dataType", "uom"})
     private Map<Long, ReportParameter> reportParameters;
 
     @Transient
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "expression", "uom"})
     private Map<Long, Evaluation> evaluations;
 
     @JsonIgnore
     @Transient
+    @ToString.Exclude
     private byte[] content;
 }

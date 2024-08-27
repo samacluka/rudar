@@ -1,22 +1,21 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
-@Table(name="dimension")
-public class Dimension {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+@Table(name="dimensions")
+public class Dimension extends BaseModel {
 
     @Column(name="name", length=100)
     private String name;
@@ -28,5 +27,7 @@ public class Dimension {
     private Boolean fromPint;
 
     @OneToMany(mappedBy="dimension")
+    @ToString.Exclude
+    @JsonIgnore //Properties({"dimension", "constants", "parameters", "expressions", "evaluations", "reportParameters"})
     private List<UOM> uoms;
 }

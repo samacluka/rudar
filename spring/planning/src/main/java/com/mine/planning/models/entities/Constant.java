@@ -1,20 +1,18 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="constants")
-public class Constant {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Constant extends BaseModel {
 
     @Column(name="variable_name", unique=true, length=75)
     private String variableName;
@@ -37,5 +35,7 @@ public class Constant {
 
     @ManyToOne
     @JoinColumn(name="uom_id")
+    @ToString.Exclude
+    @JsonIgnore //Properties({"dimension", "constants", "parameters", "expressions", "evaluations", "reportParameters"})
     private UOM uom;
 }

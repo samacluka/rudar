@@ -1,24 +1,23 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.utils.CryptoUtil;
 import com.mine.planning.utils.JSON;
 import jakarta.persistence.*;
 import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="filters")
-public class Filter {
+public class Filter extends BaseModel {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(name="order_number", length=200)
+    @Column(name="name", length=200)
     private String name;
 
     @JsonIgnore

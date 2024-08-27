@@ -1,22 +1,21 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Date;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="report_parameters")
-public class ReportParameter {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class ReportParameter extends BaseModel {
 
     @Basic
     @Column(name="report_id", nullable=false, insertable=false, updatable=false)
@@ -57,18 +56,25 @@ public class ReportParameter {
 
     @ManyToOne
     @JoinColumn(name="report_id")
+    @JsonIgnore
     private Report report;
 
     @ManyToOne
     @JoinColumn(name="parameter_id")
+    @ToString.Exclude
+    @JsonIgnore //Properties({"dataType", "uom", "prompt", "reportParameters"})
     private Parameter parameter;
 
     @ManyToOne
     @JoinColumn(name="data_type_id")
+    @ToString.Exclude
+    @JsonIgnore //Properties({"parameters", "reportParameters"})
     private DataType dataType;
 
     @ManyToOne
     @JoinColumn(name="uom_id")
+    @ToString.Exclude
+    @JsonIgnore //Properties({"constants", "parameters", "expressions", "evaluations", "reportParameters"})
     private UOM uom;
 
 }

@@ -1,23 +1,22 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 @Entity
 @Table(name="blocks")
-public class Block {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+public class Block extends BaseModel {
 
     @Basic
     @Column(name="report_id", nullable=false, insertable=false, updatable=false)
@@ -33,6 +32,7 @@ public class Block {
     private String hash;
 
     @Transient
+    @JsonIgnore
     private double[] embedding;
 
     @ManyToOne
@@ -40,6 +40,8 @@ public class Block {
     private Report report;
 
     @OneToMany(mappedBy="block")
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "block", "prompt"})
     private List<Similarity> similarities;
 
     public void setText(String text){
