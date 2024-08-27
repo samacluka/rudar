@@ -1,7 +1,6 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;

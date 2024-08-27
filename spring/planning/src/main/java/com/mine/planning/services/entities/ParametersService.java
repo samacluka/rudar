@@ -1,6 +1,5 @@
 package com.mine.planning.services.entities;
 
-import com.mine.planning.mappers.ParameterRowMapper;
 import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.repositories.ParametersRepository;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
@@ -8,9 +7,6 @@ import com.mine.planning.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DataAccessException;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
