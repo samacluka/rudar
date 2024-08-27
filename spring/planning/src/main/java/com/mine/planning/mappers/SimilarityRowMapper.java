@@ -22,7 +22,7 @@ public class SimilarityRowMapper implements RowMapper<Similarity> {
 
         Block block = new Block();
         block.setId(getLong(rs,"block_id"));
-        block.setPageNum(getInt(rs,"page_number"));
+        block.setPageNumber(getInt(rs,"page_number"));
         block.setText(getString(rs,"text"));
 
         similarity.setBlock(block);

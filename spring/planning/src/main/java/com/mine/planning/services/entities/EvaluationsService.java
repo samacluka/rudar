@@ -92,11 +92,11 @@ public class EvaluationsService {
         List<Evaluation> savedEvaluations = new ArrayList<>();
         for (Evaluation evaluation : evaluations) {
             if (evaluation.getId() == null || evaluation.getId() <= 0) {
-                db.update(insertSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getVariableName(), evaluation.getDisplayName(), evaluation.getExpression(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber());
+                db.update(insertSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getVariableName(), evaluation.getDisplayName(), evaluation.getExpressionString(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber());
                 Long generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 evaluation.setId(generatedId);
             } else {
-                db.update(updateSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getVariableName(), evaluation.getDisplayName(), evaluation.getExpression(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber(), evaluation.getId());
+                db.update(updateSql, evaluation.getReportId(), evaluation.getExpressionId(), evaluation.getVariableName(), evaluation.getDisplayName(), evaluation.getExpressionString(), evaluation.getValue(), evaluation.getUomId(), evaluation.getNotes(), evaluation.getOrderNumber(), evaluation.getId());
             }
             savedEvaluations.add(evaluation);
         }

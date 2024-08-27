@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.filters.Filter;
+import com.mine.planning.models.entities.Filter;
 import com.mine.planning.services.entities.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

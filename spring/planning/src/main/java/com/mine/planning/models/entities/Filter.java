@@ -1,29 +1,42 @@
-package com.mine.planning.models.filters;
+package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.utils.CryptoUtil;
 import com.mine.planning.utils.JSON;
+import jakarta.persistence.*;
 import lombok.*;
 
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Entity
+@Table(name="filters")
 public class Filter {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name="order_number", length=200)
     private String name;
 
     @JsonIgnore
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
+    @Column(name="request_json")
     private String requestJson;
 
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
+    @Transient
     private ListQuery request;
 
     @Getter(AccessLevel.NONE)
+    @Column(name="hash", length=64)
     private String hash;
+
+    @Column(name="favourite")
     private Boolean favourite;
 
     public String getRequestJson() {
