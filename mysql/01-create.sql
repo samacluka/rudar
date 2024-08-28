@@ -212,6 +212,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
+  `path` varchar(300) NOT NULL,
   `name` varchar(100) NOT NULL,
   `report_status_id` bigint(20) unsigned NOT NULL,
   `notes` text DEFAULT NULL,
@@ -219,7 +220,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `processing_milliseconds` int(10) unsigned DEFAULT NULL,
   `processing_cost` decimal(20,6) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `name` (`name`),
+  UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE,
   KEY `status` (`report_status_id`) USING BTREE,
   CONSTRAINT `FK_report_status` FOREIGN KEY (`report_status_id`) REFERENCES `report_statuses` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
