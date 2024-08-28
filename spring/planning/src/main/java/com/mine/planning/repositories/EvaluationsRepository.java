@@ -17,17 +17,17 @@ public interface EvaluationsRepository extends BaseRepository<Evaluation> {
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM Evaluation e WHERE e.report.id = :reportId")
+    @Query("DELETE FROM Evaluation e WHERE e.reportId = :reportId")
     void deleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("UPDATE Evaluation e SET e.deletedAt = CURRENT_TIMESTAMP WHERE e.report.id = :reportId")
+    @Query("UPDATE Evaluation e SET e.deletedAt = CURRENT_TIMESTAMP WHERE e.reportId = :reportId")
     void softDeleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM Evaluation e WHERE e.expression.id IN :expressionIds")
+    @Query("DELETE FROM Evaluation e WHERE e.expressionId IN :expressionIds")
     void deleteByExpressionIds(List<Long> expressionIds);
 
     @Transactional

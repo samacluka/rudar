@@ -38,10 +38,9 @@ public class Expression extends BaseModel  {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @OneToMany(mappedBy="expression")
     @ToString.Exclude
     @JsonIgnore
-    private List<Evaluation> evaluations;
+    private transient List<Evaluation> evaluations;
 
     @ToString.Exclude
     @JsonIgnore

@@ -183,7 +183,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     let html: string = existingReports.reduce((acc: string, report: Report) => {
       return acc +
         `<li>` +
-        (report ? `${report.name}` : '') +
+        (report ? `<a href="/reports/${report.id}">${report.name}</a>` : '') +
         `</li>`;
     }, "");
 

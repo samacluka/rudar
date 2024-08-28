@@ -17,8 +17,12 @@ class Block(Base):
 
     report = relationship("Report")
 
-    def __init__(self):
-        self._embedding = None
+    def __init__(self, report_id=None, page_number=None, text=None, hash=None, embedding=None): 
+        self.report_id = report_id
+        self.page_number = page_number
+        self.text = text
+        self.hash = hash
+        self.embedding = embedding
 
     @property
     def embedding(self):

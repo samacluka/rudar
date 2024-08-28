@@ -18,12 +18,10 @@ import lombok.*;
 @Table(name="evaluations")
 public class Evaluation extends BaseModel {
 
-    @Basic
-    @Column(name="report_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="report_id", nullable=false)
     private Long reportId;
 
-    @Basic
-    @Column(name="expression_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="expression_id", nullable=false)
     private Long expressionId;
 
     @Column(name="variable_name", length=75)
@@ -47,15 +45,13 @@ public class Evaluation extends BaseModel {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ManyToOne
-    @JoinColumn(name="report_id")
-    private Report report;
+    @ToString.Exclude
+    @JsonIgnore
+    private transient Report report;
 
-    @ManyToOne
-    @JoinColumn(name="expression_id")
     @ToString.Exclude
     @JsonIgnoreProperties({"evaluations", "uom"})
-    private Expression expression;
+    private transient Expression expression;
 
     @ToString.Exclude
     @JsonIgnore

@@ -4,7 +4,6 @@ from sqlalchemy import select
 from flask import g
 from app.models import Block, Report
 from app.services.PDFService import get_blocks_with_embeddings
-from app.utils.crypto_util import sha256
 
 class BlocksService:
     
@@ -35,15 +34,11 @@ class BlocksService:
         return all_blocks
     
     @staticmethod
-    def insert_blocks(blocks: List[Block], report_id: int) -> List[Block]:
+    def insert_blocks(blocks: List[Block]) -> List[Block]:
         inserted: List[Block] = []
         batch_size: int = 100
         
         session: Session = g.db_session
-        
-        for block in blocks:
-            block.report_id = report_id
-            block.hash = sha256(block.text)
 
         try:
             for i in range(0, len(blocks), batch_size):
@@ -62,7 +57,7 @@ class BlocksService:
         return inserted
     
     @staticmethod
-    def extract_and_save_blocks(report: Report):
+    def extract_and_save_blocks(report: Report) -> List[Block]:
         blocks = BlocksService.get_blocks_by_report_id(report.id)
         if blocks is None or len(blocks) > 0:
             print(f'Found {len(blocks)} blocks in database skipping PDF processing')
@@ -70,6 +65,6 @@ class BlocksService:
         
         print('Extracting blocks')
         blocks = get_blocks_with_embeddings(report)
-        blocks = BlocksService.insert_blocks(blocks, report.id)
+        blocks = BlocksService.insert_blocks(blocks)
         return blocks
         

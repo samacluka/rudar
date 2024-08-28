@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 
+from typing import List, Dict
 import pymupdf
 import re
 from collections import Counter
@@ -14,8 +15,9 @@ from multiprocessing import Pool, cpu_count
 import time
 
 from app.config import Config
-from app.models import Report
+from app.models import Report, Block
 from app.services.EmbeddingService import generate_embeddings
+from app.utils.crypto_util import sha256
 
 ### GLOBALS ###
 
@@ -365,11 +367,11 @@ def extract_images_and_captions(page, page_num):
         page_text_below = page.get_text("text", clip=pymupdf.Rect(below_bbox)).strip()
 
         if page_text_above and page_text_above.startswith(caption_start_text):
-            captions.append({"text": page_text_above, "page_num": page_num})
+            captions.append({"text": page_text_above, "page_number": page_num})
             page = redact_bbox_from_page(page, above_bbox)
             
         if page_text_below and page_text_below.startswith(caption_start_text):
-            captions.append({"text": page_text_below, "page_num": page_num})
+            captions.append({"text": page_text_below, "page_number": page_num})
             page = redact_bbox_from_page(page, below_bbox)
         
     return captions, page
@@ -407,7 +409,7 @@ def extract_tables_from_pdf_page(page, page_num):
         csv_content = csv_buffer.getvalue()
         
         # Add to tables list as a dictionary
-        tables.append({"text": f'{caption}\n\n{csv_content}', "page_num": page_num})
+        tables.append({"text": f'{caption}\n\n{csv_content}', "page_number": page_num})
         
         page = redact_bbox_from_page(page, expand_bbox(table.bbox, caption_above, y_threshold))
 
@@ -509,12 +511,12 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
                 previous_block += " " + text
             else:
                 if previous_block:
-                    all_blocks.append({"text": previous_block, "page_num": page_num + page_offset})
+                    all_blocks.append({"text": previous_block, "page_number": page_num + page_offset})
                 previous_block = text
 
     # Append the last block if it exists
     if previous_block:
-        all_blocks.append({"text": previous_block, "page_num": page_num + page_offset})
+        all_blocks.append({"text": previous_block, "page_number": page_num + page_offset})
 
     return all_blocks
 
@@ -549,7 +551,7 @@ def add_embeddings_multiprocess(blocks):
 
 ### PUBLIC ###
 
-def get_blocks_from_pdf(path: str, name: str):
+def get_blocks_from_pdf(path: str, name: str) -> List[Dict[str, str]]:
     pdf_document = get_pdf_document(path, name)
     print('Removing useless pages')
     page_offset, pdf_document = remove_useless_pages(pdf_document)
@@ -561,7 +563,7 @@ def get_blocks_from_pdf(path: str, name: str):
     all_blocks = extract_text_blocks_with_continuation(pdf_document, page_offset)
     return all_blocks + all_tables + all_captions
 
-def get_blocks_with_embeddings(report: Report):
+def get_blocks_with_embeddings(report: Report) -> List[Block]:
     blocks = get_blocks_from_pdf(report.path, report.name)
     print(f'Found {len(blocks)} blocks')
     print('Building block dataframe')
@@ -569,14 +571,22 @@ def get_blocks_with_embeddings(report: Report):
     
     start_time = time.time()
     
-    if Config.EMBEDDING_MODE == 'multiprocess':
-        blocks = add_embeddings_multiprocess(blocks)
-    elif Config.EMBEDDING_MODE == 'gpu':
-        blocks = add_embeddings_gpu(blocks)
-    else:
-        blocks = add_embeddings_classic(blocks)
+    try:
+        if Config.EMBEDDING_MODE == 'multiprocess':
+            blocks = add_embeddings_multiprocess(blocks)
+        elif Config.EMBEDDING_MODE == 'gpu':
+            blocks = add_embeddings_gpu(blocks)
+        else:
+            blocks = add_embeddings_classic(blocks)
+    except Exception as e:
+        print(f"Failed to generate embeddings: {e}")
+        return []
     
     minutes, seconds = divmod(time.time() - start_time, 60)
     print(f'Embedding generation for report {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
     
-    return blocks.to_dict('records')
+    blocks = blocks.to_dict('records')
+    return [
+        Block(report_id=report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
+        for block in blocks 
+    ]
