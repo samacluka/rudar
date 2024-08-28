@@ -76,8 +76,6 @@ CREATE TABLE IF NOT EXISTS `constants` (
 
 -- Data exporting was unselected.
 
--- Data exporting was unselected.
-
 -- Dumping structure for table mine.data_types
 CREATE TABLE IF NOT EXISTS `data_types` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -100,7 +98,7 @@ CREATE TABLE IF NOT EXISTS `dimensions` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(100) DEFAULT NULL,
   `pint_name` varchar(100) DEFAULT NULL,
-  `from_pint` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `from_pint` tinyint(1) unsigned DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -162,11 +160,9 @@ CREATE TABLE IF NOT EXISTS `filters` (
   `name` varchar(200) DEFAULT NULL,
   `request_json` text DEFAULT NULL,
   `hash` varchar(64) DEFAULT NULL,
-  `favourite` tinyint(1) unsigned DEFAULT NULL,
+  `favourite` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Data exporting was unselected.
 
 -- Data exporting was unselected.
 
@@ -180,9 +176,9 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   `display_name` varchar(100) DEFAULT NULL,
   `short_description` varchar(250) DEFAULT NULL,
   `data_type_id` bigint(20) unsigned NOT NULL,
-  `uom_id` BIGINT(20) UNSIGNED NULL DEFAULT NULL,
+  `uom_id` bigint(20) unsigned DEFAULT NULL,
   `prompt_id` bigint(20) unsigned DEFAULT NULL,
-  `order_number` INT(10) UNSIGNED NOT NULL,
+  `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `data_type_id` (`data_type_id`) USING BTREE,
@@ -239,7 +235,7 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `report_id` bigint(20) unsigned NOT NULL,
   `parameter_id` bigint(20) unsigned NOT NULL,
   `data_type_id` bigint(20) unsigned NOT NULL,
-	`uom_id` BIGINT(20) UNSIGNED NULL DEFAULT NULL,
+  `uom_id` bigint(20) unsigned DEFAULT NULL,
   `variable_name` varchar(75) DEFAULT NULL,
   `display_name` varchar(100) DEFAULT NULL,
   `notes` varchar(300) DEFAULT NULL,
@@ -266,13 +262,13 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
 
 -- Dumping structure for table mine.report_statuses
 CREATE TABLE IF NOT EXISTS `report_statuses` (
-	`id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
-	`created_at` TIMESTAMP NOT NULL DEFAULT current_timestamp(),
-	`updated_at` TIMESTAMP NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-	`deleted_at` TIMESTAMP NULL DEFAULT NULL,
-	`name` VARCHAR(50) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
-	`description` VARCHAR(100) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
-	PRIMARY KEY (`id`) USING BTREE
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(50) DEFAULT NULL,
+  `description` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -283,16 +279,19 @@ CREATE TABLE IF NOT EXISTS `similarities` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
+  `report_id` bigint(20) unsigned NOT NULL,
   `block_id` bigint(20) unsigned NOT NULL,
-  `prompt_id` bigint(20) unsigned DEFAULT NULL,
+  `prompt_id` bigint(20) unsigned NOT NULL,
   `prompt_text` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `hash` varchar(64) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `relatedness` double DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `block_id` (`block_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
+  KEY `Column 6` (`report_id`),
   CONSTRAINT `FK_similarities_block` FOREIGN KEY (`block_id`) REFERENCES `blocks` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_similarities_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  CONSTRAINT `FK_similarities_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_similarities_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -307,7 +306,7 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   `pint_name` varchar(100) DEFAULT NULL,
   `symbol` varchar(50) DEFAULT NULL,
   `pint_symbol` varchar(50) DEFAULT NULL,
-  `from_pint` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `from_pint` tinyint(1) unsigned DEFAULT 0,
   `dimension_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `uom_dimension_id` (`dimension_id`) USING BTREE,
