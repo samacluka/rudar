@@ -1,4 +1,4 @@
-FROM mysql:8.0
+FROM mariadb:11.5.2
 
 COPY *.sql /docker-entrypoint-initdb.d/
 

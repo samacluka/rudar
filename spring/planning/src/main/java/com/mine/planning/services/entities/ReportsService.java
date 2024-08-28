@@ -14,6 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -73,6 +75,26 @@ public class ReportsService {
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
             return null;
+        }
+    }
+
+    public Report getByPathAndName(String path, String name){
+        if(path == null || name == null) return null;
+
+        String sql = """
+                SELECT *
+                FROM reports
+                WHERE path = ? AND name = ? AND deleted_at IS NULL
+                """;
+
+        try {
+            return db.queryForObject(sql, new ReportRowMapper(), path, name);
+        } catch(EmptyResultDataAccessException e){
+            return null;
+        } catch(IncorrectResultSizeDataAccessException e) {
+            String error = String.format("More than 1 %s/%s file already in database", path, name);
+            LOG.error(error);
+            throw new RuntimeException(error);
         }
     }
 
@@ -176,14 +198,14 @@ public class ReportsService {
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (name, report_status_id, notes, is_ignored, processing_milliseconds, processing_cost) VALUES (?, ?, ?, ?, ?, ?)";
+        String insertSql = "INSERT INTO reports (path, name, report_status_id, notes, is_ignored, processing_milliseconds, processing_cost) VALUES (?, ?, ?, ?, ?, ?, ?)";
         String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, is_ignored = ?, processing_milliseconds = ?, processing_cost = ? WHERE id = ?";
 
         Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
-                db.update(insertSql, report.getName(), report.getReportStatusId(), report.getNotes(), report.getIsIgnored(), report.getProcessingMilliseconds(), report.getProcessingCost());
+                db.update(insertSql, report.getPath(), report.getName(), report.getReportStatusId(), report.getNotes(), report.getIsIgnored(), report.getProcessingMilliseconds(), report.getProcessingCost());
                 // Retrieve the generated id and set it to the prompt object if needed
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
@@ -247,13 +269,13 @@ public class ReportsService {
         } while(!reports.isEmpty());
     }
 
-    public Report createNewReport(String name, Boolean directToProcessing){
-        List<Report> reports = getByNames(Collections.singletonList(name));
-        Report report = !reports.isEmpty() ? reports.getFirst() : null;
+    public Report createNewReport(String directoryPath, String name, Boolean directToProcessing){
+        Report report = getByPathAndName(directoryPath, name);
 
         boolean deleted = Boolean.TRUE;
         if(report == null) {
             report = new Report();
+            report.setPath(directoryPath);
             report.setName(name);
         }
         else {
@@ -276,13 +298,13 @@ public class ReportsService {
     public void processUploadedPDFs(List<MultipartFile> pdfs){
         for (MultipartFile pdf : pdfs) {
             try {
-                boolean saved = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
-                if(!saved) {
+                String directoryPath = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
+                if(directoryPath == null) {
                     LOG.info("Failed to save report.");
                     return;
                 }
 
-                processPDF(pdf.getOriginalFilename());
+                processPDF(directoryPath, pdf.getOriginalFilename());
             } catch (IOException e) {
                 LOG.error(e.getMessage());
                 LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
@@ -291,20 +313,19 @@ public class ReportsService {
     }
 
     public void processAllPDFs() {
-        fileStorageService.forEachPDF((fileName) -> {
-            List<Report> existingReports = getByNames(Collections.singletonList(fileName));
-            if(existingReports != null && !existingReports.isEmpty()) {
-                Report existingReport = existingReports.getFirst();
+        fileStorageService.forEachPDF((directoryPath, fileName) -> {
+            Report existingReport = getByPathAndName(directoryPath, fileName);
+            if(existingReport != null) {
                 LOG.info(fileName + " already exists in status " + existingReport.getReportStatusId());
                 return;
             }
 
-            processPDF(fileName);
+            processPDF(directoryPath, fileName);
         });
     }
 
-    private void processPDF(String fileName){
-        Report report = createNewReport(fileName, Boolean.TRUE);
+    private void processPDF(String directoryPath, String fileName){
+        Report report = createNewReport(directoryPath, fileName, Boolean.TRUE);
         if(report == null) {
             LOG.error("Failed to create report new report.");
             return;

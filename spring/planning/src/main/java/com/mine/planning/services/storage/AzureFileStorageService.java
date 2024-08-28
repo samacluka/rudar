@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 @Service
@@ -33,9 +34,9 @@ public class AzureFileStorageService implements FileStorageService {
     }
 
     @Override
-    public boolean saveFile(String filename, byte[] content) {
+    public String saveFile(String filename, byte[] content) {
         containerClient.getBlobClient(filename).upload(new ByteArrayInputStream(content), content.length, true);
-        return Boolean.TRUE;
+        return appProperties.getFileStorageContainerName();
     }
 
     @Override
@@ -46,9 +47,9 @@ public class AzureFileStorageService implements FileStorageService {
     }
 
     @Override
-    public void forEachPDF(Consumer<String> method) {
+    public void forEachPDF(BiConsumer<String, String> method) {
         for (BlobItem blobItem : containerClient.listBlobs()) {
-            method.accept(blobItem.getName());
+            method.accept(appProperties.getFileStorageContainerName(), blobItem.getName());
         }
     }
 }

@@ -14,6 +14,7 @@ from multiprocessing import Pool, cpu_count
 import time
 
 from app.config.config import Config
+from app.models import Report
 from app.services.EmbeddingService import generate_embeddings
 
 ### GLOBALS ###
@@ -35,8 +36,8 @@ num_workers = min(4, cpu_count())
 
 ### HELPERS ###
 
-def get_pdf_document(file_name):
-    return read_pdf(file_name)
+def get_pdf_document(path: str, name: str):
+    return read_pdf(path, name)
 
 def expand_bbox(bbox, upwards: bool, margin: int):
     x0, y0, x1, y1 = bbox
@@ -548,8 +549,8 @@ def add_embeddings_multiprocess(blocks):
 
 ### PUBLIC ###
 
-def get_blocks_from_pdf(file_name):
-    pdf_document = get_pdf_document(file_name)
+def get_blocks_from_pdf(path: str, name: str):
+    pdf_document = get_pdf_document(path, name)
     print('Removing useless pages')
     page_offset, pdf_document = remove_useless_pages(pdf_document)
     print('removing headers and footers')
@@ -560,8 +561,8 @@ def get_blocks_from_pdf(file_name):
     all_blocks = extract_text_blocks_with_continuation(pdf_document, page_offset)
     return all_blocks + all_tables + all_captions
 
-def get_blocks_with_embeddings(file_name):
-    blocks = get_blocks_from_pdf(file_name)
+def get_blocks_with_embeddings(report: Report):
+    blocks = get_blocks_from_pdf(report.path, report.name)
     print(f'Found {len(blocks)} blocks')
     print('Building block dataframe')
     blocks = pd.DataFrame(blocks)
@@ -576,6 +577,6 @@ def get_blocks_with_embeddings(file_name):
         blocks = add_embeddings_classic(blocks)
     
     minutes, seconds = divmod(time.time() - start_time, 60)
-    print(f'Embedding generation for report {file_name} took {int(minutes)} minutes and {seconds:.6f} seconds')
+    print(f'Embedding generation for report {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
     
     return blocks.to_dict('records')

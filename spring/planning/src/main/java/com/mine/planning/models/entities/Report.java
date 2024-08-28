@@ -18,10 +18,13 @@ import java.util.Map;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
-@Table(name="reports")
+@Table(name="reports", uniqueConstraints=@UniqueConstraint(columnNames={"path", "name"}))
 public class Report extends BaseModel {
 
-    @Column(name="name", nullable=false, unique=true, length=100)
+    @Column(name="path", nullable=false, unique=true, updatable=false, length=300)
+    private String path;
+
+    @Column(name="name", nullable=false, unique=true, updatable=false, length=100)
     private String name;
 
     @Column(name="report_status_id", nullable=false)

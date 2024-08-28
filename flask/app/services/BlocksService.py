@@ -69,7 +69,7 @@ class BlocksService:
             return blocks
         
         print('Extracting blocks')
-        blocks = get_blocks_with_embeddings(report.name)
+        blocks = get_blocks_with_embeddings(report)
         blocks = BlocksService.insert_blocks(blocks, report.id)
         return blocks
         
