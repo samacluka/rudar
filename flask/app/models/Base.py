@@ -1,7 +1,7 @@
 import pandas as pd
 from sqlalchemy import Column, TIMESTAMP
 from flask import g
-from app.config.database import db
+from app.config import db
 
 class Base(db.Model):
     __abstract__ = True  # Ensures no table is created for this base class

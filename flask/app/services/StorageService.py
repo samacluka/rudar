@@ -2,7 +2,7 @@ import os
 import pymupdf
 from azure.storage.blob import BlobServiceClient
 from io import BytesIO
-from app.config.config import Config
+from app.config import Config
 
 def read_pdf(path: str, name: str):
     if Config.FILE_STORAGE_TYPE == 'local':

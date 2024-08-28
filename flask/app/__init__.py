@@ -1,7 +1,6 @@
 from flask import Flask, g
 from flask_cors import CORS
-from app.config.config import Config, config_by_name
-from app.config.database import db
+from app.config import Config, config_by_environment, db
 from app.routes import register_routes
 
 def create_app():
@@ -9,7 +8,7 @@ def create_app():
     
     app = Flask(__name__)
     
-    app.config.from_object(config_by_name[Config.ENVIRONMENT])
+    app.config.from_object(config_by_environment[Config.ENVIRONMENT])
     
     db.init_app(app)
     

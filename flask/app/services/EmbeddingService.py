@@ -1,7 +1,7 @@
 from sentence_transformers import SentenceTransformer
 from scipy import spatial
 import pandas as pd
-from app.config.config import Config
+from app.config import Config
 
 # all-MiniLM-L6-v2  --> small
 # all-mpnet-base-v2  --> medium

@@ -13,7 +13,7 @@ import pandas as pd
 from multiprocessing import Pool, cpu_count
 import time
 
-from app.config.config import Config
+from app.config import Config
 from app.models import Report
 from app.services.EmbeddingService import generate_embeddings
 

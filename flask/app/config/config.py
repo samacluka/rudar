@@ -38,7 +38,7 @@ class ProductionConfig(Config):
     SQLALCHEMY_ECHO = False
 
 
-config_by_name = {
+config_by_environment = {
     'dev': DevelopmentConfig,
     'tst': TestingConfig,
     'prod': ProductionConfig
