@@ -4,7 +4,11 @@ services:
       context: ./mysql
       dockerfile: Dockerfile
     container_name: ${MYSQL_HOST}
-    restart: always
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
@@ -22,7 +26,14 @@ services:
       context: ./angular
       dockerfile: Dockerfile
     container_name: ${ANGULAR_HOST}
-    restart: always
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    depends_on:
+      - flaskapp
+      - springapp
     ports:
       - "${ANGULAR_PORT}:${ANGULAR_PORT}"
     networks:
@@ -33,12 +44,24 @@ services:
       context: ./flask
       dockerfile: Dockerfile
     container_name: ${FLASK_HOST}
-    restart: always
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    depends_on:
+      - mysqlapp
     environment:
+      ENVIRONMENT: ${ENVIRONMENT}
+      SECRET_KEY: ${SECRET_KEY}
       FLASK_APP: ${FLASK_APP}
       FLASK_ENV: ${FLASK_ENV}
       OPENAI_API_KEY: ${OPENAI_API_KEY}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      LLM_STANDARD_MODEL: ${LLM_STANDARD_MODEL}
+      LLM_STRUCTURED_OUTPUT_MODEL: ${LLM_STRUCTURED_OUTPUT_MODEL}
       MYSQL_HOST: ${MYSQL_HOST}
+      MYSQL_PORT: ${MYSQL_PORT}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
@@ -59,8 +82,17 @@ services:
       context: ./spring
       dockerfile: Dockerfile
     container_name: ${SPRING_HOST}
-    restart: always
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    depends_on:
+      - mysqlapp
+      - flaskapp
     environment:
+      ENVIRONMENT: ${ENVIRONMENT}
+      SECRET_KEY: ${SECRET_KEY}
       SPRING_HOST: ${SPRING_HOST}
       SPRING_PORT: ${SPRING_PORT}
       MYSQL_HOST: ${MYSQL_HOST}

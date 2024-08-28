@@ -34,9 +34,6 @@ public class ReportsService {
     private JdbcTemplate db;
 
     @Autowired
-    private Connection connection;
-
-    @Autowired
     private AppProperties appProperties;
 
     @Autowired

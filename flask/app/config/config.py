@@ -35,6 +35,9 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'jdbc:mysql://localhost:3306/mine?autoReconnect=true'
 
 class ProductionConfig(Config):
+    print(Config.FLASK_HOST)
+    print(Config.FLASK_PORT)
+    print(Config.SQLALCHEMY_DATABASE_URI)
     DEBUG = False
     SQLALCHEMY_ECHO = False
 
