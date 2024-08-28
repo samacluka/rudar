@@ -1,6 +1,8 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,6 +14,8 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="dimensions")
 public class Dimension extends BaseModel {
@@ -27,6 +31,6 @@ public class Dimension extends BaseModel {
 
     @OneToMany(mappedBy="dimension")
     @ToString.Exclude
-    @JsonIgnore //Properties({"dimension", "constants", "parameters", "expressions", "evaluations", "reportParameters"})
+    @JsonIgnore
     private List<UOM> uoms;
 }

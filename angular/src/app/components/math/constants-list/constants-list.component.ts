@@ -3,12 +3,12 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, ValueFormatterParams, CellClassParams} from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams } from 'ag-grid-community';
 import { Constant, UOM } from '../../../models';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
-import { variableNameValueSetter, variableNameCellStyles, duplicityCheck} from '../math.util';
+import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';

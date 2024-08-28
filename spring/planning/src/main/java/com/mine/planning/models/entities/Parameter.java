@@ -1,6 +1,8 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,6 +14,8 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="parameters")
 public class Parameter extends BaseModel {
@@ -25,40 +29,31 @@ public class Parameter extends BaseModel {
     @Column(name="short_description", length=250)
     private String shortDescription;
 
-    @Basic
-    @Column(name="data_type_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
 
-    @Basic
-    @Column(name="uom_id", insertable=false, updatable=false)
+    @Column(name="uom_id")
     private Long uomId;
 
-    @Basic
-    @Column(name="prompt_id", insertable=false, updatable=false)
+    @Column(name="prompt_id")
     private Long promptId;
 
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ManyToOne
-    @JoinColumn(name="data_type_id")
     @ToString.Exclude
-    @JsonIgnore //Properties({"parameters", "reportParameters"})
-    private DataType dataType;
+    @JsonIgnore
+    private transient DataType dataType;
 
-    @ManyToOne
-    @JoinColumn(name="uom_id")
     @ToString.Exclude
-    @JsonIgnore //Properties({"dimension", "constants", "parameters", "expressions", "evaluations", "reportParameters"})
-    private UOM uom;
+    @JsonIgnore
+    private transient UOM uom;
 
-    @ManyToOne
-    @JoinColumn(name="prompt_id")
     @ToString.Exclude
-    @JsonIgnore //Properties({"parameters", "answers"})
-    private Prompt prompt;
+    @JsonIgnore
+    private transient Prompt prompt;
 
-    @OneToMany(mappedBy="parameter")
+    @OneToMany(mappedBy="parameter", fetch=FetchType.LAZY)
     @ToString.Exclude
     @JsonIgnore
     private List<ReportParameter> reportParameters;

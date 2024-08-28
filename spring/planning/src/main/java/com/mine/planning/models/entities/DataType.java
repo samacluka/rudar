@@ -1,6 +1,8 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
@@ -12,6 +14,8 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="data_types")
 public class DataType extends BaseModel {
@@ -25,15 +29,13 @@ public class DataType extends BaseModel {
     @Column(name="description")
     private String description;
 
-    @OneToMany(mappedBy="dataType")
     @ToString.Exclude
     @JsonIgnore
-    private List<Parameter> parameters;
+    private transient List<Parameter> parameters;
 
-    @OneToMany(mappedBy="dataType")
     @ToString.Exclude
     @JsonIgnore
-    private List<ReportParameter> reportParameters;
+    private transient List<ReportParameter> reportParameters;
 
     @Getter
     public enum values {

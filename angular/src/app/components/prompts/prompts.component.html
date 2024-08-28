@@ -15,7 +15,7 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-@if (parameterMap?.size > 0 || (parameters && !parameters?.length)) {
+@if (parametersLoaded) {
     <ag-grid-angular
         [rowData]="listData"
         [gridOptions]="getGridOptions()"

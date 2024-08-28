@@ -210,7 +210,7 @@ public class ReportsService {
                     Long finalGeneratedId = generatedId;
                     report.getEvaluations().values().forEach(rp -> rp.setReportId(finalGeneratedId));
                 }
-                List<Evaluation> reportParameters = evaluationsService.saveAll(report.getEvaluations().values().stream().toList());
+                List<Evaluation> reportParameters = evaluationsService.save(report.getEvaluations().values().stream().toList());
                 report.setEvaluations(reportParameters.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (newValue, oldValue) -> newValue)));
             }
 

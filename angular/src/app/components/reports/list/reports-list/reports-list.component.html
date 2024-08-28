@@ -47,7 +47,7 @@
     </mat-grid-tile>
 </mat-grid-list>
     
-@if (mathDataLoaded) {
+@if (parametersLoaded && expressionsLoaded) {
     <ag-grid-angular
     [rowData]="listData"
     [gridOptions]="getGridOptions()"

@@ -9,7 +9,7 @@ import { HttpService } from '../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
-import { CommonModule } from '@angular/common';
+import { CommonModule, SlicePipe } from '@angular/common';
 import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../base/base-editable-list.component';
@@ -30,6 +30,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
   
   public parameters: Parameter[];
   public parameterMap: Map<number, string>;
+  public parametersLoaded: boolean = false;
   private httpParametersSubscription: Subscription;
 
   override httpGet = this.httpService.getPromptList.bind(this.httpService); 
@@ -45,6 +46,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
     this.httpParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
       this.parameters = parameters;
       this.parameterMap = new Map( this.parameters?.map(c => [c.id, c.displayName ?? '']) );
+      setTimeout(() => this.parametersLoaded = true);
     });
   }
 

@@ -22,15 +22,17 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
     public List<Parameter> save(List<Parameter> parameters) {
         if(parameters == null || parameters.isEmpty()) return parameters;
         parameters.forEach(p -> p.setVariableName(StringUtil.removeAndCamelCase(p.getVariableName())));
-        return this.saveAll(parameters);
+        return super.save(parameters);
     }
 
-    public void deleteByIdsIn(Long id, boolean hard){
-        deleteByIdsIn(Collections.singletonList(id), hard);
+    @Override
+    public void deleteById(Long id, boolean hard){
+        deleteById(Collections.singletonList(id), hard);
     }
 
-    public void deleteByIdsIn(List<Long> ids, boolean hard) {
+    @Override
+    public void deleteById(List<Long> ids, boolean hard) {
         reportParametersService.deleteByParameterIds(ids, hard);
-        this.deleteById(ids, hard);
+        super.deleteById(ids, hard);
     }
 }

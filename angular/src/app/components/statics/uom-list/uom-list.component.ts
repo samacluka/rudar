@@ -2,7 +2,7 @@ import { Component, Input, OnInit } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
-import { GridOptions, ValueFormatterParams } from 'ag-grid-community';
+import { GridOptions, ValueGetterParams, ValueSetterParams, ValueFormatterParams } from 'ag-grid-community';
 import { UOM, Dimension } from '../../../models';
 import { HttpService } from '../../../services/http.service';
 import { Observable, Subscription } from 'rxjs';
@@ -29,8 +29,6 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
   override listData: UOM[];
 
   public dimensions: Dimension[];
-  public dimensionsMap: Map<number, string>;
-
   @Input() dimension$: Observable<Dimension[]>;
 
   private dimensionsSubscription: Subscription;
@@ -47,7 +45,6 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
     super.getListData();
     this.dimensionsSubscription = this.dimension$.subscribe((dimensions: Dimension[]) => {
       this.dimensions = dimensions;
-      this.dimensionsMap = new Map( dimensions?.map(c => [c.id, c.name ?? '']) );
     });
   }
 
@@ -75,18 +72,23 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
         },
         {
           headerName: 'UOM Dimension',
-          field: 'dimensionId',
           editable: true,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
             getOptions: () => this.dimensions,
             that: this,
             multiple: false,
-            keyField: 'id',
             dispField: 'name'
           },
+          valueGetter: (params: ValueGetterParams) => {
+            return params.data.dimension;
+          },
+          valueSetter: (params: ValueSetterParams) => {
+            params.data.dimension = params.newValue;
+            return params.newValue !== params.oldValue;
+          },
           valueFormatter: (params: ValueFormatterParams) => {
-            return this.dimensionsMap?.get(params.value) ?? '';
+            return params.data.dimension?.name;
           }
         }
       ],

@@ -2,6 +2,7 @@ package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
@@ -14,6 +15,8 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="blocks")
 public class Block extends BaseModel {

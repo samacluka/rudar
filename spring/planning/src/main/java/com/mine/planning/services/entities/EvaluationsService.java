@@ -64,7 +64,7 @@ public class EvaluationsService extends BaseServiceImpl<Evaluation, EvaluationsR
 
         List<Evaluation> evaluated = ExpressionsUtil.evaluateExpressions(variables, expressions);
         evaluated.forEach(e -> e.setReportId(reportId));
-        return this.saveAll(evaluated);
+        return super.save(evaluated);
     }
 
     public List<Evaluation> getByReportIds(List<Long> reportIds){

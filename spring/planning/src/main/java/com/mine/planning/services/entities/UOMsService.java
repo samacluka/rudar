@@ -21,7 +21,7 @@ public class UOMsService extends BaseServiceImpl<UOM, UOMsRepository> {
     }
 
     @Override
-    public List<UOM> saveAll(List<UOM> uoms) {
+    public List<UOM> save(List<UOM> uoms) {
         if(uoms == null || uoms.isEmpty()) return uoms;
         for (UOM uom : uoms) {
             if((uom.getFromPint() == null || !uom.getFromPint()) && uom.getPintName() == null){
@@ -30,6 +30,6 @@ public class UOMsService extends BaseServiceImpl<UOM, UOMsRepository> {
                 uom.setPintName(singularName);
             }
         }
-        return this.repository.saveAll(uoms);
+        return super.save(uoms);
     }
 }

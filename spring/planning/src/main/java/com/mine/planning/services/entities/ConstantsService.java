@@ -18,7 +18,7 @@ public class ConstantsService extends BaseServiceImpl<Constant, ConstantsReposit
     public List<Constant> save(List<Constant> constants) {
         if(constants == null || constants.isEmpty()) return constants;
         constants.forEach(e -> e.setVariableName(StringUtil.removeAndCamelCase(e.getVariableName())));
-        return this.saveAll(constants);
+        return super.save(constants);
     }
 
 }

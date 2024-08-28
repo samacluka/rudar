@@ -36,7 +36,7 @@ public class ReportParametersService extends BaseServiceImpl<ReportParameter, Re
             }
         });
 
-        return this.saveAll(reportParameters);
+        return super.save(reportParameters);
     }
 
     public void deleteByReportId(Long reportId, boolean hard) {

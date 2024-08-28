@@ -22,16 +22,22 @@ public abstract class BaseController<T extends BaseModel> {
         return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
     }
 
-    @GetMapping
+    @GetMapping("/include-deleted")
     public ResponseEntity<List<T>> getAll() {
         List<T> entities = baseService.findAll();
+        return ResponseEntity.ok(entities);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<T>> getAllWhereNotDeleted() {
+        List<T> entities = baseService.findAllWhereNotDeleted();
         return ResponseEntity.ok(entities);
     }
 
     @PostMapping
     public ResponseEntity<List<T>> saveAll(@RequestBody List<T> entities) {
         if(entities == null || entities.isEmpty()) return ResponseEntity.badRequest().build();
-        List<T> savedEntities = baseService.saveAll(entities);
+        List<T> savedEntities = baseService.save(entities);
         return ResponseEntity.ok(savedEntities);
     }
 
@@ -57,7 +63,7 @@ public abstract class BaseController<T extends BaseModel> {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> delete(@PathVariable List<Long> ids) {
+    public ResponseEntity<Void> delete(@RequestBody List<Long> ids) {
         if(ids == null || ids.isEmpty()) return ResponseEntity.badRequest().build();
         baseService.deleteById(ids, Boolean.FALSE);
         return ResponseEntity.noContent().build();

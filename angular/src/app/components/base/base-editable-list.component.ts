@@ -62,6 +62,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   }
 
   initListDataOrderMap(): void {
+    if(!this.listData) return;
     this.listDataOrderMap = new Map( this.listData.map((ld: T, i: number) => [ld.id, i]) );
   }
 
@@ -279,9 +280,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   }
 
   deleteRows(toDelete: T[]){
-    console.log(toDelete);
     if(!this.httpDelete) return;
-    this.httpDeleteSubscription = this.httpDelete(toDelete).subscribe(() => {
+    this.httpDeleteSubscription = this.httpDelete(toDelete.filter(td => td.id > 0)).subscribe(() => {
       this.toastr.success(`${toDelete.length} ${toDelete.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
       this.applyGridTransaction({remove: toDelete});
       this.syncListData();

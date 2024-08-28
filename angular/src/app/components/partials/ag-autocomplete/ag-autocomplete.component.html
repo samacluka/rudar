@@ -9,7 +9,9 @@
     @for (groupTitle of filteredGroupKeys | async; track groupTitle) {
       <mat-optgroup [label]="groupTitle">
         @for (option of groupedOptions[groupTitle]; track option) {
-          <mat-option [value]="getKey(option)" [disabled]="disabledKeys.includes(getKey(option))">
+          <!-- removing because its not used anywhere -->
+          <!-- [disabled]="disabledKeys.includes(getDisabledKeyValue(option))" -->
+          <mat-option [value]="getKey(option)">
             {{ getDisp(option) }}
           </mat-option>
         }

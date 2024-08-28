@@ -2,6 +2,7 @@ package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
@@ -13,6 +14,8 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="uoms")
 public class UOM extends BaseModel {
@@ -36,33 +39,28 @@ public class UOM extends BaseModel {
     @Column(name="dimension_id", insertable=false, updatable=false)
     private Long dimensionId;
 
-    @ManyToOne(fetch=FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name="dimension_id")
     @JsonIgnoreProperties("uoms")
     private Dimension dimension;
 
-    @OneToMany(mappedBy="uom")
     @ToString.Exclude
     @JsonIgnore
-    private List<Constant> constants;
+    private transient List<Constant> constants;
 
-    @OneToMany(mappedBy="uom")
     @ToString.Exclude
     @JsonIgnore
-    private List<Parameter> parameters;
+    private transient List<Parameter> parameters;
 
-    @OneToMany(mappedBy="uom")
     @ToString.Exclude
     @JsonIgnore
-    private List<Expression> expressions;
+    private transient List<Expression> expressions;
 
-    @OneToMany(mappedBy="uom")
     @ToString.Exclude
     @JsonIgnore
-    private List<Evaluation> evaluations;
+    private transient List<Evaluation> evaluations;
 
-    @OneToMany(mappedBy="uom")
     @ToString.Exclude
     @JsonIgnore
-    private List<ReportParameter> reportParameters;
+    private transient List<ReportParameter> reportParameters;
 }

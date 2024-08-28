@@ -2,6 +2,7 @@ package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
@@ -14,6 +15,8 @@ import java.util.Map;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="reports")
 public class Report extends BaseModel {
@@ -21,8 +24,7 @@ public class Report extends BaseModel {
     @Column(name="name", nullable=false, unique=true, length=100)
     private String name;
 
-    @Basic
-    @Column(name="report_status_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="report_status_id", nullable=false)
     private Long reportStatusId;
 
     @Column(name="notes")
@@ -39,10 +41,8 @@ public class Report extends BaseModel {
     @Column(name="processing_cost")
     private Double processingCost;
 
-    @ManyToOne
-    @JoinColumn(name="report_status_id")
-    @JsonIgnore // Properties({"reports"})
-    private ReportStatus reportStatus;
+    @ToString.Exclude
+    private transient ReportStatus reportStatus;
 
     @OneToMany(mappedBy="report")
     @ToString.Exclude
@@ -51,7 +51,7 @@ public class Report extends BaseModel {
 
     @OneToMany(mappedBy="report")
     @ToString.Exclude
-    @JsonIgnoreProperties({"report", "block", "prompt"})
+    @JsonIgnoreProperties({"report", "prompt"}) // "block",
     private List<Similarity> similarities;
 
     @OneToMany(mappedBy="report")

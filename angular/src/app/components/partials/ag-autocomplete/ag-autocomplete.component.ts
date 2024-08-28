@@ -114,6 +114,7 @@ export class AgAutocompleteComponent implements ICellEditorAngularComp, AfterVie
 
 
     private _filter(searchKey: string): any[] {
+        if(!searchKey) return this.allOptions;
         searchKey = searchKey.toLowerCase();
         return this.allOptions.filter(option => this.getDisp(option)?.toLowerCase().includes(searchKey));
     }

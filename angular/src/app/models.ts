@@ -10,7 +10,7 @@ export interface Answer {
 
 export interface Block {
     id: number,
-    pageNum: number,
+    pageNumber: number,
     text: string,
     hash: string
 }
@@ -20,7 +20,7 @@ export interface Prompt {
     searchPrompt: string,
     llmPrompt: string,
     orderNumber: number,
-    parameterIds: number[]
+    parameters: Parameter[]
 }
 
 export interface Report {
@@ -142,6 +142,7 @@ export enum DATA_TYPE {
 
 export interface Expression {
     id: number,
+    deletedAt: Date,
     variableName: string,
     displayName: string,
     shortDescription: string,
@@ -152,6 +153,7 @@ export interface Expression {
 
 export interface Parameter {
     id: number,
+    deletedAt: Date,
     variableName: string,
     displayName: string,
     shortDescription: string,

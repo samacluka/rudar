@@ -39,8 +39,8 @@ export class HttpService {
   /* *** ********* EXPRESSIONS ******* *** */
   /* *** ***************************** *** */
 
-  public getExpressions(): Observable<Expression[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/expressions`);
+  public getExpressions(includeDeleted: boolean = false): Observable<Expression[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/expressions${includeDeleted ? '/include-deleted' : ''}`);
     return this.http.get<Expression[]>(url);
   }
 
@@ -120,8 +120,8 @@ export class HttpService {
   /* *** ********* PARAMETERS ******* *** */
   /* *** **************************** *** */
 
-  public getParameters(): Observable<Parameter[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/parameters`);
+  public getParameters(includeDeleted: boolean = false): Observable<Parameter[]> {
+    const url: string = HttpService.prepareSpringURL(`/api/parameters${includeDeleted ? '/include-deleted' : ''}`);
     return this.http.get<Parameter[]>(url);
   }
 
@@ -166,11 +166,6 @@ export class HttpService {
     const url:string = HttpService.prepareSpringURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<ReportListResponse>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
-  }
-
-  public getReportResults(report_id: number): Observable<Report> {
-    const url:string = HttpService.prepareSpringURL(`/api/similarities`, { report_id });
-    return this.http.get<Report>(url);
   }
 
   public downloadReport(report_id: number): Observable<any> {
@@ -232,6 +227,11 @@ export class HttpService {
   /* *** *************************** *** */
   /* *** ******* SIMILARITIES ****** *** */
   /* *** *************************** *** */
+
+  public getReportResults(report_id: number): Observable<Report> {
+    const url:string = HttpService.prepareSpringURL(`/api/similarities`, { report_id });
+    return this.http.get<Report>(url);
+  }
 
   public deleteSimilaritiesAndAnswers(similarities: Similarity[], answer: Answer): Observable<void> {
     const url: string = HttpService.prepareSpringURL(`/api/similarities`);

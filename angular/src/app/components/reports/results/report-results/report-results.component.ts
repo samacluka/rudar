@@ -74,7 +74,7 @@ export class ReportResultsComponent {
       columnDefs: [
         {
           headerName: 'Page Number',
-          field: 'block.pageNum',
+          field: 'block.pageNumber',
           filter: 'agNumberColumnFilter'
         },
         {

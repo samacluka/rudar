@@ -42,7 +42,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   public parameters: Parameter[];
   public expressions: Expression[];
-  public mathDataLoaded: boolean = false;
+  public parametersLoaded: boolean = false;
+  public expressionsLoaded: boolean = false;
 
   public filterModels: FilterModel = null;
   public sortModels: AgSortModel[] = null;
@@ -50,7 +51,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   public pageSize: number = 50;
   public totalNumReports: number;
 
-  private httpGetMathSubscription: Subscription;
+  private httpGetParametersSubscription: Subscription;
+  private httpGetExpressionsSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
   private httpEvaluateSelectedReportsSubscription: Subscription;
   private httpEvaluateAllReportsSubscription: Subscription;
@@ -63,10 +65,15 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   ngOnInit(): void {
     this.getReports();
-    this.httpGetMathSubscription = this.httpService.getMathData().subscribe((mathData: MathData) => {
-      this.parameters = mathData.parameters;
-      this.expressions = mathData.expressions;
-      this.mathDataLoaded = true;
+    
+    this.httpGetParametersSubscription = this.httpService.getParameters(true).subscribe((parameters: Parameter[]) => {
+      this.parameters = parameters;
+      this.parametersLoaded = true;
+    });
+
+    this.httpGetExpressionsSubscription = this.httpService.getExpressions(true).subscribe((expressions: Expression[]) => {
+      this.expressions = expressions;
+      this.expressionsLoaded = true;
     });
   }
 
@@ -135,13 +142,13 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           headerName: 'Parameters',
           marryChildren: true,
           openByDefault: true,
-          children: buildParameterColumns(this.parameters)
+          children: buildParameterColumns(this.parameters?.filter(p => p.deletedAt == null))
         },
         {
           headerName: 'Expressions',
           marryChildren: true,
           openByDefault: true,
-          children: buildExpressionColumns(this.expressions)
+          children: buildExpressionColumns(this.expressions?.filter(e => e.deletedAt == null))
         },
         {
           headerName: 'Action',
@@ -326,7 +333,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   }
 
   ngDestroy(): void {
-    if(this.httpGetMathSubscription) this.httpGetMathSubscription.unsubscribe();
+    if(this.httpGetParametersSubscription) this.httpGetExpressionsSubscription.unsubscribe();
+    if(this.httpGetExpressionsSubscription) this.httpGetExpressionsSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
     if(this.httpEvaluateSelectedReportsSubscription) this.httpEvaluateSelectedReportsSubscription.unsubscribe();
     if(this.httpEvaluateAllReportsSubscription) this.httpEvaluateAllReportsSubscription.unsubscribe();

@@ -1,6 +1,8 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.utils.CryptoUtil;
@@ -13,6 +15,8 @@ import lombok.*;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="filters")
 public class Filter extends BaseModel {
@@ -35,7 +39,7 @@ public class Filter extends BaseModel {
     @Column(name="hash", length=64)
     private String hash;
 
-    @Column(name="favourite")
+    @Column(name="favourite", nullable=false)
     private Boolean favourite;
 
     public String getRequestJson() {

@@ -19,7 +19,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
             <mat-icon>science</mat-icon>
         </button>
         <button mat-icon-button color="primary" aria-label="Download" matTooltip="Download" (click)="downloadPDF(params)">
-            <mat-icon>file_download</mat-icon>
+            <mat-icon>download_file</mat-icon>
         </button>
         <button mat-icon-button color="warn" aria-label="Delete" matTooltip="Delete" (click)="triggerDeletionDialog()">
             <mat-icon>delete</mat-icon>
@@ -47,7 +47,6 @@ export class ActionsCellComponent implements ICellRendererAngularComp {
     }
 
     triggerDeletionDialog(): void {
-        console.log("triggering...");
         this.params.that.openDeleteConfirmationDialog([{...this.params.data}])
     }
 

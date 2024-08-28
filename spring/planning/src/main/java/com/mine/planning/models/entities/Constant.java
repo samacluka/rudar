@@ -1,6 +1,8 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
@@ -10,6 +12,8 @@ import lombok.*;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="constants")
 public class Constant extends BaseModel {
@@ -26,16 +30,11 @@ public class Constant extends BaseModel {
     @Column(name="value", precision=20)
     private Double value;
 
-    @Basic
-    @Column(name="uom_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="uom_id", nullable=false)
     private Long uomId;
 
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ManyToOne
-    @JoinColumn(name="uom_id")
-    @ToString.Exclude
-    @JsonIgnore //Properties({"dimension", "constants", "parameters", "expressions", "evaluations", "reportParameters"})
-    private UOM uom;
+    private transient UOM uom;
 }

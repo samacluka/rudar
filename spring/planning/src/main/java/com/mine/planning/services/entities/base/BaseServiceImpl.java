@@ -4,6 +4,7 @@ import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.repositories.base.BaseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,12 +29,17 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
     }
 
     @Override
+    public List<T> findByIdIn(List<Long> ids) {
+        return repository.findByIdIn(ids).orElse(Collections.emptyList());
+    }
+
+    @Override
     public T save(T entity) {
         return repository.saveAndFlush(entity);
     }
 
     @Override
-    public List<T> saveAll(List<T> entities) {
+    public List<T> save(List<T> entities) {
         return repository.saveAllAndFlush(entities);
     }
 
@@ -52,9 +58,9 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
         } else {
             repository.softDelete(ids);
         }
+    }
 
-
-    }   @Override
+    @Override
     public void delete(T entity, boolean hard) {
         if (hard) {
             repository.delete(entity);
@@ -63,7 +69,9 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
         }
 
 
-    }   @Override
+    }
+
+    @Override
     public void delete(List<T> entities, boolean hard) {
         if (hard) {
             repository.deleteAllInBatch(entities);

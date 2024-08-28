@@ -11,10 +11,11 @@ public interface BaseService<T extends BaseModel> {
     List<T> findAllWhereNotDeleted();
 
     Optional<T> findById(Long id);
+    List<T> findByIdIn(List<Long> ids);
 
     T save(T entity);
 
-    List<T> saveAll(List<T> entities);
+    List<T> save(List<T> entities);
 
     void deleteById(Long id, boolean hard);
 

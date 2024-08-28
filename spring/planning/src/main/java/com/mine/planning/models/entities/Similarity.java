@@ -1,6 +1,7 @@
 package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
@@ -11,6 +12,8 @@ import lombok.*;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="similarities")
 public class Similarity extends BaseModel {
@@ -41,13 +44,13 @@ public class Similarity extends BaseModel {
     @JsonIgnoreProperties({"uoms", "blocks", "similarities", "answers", "reportParameters", "evaluations"})
     private Report report;
 
-    @ManyToOne(fetch=FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name="block_id")
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "similarities"})
     private Block block;
 
-    @ManyToOne(fetch=FetchType.EAGER)
+    @ManyToOne
     @JoinColumn(name="prompt_id")
     @ToString.Exclude
     @JsonIgnoreProperties({"parameters", "answers"})

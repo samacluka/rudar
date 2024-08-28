@@ -20,10 +20,10 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
     }
 
     @Override
-    public List<Expression> saveAll(List<Expression> expressions) {
+    public List<Expression> save(List<Expression> expressions) {
         if(expressions == null || expressions.isEmpty()) return expressions;
         expressions.forEach(e -> e.setVariableName(StringUtil.removeAndCamelCase(e.getVariableName())));
-        return this.repository.saveAllAndFlush(expressions);
+        return super.save(expressions);
     }
 
     public void deleteByIdsIn(Long id, boolean hard){

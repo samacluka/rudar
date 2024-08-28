@@ -30,6 +30,9 @@ export class MathComponent {
   uomMap: Map<number, string>;
   dataTypeMap: Map<number, string>;
 
+  uomMapBuilt: boolean = false;
+  dataTypeMapBuilt: boolean = false;
+
   constantsVariableNames: string[] = [];
   parametersVariableNames: string[] = [];
   expressionsVariableNames: string[] = [];
@@ -46,6 +49,7 @@ export class MathComponent {
     this.httpGetUOMsDataSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
       this.uoms = uoms ?? [];
       this.uomMap = new Map( this.uoms?.map(c => [c.id, c.name ?? '']) );
+      setTimeout(() => this.uomMapBuilt = true);
     });
 
     this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
@@ -55,6 +59,7 @@ export class MathComponent {
       this.parameters = data?.parameters ?? [];
       this.expressions = data?.expressions ?? [];
       this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
+      setTimeout(() => this.dataTypeMapBuilt = true);
     });
   }
 

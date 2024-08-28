@@ -25,11 +25,10 @@ public class SimilaritiesService extends BaseServiceImpl<Similarity, Similaritie
             SELECT s
             FROM Similarity s
             JOIN FETCH s.block b
-            JOIN FETCH s.prompt p
             WHERE s.deletedAt IS NULL
               AND b.deletedAt IS NULL
               AND b.reportId = :reportId
-            ORDER BY p.orderNumber, s.relatedness DESC
+            ORDER BY s.prompt.orderNumber, s.relatedness DESC
         """;
 
         TypedQuery<Similarity> query = entityManager.createQuery(jpql, Similarity.class);

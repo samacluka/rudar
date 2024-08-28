@@ -10,11 +10,14 @@ import org.springframework.lang.NonNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @NoRepositoryBean
 public interface BaseRepository<T extends BaseModel> extends JpaRepository<T, Long> {
 
     List<T> findAllByDeletedAtIsNull();
+
+    Optional<List<T>> findByIdIn(List<Long> ids);
 
     // Method to set deleted_at field to NOW() for a single entity
     @Transactional
