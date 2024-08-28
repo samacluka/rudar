@@ -13,11 +13,22 @@ import pandas as pd
 from multiprocessing import Pool, cpu_count
 import time
 
+from app.config.config import Config
 from app.services.EmbeddingService import generate_embeddings
 
 ### GLOBALS ###
 
-nltk.download('stopwords')
+def download_stopwords():
+    nltk.data.path.append('/usr/share/nltk_data')
+    try:
+        nltk.data.find('corpora/stopwords')
+    except LookupError:
+        print("Downloading NLTK stopwords...")
+        nltk.download('stopwords')
+    else:
+        print("NLTK stopwords already downloaded.")
+
+download_stopwords()
 stop_words = set(stopwords.words('english'))
 
 num_workers = min(4, cpu_count())
@@ -512,6 +523,12 @@ def add_embeddings_gpu(blocks):
     print("add_embeddings_gpu NOT IMPLEMENTED")
     return blocks
 
+def add_embeddings_classic(blocks):
+    print(f'Generating block embeddings using classic mode')    
+    embeddings = generate_embeddings(blocks['text'])
+    blocks['embedding'] = embeddings.tolist()
+    return blocks
+
 def add_embeddings_multiprocess(blocks):
     print(f'Generating block embeddings with {num_workers} workers using multiprocessing')
     # Reset the index of the DataFrame
@@ -551,7 +568,12 @@ def get_blocks_with_embeddings(file_name):
     
     start_time = time.time()
     
-    blocks = add_embeddings_multiprocess(blocks)
+    if Config.EMBEDDING_MODE == 'multiprocess':
+        blocks = add_embeddings_multiprocess(blocks)
+    elif Config.EMBEDDING_MODE == 'gpu':
+        blocks = add_embeddings_gpu(blocks)
+    else:
+        blocks = add_embeddings_classic(blocks)
     
     minutes, seconds = divmod(time.time() - start_time, 60)
     print(f'Embedding generation for report {file_name} took {int(minutes)} minutes and {seconds:.6f} seconds')

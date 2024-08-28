@@ -49,6 +49,11 @@ services:
       restart_policy:
         condition: on-failure
         max_attempts: 5
+      resources:
+        limits:
+          memory: 3g
+        reservations:
+          memory: 2g
     depends_on:
       - mysqlapp
     environment:
@@ -56,8 +61,9 @@ services:
       SECRET_KEY: ${SECRET_KEY}
       FLASK_APP: ${FLASK_APP}
       FLASK_ENV: ${FLASK_ENV}
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      EMBEDDING_MODE: ${EMBEDDING_MODE}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
       LLM_STANDARD_MODEL: ${LLM_STANDARD_MODEL}
       LLM_STRUCTURED_OUTPUT_MODEL: ${LLM_STRUCTURED_OUTPUT_MODEL}
       MYSQL_HOST: ${MYSQL_HOST}
@@ -70,7 +76,10 @@ services:
       FILE_STORAGE_TYPE: ${FILE_STORAGE_TYPE}
       AZURE_CONNECTION_STRING: ${AZURE_CONNECTION_STRING}
       AZURE_CONTAINER_NAME: ${AZURE_CONTAINER_NAME}
+      NLTK_DIRECTORY: /usr/share/nltk_data
+      PDF_DIRECTORY: /data/pdfs
     volumes:
+      - ${NLTK_DIRECTORY}:/usr/share/nltk_data
       - ${PDF_DIRECTORY}:/data/pdfs
     ports:
       - "${FLASK_PORT}:${FLASK_PORT}"

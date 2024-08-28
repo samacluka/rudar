@@ -3,9 +3,7 @@ import os
 class Config:
     ENVIRONMENT                     = os.getenv('ENVIRONMENT', 'dev')
     
-    FLASK_HOST                      = os.getenv("FLASK_HOST")
-    FLASK_PORT                      = os.getenv("FLASK_PORT")
-    
+    EMBEDDING_MODE                  = os.getenv('EMBEDDING_MODE', 'classic')
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
     OPENAI_API_KEY                  = os.getenv('OPENAI_API_KEY')
     LLM_STANDARD_MODEL              = os.getenv('LLM_STANDARD_MODEL', 'gpt-3.5-turbo')
@@ -21,6 +19,7 @@ class Config:
     SQLALCHEMY_DATABASE_URI         = f'mysql+mysqlconnector://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}'
     SQLALCHEMY_TRACK_MODIFICATIONS  = False
     
+    NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY')
     PDF_DIRECTORY                   = os.getenv('PDF_DIRECTORY')
     FILE_STORAGE_TYPE               = os.getenv('FILE_STORAGE_TYPE', 'local')
     AZURE_CONNECTION_STRING         = os.getenv('AZURE_CONNECTION_STRING')
@@ -35,9 +34,6 @@ class TestingConfig(Config):
     SQLALCHEMY_DATABASE_URI = 'jdbc:mysql://localhost:3306/mine?autoReconnect=true'
 
 class ProductionConfig(Config):
-    print(Config.FLASK_HOST)
-    print(Config.FLASK_PORT)
-    print(Config.SQLALCHEMY_DATABASE_URI)
     DEBUG = False
     SQLALCHEMY_ECHO = False
 

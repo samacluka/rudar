@@ -15,3 +15,4 @@ scipy==1.14.1
 sentence_transformers==3.0.1
 SQLAlchemy==2.0.31
 tiktoken==0.7.0
+gunicorn==23.0.0

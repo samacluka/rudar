@@ -6,7 +6,7 @@ from app.config.config import Config
 
 def read_pdf(file_name):
     if Config.FILE_STORAGE_TYPE == 'local':
-        file_path = os.path.join(os.getenv('PDF_DIRECTORY'), file_name)
+        file_path = os.path.join(Config.PDF_DIRECTORY, file_name)
         return read_pdf_local(file_path)
     elif Config.FILE_STORAGE_TYPE == 'azure':
         return read_pdf_azure(file_name)
