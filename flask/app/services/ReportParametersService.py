@@ -61,8 +61,12 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                     )
                 except Exception as e:
                     print(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
-                    report_param.number_value = parsed_json[parameter.variable_name]
-                    notes = str(e)
+                    if parsed_json[f"{parameter.variable_name}_units"] == "null":
+                        report_param.number_value = parsed_json[parameter.variable_name]
+                        notes = "The AI could not find the correct units"
+                    else:
+                        report_param.number_value = parsed_json[parameter.variable_name]
+                        notes = str(e)
         except Exception as e:
             print(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
             notes = str(e)

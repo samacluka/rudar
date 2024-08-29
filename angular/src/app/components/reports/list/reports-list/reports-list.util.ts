@@ -1,10 +1,9 @@
 import { Parameter, Expression, DATA_TYPE, REPORT_STATUS, ReportParameter } from "../../../../models";
-import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueGetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
+import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
 import { StaticService } from "../../../../services/static.service";
 
 export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
-  return parameters?.map((parameter) => {
-    if(parameter === null || parameter === undefined) return null;
+  return parameters?.filter(p => p !== null && p !== undefined)?.map((parameter) => {
     return {
       headerName: parameter.displayName || "Parameter",
       headerTooltip: parameter.shortDescription,
@@ -13,9 +12,14 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
       ...getDataTypeSpecificProperties(parameter.dataTypeId),
       editable: true,
       valueSetter: reportParamsValueSetter,
-      tooltipValueGetter: (params) => params.data.reportParameters ? (params.data.reportParameters[parameter.id]?.notes || '') : '',
-      cellStyle: params => {
-        if(params.data.reportParameters && !!params.data.reportParameters[parameter.id]?.notes){
+      tooltipValueGetter: (params) => {
+        if(reportParameterInError(params, parameter)){
+          return params.data.reportParameters[parameter.id].notes;
+        }
+        return '';
+      },
+      cellStyle: (params) => {
+        if(reportParameterInError(params, parameter)){
           return {'border-color': 'red'};
         }
         return {'border-color': ''};
@@ -25,8 +29,7 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
 }
 
 export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
-  return expressions?.map((expression) => {
-    if(expression === null || expression === undefined) return null;
+  return expressions?.filter(e => e !== null && e !== undefined)?.map((expression) => {
     return {
       headerName: expression.displayName || 'Expression',
       headerTooltip: expression.shortDescription,
@@ -101,6 +104,25 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
     default:
       return {};
   }
+}
+
+function reportParameterInError(params: any, parameter: Parameter): boolean {
+  return params.data.reportParameters 
+    && !!params.data.reportParameters[parameter.id]?.notes
+    && reportParameterIsFalsey(params.data.reportParameters[parameter.id]);
+}
+
+function reportParameterIsFalsey(reportParameter: ReportParameter): boolean {
+  if(reportParameter.dataTypeId === DATA_TYPE.STRING){
+    return reportParameter.stringValue === null || reportParameter.stringValue === undefined;
+  } else if(reportParameter.dataTypeId === DATA_TYPE.DATE){
+    return reportParameter.dateValue === null || reportParameter.dateValue === undefined;
+  } else if(reportParameter.dataTypeId === DATA_TYPE.NUMBER){
+    return reportParameter.numberValue === null || reportParameter.numberValue === undefined;
+  } else if(reportParameter.dataTypeId === DATA_TYPE.BOOLEAN){
+    return reportParameter.booleanValue === null || reportParameter.booleanValue === undefined;
+  }
+  return false;
 }
 
 function reportParamsValueSetter(params: ValueSetterParams){
