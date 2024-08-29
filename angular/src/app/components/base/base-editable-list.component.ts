@@ -281,12 +281,24 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   deleteRows(toDelete: T[]){
     if(!this.httpDelete) return;
-    this.httpDeleteSubscription = this.httpDelete(toDelete.filter(td => td.id > 0)).subscribe(() => {
-      this.toastr.success(`${toDelete.length} ${toDelete.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
-      this.applyGridTransaction({remove: toDelete});
-      this.syncListData();
-      if(this.httpDeleteCallback) this.httpDeleteCallback(toDelete);
+
+    let toDeleteFromDB = toDelete.filter(td => td.id > 0);
+
+    if(toDeleteFromDB.length === 0){
+      this.afterDeletion(toDelete);
+      return;
+    }
+
+    this.httpDeleteSubscription = this.httpDelete(toDeleteFromDB).subscribe(() => {
+      this.afterDeletion(toDelete);
     });
+  }
+
+  private afterDeletion(deleted: T[]){
+    this.toastr.success(`${deleted.length} ${deleted.length > 0 ? this.itemNamePlural : this.itemNameSingular} deleted`, 'Success');
+      this.applyGridTransaction({remove: deleted});
+      this.syncListData();
+      if(this.httpDeleteCallback) this.httpDeleteCallback(deleted);
   }
 
   ngOnDelete(): void {
