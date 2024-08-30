@@ -10,13 +10,12 @@ def background_callback(ch, method, properties, body):
     from flask import current_app
     with current_app.app_context():
         session = get_db_session()
-        print("Accessing db_session in background_callback:", session)
         try:    
             callback(ch, method, properties, body)
             session.commit()
         except Exception as e:
             session.rollback()
-            print(f"Error occurred: {e}")
+            print(f"Error occurred in callback: {e}")
         finally:
             remove_db_session()
 

@@ -5,11 +5,10 @@ from flask import current_app, g
 db = SQLAlchemy()
 
 def init_db_session():
-    global SessionLocal
-    if not SessionLocal:
+    if not hasattr(current_app, 'session_factory'):
         print("Initializing DB session...")
-        SessionLocal = scoped_session(sessionmaker(autocommit=False, autoflush=False, bind=db.engine))
-        current_app.session_factory = SessionLocal
+        session_factory = scoped_session(sessionmaker(autocommit=False, autoflush=False, bind=db.engine))
+        current_app.session_factory = session_factory
         print("DB session initialized:", current_app.session_factory)
     else:
         print("DB session already initialized:", current_app.session_factory)
