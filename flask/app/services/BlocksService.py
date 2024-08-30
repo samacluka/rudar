@@ -1,7 +1,7 @@
 from typing import List
 from sqlalchemy.orm import Session
 from sqlalchemy import select
-from flask import g
+from app import get_db_session
 from app.models import Block, Report
 from app.services.PDFService import get_blocks_with_embeddings
 
@@ -14,7 +14,7 @@ class BlocksService:
         offset = 0
         more_records = True
         
-        session: Session = g.db_session
+        session: Session = get_db_session()
                 
         try:
             while more_records:
@@ -38,7 +38,7 @@ class BlocksService:
         inserted: List[Block] = []
         batch_size: int = 100
         
-        session: Session = g.db_session
+        session: Session = get_db_session()
 
         try:
             for i in range(0, len(blocks), batch_size):

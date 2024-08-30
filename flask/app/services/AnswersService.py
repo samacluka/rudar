@@ -1,9 +1,8 @@
 from typing import List
 from sqlalchemy.orm import Session
-from flask import g
 
+from app import get_db_session
 from app.models import Prompt, Answer, Report
-
 from app.services.LLMService import ask_and_save
 
 
@@ -11,7 +10,7 @@ class AnswersService:
     
     @staticmethod
     def insert_answers(answers: List[Answer]) -> List[Answer]:
-        session: Session = g.db_session
+        session: Session = get_db_session()
 
         try:
             session.add_all(answers)

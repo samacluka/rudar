@@ -34,4 +34,16 @@ public class AppProperties {
     @Value("#{'${file.storage.containerName}'.trim()}")
     private String fileStorageContainerName;
 
+    @Value("#{'${spring.rabbitmq.host}'.trim()}")
+    private String rabbitMQHost;
+
+    @Value("${spring.rabbitmq.port}")
+    private Integer rabbitMQPort;
+
+    @Value("#{'${spring.rabbitmq.username}'.trim()}")
+    private String rabbitMQUser;
+
+    @Value("#{'${spring.rabbitmq.password}'.trim()}")
+    private String rabbitMQPassword;
+
 }

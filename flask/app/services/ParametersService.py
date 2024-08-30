@@ -1,13 +1,13 @@
 from typing import List
-from sqlalchemy.orm import Session, aliased, joinedload
-from flask import g
-from app.models import Parameter,  UOM
+from sqlalchemy.orm import Session, joinedload
+from app import get_db_session
+from app.models import Parameter
 
 class ParametersService:
     
     @staticmethod
     def get_all_parameters_with_uoms() -> List[Parameter]:
-        session: Session = g.db_session
+        session: Session = get_db_session()
 
         try:
             parameters = (

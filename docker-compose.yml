@@ -21,23 +21,29 @@ services:
     networks:
       - mine-network
 
-  angularapp:
-    build:
-      context: ./angular
-      dockerfile: Dockerfile
-    container_name: ${ANGULAR_HOST}
+  rabbitmqapp:
+    image: rabbitmq:3.13.7
+    container_name: ${RABBITMQ_HOST}
     restart: on-failure
     deploy:
       restart_policy:
         condition: on-failure
         max_attempts: 5
-    depends_on:
-      - flaskapp
-      - springapp
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    volumes:
+      - ${RABBITMQ_DIRECTORY}:/var/lib/rabbitmq
     ports:
-      - "${ANGULAR_PORT}:${ANGULAR_PORT}"
+      - "${RABBITMQ_PORT}:5672"
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
     networks:
       - mine-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   flaskapp:
     build:
@@ -56,6 +62,7 @@ services:
           memory: 2g
     depends_on:
       - mysqlapp
+      - rabbitmqapp
     environment:
       ENVIRONMENT: ${ENVIRONMENT}
       SECRET_KEY: ${SECRET_KEY}
@@ -98,7 +105,7 @@ services:
         max_attempts: 5
     depends_on:
       - mysqlapp
-      - flaskapp
+      - rabbitmqapp
     environment:
       ENVIRONMENT: ${ENVIRONMENT}
       SECRET_KEY: ${SECRET_KEY}
@@ -118,6 +125,24 @@ services:
       - ${PDF_DIRECTORY}:/data/pdfs
     ports:
       - "${SPRING_PORT}:${SPRING_PORT}"
+    networks:
+      - mine-network
+
+  angularapp:
+    build:
+      context: ./angular
+      dockerfile: Dockerfile
+    container_name: ${ANGULAR_HOST}
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    depends_on:
+      - flaskapp
+      - springapp
+    ports:
+      - "${ANGULAR_PORT}:${ANGULAR_PORT}"
     networks:
       - mine-network
 

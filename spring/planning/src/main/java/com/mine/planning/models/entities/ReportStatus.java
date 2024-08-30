@@ -42,6 +42,5 @@ public class ReportStatus extends BaseModel {
         values(Long value) {
             this.value = value;
         }
-
     }
 }

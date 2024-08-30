@@ -1,7 +1,5 @@
-import itertools
 import pint
 
-# Initialize the UnitRegistry
 ureg = pint.UnitRegistry()
 
 def converter(value: float, from_unit: str, to_unit: str) -> float:

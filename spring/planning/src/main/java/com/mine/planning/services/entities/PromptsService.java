@@ -4,6 +4,7 @@ import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.repositories.PromptsRepository;
 import com.mine.planning.services.communication.FlaskService;
+import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,7 +26,7 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     private JdbcTemplate db;
 
     @Autowired
-    private FlaskService flaskService;
+    private RabbitMQSender rabbitMQSender;
 
     @Autowired
     private ParametersService parametersService;
@@ -134,9 +135,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         return idsForNewEmbedding;
     }
 
-    public Boolean generatePromptEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
+    public void generatePromptEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
         List<Long> idsForNewEmbedding = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
-        return flaskService.generatePromptEmbeddings(idsForNewEmbedding);
+        rabbitMQSender.generatePromptEmbeddings(idsForNewEmbedding);
     }
 }
 

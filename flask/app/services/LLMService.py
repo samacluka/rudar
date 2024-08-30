@@ -151,16 +151,14 @@ def ask_unstructure(client, prompt, report):
     except Exception as e:
         print(f"Failed to get OpenAI response: {e}")
         
-    if answer_message == not_found_message:
-        answer_message = None
-    
-    answer = Answer(
-        report_id=report.id,
-        prompt_id=prompt.id,
-        prompt_text=prompt.llm_prompt,
-        answer=answer_message
-    )
-    answer.save()
+    if answer_message != not_found_message:
+        answer = Answer(
+            report_id=report.id,
+            prompt_id=prompt.id,
+            prompt_text=prompt.llm_prompt,
+            answer=answer_message
+        )
+        answer.save()
     
     return get_cost(response.usage.total_tokens, model)
 

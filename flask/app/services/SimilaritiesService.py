@@ -1,7 +1,8 @@
 from typing import List
 import pandas as pd
 from sqlalchemy.orm import Session
-from flask import g
+
+from app import get_db_session
 from app.models import Block, Prompt, Similarity, Report
 from app.services import PromptsService
 from app.services.EmbeddingService import get_top_search_results
@@ -12,7 +13,7 @@ def insert_similarities(similarities: List[Similarity]):
         print('No similarities to commit')
         return
     
-    session: Session = g.db_session
+    session: Session = get_db_session()
     
     for similarity in similarities:
             similarity.hash = sha256(similarity.prompt_text)

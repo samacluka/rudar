@@ -2,7 +2,7 @@ from typing import List
 from sqlalchemy import Column, BigInteger, ForeignKey, String
 from sqlalchemy.dialects.mysql import BOOLEAN
 from sqlalchemy.orm import relationship, Session
-from flask import g
+from app import get_db_session
 from app.models.Base import Base
 
 class UOM(Base):
@@ -25,7 +25,7 @@ class UOM(Base):
         return self.pint_name or self.name or self.symbol or self.pint_symbol or None
     
     def get_siblings(self) -> List:
-        session: Session = g.db_session
+        session: Session = get_db_session()
         return session.query(UOM).filter(
             UOM.dimension_id == self.dimension_id,
             UOM.id != self.id,

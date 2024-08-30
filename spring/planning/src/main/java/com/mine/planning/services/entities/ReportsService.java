@@ -8,6 +8,7 @@ import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.responses.ProcessReportResponse;
 import com.mine.planning.models.responses.ReportListResponse;
 import com.mine.planning.services.communication.FlaskService;
+import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
 import com.mine.planning.utils.QueryUtil;
 import org.slf4j.Logger;
@@ -54,7 +55,7 @@ public class ReportsService {
     private SimilaritiesService similaritiesService;
 
     @Autowired
-    private FlaskService flaskService;
+    private RabbitMQSender rabbitMQSender;
 
     @Autowired
     private FileStorageService fileStorageService;
@@ -331,36 +332,13 @@ public class ReportsService {
             return;
         }
 
-        long startTime = System.currentTimeMillis();
-        ProcessReportResponse response = flaskService.processReport(report.getId());
-        boolean success = response.getSuccessful();
-
-        if(success) {
-            evaluationsService.evaluateExpressions(report.getId());
-            report.setReportStatusId(ReportStatus.values.PROCESSED.getValue());
-            report.setProcessingCost(response.getProcessingCost());
-        }
-        else {
-            report.setNotes(response.getErrorMessage());
-            report.setReportStatusId(ReportStatus.values.FAILED.getValue());
-        }
-
-        int executionMillis = (int) (System.currentTimeMillis() - startTime);
-        int seconds = executionMillis / 1000;
-        int minutes = seconds / 60;
-        seconds = seconds % 60;
-        LOG.info("{}{} processed in {} minutes and {} seconds at a cost of {} USD", (success ? "SUCCESS: " : "FAILURE: "), fileName, minutes, seconds, report.getProcessingCost());
-
-        report.setProcessingMilliseconds(executionMillis);
-        save(Collections.singletonList(report));
+        rabbitMQSender.processReport(report.getId());
     }
 
     public Report downloadPDF(Long id){
-        // get report
         Report report = getById(id);
         if(report == null) return null;
 
-        // Load file as Resource
         byte[] content = fileStorageService.readFile(report.getName());
         if(content.length == 0) return null;
 

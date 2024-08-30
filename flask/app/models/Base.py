@@ -1,7 +1,6 @@
 import pandas as pd
 from sqlalchemy import Column, TIMESTAMP
-from flask import g
-from app.config import db
+from app import db, get_db_session
 
 class Base(db.Model):
     __abstract__ = True  # Ensures no table is created for this base class
@@ -10,13 +9,47 @@ class Base(db.Model):
 
     def save(self):
         """Save the current instance to the database."""
-        g.db_session.add(self)
-        g.db_session.commit()
+        session = get_db_session()
+        try:
+            session.add(self)
+            session.commit()
+        except Exception as e:
+            session.rollback()
+            print(f"Error saving instance: {e}")
+            return None
 
     def delete(self):
         """Delete the current instance from the database."""
-        g.db_session.delete(self)
-        g.db_session.commit()
+        session = get_db_session()
+        try:
+            session.delete(self)
+            session.commit()
+        except Exception as e:
+            session.rollback()
+            print(f"Error deleting instance: {e}")
+            return None
+
+    @classmethod
+    def getById(cls, id):
+        """Fetch an instance by its ID."""
+        session = get_db_session()
+        try:
+            instance = session.query(cls).get(id)
+            return instance
+        except Exception as e:
+            print(f"Error fetching instance by ID: {e}")
+            return None
+
+    @classmethod
+    def getAll(cls):
+        """Fetch all instances of the model."""
+        session = get_db_session()
+        try:
+            instances = session.query(cls).all()
+            return instances
+        except Exception as e:
+            print(f"Error fetching all instances: {e}")
+            return None
 
     def from_dict(self, data_dict):
         """Populate the model's fields from a dictionary."""

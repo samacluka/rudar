@@ -1,6 +1,6 @@
 from typing import List
 from sqlalchemy.orm import Session
-from flask import g
+from app import get_db_session
 from app.models.Prompt import Prompt
 from app.services.EmbeddingService import generate_embeddings
 
@@ -11,7 +11,7 @@ class PromptsService:
         if len(prompts) == 0:
             return []
         
-        session: Session = g.db_session
+        session: Session = get_db_session()
 
         for prompt in prompts:
             prompt.search_embedding = generate_embeddings(prompt.search_prompt).tolist()
@@ -35,7 +35,7 @@ class PromptsService:
         if len(prompt_ids) == 0:
             return []
         
-        session: Session = g.db_session
+        session: Session = get_db_session()
         prompts = session.query(Prompt).filter(Prompt.id.in_(prompt_ids)).all()
         return PromptsService.generate_and_save_prompt_embeddings(prompts)
         

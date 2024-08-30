@@ -32,8 +32,8 @@ public class PromptController extends BaseController<Prompt> {
         if(prompts == null || prompts.isEmpty()) return ResponseEntity.badRequest().build();
         List<Prompt> oldPrompts = promptsService.findByIdIn(prompts.stream().map(Prompt::getId).toList());
         List<Prompt> newPrompts = promptsService.save(prompts);
-        Boolean successfullyGeneratedEmbeddings = promptsService.generatePromptEmbeddings(newPrompts, oldPrompts);
-        if(successfullyGeneratedEmbeddings && newPrompts != null && !newPrompts.isEmpty()){
+        promptsService.generatePromptEmbeddings(newPrompts, oldPrompts);
+        if(newPrompts != null && !newPrompts.isEmpty()){
             return ResponseEntity.ok(newPrompts);
         }
         else {

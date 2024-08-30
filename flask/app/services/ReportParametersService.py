@@ -2,13 +2,13 @@ import datetime
 import json
 from typing import List
 from sqlalchemy.orm import Session
-from flask import g
+from app import get_db_session
 from app.models import Parameter, ReportParameter, DataType, Report
 from app.models.ReportParameter import ReportParameter
 from app.utils.units_util import converter
     
 def insert_report_parameters(report_parameters: List[ReportParameter]) -> List[ReportParameter]:
-    session: Session = g.db_session
+    session: Session = get_db_session()
 
     try:
         session.add_all(report_parameters)
@@ -52,21 +52,22 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             elif parameter.data_type_id == DataType.BOOLEAN:
                 report_param.boolean_value = parsed_json[parameter.variable_name]
                 
-            elif parameter.data_type_id == DataType.NUMBER:            
-                try:
-                    report_param.number_value = converter(
-                        value       = parsed_json[parameter.variable_name], 
-                        from_unit   = parsed_json[f"{parameter.variable_name}_units"], 
-                        to_unit     = parameter.uom.get_unit()
-                    )
-                except Exception as e:
-                    print(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
-                    if parsed_json[f"{parameter.variable_name}_units"] == "null":
-                        report_param.number_value = parsed_json[parameter.variable_name]
-                        notes = "The AI could not find the correct units"
-                    else:
-                        report_param.number_value = parsed_json[parameter.variable_name]
+            elif parameter.data_type_id == DataType.NUMBER:
+                if parsed_json[f"{parameter.variable_name}_units"] == "null":
+                    report_param.number_value = parsed_json[parameter.variable_name]
+                    notes = "The AI could not find the correct units"
+                else:
+                    try:
+                        report_param.number_value = converter(
+                            value       = parsed_json[parameter.variable_name], 
+                            from_unit   = parsed_json[f"{parameter.variable_name}_units"], 
+                            to_unit     = parameter.uom.get_unit()
+                        )
+                    except Exception as e:
+                        print(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
+                        report_param.number_value = parsed_json[parameter.variable_name] if parsed_json[parameter.variable_name] != 0 else None
                         notes = str(e)
+                    
         except Exception as e:
             print(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
             notes = str(e)

@@ -1,25 +1,50 @@
 from typing import List
+import time
 
-from app.models import Report, Prompt, Similarity, Block, Parameter
+from app.models import Report, Prompt, Similarity, Block, Parameter, ReportStatus
 from app.services import BlocksService, ParametersService, AnswersService
 from app.services.SimilaritiesService import generate_and_save_similarities
 from app.utils.dictionary_util import group_by_fk
 
 class ReportsService:
-        
+    
     @staticmethod
     def process(report_id: int):
-        report: Report = Report.query.get(report_id)
-        if report is None:
+        report: Report = Report.getById(report_id)
+        if not report.id:
             print("Did not find report by id: ", report_id)
             return
         
         print("Processing report: ", report.id)
         
+        start_time_ms = time.time_ns() / 1000
+        
+        processing_cost = None
+        try:
+            processing_cost = ReportsService.orchestrate(report)
+            report.report_status_id = ReportStatus.PROCESSED
+            
+            execution_time_ms = ((time.time_ns() / 1000) - start_time_ms) / 1000
+            report.processing_milliseconds = execution_time_ms
+            report.processing_cost = processing_cost
+            
+            minutes, seconds = divmod(execution_time_ms, 60)
+            print(f'Report processing for report {report_id} took {int(minutes)} minutes and {seconds:.6f} seconds')
+            
+        except Exception as e:
+            print(f"An exception occured while processing report {report.id} {e}")
+            report.notes = str(e)
+            report.report_status_id = ReportStatus.FAILED
+        
+        report.save()
+        
+        
+    @staticmethod
+    def orchestrate(report: Report):
         print('=== Getting prompts ===')
         prompts: List[Prompt] = Prompt.query.all()
         
-        print('=== Getting blocks ')
+        print('=== Getting blocks ===')
         blocks: List[Block] = BlocksService.extract_and_save_blocks(report)
         blocks_map = {block.id: block for block in blocks}
         
@@ -43,5 +68,7 @@ class ReportsService:
             
         print('=== Generating Answers ===')
         processing_cost = AnswersService.generate_and_save_answers(prompts, report)
+        
+        print('=== Finishing Up ===')
         return processing_cost
         
