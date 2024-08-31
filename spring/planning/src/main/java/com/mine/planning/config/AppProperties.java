@@ -16,12 +16,6 @@ public class AppProperties {
     @Value("#{'${spring.application.name}'.trim()}")
     private String appName;
 
-    @Value("#{'${flask.host}'.trim()}")
-    private String flaskHost;
-
-    @Value("#{'${flask.port}'.trim()}")
-    private String flaskPort;
-
     @Value("#{'${file.storage.type}'.trim()}")
     private String fileStorageType;
 
@@ -45,5 +39,8 @@ public class AppProperties {
 
     @Value("#{'${spring.rabbitmq.password}'.trim()}")
     private String rabbitMQPassword;
+
+    @Value("#{'${spring.rabbitmq.queue}'.trim()}")
+    private String rabbitMQQueue;
 
 }

@@ -3,6 +3,8 @@
 import pika
 from flask import current_app
 import json
+import time
+import threading
 
 from app.services import ReportsService, PromptsService
 
@@ -19,8 +21,9 @@ class RabbitMQService:
             pika.ConnectionParameters(
                 host=app.config['RABBITMQ_HOST'],
                 port=app.config['RABBITMQ_PORT'],
+                heartbeat=0,
                 credentials=pika.PlainCredentials(
-                    username=app.config['RABBITMQ_USER'],
+                    username=app.config['RABBITMQ_USERNAME'],
                     password=app.config['RABBITMQ_PASSWORD']
                 )
             )
@@ -28,6 +31,20 @@ class RabbitMQService:
         self.channel = self.connection.channel()
         self.channel.queue_declare(queue=app.config['RABBITMQ_QUEUE'], durable=True)
         app.teardown_appcontext(self.teardown)
+        self.start_heartbeat_thread(app)
+        
+    def start_heartbeat_thread(self, app):
+        def send_heartbeat():
+            while True:
+                time.sleep(app.config['RABBITMQ_HEARTBEAT']-5)
+                try:
+                    self.connection.process_data_events()
+                except Exception as e:
+                    print(f"Error while sending heartbeat: {e}")
+
+        heartbeat_thread = threading.Thread(target=send_heartbeat)
+        heartbeat_thread.daemon = True
+        heartbeat_thread.start()
 
     def teardown(self, exception):
         if self.connection and not self.connection.is_closed:

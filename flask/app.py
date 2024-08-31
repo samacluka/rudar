@@ -20,8 +20,13 @@ def background_callback(ch, method, properties, body):
             remove_db_session()
 
 app = create_app()
-with app.app_context():
-    try:
-        app.rabbitmq_service.consume_messages(background_callback)
-    except KeyboardInterrupt:
-        print('Stopped by user')
+
+def run_app():
+    with app.app_context():
+        try:
+            app.rabbitmq_service.consume_messages(background_callback)
+        except KeyboardInterrupt:
+            print('Stopped by user')
+            
+if __name__ == "__main__":
+    run_app()

@@ -3,7 +3,6 @@ package com.mine.planning.services.entities;
 import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.repositories.PromptsRepository;
-import com.mine.planning.services.communication.FlaskService;
 import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;

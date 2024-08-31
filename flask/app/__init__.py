@@ -4,8 +4,9 @@ from .database import db, init_db_session, get_db_session, remove_db_session
 from app.services import RabbitMQService
 
 def dump_config(app):
-    for key, value in app.config.items():
-        print(f"{key} = {value}")
+    if Config.ENVIRONMENT == 'dev':
+        for key, value in app.config.items():
+            print(f"{key} = {value}")
 
 def create_app():
     print("Creating Flask app...") 

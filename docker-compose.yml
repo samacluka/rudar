@@ -30,8 +30,9 @@ services:
         condition: on-failure
         max_attempts: 5
     environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
     volumes:
       - ${RABBITMQ_DIRECTORY}:/var/lib/rabbitmq
     ports:
@@ -49,12 +50,10 @@ services:
     build:
       context: ./flask
       dockerfile: Dockerfile
-    container_name: ${FLASK_HOST}
-    restart: on-failure
+    # container_name: ${FLASK_HOST}
+    restart: always
     deploy:
-      restart_policy:
-        condition: on-failure
-        max_attempts: 5
+      replicas: 1
       resources:
         limits:
           memory: 3g
@@ -78,6 +77,11 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
       TOKENIZERS_PARALLELISM: ${TOKENIZERS_PARALLELISM}
       PYTHONUNBUFFERED: ${PYTHONUNBUFFERED}
       FILE_STORAGE_TYPE: ${FILE_STORAGE_TYPE}
@@ -88,10 +92,13 @@ services:
     volumes:
       - ${NLTK_DIRECTORY}:/usr/share/nltk_data
       - ${PDF_DIRECTORY}:/data/pdfs
-    ports:
-      - "${FLASK_PORT}:${FLASK_PORT}"
     networks:
       - mine-network
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep python || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
 
   springapp:
     build:
@@ -116,8 +123,11 @@ services:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      FLASK_HOST: ${FLASK_HOST}
-      FLASK_PORT: ${FLASK_PORT}
+      RABBITMQ_HOST: ${RABBITMQ_HOST}
+      RABBITMQ_PORT: ${RABBITMQ_PORT}
+      RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
+      RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      RABBITMQ_QUEUE: ${RABBITMQ_QUEUE}
       FILE_STORAGE_TYPE: ${FILE_STORAGE_TYPE}
       AZURE_CONNECTION_STRING: ${AZURE_CONNECTION_STRING}
       AZURE_CONTAINER_NAME: ${AZURE_CONTAINER_NAME}

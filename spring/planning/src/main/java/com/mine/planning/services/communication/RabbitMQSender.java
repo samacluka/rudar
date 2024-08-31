@@ -1,8 +1,7 @@
 package com.mine.planning.services.communication;
 
+import com.mine.planning.config.AppProperties;
 import com.mine.planning.models.messages.RabbitMessage;
-import com.mine.planning.models.requests.GeneratePromptEmbeddingsRequest;
-import com.mine.planning.models.responses.SuccessResponse;
 import com.mine.planning.utils.JSON;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,10 +12,11 @@ import java.util.List;
 @Service
 public class RabbitMQSender {
 
-    private static final String QUEUE_TO_FLASK = "to_flask";
-
     @Autowired
     RabbitTemplate rabbitTemplate;
+
+    @Autowired
+    AppProperties appProperties;
 
     public void processReport(Long reportId){
         if(reportId == null) return;
@@ -35,6 +35,6 @@ public class RabbitMQSender {
     }
 
     private void sendToFlask(String message) {
-        rabbitTemplate.convertAndSend(QUEUE_TO_FLASK, message);
+        rabbitTemplate.convertAndSend(appProperties.getRabbitMQQueue(), message);
     }
 }

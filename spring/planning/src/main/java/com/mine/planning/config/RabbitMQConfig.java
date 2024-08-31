@@ -11,8 +11,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMQConfig {
 
-    private static final String QUEUE_TO_FLASK = "to_flask";
-
     @Autowired
     AppProperties appProperties;
 
@@ -31,7 +29,7 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue queue() {
-        return new Queue(QUEUE_TO_FLASK, true);
+        return new Queue(appProperties.getRabbitMQQueue(), true);
     }
 }
 

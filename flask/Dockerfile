@@ -14,7 +14,4 @@ RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTr
 
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
 
-EXPOSE 5000
-
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "2", "--timeout", "9999", "app:create_app()"]
-
+CMD ["python", "app.py"]
