@@ -1,5 +1,3 @@
-# app/rabbitmq_service.py
-
 import pika
 from flask import current_app
 import json
@@ -8,7 +6,7 @@ import threading
 
 from app.services import ReportsService, PromptsService
 
-class RabbitMQService:
+class RabbitMQConnector:
     def __init__(self, app=None):
         self.app = app
         self.connection = None
@@ -56,7 +54,8 @@ class RabbitMQService:
             on_message_callback=callback,
             auto_ack=True
         )
-        print('Waiting for messages. To exit press CTRL+C')
+        print()
+        print('Connected to RabbitMQ. Waiting for messages.')
         self.channel.start_consuming()
 
 MESSAGE_TYPE_PROCESS_REPORT = 1

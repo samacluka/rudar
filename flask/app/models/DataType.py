@@ -1,5 +1,4 @@
-from sqlalchemy import Column, BigInteger, String, Text
-from app.models.Base import Base
+from app.models.base import Base, Column
 
 class DataType(Base):
     __tablename__ = 'data_types'
@@ -9,7 +8,12 @@ class DataType(Base):
     NUMBER = 3
     BOOLEAN = 4
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
-    name = Column(String(250))
-    abbreviation = Column(String(50))
-    description = Column(Text)
+    name = Column('name')
+    abbreviation = Column('abbreviation')
+    description = Column('description')
+    
+    def __init__(self, id=None, deleted_at=None, name=None, abbreviation=None, description=None):
+        super().__init__(id, deleted_at)
+        self.name = name
+        self.abbreviation = abbreviation
+        self.description = description

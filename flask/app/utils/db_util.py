@@ -1,12 +1,28 @@
+import mysql.connector
+from mysql.connector import Error
+from app import Config
 import struct
 
-def pack_blob_data(data):
+def get_db_connection():
+    try:
+        connection = mysql.connector.connect(
+            host        = Config.MYSQL_HOST,
+            database    = Config.MYSQL_DATABASE,
+            user        = Config.MYSQL_USER,
+            password    = Config.MYSQL_PASSWORD
+        )
+        return connection
+    except Error as e:
+        print(f"Error while connecting to MySQL: {e}")
+        return None
+
+def pack(data):
     if data == None:
         return None
     else:
         return struct.pack('{}f'.format(len(data)), *data)
 
-def unpack_blob_data(blob):
+def unpack(blob):
     if blob is not None:
         try:
             length = len(blob) // struct.calcsize('f')
@@ -18,3 +34,12 @@ def unpack_blob_data(blob):
             return []
     else:
         return []
+    
+def is_packed(data):
+        try:
+            length = len(data) // struct.calcsize('f')
+            format_string = '{}f'.format(length)
+            struct.unpack(format_string, data)
+            return True
+        except (struct.error, TypeError):
+            return False

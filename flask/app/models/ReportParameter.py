@@ -1,26 +1,36 @@
-from sqlalchemy import Column, ForeignKey, BigInteger, String, DECIMAL, TIMESTAMP
-from sqlalchemy.dialects.mysql import BOOLEAN
-from sqlalchemy.orm import relationship
-from app.models.Base import Base
+from app.models.base import Base, Column
 
 class ReportParameter(Base):
     __tablename__ = 'report_parameters'
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
-    report_id = Column(BigInteger, ForeignKey('reports.id'), nullable=False)
-    parameter_id = Column(BigInteger, ForeignKey('parameters.id'), nullable=False)
-    data_type_id = Column(BigInteger, ForeignKey('data_types.id'), nullable=False)
-    uom_id = Column(BigInteger, ForeignKey('uoms.id'))
-    variable_name = Column(String(75))
-    display_name = Column(String(100))
-    notes = Column(String(300))
-    date_value = Column(TIMESTAMP)
-    string_value = Column(String(250))
-    number_value = Column(DECIMAL(50, 20))
-    boolean_value = Column(BOOLEAN)
+    report_id = Column('report_id')
+    parameter_id = Column('parameter_id')
+    data_type_id = Column('data_type_id')
+    uom_id = Column('uom_id')
+    variable_name = Column('variable_name')
+    display_name = Column('display_name')
+    notes = Column('notes')
+    date_value = Column('date_value')
+    string_value = Column('string_value')
+    number_value = Column('number_value')
+    boolean_value = Column('boolean_value')
 
-    report = relationship("Report")
-    parameter = relationship("Parameter")
-    data_type = relationship("DataType")
-    uom = relationship("UOM")
-
+    report = None
+    parameter = None
+    data_type = None
+    uom = None
+    
+    def __init__(self, id=None, deleted_at=None, report_id=None, parameter_id=None, data_type_id=None, uom_id=None, variable_name=None, display_name=None, notes=None, date_value=None, string_value=None, number_value=None, boolean_value=None):
+        super().__init__(id, deleted_at)
+        self.report_id = report_id
+        self.parameter_id = parameter_id
+        self.data_type_id = data_type_id
+        self.uom_id = uom_id
+        self.variable_name = variable_name
+        self.display_name = display_name
+        self.notes = notes
+        self.date_value = date_value
+        self.string_value = string_value
+        self.number_value = number_value
+        self.boolean_value = boolean_value
+        

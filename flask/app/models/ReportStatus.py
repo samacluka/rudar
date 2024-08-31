@@ -1,6 +1,4 @@
-from sqlalchemy import Column, BigInteger, String, Text
-from app.models.Base import Base
-from sqlalchemy.orm import relationship
+from app.models.base import Base, Column
 
 class ReportStatus(Base):
     __tablename__ = 'report_statuses'
@@ -10,6 +8,10 @@ class ReportStatus(Base):
     PROCESSED = 3
     FAILED = 4
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
-    name = Column(String(250))
-    description = Column(Text)
+    name = Column('name')
+    description = Column('description')
+    
+    def __init__(self, id=None, deleted_at=None, name=None, description=None):
+        super().__init__(id, deleted_at)
+        self.name = name
+        self.description = description

@@ -1,25 +1,15 @@
 from typing import List
-from sqlalchemy.orm import Session, joinedload
-from app import get_db_session
-from app.models import Parameter
+from app.models import Parameter, UOM
 
 class ParametersService:
     
     @staticmethod
     def get_all_parameters_with_uoms() -> List[Parameter]:
-        session: Session = get_db_session()
-
-        try:
-            parameters = (
-                session.query(Parameter)
-                .options(joinedload(Parameter.uom))
-                .all()
-            )
-
-            return parameters
-        
-        except Exception as e:
-            print(f"Failed to get parameters: {e}")
-            return []
-        
+        parameters: List[Parameter] = Parameter.getAll()
+        uom_ids = [parameter.uom_id for parameter in parameters]
+        uoms: List[UOM] = UOM.getByIds(uom_ids)
+        uom_map = [{uom.id: uom} for uom in uoms]
+        for parameter in parameters:
+            parameter.uom = uom_map[parameter.uom_id]
+        return parameters
         

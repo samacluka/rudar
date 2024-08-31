@@ -1,33 +1,42 @@
 from typing import List
-from sqlalchemy import Column, BigInteger, ForeignKey, String
-from sqlalchemy.dialects.mysql import BOOLEAN
-from sqlalchemy.orm import relationship, Session
-from app import get_db_session
-from app.models.Base import Base
+from app.models.base import Base, Column
+from app.utils.db_util import get_db_connection
 
 class UOM(Base):
     __tablename__ = 'uoms'
     
     VOID = 1
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
-    name = Column(String(100))
-    pint_name = Column(String(100))
-    symbol = Column(String(50))
-    pint_symbol = Column(String(50))
-    dimension_id = Column(BigInteger, ForeignKey('dimensions.id'))
-    from_pint = Column(BOOLEAN)
+    name = Column('name')
+    pint_name = Column('pint_name')
+    symbol = Column('symbol')
+    pint_symbol = Column('pint_symbol')
+    dimension_id = Column('dimension_id')
+    from_pint = Column('from_pint')
     
-    dimension = relationship("Dimension")
-    parameters = relationship('Parameter', back_populates='uom')
+    dimension = None
     
     def get_unit(self) -> str:
         return self.pint_name or self.name or self.symbol or self.pint_symbol or None
-    
+        
     def get_siblings(self) -> List:
-        session: Session = get_db_session()
-        return session.query(UOM).filter(
-            UOM.dimension_id == self.dimension_id,
-            UOM.id != self.id,
-            UOM.deleted_at.is_(None)
-        ).all()
+        if self.id is None:
+            return []
+        
+        connection = get_db_connection()
+        if connection is None:
+            return []
+
+        try:
+            cursor = connection.cursor(dictionary=True)
+            query = f"SELECT * FROM uoms WHERE dimension_id = %s AND id != %s AND deleted_at IS NULL"
+            cursor.execute(query, (self.dimension_id, self.id))
+            siblings = cursor.fetchall()
+            return UOM.from_dict_list(siblings)
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while getting the siblings of uom id:{self.id}: {e}")
+            return []
+        finally:
+            cursor.close()
+            connection.close()

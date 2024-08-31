@@ -1,0 +1,231 @@
+from typing import List
+import pandas as pd
+from app.utils.db_util import get_db_connection
+from .Column import Column
+
+class Base:
+    id = Column('id')
+    deleted_at = Column('deleted_at')
+    
+    _batch_size = 100
+
+    def __init__(self, id=None, deleted_at=None):
+        self.id = id
+        self.deleted_at = deleted_at
+        
+    ###################### SQL ######################
+    ###################### SQL ######################
+    ###################### SQL ######################
+
+    @classmethod
+    def get_columns(cls):
+        """
+        Get a dictionary of class attributes mapped to their corresponding database column names.
+        """
+        columns = {}
+        for attribute_name, attribute_value in vars(cls).items():
+            if isinstance(attribute_value, Column):
+                columns[attribute_name] = attribute_value.db_column_name
+        return columns
+
+    @classmethod
+    def getById(cls, id):
+        row = cls.getByIds([id])
+        return row[0] if row else None
+
+    @classmethod
+    def getByIds(cls, ids: List[int]):
+        if not ids:
+            return []
+
+        connection = get_db_connection()
+        if connection is None:
+            return []
+
+        try:
+            cursor = connection.cursor(dictionary=True)
+            columns = cls.get_columns()
+            column_names = ', '.join(columns.values())
+            all_instances = []
+
+            for i in range(0, len(ids), cls._batch_size):
+                batch = ids[i:i + cls._batch_size]
+                placeholders = ', '.join(['%s'] * len(batch))
+                query = f"SELECT {column_names} FROM {cls.__tablename__} WHERE id IN ({placeholders})"
+                cursor.execute(query, tuple(batch))
+                rows = cursor.fetchall()
+                field_map = {v: k for k, v in columns.items()}
+                all_instances.extend(cls(**{field_map[col]: val for col, val in row.items()}) for row in rows)
+
+            return all_instances
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while getting from table {cls.__tablename__} for ids {batch}: {e}")
+            return []
+        finally:
+            cursor.close()
+            connection.close()
+
+    @classmethod
+    def getAll(cls, excludeDeleted=True):
+        connection = get_db_connection()
+        if connection is None:
+            return []
+        
+        try:
+            cursor = connection.cursor(dictionary=True)
+            columns = cls.get_columns()
+            column_names = ', '.join(columns.values())
+            field_map = {v: k for k, v in columns.items()}
+            all_instances = []
+            
+            offset = 0
+            while rows:
+                query = f"SELECT {column_names} FROM {cls.__tablename__}" 
+                + " WHERE deleted_at IS NULL" if excludeDeleted else ""
+                + f" LIMIT {cls._batch_size} OFFSET {offset}"
+                cursor.execute(query)
+                rows = cursor.fetchall()
+                all_instances.extend(cls(**{field_map[col]: val for col, val in row.items()}) for row in rows)
+                offset += cls._batch_size
+            
+            return all_instances
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while getting all from table {cls.__tablename__}: {e}")
+            return []
+        finally:
+            cursor.close()
+            connection.close()
+
+    def save(self):
+        self.__class__.saveAll([self])
+
+    @classmethod
+    def saveAll(cls, all_instances):
+        if not all_instances:
+            return []
+
+        connection = get_db_connection()
+        if connection is None:
+            return []
+
+        try:
+            cursor = connection.cursor()
+            columns = cls.get_columns()
+            insert_columns = ', '.join(columns.values())
+            placeholders = ', '.join(['%s'] * len(columns))
+
+            for i in range(0, len(all_instances), cls._batch_size):
+                batch = all_instances[i:i + cls._batch_size]
+                insert_values = []
+                update_instances = []
+
+                for instance in batch:
+                    if instance.id is None:
+                        values = tuple(getattr(instance, field) for field in columns.keys())
+                        insert_values.append(values)
+                    else:
+                        update_instances.append(instance)
+
+                # Execute single INSERT statement for the batch
+                if insert_values:
+                    insert_query = f"INSERT INTO {cls.__tablename__} ({insert_columns}) VALUES ({placeholders})"
+                    cursor.executemany(insert_query, insert_values)
+                    
+                    idx = 0
+                    for instance in batch:
+                        if instance.id is None:
+                            instance.id = cursor.lastrowid + idx
+                            idx += 1
+
+                # Execute individual UPDATE statements
+                for instance in update_instances:
+                    column_updates = ', '.join([f"{col} = %s" for col in columns.values()])
+                    values = tuple(getattr(instance, field) for field in columns.keys()) + (instance.id,)
+                    update_query = f"UPDATE {cls.__tablename__} SET {column_updates} WHERE id = %s"
+                    cursor.execute(update_query, values)
+
+                connection.commit()
+            return all_instances
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while saving to table {cls.__tablename__}: {e}")
+            return []
+        finally:
+            cursor.close()
+            connection.close()
+
+    def delete(self, hard=True):
+        self.__class__.deleteById(self.id, hard)
+            
+    @classmethod
+    def deleteAll(cls, all_instances, hard=True):
+        ids = [instance.id for instance in all_instances]
+        cls.deleteByIds(ids, hard)
+
+    @classmethod
+    def deleteById(cls, id, hard=True):
+        cls.deleteByIds([id], hard)
+
+    @classmethod
+    def deleteByIds(cls, ids, hard=True):
+        if not ids:
+            return
+        
+        connection = get_db_connection()
+        if connection is None:
+            return
+        
+        try:
+            cursor = connection.cursor()
+            for i in range(0, len(ids), cls._batch_size):
+                batch = ids[i:i + cls._batch_size]
+                placeholders = ', '.join(['%s'] * len(batch))
+                if hard:
+                    query = f"DELETE FROM {cls.__tablename__} WHERE id IN ({placeholders}) AND deleted_at IS NULL"
+                else:
+                    query = f"UPDATE {cls.__tablename__} SET deleted_at = CURRENT_TIMESTAMP() WHERE id IN ({placeholders}) AND deleted_at IS NULL"
+                cursor.execute(query, tuple(batch))
+            connection.commit()
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while deleting from table {cls.__tablename__} by ids {batch}: {e}")
+            return
+        finally:
+            cursor.close()
+            connection.close()
+
+    
+    ###################### HELPERS ######################
+    ###################### HELPERS ######################
+    ###################### HELPERS ######################
+    
+    def from_dict(self, data_dict):
+        """Populate the model's fields from a dictionary using mapped column names."""
+        columns = self.__class__.get_columns()
+        reverse_columns = {v: k for k, v in columns.items()}  # Reverse mapping: db_column_name -> model attribute
+        for key, value in data_dict.items():
+            if key in reverse_columns:  # Check if key is a database column name
+                model_attr = reverse_columns[key]
+                setattr(self, model_attr, value)
+
+    @classmethod
+    def from_dict_list(cls, dict_list):
+        """Create a list of model instances from a list of dictionaries using mapped column names."""
+        instances = []
+        for data_dict in dict_list:
+            instance = cls()  # Create a new instance of the model (cls refers to the subclass)
+            instance.from_dict(data_dict)  # Populate the instance
+            instances.append(instance)
+        return instances
+
+    @classmethod
+    def from_dataframe(cls, df: pd.DataFrame):
+        """Create a list of model instances from a pandas DataFrame using mapped column names."""
+        instances = []
+        for _, row in df.iterrows():
+            instance = cls()  # Create a new instance of the model (cls refers to the subclass)
+            instance.from_dict(row.to_dict())  # Populate the instance using the from_dict method
+            instances.append(instance)
+        return instances

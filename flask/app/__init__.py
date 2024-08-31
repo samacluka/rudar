@@ -1,7 +1,6 @@
 from flask import Flask
 from .config import Config, config_by_environment
-from .database import db, init_db_session, get_db_session, remove_db_session
-from app.services import RabbitMQService
+from .rabbit_mq_connector import RabbitMQConnector
 
 def dump_config(app):
     if Config.ENVIRONMENT == 'dev':
@@ -16,13 +15,8 @@ def create_app():
     app.config.from_object(config_by_environment[Config.ENVIRONMENT])
     dump_config(app)
     
-    db.init_app(app)
+    app.rabbitmq = RabbitMQConnector(app)
     
-    with app.app_context():
-        init_db_session()
-    
-    app.rabbitmq_service = RabbitMQService(app)
-    
-    app.teardown_appcontext(remove_db_session)
+    app.teardown_appcontext(app.rabbitmq.teardown)
 
     return app

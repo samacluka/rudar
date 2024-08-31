@@ -1,34 +1,9 @@
 from typing import List
 import pandas as pd
-from sqlalchemy.orm import Session
 
-from app import get_db_session
 from app.models import Block, Prompt, Similarity, Report
 from app.services import PromptsService
 from app.services.EmbeddingService import get_top_search_results
-from app.utils.crypto_util import sha256
-
-def insert_similarities(similarities: List[Similarity]):
-    if not similarities:
-        print('No similarities to commit')
-        return
-    
-    session: Session = get_db_session()
-    
-    for similarity in similarities:
-            similarity.hash = sha256(similarity.prompt_text)
-
-    try:
-        session.add_all(similarities)
-        session.flush()
-        session.commit()
-        print(f"{len(similarities)} record(s) inserted successfully into similarities table")
-
-    except Exception as e:
-        session.rollback()
-        print(f"Error occurred: {e}")
-    
-    return similarities
 
 def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], report: Report):
     blockDict = [
@@ -61,5 +36,5 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], r
             )
     
     print("num similarities: ", len(similarities))
-    return insert_similarities(similarities)
+    return Similarity.saveAll(similarities)
     

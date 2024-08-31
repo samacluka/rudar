@@ -1,15 +1,19 @@
-from sqlalchemy import Column, ForeignKey, BigInteger, Text
-from sqlalchemy.orm import relationship
-from app.models.Base import Base
+from app.models.base import Base, Column
 
 class Answer(Base):
     __tablename__ = 'answers'
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
-    report_id = Column(BigInteger, ForeignKey('reports.id'), nullable=False)
-    prompt_id = Column(BigInteger, ForeignKey('prompts.id'), nullable=False)
-    prompt_text = Column(Text, nullable=False)
-    answer = Column(Text)
+    report_id = Column('reports_id')
+    prompt_id = Column('prompts_id')
+    prompt_text = Column('prompt_text')
+    answer = Column('answer')
 
-    report = relationship("Report")
-    prompt = relationship("Prompt")
+    report = None
+    prompt = None
+    
+    def __init__(self, id=None, deleted_at=None, report_id=None, prompt_id=None, prompt_text=None, answer=None):
+        super().__init__(id, deleted_at)
+        self.report_id = report_id
+        self.prompt_id = prompt_id
+        self.prompt_text = prompt_text
+        self.answer = answer

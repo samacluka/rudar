@@ -1,18 +1,24 @@
-from sqlalchemy import Column, ForeignKey, BigInteger, String, Text, UniqueConstraint
-from sqlalchemy.dialects.mysql import INTEGER, BOOLEAN
-from sqlalchemy.orm import relationship
-from app.models.Base import Base
+from app.models.base import Base, Column
 
 class Report(Base):
     __tablename__ = 'reports'
 
-    id = Column(BigInteger, primary_key=True, autoincrement=True)
-    path = Column(String(300), nullable=False)
-    name = Column(String(100), nullable=False)
-    report_status_id = Column(BigInteger, ForeignKey('report_statuses.id'), nullable=False)
-    notes = Column(Text)
-    is_ignored = Column(BOOLEAN, default=False, nullable=False)
-    processing_milliseconds = Column(INTEGER(unsigned=True))
-    processing_cost = Column(INTEGER(unsigned=True))
+    path = Column('path')
+    name = Column('name')
+    report_status_id = Column('report_status_id')
+    notes = Column('notes')
+    is_ignored = Column('is_ignored')
+    processing_milliseconds = Column('processing_milliseconds')
+    processing_cost = Column('processing_cost')
 
-    status = relationship("ReportStatus")
+    status = None
+    
+    def __init__(self, id=None, deleted_at=None, path=None, name=None, report_status_id=None, notes=None, is_ignored=None, processing_milliseconds=None, processing_cost=None):
+        super().__init__(id, deleted_at)
+        self.path = path
+        self.name = name
+        self.report_status_id = report_status_id
+        self.notes = notes
+        self.is_ignored = is_ignored
+        self.processing_milliseconds = processing_milliseconds
+        self.processing_cost = processing_cost

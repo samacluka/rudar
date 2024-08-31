@@ -42,7 +42,7 @@ class ReportsService:
     @staticmethod
     def orchestrate(report: Report):
         print('=== Getting prompts ===')
-        prompts: List[Prompt] = Prompt.query.all()
+        prompts: List[Prompt] = Prompt.getAll()
         
         print('=== Getting blocks ===')
         blocks: List[Block] = BlocksService.extract_and_save_blocks(report)

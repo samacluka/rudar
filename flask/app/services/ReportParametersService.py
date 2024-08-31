@@ -1,27 +1,9 @@
 import datetime
 import json
 from typing import List
-from sqlalchemy.orm import Session
-from app import get_db_session
 from app.models import Parameter, ReportParameter, DataType, Report
 from app.models.ReportParameter import ReportParameter
 from app.utils.units_util import converter
-    
-def insert_report_parameters(report_parameters: List[ReportParameter]) -> List[ReportParameter]:
-    session: Session = get_db_session()
-
-    try:
-        session.add_all(report_parameters)
-        session.flush()
-        session.commit()
-        
-        print(f"{len(report_parameters)} record(s) inserted successfully into report_parameters table")
-
-    except Exception as e:
-        session.rollback()
-        print(f"Error while inserting blocks: {e}")
-    
-    return report_parameters
 
 def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
     report_parameters = []
@@ -81,5 +63,5 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
 def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
     print(f"Parsing JSON: {json_str}")
     report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report)
-    report_parameters = insert_report_parameters(report_parameters)
+    report_parameters = ReportParameter.saveAll(report_parameters)
     return report_parameters

@@ -2,6 +2,7 @@ import os
 
 class Config:
     ENVIRONMENT                     = os.getenv('ENVIRONMENT', 'dev')
+    SECRET_KEY                      = os.getenv('SECRET_KEY')
     
     EMBEDDING_MODE                  = os.getenv('EMBEDDING_MODE', 'classic')
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
@@ -14,10 +15,6 @@ class Config:
     MYSQL_DATABASE                  = os.getenv('MYSQL_DATABASE', 'mine')
     MYSQL_USER                      = os.getenv('MYSQL_USER', 'root')
     MYSQL_PASSWORD                  = os.getenv('MYSQL_PASSWORD', '')
-    
-    SECRET_KEY                      = os.getenv('SECRET_KEY')
-    SQLALCHEMY_DATABASE_URI         = f'mysql+mysqlconnector://{MYSQL_USER}:{MYSQL_PASSWORD}@{MYSQL_HOST}:{MYSQL_PORT}/{MYSQL_DATABASE}'
-    SQLALCHEMY_TRACK_MODIFICATIONS  = False
     
     NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY')
     PDF_DIRECTORY                   = os.getenv('PDF_DIRECTORY')
@@ -34,15 +31,12 @@ class Config:
     
 class DevelopmentConfig(Config):
     DEBUG = True
-    SQLALCHEMY_ECHO = True
 
 class TestingConfig(Config):
     TESTING = True
-    SQLALCHEMY_DATABASE_URI = 'jdbc:mysql://localhost:3306/mine?autoReconnect=true'
 
 class ProductionConfig(Config):
     DEBUG = False
-    SQLALCHEMY_ECHO = False
 
 
 config_by_environment = {

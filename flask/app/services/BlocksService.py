@@ -1,60 +1,40 @@
 from typing import List
-from sqlalchemy.orm import Session
-from sqlalchemy import select
-from app import get_db_session
 from app.models import Block, Report
 from app.services.PDFService import get_blocks_with_embeddings
+from app.utils.db_util import get_db_connection
 
 class BlocksService:
     
     @staticmethod
-    def get_blocks_by_report_id(report_id: int):
-        all_blocks = []
-        batch_size = 100
-        offset = 0
-        more_records = True
+    def get_blocks_by_report_id(report_id: int):            
+        connection = get_db_connection()
+        if connection is None:
+            return []
         
-        session: Session = get_db_session()
-                
         try:
-            while more_records:
-                query = select(Block).filter_by(report_id=report_id, deleted_at=None).limit(batch_size).offset(offset)
-                batch = session.execute(query).scalars().all()
-
-                if not batch:
-                    more_records = False
-                else:
-                    all_blocks.extend(batch)
-                    offset += batch_size
-                    
-        except Exception as e:
-            session.rollback()
-            print(f"Error while inserting blocks: {e}")
-        
-        return all_blocks
-    
-    @staticmethod
-    def insert_blocks(blocks: List[Block]) -> List[Block]:
-        inserted: List[Block] = []
-        batch_size: int = 100
-        
-        session: Session = get_db_session()
-
-        try:
-            for i in range(0, len(blocks), batch_size):
-                batch: List[Block] = blocks[i:i + batch_size]
-                session.add_all(batch)
-                session.flush()
-                inserted.extend(batch)
+            cursor = connection.cursor(dictionary=True)
+            columns = Block.get_columns()
+            column_names = ', '.join(columns.values())
+            field_map = {v: k for k, v in columns.items()}
+            all_instances = []
             
-            session.commit()
-            print(f"{len(blocks)} record(s) inserted successfully into blocks table")
-
+            offset = 0
+            while rows:
+                query = f"SELECT {column_names} FROM {Block.__tablename__} WHERE deleted_at IS NULL AND report_id = %s" 
+                + f" LIMIT {Block._batch_size} OFFSET {offset}"
+                cursor.execute(query, (report_id,))
+                rows = cursor.fetchall()
+                all_instances.extend(Block(**{field_map[col]: val for col, val in row.items()}) for row in rows)
+                offset += Block._batch_size
+            
+            return all_instances
         except Exception as e:
-            session.rollback()
-            print(f"Error while inserting blocks: {e}")
-        
-        return inserted
+            connection.rollback()
+            print(f"An error occured while getting all from table {Block.__tablename__}: {e}")
+            return []
+        finally:
+            cursor.close()
+            connection.close()
     
     @staticmethod
     def extract_and_save_blocks(report: Report) -> List[Block]:
@@ -65,6 +45,6 @@ class BlocksService:
         
         print('Extracting blocks')
         blocks = get_blocks_with_embeddings(report)
-        blocks = BlocksService.insert_blocks(blocks)
+        blocks = Block.saveAll(blocks)
         return blocks
         
