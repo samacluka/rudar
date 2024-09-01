@@ -14,6 +14,7 @@ public class ReportRowMapper implements RowMapper<Report> {
     public Report mapRow(ResultSet rs, int rowNum) throws SQLException {
         Report report = new Report();
         report.setId(getLong(rs,"id"));
+        report.setPath(getString(rs,"path"));
         report.setName(getString(rs,"name"));
         report.setReportStatusId(getLong(rs,"report_status_id"));
         report.setNotes(getString(rs,"notes"));

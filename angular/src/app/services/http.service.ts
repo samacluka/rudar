@@ -19,18 +19,18 @@ export class HttpService {
   /* *** ***************************** *** */
 
   public getConstants(): Observable<Constant[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/constants`);
+    const url: string = HttpService.prepareURL(`/api/constants`);
     return this.http.get<Constant[]>(url);
   }
 
   public saveConstants(constants: Constant[]): Observable<Constant[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/constants`);
+    const url: string = HttpService.prepareURL(`/api/constants`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Constant[]>(url, JSON.stringify(constants), {headers});
   }
 
   public deleteConstants(constants: Constant[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/constants`);
+    const url: string = HttpService.prepareURL(`/api/constants`);
     const body: number[] = constants?.map(e => e.id) ?? [];
     return this.http.delete<void>(url, {body});
   }
@@ -40,25 +40,25 @@ export class HttpService {
   /* *** ***************************** *** */
 
   public getExpressions(includeDeleted: boolean = false): Observable<Expression[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/expressions${includeDeleted ? '/include-deleted' : ''}`);
+    const url: string = HttpService.prepareURL(`/api/expressions${includeDeleted ? '/include-deleted' : ''}`);
     return this.http.get<Expression[]>(url);
   }
 
   public saveExpressions(expressions: Expression[]): Observable<Expression[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/expressions`);
+    const url: string = HttpService.prepareURL(`/api/expressions`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Expression[]>(url, JSON.stringify(expressions), {headers});
   }
 
   public deleteExpressions(expressions: Expression[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/expressions`);
+    const url: string = HttpService.prepareURL(`/api/expressions`);
     const body: number[] = expressions?.map(e => e.id) ?? [];
     return this.http.delete<void>(url, {body});
   }
 
   public testExpressions(availableVariables: {[key: string]: number}, expressionsMap: {[key: string]: Expression}): Observable<{[key: string]: Evaluation}> {
     const req = { availableVariables, expressionsMap };
-    const url: string = HttpService.prepareSpringURL(`/api/expressions/test`);
+    const url: string = HttpService.prepareURL(`/api/expressions/test`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<{[key: string]: Evaluation}>(url, JSON.stringify(req), {headers});
   }
@@ -68,25 +68,25 @@ export class HttpService {
   /* *** ********************** *** */
 
   public getFilterList(): Observable<Filter[]> {
-    const url:string = HttpService.prepareSpringURL(`/api/filters`);
+    const url:string = HttpService.prepareURL(`/api/filters`);
     return this.http.get<Filter[]>(url);
   }
 
   public saveFilters(filters: Filter[]): Observable<Filter[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/filters`);
+    const url: string = HttpService.prepareURL(`/api/filters`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Filter[]>(url, JSON.stringify(filters), {headers});
   }
 
   public toggleFavourite(filters: Filter[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/filters/favourite`);
+    const url: string = HttpService.prepareURL(`/api/filters/favourite`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     const filterIds: number[] = filters.map(filter => filter.id);
     return this.http.post<void>(url, JSON.stringify(filterIds), {headers});
   }
 
   public deleteFilters(filters: Filter[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/filters`);
+    const url: string = HttpService.prepareURL(`/api/filters`);
     const filterIds: number[] = filters.map(filter => filter.id);
     return this.http.delete<void>(url, {body: filterIds});
   }
@@ -96,18 +96,18 @@ export class HttpService {
   /* *** ********************** *** */
 
   public getMathData(): Observable<MathData> {
-    const url: string = HttpService.prepareSpringURL(`/api/mathData`);
+    const url: string = HttpService.prepareURL(`/api/mathData`);
     return this.http.get<MathData>(url);
   }
 
   public saveMathData(mathData: MathData): Observable<MathData> {
-    const url: string = HttpService.prepareSpringURL(`/api/mathData`);
+    const url: string = HttpService.prepareURL(`/api/mathData`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<MathData>(url, JSON.stringify(mathData), {headers});
   }
 
   public deleteMathData(mathData: MathData): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/mathData`);
+    const url: string = HttpService.prepareURL(`/api/mathData`);
     const body = {
       constantIds: mathData.constants?.map(c => c.id) ?? [],
       parameterIds: mathData.parameters?.map(p => p.id) ?? [],
@@ -121,18 +121,18 @@ export class HttpService {
   /* *** **************************** *** */
 
   public getParameters(includeDeleted: boolean = false): Observable<Parameter[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/parameters${includeDeleted ? '/include-deleted' : ''}`);
+    const url: string = HttpService.prepareURL(`/api/parameters${includeDeleted ? '/include-deleted' : ''}`);
     return this.http.get<Parameter[]>(url);
   }
 
   public saveParameters(parameters: Parameter[]): Observable<Parameter[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/parameters`);
+    const url: string = HttpService.prepareURL(`/api/parameters`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Parameter[]>(url, JSON.stringify(parameters), {headers});
   }
 
   public deleteParameters(parameters: Parameter[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/parameters`);
+    const url: string = HttpService.prepareURL(`/api/parameters`);
     const body: number[] = parameters?.map(e => e.id) ?? [];
     return this.http.delete<void>(url, {body});
   }
@@ -142,18 +142,18 @@ export class HttpService {
   /* *** ********************** *** */
 
   public getPromptList(): Observable<Prompt[]> {
-    const url:string = HttpService.prepareSpringURL(`/api/prompts`);
+    const url:string = HttpService.prepareURL(`/api/prompts`);
     return this.http.get<Prompt[]>(url);
   }
 
   public savePrompts(prompts: Prompt[]): Observable<Prompt[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/prompts`);
+    const url: string = HttpService.prepareURL(`/api/prompts`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Prompt[]>(url, JSON.stringify(prompts), {headers});
   }
 
   public deletePrompts(prompts: Prompt[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/prompts`);
+    const url: string = HttpService.prepareURL(`/api/prompts`);
     const promptIds: number[] = prompts.map(prompt => prompt.id);
     return this.http.delete<void>(url, {body: promptIds});
   }
@@ -163,49 +163,49 @@ export class HttpService {
   /* *** ********************** *** */
 
   public getReports(filterModels: FilterModel, sortModels: AgSortModel[], offset: number, limit: number): Observable<ReportListResponse> {
-    const url:string = HttpService.prepareSpringURL(`/api/reports`);
+    const url:string = HttpService.prepareURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<ReportListResponse>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
   }
 
   public downloadReport(report_id: number): Observable<any> {
-    const url:string = HttpService.prepareSpringURL(`/api/reports/download`, { report_id });
+    const url:string = HttpService.prepareURL(`/api/reports/download`, { report_id });
     return this.http.get<any>(url, { responseType: 'blob' as 'json' });
   }
 
   public postPDF(pdf: File): Observable<any> {
-    const url:string = HttpService.prepareSpringURL(`/api/reports/upload`);
+    const url:string = HttpService.prepareURL(`/api/reports/upload`);
     const formData = new FormData();
     formData.append('pdf', pdf);
     return this.http.post<any>(url, formData);
   }
 
   public evaluateSelectedReports(reports: Report[]): Observable<Report[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/reports/evaluate`);
+    const url: string = HttpService.prepareURL(`/api/reports/evaluate`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
   }
 
   public evaluateAllReports(listQUery: ListQuery): Observable<Report[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/reports/evaluate/all`);
+    const url: string = HttpService.prepareURL(`/api/reports/evaluate/all`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Report[]>(url, JSON.stringify(listQUery), {headers});
   }
 
   public saveReports(reports: Report[]): Observable<Report[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/reports/save`);
+    const url: string = HttpService.prepareURL(`/api/reports/save`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
   }
 
   public checkIfPDFExists(pdfNames: string[]): Observable<Report[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/reports/exists`);
+    const url: string = HttpService.prepareURL(`/api/reports/exists`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Report[]>(url, JSON.stringify(pdfNames), {headers});
   }
 
   public deleteReports(reports: Report[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/reports`);
+    const url: string = HttpService.prepareURL(`/api/reports`);
     const reportIds: number[] = reports.map(report => report.id);
     return this.http.delete<void>(url, {body: reportIds});
   }
@@ -215,7 +215,7 @@ export class HttpService {
   /* *** ******************************** *** */
 
   public saveReportParameter(reportParameters: ReportParameter[]): Observable<ReportParameter[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/reportParameters`);
+    const url: string = HttpService.prepareURL(`/api/reportParameters`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<ReportParameter[]>(url, JSON.stringify(reportParameters), {headers});
   }
@@ -225,12 +225,12 @@ export class HttpService {
   /* *** *************************** *** */
 
   public getReportResults(report_id: number): Observable<Report> {
-    const url:string = HttpService.prepareSpringURL(`/api/similarities`, { report_id });
+    const url:string = HttpService.prepareURL(`/api/similarities`, { report_id });
     return this.http.get<Report>(url);
   }
 
   public deleteSimilaritiesAndAnswers(similarities: Similarity[], answer: Answer): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/similarities`);
+    const url: string = HttpService.prepareURL(`/api/similarities`);
     const similarityIds: number[] = similarities.map(s => s.id);
     const answerId: number = answer ? answer.id : null;
     return this.http.delete<void>(url, {body: { similarityIds, answerId }});
@@ -241,18 +241,18 @@ export class HttpService {
   /* *** ********************************* *** */
 
   public getDimensions(): Observable<Dimension[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/dimensions`);
+    const url: string = HttpService.prepareURL(`/api/dimensions`);
     return this.http.get<Dimension[]>(url);
   }
 
   public saveDimensions(dimensions: Dimension[]): Observable<Dimension[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/dimensions`);
+    const url: string = HttpService.prepareURL(`/api/dimensions`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Dimension[]>(url, JSON.stringify(dimensions), {headers});
   }
 
   public deleteDimensions(dimensions: Dimension[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/dimensions`);
+    const url: string = HttpService.prepareURL(`/api/dimensions`);
     const body = dimensions?.map(dimension => dimension.id) ?? [];
     return this.http.delete<void>(url, {body});
   }
@@ -269,14 +269,14 @@ export class HttpService {
       return this.staticService.UOM;
     }
 
-    const url: string = HttpService.prepareSpringURL(`/api/uoms`);
+    const url: string = HttpService.prepareURL(`/api/uoms`);
     return this.http.get<UOM[]>(url).pipe(tap(uoms => {
       this.staticService.setUOM(uoms);
     }));
   }
 
   public saveUOMs(uoms: UOM[]): Observable<UOM[]> {
-    const url: string = HttpService.prepareSpringURL(`/api/uoms`);
+    const url: string = HttpService.prepareURL(`/api/uoms`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<UOM[]>(url, JSON.stringify(uoms), {headers}).pipe(tap((saved: UOM[]) => {
       let cache = this.staticService.getUOM();
@@ -299,7 +299,7 @@ export class HttpService {
   }
 
   public deleteUOMs(uoms: UOM[]): Observable<void> {
-    const url: string = HttpService.prepareSpringURL(`/api/uoms`);
+    const url: string = HttpService.prepareURL(`/api/uoms`);
     const body = uoms?.map(uom => uom.id) ?? [];
     return this.http.delete<void>(url, {body}).pipe(tap(() => {
       const oldCache = this.staticService.getUOM();
@@ -317,15 +317,11 @@ export class HttpService {
   /* *** ******* HELPERS ****** *** */
   /* *** ********************** *** */
 
-  private static prepareFlaskURL(url:string, query: string | Record<string, any> = null): string {
-    return environment.FLASK_API_BASE_URL + this.prepareURL(url, query);
-  }
-
-  private static prepareSpringURL(url:string, query: string | Record<string, any> = null): string {
-    return environment.SPRING_API_BASE_URL + this.prepareURL(url, query);
-  }
-
   private static prepareURL(url:string, query: string | Record<string, any> = null): string {
+    return environment.API_ORIGIN + this.prepareURLPath(url, query);    
+  }
+
+  private static prepareURLPath(url:string, query: string | Record<string, any> = null): string {
     if(typeof query === "object") query = HttpService.objectToQueryString(query);
     url = url.replace(/\/null/g, "").replace(/[?|\/]*$/g,"") + ((typeof query !== "undefined") ? `?${query}` : '');
     if(url.indexOf("undefined") != -1) throw new Error("Undefined route param");

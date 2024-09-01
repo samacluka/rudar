@@ -16,7 +16,7 @@ COPY tsconfig*.json ./
 COPY src/ src/
 
 # Build the Angular application
-RUN npm run build --configuration mining
+RUN npm run build.prod
 
 # Step 2: Serve the application with Nginx
 FROM nginx:alpine

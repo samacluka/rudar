@@ -27,12 +27,18 @@ services:
       restart_policy:
         condition: on-failure
         max_attempts: 5
+      resources:
+        limits:
+          memory: 2g
+        reservations:
+          memory: 1g
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
       RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
     volumes:
       - ${RABBITMQ_DIRECTORY}:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
     ports:
       - "${RABBITMQ_MANAGEMENT_PORT}:15672"
     networks:
@@ -42,6 +48,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+      start_period: 10s
 
   flaskapp:
     build:
@@ -95,6 +102,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 10s
 
   springapp:
     build:
@@ -102,7 +110,7 @@ services:
       dockerfile: Dockerfile
     restart: on-failure
     deploy:
-      replicas: 2
+      replicas: 1
       restart_policy:
         condition: on-failure
         max_attempts: 5
@@ -131,6 +139,12 @@ services:
       - ${PDF_DIRECTORY}:/data/pdfs
     networks:
       - mine-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
 
   angularapp:
     build:
