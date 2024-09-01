@@ -5,7 +5,7 @@ from app.models import Report, Prompt, Similarity, Block, Parameter, ReportStatu
 from app.services import BlocksService, ParametersService, AnswersService
 from app.services.SimilaritiesService import generate_and_save_similarities
 from app.utils.dictionary_util import group_by_fk
-from app.rabbit_mq_sender import RabbitMQSender
+from app.rabbit_mq_connector import RabbitMQConnector
 
 class ReportsService:
     
@@ -76,8 +76,8 @@ class ReportsService:
     
     @staticmethod
     def queueForEvaluation(report_id: int):
-        sender = RabbitMQSender()
+        rabbitmq = RabbitMQConnector()
         try:
-            sender.send_message(RabbitMQSender.MESSAGE_TYPE_EVALUATE, report_id)
-        finally:
-            sender.close_connection()
+            rabbitmq.send_message(RabbitMQConnector.OUTBOUND_TYPE_EVALUATE, report_id)
+        except Exception as e:
+            print(f"Failed to queue report {report_id} for evaluation")
