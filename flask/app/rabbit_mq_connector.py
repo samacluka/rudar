@@ -7,36 +7,46 @@ from app import Config
 
 class RabbitMQConnector:
     
+    _instance = None
+    
     INBOUND_TYPE_PROCESS_REPORT = 1
     INBOUND_TYPE_GENERATE_PROMPT_EMBEDDINGS = 2
     
     OUTBOUND_TYPE_EVALUATE = 1
     
+    def __new__(cls, *args, **kwargs):
+        if not cls._instance:
+            cls._instance = super(RabbitMQConnector, cls).__new__(cls)
+            cls._instance._initialized = False
+        return cls._instance
+    
     def __init__(self):
-        if not self.connection or self.connection.is_closed:
-            self.connection = pika.BlockingConnection(
-                pika.ConnectionParameters(
-                    host=Config.RABBITMQ_HOST,
-                    port=Config.RABBITMQ_PORT,
-                    heartbeat=Config.RABBITMQ_HEARTBEAT,
-                    blocked_connection_timeout=1800,
-                    retry_delay=5,
-                    connection_attempts=5,
-                    credentials=pika.PlainCredentials(
-                        username=Config.RABBITMQ_USERNAME,
-                        password=Config.RABBITMQ_PASSWORD
-                    )
+        if self._initialized:
+            return
+        
+        self.connection = pika.BlockingConnection(
+            pika.ConnectionParameters(
+                host=Config.RABBITMQ_HOST,
+                port=Config.RABBITMQ_PORT,
+                heartbeat=Config.RABBITMQ_HEARTBEAT,
+                blocked_connection_timeout=1800,
+                retry_delay=5,
+                connection_attempts=5,
+                credentials=pika.PlainCredentials(
+                    username=Config.RABBITMQ_USERNAME,
+                    password=Config.RABBITMQ_PASSWORD
                 )
             )
-            self.inbound_channel = self.connection.channel()
-            self.inbound_channel.queue_declare(queue=Config.RABBITMQ_TO_FLASK, durable=True)
-            
-            self.outbound_channel = self.connection.channel()
-            self.outbound_channel.queue_declare(queue=Config.RABBITMQ_TO_SPRING, durable=True)
-            
-            self.start_heartbeat_thread()
-            
-        return self
+        )
+        self.inbound_channel = self.connection.channel()
+        self.inbound_channel.queue_declare(queue=Config.RABBITMQ_TO_FLASK, durable=True)
+        
+        self.outbound_channel = self.connection.channel()
+        self.outbound_channel.queue_declare(queue=Config.RABBITMQ_TO_SPRING, durable=True)
+        
+        self.start_heartbeat_thread()
+        
+        self._initialized = True
         
     def start_heartbeat_thread(self):
         def send_heartbeat():
