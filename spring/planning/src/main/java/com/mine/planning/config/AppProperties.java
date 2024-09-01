@@ -19,14 +19,11 @@ public class AppProperties {
     @Value("#{'${file.storage.type}'.trim()}")
     private String fileStorageType;
 
-    @Value("#{'${file.storage.directory}'.trim()}")
-    private String fileStorageDirectory;
+    @Value("#{'${file.storage.location}'.trim()}")
+    private String fileStorageLocation;
 
     @Value("#{'${file.storage.connectionString}'.trim()}")
     private String fileStorageConnectionString;
-
-    @Value("#{'${file.storage.containerName}'.trim()}")
-    private String fileStorageContainerName;
 
     @Value("#{'${spring.rabbitmq.host}'.trim()}")
     private String rabbitMQHost;

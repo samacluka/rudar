@@ -14,7 +14,7 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     volumes:
-      - ${DB_DIRECTORY}:/var/lib/mysql
+      - db_vol:/var/lib/mysql
     ports:
       - "${MYSQL_PORT}:3306"
     networks:
@@ -37,7 +37,7 @@ services:
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
       RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
     volumes:
-      - ${RABBITMQ_DIRECTORY}:/var/lib/rabbitmq
+      - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
     ports:
       - "${RABBITMQ_MANAGEMENT_PORT}:15672"
@@ -93,8 +93,8 @@ services:
       NLTK_DIRECTORY: /usr/share/nltk_data
       PDF_DIRECTORY: /data/pdfs
     volumes:
-      - ${NLTK_DIRECTORY}:/usr/share/nltk_data
-      - ${PDF_DIRECTORY}:/data/pdfs
+      - nltk_vol:/usr/share/nltk_data
+      - pdf_vol:/data/pdfs
     networks:
       - mine-network
     healthcheck:
@@ -136,7 +136,7 @@ services:
       AZURE_CONNECTION_STRING: ${AZURE_CONNECTION_STRING}
       AZURE_CONTAINER_NAME: ${AZURE_CONTAINER_NAME}
     volumes:
-      - ${PDF_DIRECTORY}:/data/pdfs
+      - pdf_vol:/data/pdfs
     networks:
       - mine-network
     healthcheck:
@@ -163,6 +163,16 @@ services:
       - "${ANGULAR_PORT_HTTPS}:443"
     networks:
       - mine-network
+
+volumes:
+  db_vol:
+    driver: local
+  rabbitmq_vol:
+    driver: local
+  nltk_vol:
+    driver: local
+  pdf_vol:
+    driver: local
 
 networks:
   mine-network:

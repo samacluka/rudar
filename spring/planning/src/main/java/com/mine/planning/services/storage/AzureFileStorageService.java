@@ -22,13 +22,13 @@ public class AzureFileStorageService implements FileStorageService {
     private final BlobContainerClient containerClient;
 
     public AzureFileStorageService() {
-        if(appProperties == null || appProperties.getFileStorageConnectionString() == null || appProperties.getFileStorageConnectionString().isBlank() || appProperties.getFileStorageContainerName() == null || appProperties.getFileStorageContainerName().isBlank()){
+        if(appProperties == null || appProperties.getFileStorageConnectionString() == null || appProperties.getFileStorageConnectionString().isBlank() || appProperties.getFileStorageLocation() == null || appProperties.getFileStorageLocation().isBlank()){
             this.containerClient = null;
         }
         else {
             this.containerClient = new BlobContainerClientBuilder()
                     .connectionString(appProperties.getFileStorageConnectionString())
-                    .containerName(appProperties.getFileStorageContainerName())
+                    .containerName(appProperties.getFileStorageLocation())
                     .buildClient();
         }
     }
@@ -36,7 +36,7 @@ public class AzureFileStorageService implements FileStorageService {
     @Override
     public String saveFile(String filename, byte[] content) {
         containerClient.getBlobClient(filename).upload(new ByteArrayInputStream(content), content.length, true);
-        return appProperties.getFileStorageContainerName();
+        return appProperties.getFileStorageLocation();
     }
 
     @Override
@@ -49,7 +49,7 @@ public class AzureFileStorageService implements FileStorageService {
     @Override
     public void forEachPDF(BiConsumer<String, String> method) {
         for (BlobItem blobItem : containerClient.listBlobs()) {
-            method.accept(appProperties.getFileStorageContainerName(), blobItem.getName());
+            method.accept(appProperties.getFileStorageLocation(), blobItem.getName());
         }
     }
 }

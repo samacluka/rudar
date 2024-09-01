@@ -316,11 +316,26 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     }
   }
 
-  public sendPDFs(pdfs: File[]){
-    this.toastr.success(`Your PDF(s) are being processed. You may periodically refresh to see their status.`);
+  public sendPDFs(pdfs: File[]): void {
+    if(!pdfs || !pdfs.length) return;
+
+    let lastName;
+    for(let i = pdfs.length; i >= 0; --i){
+      lastName = pdfs[i]?.name;
+      if(lastName) break;
+    }
+
+    let anyErrors: boolean = false;
     for(const pdf of pdfs){
       setTimeout(() => {
-        this.httpUploadReportSubscription = this.httpService.postPDF(pdf).subscribe(() => {});
+        this.httpUploadReportSubscription = this.httpService.postPDF(pdf).subscribe((errorMessage) => {
+          if(errorMessage){
+            this.toastr.warning(errorMessage);
+            anyErrors = true;
+          } else if(!anyErrors && pdf.name === lastName){
+            this.toastr.success(`Your Report(s) are being processed. You may periodically refresh to see their status.`);
+          }
+        });
       }, 10);
     }
   }

@@ -17,10 +17,9 @@ class Config:
     MYSQL_PASSWORD                  = os.getenv('MYSQL_PASSWORD')
     
     NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY')
-    PDF_DIRECTORY                   = os.getenv('PDF_DIRECTORY')
+    FILE_STORAGE_LOCATION           = os.getenv('FILE_STORAGE_LOCATION')
     FILE_STORAGE_TYPE               = os.getenv('FILE_STORAGE_TYPE', 'local')
     AZURE_CONNECTION_STRING         = os.getenv('AZURE_CONNECTION_STRING')
-    AZURE_CONTAINER_NAME            = os.getenv('AZURE_CONTAINER_NAME')
     
     RABBITMQ_HOST                   = os.getenv('RABBITMQ_HOST', 'localhost')
     RABBITMQ_PORT                   = int(os.getenv('RABBITMQ_PORT', 5672))

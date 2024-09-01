@@ -173,11 +173,11 @@ export class HttpService {
     return this.http.get<any>(url, { responseType: 'blob' as 'json' });
   }
 
-  public postPDF(pdf: File): Observable<any> {
+  public postPDF(pdf: File): Observable<string> {
     const url:string = HttpService.prepareURL(`/api/reports/upload`);
     const formData = new FormData();
     formData.append('pdf', pdf);
-    return this.http.post<any>(url, formData);
+    return this.http.post<string>(url, formData);
   }
 
   public evaluateSelectedReports(reports: Report[]): Observable<Report[]> {

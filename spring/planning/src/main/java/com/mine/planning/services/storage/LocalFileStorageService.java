@@ -23,14 +23,14 @@ public class LocalFileStorageService implements FileStorageService {
 
     @Override
     public String saveFile(String filename, byte[] content) {
-        if (!new File(appProperties.getFileStorageDirectory()).exists()){
-            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageDirectory()));
+        if (!new File(appProperties.getFileStorageLocation()).exists()){
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageLocation()));
             return null;
         }
 
         try {
-            Files.write(Paths.get(appProperties.getFileStorageDirectory(), filename), content);
-            return appProperties.getFileStorageDirectory();
+            Files.write(Paths.get(appProperties.getFileStorageLocation(), filename), content);
+            return appProperties.getFileStorageLocation();
         } catch (IOException e) {
             LOG.error(e.getMessage());
         }
@@ -40,13 +40,13 @@ public class LocalFileStorageService implements FileStorageService {
 
     @Override
     public byte[] readFile(String filename) {
-        if (!new File(appProperties.getFileStorageDirectory()).exists()){
-            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageDirectory()));
+        if (!new File(appProperties.getFileStorageLocation()).exists()){
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageLocation()));
             return null;
         }
 
         try {
-            return Files.readAllBytes(Paths.get(appProperties.getFileStorageDirectory(), filename));
+            return Files.readAllBytes(Paths.get(appProperties.getFileStorageLocation(), filename));
         } catch (IOException e) {
             LOG.error(e.getMessage());
             return null;
@@ -55,7 +55,7 @@ public class LocalFileStorageService implements FileStorageService {
 
     @Override
     public void forEachPDF(BiConsumer<String, String> method){
-        Path pdfRoot = Paths.get(appProperties.getFileStorageDirectory());
+        Path pdfRoot = Paths.get(appProperties.getFileStorageLocation());
         try (Stream<Path> stream = Files.walk(pdfRoot)) {
             stream.filter(this::isPDF)
                     .forEach(path -> {

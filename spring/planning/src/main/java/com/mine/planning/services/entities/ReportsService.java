@@ -114,6 +114,18 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
+    public Boolean isCurrentlyProcessing(String path, String name) {
+        if(path == null || name == null) return Boolean.FALSE;
+
+        String sql = """
+                SELECT 1
+                FROM reports
+                WHERE path = ? AND name = ? AND deleted_at IS NULL AND report_status_id = ?
+                """;
+
+        return db.queryForObject(sql, Boolean.class, path, name, ReportStatus.values.PROCESSING.getValue());
+    }
+
     public ReportListResponse getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
@@ -294,19 +306,30 @@ public class ReportsService {
         return report;
     }
 
-    public void processUploadedPDF(MultipartFile pdf){
-        try {
-            String directoryPath = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
-            if(directoryPath == null) {
-                LOG.info("Failed to save report.");
-                return;
-            }
+    public String processUploadedPDF(MultipartFile pdf){
+        String message = null;
 
-            processPDF(directoryPath, pdf.getOriginalFilename());
-        } catch (IOException e) {
-            LOG.error(e.getMessage());
-            LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
+        Report existingReport = getByPathAndName(appProperties.getFileStorageLocation(), pdf.getOriginalFilename());
+        if(existingReport != null && existingReport.getReportStatusId() == ReportStatus.values.PROCESSING.getValue()){
+            message = pdf.getOriginalFilename() + " is already queued to be processed";
         }
+        else {
+            try {
+                String directoryPath = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
+                if(directoryPath == null) {
+                    message = "Failed to save report";
+                }
+                else {
+                    processPDF(directoryPath, pdf.getOriginalFilename());
+                }
+            } catch (IOException e) {
+                LOG.error(e.getMessage());
+                message = "Failed to send report " + pdf.getOriginalFilename();
+            }
+        }
+
+        if(message != null) LOG.info(message);
+        return message;
     }
 
     public void processAllPDFs() {
@@ -324,7 +347,7 @@ public class ReportsService {
     private void processPDF(String directoryPath, String fileName){
         Report report = createNewReport(directoryPath, fileName, Boolean.TRUE);
         if(report == null) {
-            LOG.error("Failed to create report new report.");
+            LOG.error("Failed to create new report.");
             return;
         }
 

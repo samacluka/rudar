@@ -62,8 +62,10 @@ public class ReportController {
     }
 
     @PostMapping("upload")
-    public void uploadPDF(@RequestParam("pdf") MultipartFile pdf) {
-        reportsService.processUploadedPDF(pdf);
+    public ResponseEntity<String> uploadPDF(@RequestParam("pdf") MultipartFile pdf) {
+        String errorMessage = reportsService.processUploadedPDF(pdf);
+        if(errorMessage == null) return ResponseEntity.ok().build();
+        else return ResponseEntity.unprocessableEntity().body(errorMessage);
     }
 
     @PostMapping("exists")
