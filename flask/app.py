@@ -33,7 +33,8 @@ def run_app():
         rabbitmq = RabbitMQReceiver()
         rabbitmq.consume_messages(callback)
     except KeyboardInterrupt:
-        print('Stopped by user')        
+        print('Stopped by user')
+        rabbitmq.close_connection()   
             
 if __name__ == "__main__":
     run_app()

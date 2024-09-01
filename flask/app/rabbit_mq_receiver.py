@@ -50,3 +50,7 @@ class RabbitMQReceiver:
         print()
         print('Connected to RabbitMQ. Waiting for messages.')
         self.channel.start_consuming()
+    
+    def close_connection(self):
+        if self.connection and not self.connection.is_closed:
+            self.connection.close()
