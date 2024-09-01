@@ -14,7 +14,7 @@
             (onAdd)="addNewRow()"
         ></app-editable-list-buttons>
         <div class="csv-upload-container">
-            <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload PDF">
+            <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload">
                 <mat-icon>file_upload</mat-icon>
             </button>
             <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
