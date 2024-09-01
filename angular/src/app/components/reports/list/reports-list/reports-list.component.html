@@ -37,6 +37,9 @@
         <button mat-mini-fab color="primary" (click)="openManageFiltersDialog()" matTooltip="Manage Filters">
             <mat-icon>filter_list</mat-icon>
         </button>
+        <button mat-mini-fab color="warn" (click)="clearFilters()" matTooltip="Clear Filters" [disabled]="!filterModels && !sortModels">
+            <mat-icon>filter_list_off</mat-icon>
+        </button>
     </mat-grid-tile>
     <mat-grid-tile>
         <mat-paginator

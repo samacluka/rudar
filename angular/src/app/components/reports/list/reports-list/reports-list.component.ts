@@ -8,7 +8,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridOptions, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState } from 'ag-grid-community';
+import { GridOptions, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
 import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -350,6 +350,21 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         expressions: this.expressions
       }
     });
+  }
+
+  clearFilters(){
+    this.filterModels = null;
+    this.sortModels = null;
+
+    this.gridApi.setFilterModel(this.filterModels);
+
+    this.gridApi.applyColumnState({
+      state: this.sortModels,
+      defaultState: { sort: null }
+    } as ApplyColumnStateParams);
+
+    this.getReports();
+    this.dialogRef.close();
   }
 
   ngDestroy(): void {
