@@ -26,9 +26,13 @@ public class RabbitMQReceiver implements ChannelAwareMessageListener {
     public void onMessage(Message message, Channel channel) throws Exception {
         RabbitMessage body = JSON.parse(new String(message.getBody()), RabbitMessage.class);
 
-        if(!validateMessageBody(body)) return;
+        if(!validateMessageBody(body)) {
+            channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
+            return;
+        }
 
         try {
+            assert body != null;
             handleBusinessLogic(body);
 
             channel.basicAck(message.getMessageProperties().getDeliveryTag(), false);
@@ -54,12 +58,21 @@ public class RabbitMQReceiver implements ChannelAwareMessageListener {
             return false;
         }
 
+        if (RabbitMessage.ToSpringTypes.EVALUATE.getValue().equals(body.getType())) {
+            try {
+                Long.valueOf(String.valueOf(body.getPayload()));
+            } catch(NumberFormatException e){
+                LOG.error("Invalid Message Payload: {}", body);
+                return false;
+            }
+        }
+
         return true;
     }
 
     private void handleBusinessLogic(RabbitMessage body){
         if (RabbitMessage.ToSpringTypes.EVALUATE.getValue().equals(body.getType())) {
-            evaluationsService.evaluateExpressions((Long) body.getPayload());
+            evaluationsService.evaluateExpressions(((Integer) body.getPayload()).longValue());
         }
     }
 
