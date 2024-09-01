@@ -5,9 +5,17 @@
         <h2>Reports</h2>
     </mat-grid-tile>
     <mat-grid-tile>
+        <app-editable-list-buttons
+            [anySelected]="anySelected"
+            [isGridDirty]="isGridDirty"
+            [isAddHidden]="true"
+            (onSave)="saveDirty()"
+            (onDelete)="openDeleteConfirmationDialog()"
+            (onAdd)="addNewRow()"
+        ></app-editable-list-buttons>
         <div class="csv-upload-container">
             <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload PDF">
-                <mat-icon>upload_file</mat-icon>
+                <mat-icon>file_upload</mat-icon>
             </button>
             <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
         </div>
@@ -15,17 +23,13 @@
             <mat-icon>menu</mat-icon>
         </button>
         <mat-menu #menu="matMenu">
-            <button mat-menu-item [disabled]="!anySelected" (click)="openDeleteConfirmationDialog()">
-                <mat-icon>delete</mat-icon>
-                <span>Delete</span>
-            </button>
-            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="checkRunExpressionType()">
+            <button mat-menu-item [disabled]="!anySelected" (click)="evaluateSelected()">
                 <mat-icon>science</mat-icon>
-                <span>{{ anySelected ? 'Evaluate for Selected' : 'Evaluate for All' }}</span>
+                <span>Evaluate for Selected</span>
             </button>
-            <button mat-menu-item [disabled]="!isGridDirty" (click)="saveDirty()">
-                <mat-icon>save</mat-icon>
-                <span>Save</span>
+            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openRunExpressionsConfirmationDialog()">
+                <mat-icon>science</mat-icon>
+                <span>Evaluate for All Filtered</span>
             </button>
         </mat-menu>
     </mat-grid-tile>
@@ -49,9 +53,9 @@
     
 @if (parametersLoaded && expressionsLoaded) {
     <ag-grid-angular
-    [rowData]="listData"
-    [gridOptions]="getGridOptions()"
-    class="ag-theme-quartz"
-    style="height: 100%;"
+        [rowData]="listData"
+        [gridOptions]="getGridOptions()"
+        class="ag-theme-quartz"
+        style="height: 100%;"
     />
 }

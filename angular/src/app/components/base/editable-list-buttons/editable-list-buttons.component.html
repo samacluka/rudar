@@ -1,27 +1,28 @@
 <div class="button-wrapper">
     <button mat-mini-fab
-        [class.hide-button]="!anySelected"
         color="warn"
         (click)="onDelete.emit()"
         matTooltip="Delete Row(s)"
-        [disabled]="isDeleteDisabled">
-        <mat-icon>delete</mat-icon>
+        [disabled]="!anySelected || isDeleteDisabled"
+        [class.hide-button]="isDeleteHidden">
+            <mat-icon>delete</mat-icon>
+    </button>
+
+    <button mat-mini-fab
+        color="primary"
+        (click)="onSave.emit()"
+        matTooltip="Save Modified Rows"
+        [disabled]="!isGridDirty || isSaveDisabled"
+        [class.hide-button]="isSaveHidden">
+            <mat-icon>save</mat-icon>
     </button>
 
     <button mat-mini-fab
         color="primary"
         (click)="onAdd.emit()"
         matTooltip="Add a New Row"
-        [disabled]="isAddDisabled">
-        <mat-icon>add</mat-icon>
-    </button>
-
-    <button mat-mini-fab
-        [class.hide-button]="!isGridDirty"
-        color="primary"
-        (click)="onSave.emit()"
-        matTooltip="Save Modified Rows"
-        [disabled]="isSaveDisabled">
-        <mat-icon>save</mat-icon>
+        [disabled]="isAddDisabled"
+        [class.hide-button]="isAddHidden">
+            <mat-icon>add</mat-icon>
     </button>
 </div>

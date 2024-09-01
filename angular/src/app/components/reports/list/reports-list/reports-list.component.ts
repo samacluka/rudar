@@ -22,12 +22,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
+import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
 
 @Component({
   selector: 'app-reports-list',
   standalone: true,
-  imports: [CommonModule, AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule],
   templateUrl: './reports-list.component.html',
+  imports: [CommonModule, AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule, EditableListButtonsComponent],
   styleUrl: './reports-list.component.scss'
 })
 export class ReportsListComponent extends BaseEditableListComponent<Report> implements OnInit {
@@ -216,11 +217,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         }
       }
     });
-  }
-
-  checkRunExpressionType(){
-    if(this.anySelected) this.evaluateSelected();
-    else if(this.totalNumReports > 0) this.openRunExpressionsConfirmationDialog();
   }
 
   openRunExpressionsConfirmationDialog(){
