@@ -16,6 +16,15 @@ class UOM(Base):
     
     dimension = None
     
+    def __init__(self, id=None, deleted_at=None, name=None, pint_name=None, symbol=None, pint_symbol=None, dimension_id=None, from_pint=None):
+        super().__init__(id, deleted_at)
+        self.name = name
+        self.pint_name = pint_name
+        self.symbol = symbol
+        self.pint_symbol = pint_symbol
+        self.dimension_id = dimension_id
+        self.from_pint = from_pint
+    
     def get_unit(self) -> str:
         return self.pint_name or self.name or self.symbol or self.pint_symbol or None
         

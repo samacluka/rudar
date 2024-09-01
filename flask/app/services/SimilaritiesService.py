@@ -7,7 +7,7 @@ from app.services.EmbeddingService import get_top_search_results
 
 def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], report: Report):
     blockDict = [
-        {column.name: getattr(block, column.name) for column in Block.__table__.columns}
+        {'id': block.id, 'embedding': block.embedding}
         for block in blocks
     ]
     
@@ -23,7 +23,7 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], r
     
     similarities: List[Similarity] = []
     for prompt in prompts:
-        results = get_top_search_results(prompt.search_embedding, blockDf, top_n=10)
+        results = get_top_search_results(prompt.search_embedding, blockDf, top_n=10, embeddingColumn='embedding')
         for result in results:
             similarities.append(
                 Similarity(

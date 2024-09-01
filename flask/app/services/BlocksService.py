@@ -19,9 +19,15 @@ class BlocksService:
             all_instances = []
             
             offset = 0
+            rows = [{}]
             while rows:
-                query = f"SELECT {column_names} FROM {Block.__tablename__} WHERE deleted_at IS NULL AND report_id = %s" 
-                + f" LIMIT {Block._batch_size} OFFSET {offset}"
+                query = f"""
+                    SELECT {column_names}
+                    FROM {Block.__tablename__}
+                    WHERE deleted_at IS NULL AND report_id = %s
+                    LIMIT {Block._batch_size}
+                    OFFSET {offset}
+                """
                 cursor.execute(query, (report_id,))
                 rows = cursor.fetchall()
                 all_instances.extend(Block(**{field_map[col]: val for col, val in row.items()}) for row in rows)

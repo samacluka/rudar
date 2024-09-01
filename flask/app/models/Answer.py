@@ -3,8 +3,8 @@ from app.models.base import Base, Column
 class Answer(Base):
     __tablename__ = 'answers'
 
-    report_id = Column('reports_id')
-    prompt_id = Column('prompts_id')
+    report_id = Column('report_id')
+    prompt_id = Column('prompt_id')
     prompt_text = Column('prompt_text')
     answer = Column('answer')
 

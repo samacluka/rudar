@@ -17,22 +17,22 @@ class ReportsService:
         
         print("Processing report: ", report.id)
         
-        start_time_ms = time.time_ns() / 1000
+        start_time_ms = time.time_ns() / 1_000_000
         
         processing_cost = None
         try:
             processing_cost = ReportsService.orchestrate(report)
             report.report_status_id = ReportStatus.PROCESSED
             
-            execution_time_ms = ((time.time_ns() / 1000) - start_time_ms) / 1000
+            execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms
             report.processing_milliseconds = execution_time_ms
             report.processing_cost = processing_cost
             
-            minutes, seconds = divmod(execution_time_ms, 60)
+            minutes, seconds = divmod(execution_time_ms / 1000, 60)
             print(f'Report processing for report {report_id} took {int(minutes)} minutes and {seconds:.6f} seconds')
             
         except Exception as e:
-            print(f"An exception occured while processing report {report.id} {e}")
+            print(f"An exception occured while processing report {report.id}: {e}")
             report.notes = str(e)
             report.report_status_id = ReportStatus.FAILED
         
@@ -53,8 +53,6 @@ class ReportsService:
         
         for similarty in similarities:
             similarty.block = blocks_map.get(similarty.block_id)
-        
-        print(similarities[0])
         
         similarities_map = group_by_fk(similarities, 'prompt_id')
         

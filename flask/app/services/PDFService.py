@@ -1,21 +1,18 @@
-# -*- coding: utf-8 -*-
-
 from typing import List, Dict
-import pymupdf
 import re
-from collections import Counter
 import io
+import time
+import pymupdf
+import pandas as pd
+from collections import Counter
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
-from nltk.corpus import stopwords
 import nltk
-from app.services.StorageService import read_pdf
-import pandas as pd
-from multiprocessing import Pool, cpu_count
-import time
+from nltk.corpus import stopwords
 
 from app.config import Config
 from app.models import Report, Block
+from app.services.StorageService import read_pdf
 from app.services.EmbeddingService import generate_embeddings
 from app.utils.crypto_util import sha256
 
@@ -33,8 +30,6 @@ def download_stopwords():
 
 download_stopwords()
 stop_words = set(stopwords.words('english'))
-
-num_workers = min(4, cpu_count())
 
 ### HELPERS ###
 
@@ -532,23 +527,6 @@ def add_embeddings_classic(blocks):
     blocks['embedding'] = embeddings.tolist()
     return blocks
 
-def add_embeddings_multiprocess(blocks):
-    print(f'Generating block embeddings with {num_workers} workers using multiprocessing')
-    # Reset the index of the DataFrame
-    blocks.reset_index(drop=True, inplace=True)
-    
-    # Batch the blocks into num_workers groups
-    batch_size = len(blocks) // num_workers + (len(blocks) % num_workers > 0)
-    batches = [blocks['text'][i:i + batch_size].reset_index(drop=True) for i in range(0, len(blocks), batch_size)]
-    
-    with Pool(processes=num_workers) as pool:
-        embeddings_batches = pool.map(generate_embeddings, batches)
-    
-    # Flatten the list of lists to a single list of embeddings
-    embeddings = [embedding for batch in embeddings_batches for embedding in batch]
-    blocks['embedding'] = embeddings
-    return blocks
-
 ### PUBLIC ###
 
 def get_blocks_from_pdf(path: str, name: str) -> List[Dict[str, str]]:
@@ -572,9 +550,7 @@ def get_blocks_with_embeddings(report: Report) -> List[Block]:
     start_time = time.time()
     
     try:
-        if Config.EMBEDDING_MODE == 'multiprocess':
-            blocks = add_embeddings_multiprocess(blocks)
-        elif Config.EMBEDDING_MODE == 'gpu':
+        if Config.EMBEDDING_MODE == 'gpu':
             blocks = add_embeddings_gpu(blocks)
         else:
             blocks = add_embeddings_classic(blocks)

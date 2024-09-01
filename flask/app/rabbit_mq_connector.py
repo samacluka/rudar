@@ -19,7 +19,7 @@ class RabbitMQConnector:
             pika.ConnectionParameters(
                 host=app.config['RABBITMQ_HOST'],
                 port=app.config['RABBITMQ_PORT'],
-                heartbeat=0,
+                heartbeat=app.config['RABBITMQ_HEARTBEAT'],
                 credentials=pika.PlainCredentials(
                     username=app.config['RABBITMQ_USERNAME'],
                     password=app.config['RABBITMQ_PASSWORD']

@@ -119,6 +119,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                 properties[f'{parameter.variable_name}_units'] = units_entry
                 required.append(f'{parameter.variable_name}_units')
     
+    print("response parameters: ", properties)
     result["json_schema"]["schema"]["properties"] = properties
     result["json_schema"]["schema"]["required"] = required
     return result
@@ -128,8 +129,6 @@ def ask_structured(client, prompt, report):
     temperature = 0
     messages = get_messages(prompt, model)
     response_format = generate_json(prompt.parameters)
-    
-    print("response_format: ", response_format)
     
     try:
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)

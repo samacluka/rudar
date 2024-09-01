@@ -7,7 +7,7 @@ class Similarity(Base):
     report_id = Column('report_id')
     block_id = Column('block_id')
     prompt_id = Column('prompt_id')
-    prompt_text = Column('prompt_text')
+    _prompt_text = Column('prompt_text', 'prompt_text')
     hash = Column('hash')
     relatedness = Column('relatedness')
 
@@ -20,15 +20,19 @@ class Similarity(Base):
         self.report_id = report_id
         self.block_id = block_id
         self.prompt_id = prompt_id
-        self.prompt_text = prompt_text
-        self.hash = hash
+        
+        if prompt_text is not None:
+            self.prompt_text = prompt_text
+        elif hash is not None:
+            self.hash = hash
+        
         self.relatedness = relatedness
         
     @property
     def prompt_text(self):
-        return self.prompt_text
+        return self._prompt_text
 
     @prompt_text.setter
     def prompt_text(self, value):
-        self.prompt_text = value
+        self._prompt_text = value
         self.hash = sha256(value)

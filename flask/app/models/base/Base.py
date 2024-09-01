@@ -8,6 +8,7 @@ class Base:
     deleted_at = Column('deleted_at')
     
     _batch_size = 100
+    _columns = None
 
     def __init__(self, id=None, deleted_at=None):
         self.id = id
@@ -22,11 +23,20 @@ class Base:
         """
         Get a dictionary of class attributes mapped to their corresponding database column names.
         """
+        if cls._columns is not None:
+            return cls._columns
+        
         columns = {}
+        columns['id'] = cls.id.db_column_name
+        columns['deleted_at'] = cls.deleted_at.db_column_name
         for attribute_name, attribute_value in vars(cls).items():
             if isinstance(attribute_value, Column):
-                columns[attribute_name] = attribute_value.db_column_name
-        return columns
+                if attribute_value.cls_attribute_name is not None:
+                    columns[attribute_value.cls_attribute_name] = attribute_value.db_column_name
+                else:
+                    columns[attribute_name] = attribute_value.db_column_name
+        cls._columns = columns
+        return cls._columns
 
     @classmethod
     def getById(cls, id):
@@ -80,10 +90,14 @@ class Base:
             all_instances = []
             
             offset = 0
+            rows = [{}] # default to 1 element list to emulate a do-while
             while rows:
-                query = f"SELECT {column_names} FROM {cls.__tablename__}" 
-                + " WHERE deleted_at IS NULL" if excludeDeleted else ""
-                + f" LIMIT {cls._batch_size} OFFSET {offset}"
+                query = f"""
+                    SELECT {column_names} 
+                    FROM {cls.__tablename__}
+                    { "WHERE deleted_at IS NULL" if excludeDeleted else "" }
+                    LIMIT {cls._batch_size} OFFSET {offset}
+                """
                 cursor.execute(query)
                 rows = cursor.fetchall()
                 all_instances.extend(cls(**{field_map[col]: val for col, val in row.items()}) for row in rows)
