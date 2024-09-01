@@ -21,7 +21,7 @@ public class RabbitMQSender {
     public void processReport(Long reportId){
         if(reportId == null) return;
         RabbitMessage rabbitMessage = new RabbitMessage();
-        rabbitMessage.setType(RabbitMessage.MessageTypes.PROCESS_REPORT.getValue());
+        rabbitMessage.setType(RabbitMessage.ToFlaskTypes.PROCESS_REPORT.getValue());
         rabbitMessage.setPayload(reportId);
         sendToFlask(JSON.stringify(rabbitMessage));
     }
@@ -29,12 +29,24 @@ public class RabbitMQSender {
     public void generatePromptEmbeddings(List<Long> ids){
         if(ids == null || ids.isEmpty()) return;
         RabbitMessage rabbitMessage = new RabbitMessage();
-        rabbitMessage.setType(RabbitMessage.MessageTypes.PROCESS_REPORT.getValue());
+        rabbitMessage.setType(RabbitMessage.ToFlaskTypes.PROCESS_REPORT.getValue());
         rabbitMessage.setPayload(ids);
         sendToFlask(JSON.stringify(rabbitMessage));
     }
 
+    public void queueEvaluation(Long id){
+        if(id == null) return;
+        RabbitMessage rabbitMessage = new RabbitMessage();
+        rabbitMessage.setType(RabbitMessage.ToSpringTypes.EVALUATE.getValue());
+        rabbitMessage.setPayload(id);
+        sendToSpring(JSON.stringify(rabbitMessage));
+    }
+
     private void sendToFlask(String message) {
-        rabbitTemplate.convertAndSend(appProperties.getRabbitMQQueue(), message);
+        rabbitTemplate.convertAndSend(appProperties.getRabbitMQToFlask(), message);
+    }
+
+    private void sendToSpring(String message) {
+        rabbitTemplate.convertAndSend(appProperties.getRabbitMQToSpring(), message);
     }
 }

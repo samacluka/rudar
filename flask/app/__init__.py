@@ -1,2 +1,2 @@
 from .config import Config
-from .rabbit_mq_connector import RabbitMQConnector
+from .rabbit_mq_receiver import RabbitMQReceiver

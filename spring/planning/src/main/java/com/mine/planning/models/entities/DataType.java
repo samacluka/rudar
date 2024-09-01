@@ -49,6 +49,5 @@ public class DataType extends BaseModel {
         values(Long value) {
             this.value = value;
         }
-
     }
 }

@@ -9,13 +9,24 @@ public class RabbitMessage {
     private Object payload;
 
     @Getter
-    public enum MessageTypes {
+    public enum ToFlaskTypes {
         PROCESS_REPORT(1),
         GENERATE_PROMPT_EMBEDDINGS(2);
 
         private final Integer value;
 
-        MessageTypes(Integer value) {
+        ToFlaskTypes(Integer value) {
+            this.value = value;
+        }
+    }
+
+    @Getter
+    public enum ToSpringTypes {
+        EVALUATE(1);
+
+        private final Integer value;
+
+        ToSpringTypes(Integer value) {
             this.value = value;
         }
     }

@@ -4,7 +4,7 @@ import threading
 
 from app import Config
 
-class RabbitMQConnector:
+class RabbitMQReceiver:
     
     MESSAGE_TYPE_PROCESS_REPORT = 1
     MESSAGE_TYPE_GENERATE_PROMPT_EMBEDDINGS = 2
@@ -25,7 +25,7 @@ class RabbitMQConnector:
             )
         )
         self.channel = self.connection.channel()
-        self.channel.queue_declare(queue=Config.RABBITMQ_QUEUE, durable=True)
+        self.channel.queue_declare(queue=Config.RABBITMQ_TO_FLASK, durable=True)
         self.start_heartbeat_thread()
         
         
@@ -44,9 +44,8 @@ class RabbitMQConnector:
 
     def consume_messages(self, callback):
         self.channel.basic_consume(
-            queue=Config.RABBITMQ_QUEUE,
-            on_message_callback=callback,
-            auto_ack=True
+            queue=Config.RABBITMQ_TO_FLASK,
+            on_message_callback=callback
         )
         print()
         print('Connected to RabbitMQ. Waiting for messages.')

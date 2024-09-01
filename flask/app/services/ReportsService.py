@@ -5,6 +5,7 @@ from app.models import Report, Prompt, Similarity, Block, Parameter, ReportStatu
 from app.services import BlocksService, ParametersService, AnswersService
 from app.services.SimilaritiesService import generate_and_save_similarities
 from app.utils.dictionary_util import group_by_fk
+from app.rabbit_mq_sender import RabbitMQSender
 
 class ReportsService:
     
@@ -67,6 +68,16 @@ class ReportsService:
         print('=== Generating Answers ===')
         processing_cost = AnswersService.generate_and_save_answers(prompts, report)
         
+        print('=== Queueing for Evaluation ===')
+        ReportsService.queueForEvaluation(report.id)
+        
         print('=== Finishing Up ===')
         return processing_cost
-        
+    
+    @staticmethod
+    def queueForEvaluation(report_id: int):
+        sender = RabbitMQSender()
+        try:
+            sender.send_message(RabbitMQSender.MESSAGE_TYPE_EVALUATE, report_id)
+        finally:
+            sender.close_connection()

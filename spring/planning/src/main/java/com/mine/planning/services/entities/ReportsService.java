@@ -273,7 +273,7 @@ public class ReportsService {
             reports = reportListResponse.getReports();
 
             for(Report report : reports){
-                evaluationsService.evaluateExpressions(report.getId());
+                rabbitMQSender.queueEvaluation(report.getId());
             }
 
             offset += limit;
