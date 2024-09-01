@@ -114,18 +114,6 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public Boolean isCurrentlyProcessing(String path, String name) {
-        if(path == null || name == null) return Boolean.FALSE;
-
-        String sql = """
-                SELECT 1
-                FROM reports
-                WHERE path = ? AND name = ? AND deleted_at IS NULL AND report_status_id = ?
-                """;
-
-        return db.queryForObject(sql, Boolean.class, path, name, ReportStatus.values.PROCESSING.getValue());
-    }
-
     public ReportListResponse getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
@@ -310,7 +298,7 @@ public class ReportsService {
         String message = null;
 
         Report existingReport = getByPathAndName(appProperties.getFileStorageLocation(), pdf.getOriginalFilename());
-        if(existingReport != null && existingReport.getReportStatusId() == ReportStatus.values.PROCESSING.getValue()){
+        if(existingReport != null && ReportStatus.values.PROCESSING.getValue().equals(existingReport.getReportStatusId())){
             message = pdf.getOriginalFilename() + " is already queued to be processed";
         }
         else {
