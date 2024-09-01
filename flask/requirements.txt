@@ -1,5 +1,4 @@
 azure_storage_blob==12.22.0
-Flask==3.0.3
 mysql-connector-python==9.0.0
 nltk==3.8.1
 openai==1.42.0

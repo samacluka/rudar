@@ -13,8 +13,8 @@ class Config:
     MYSQL_HOST                      = os.getenv('MYSQL_HOST', 'localhost')
     MYSQL_PORT                      = int(os.getenv('MYSQL_PORT', 3306))
     MYSQL_DATABASE                  = os.getenv('MYSQL_DATABASE', 'mine')
-    MYSQL_USER                      = os.getenv('MYSQL_USER', 'root')
-    MYSQL_PASSWORD                  = os.getenv('MYSQL_PASSWORD', '')
+    MYSQL_USER                      = os.getenv('MYSQL_USER')
+    MYSQL_PASSWORD                  = os.getenv('MYSQL_PASSWORD')
     
     NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY')
     PDF_DIRECTORY                   = os.getenv('PDF_DIRECTORY')
@@ -28,19 +28,3 @@ class Config:
     RABBITMQ_PASSWORD               = os.getenv('RABBITMQ_PASSWORD', 'guest')
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 120))
     RABBITMQ_QUEUE                  = os.getenv('RABBITMQ_QUEUE', 'to_flask')
-    
-class DevelopmentConfig(Config):
-    DEBUG = True
-
-class TestingConfig(Config):
-    TESTING = True
-
-class ProductionConfig(Config):
-    DEBUG = False
-
-
-config_by_environment = {
-    'dev': DevelopmentConfig,
-    'tst': TestingConfig,
-    'prod': ProductionConfig
-}

@@ -35,6 +35,5 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], r
                 )
             )
     
-    print("num similarities: ", len(similarities))
     return Similarity.saveAll(similarities)
     

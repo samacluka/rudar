@@ -3,17 +3,35 @@
 from dotenv import load_dotenv
 load_dotenv(verbose=True)
 
-from app import create_app
-from app.rabbit_mq_connector import callback
+import json
 
-app = create_app()
+from app.services import ReportsService, PromptsService
+from app import Config, RabbitMQConnector
+
+def dump_config():
+    if Config.ENVIRONMENT == 'dev':
+        for key, value in vars(Config).items():
+            if not key.startswith('_'):
+                print(f"{key} = {value}")
+            
+def callback(ch, method, properties, body):
+    print(f"Rabbit Received: {body}")
+    body = json.loads(body)
+    
+    if body['type'] == RabbitMQConnector.MESSAGE_TYPE_PROCESS_REPORT:
+        print("Processing Report...")
+        ReportsService.process(body['payload'])
+    elif body['type'] == RabbitMQConnector.MESSAGE_TYPE_GENERATE_PROMPT_EMBEDDINGS:
+        print("Generating prompt embeddings...")
+        PromptsService.generate_and_save_prompt_embeddings_by_ids(body['payload'])
 
 def run_app():
-    with app.app_context():
-        try:
-            app.rabbitmq.consume_messages(callback)
-        except KeyboardInterrupt:
-            print('Stopped by user')
+    dump_config()
+    try:
+        rabbitmq = RabbitMQConnector()
+        rabbitmq.consume_messages(callback)
+    except KeyboardInterrupt:
+        print('Stopped by user')        
             
 if __name__ == "__main__":
     run_app()

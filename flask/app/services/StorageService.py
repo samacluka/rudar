@@ -2,7 +2,7 @@ import os
 import pymupdf
 from azure.storage.blob import BlobServiceClient
 from io import BytesIO
-from app.config import Config
+from app import Config
 
 def read_pdf(path: str, name: str):
     if Config.FILE_STORAGE_TYPE == 'local':
@@ -18,7 +18,7 @@ def read_pdf_local(file_path):
     try:
         return pymupdf.open(file_path)
     except Exception as e:
-        print(f'Failed to read local file {file_path}.')
+        print(f'Failed to read local file {file_path}: {e}')
         return None
 
 def read_pdf_azure(file_name):
@@ -29,5 +29,5 @@ def read_pdf_azure(file_name):
         blob_data = blob_client.download_blob().readall()
         return pymupdf.open(stream=BytesIO(blob_data), filetype='pdf')
     except Exception as e:
-        print(f'Failed to read azure file {file_name}.')
+        print(f'Failed to read azure file {file_name}: {e}')
         return None

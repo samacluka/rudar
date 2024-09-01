@@ -10,7 +10,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 import nltk
 from nltk.corpus import stopwords
 
-from app.config import Config
+from app import Config
 from app.models import Report, Block
 from app.services.StorageService import read_pdf
 from app.services.EmbeddingService import generate_embeddings
