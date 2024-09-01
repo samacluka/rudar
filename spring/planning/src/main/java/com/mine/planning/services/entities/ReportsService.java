@@ -294,20 +294,18 @@ public class ReportsService {
         return report;
     }
 
-    public void processUploadedPDFs(List<MultipartFile> pdfs){
-        for (MultipartFile pdf : pdfs) {
-            try {
-                String directoryPath = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
-                if(directoryPath == null) {
-                    LOG.info("Failed to save report.");
-                    return;
-                }
-
-                processPDF(directoryPath, pdf.getOriginalFilename());
-            } catch (IOException e) {
-                LOG.error(e.getMessage());
-                LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
+    public void processUploadedPDF(MultipartFile pdf){
+        try {
+            String directoryPath = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
+            if(directoryPath == null) {
+                LOG.info("Failed to save report.");
+                return;
             }
+
+            processPDF(directoryPath, pdf.getOriginalFilename());
+        } catch (IOException e) {
+            LOG.error(e.getMessage());
+            LOG.info("Failed to send report " + pdf.getOriginalFilename() + " => " + e.getMessage());
         }
     }
 

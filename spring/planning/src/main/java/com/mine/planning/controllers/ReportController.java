@@ -62,8 +62,8 @@ public class ReportController {
     }
 
     @PostMapping("upload")
-    public void uploadPDFs(@RequestParam("pdfs") List<MultipartFile> pdfs) {
-        reportsService.processUploadedPDFs(pdfs);
+    public void uploadPDF(@RequestParam("pdf") MultipartFile pdf) {
+        reportsService.processUploadedPDF(pdf);
     }
 
     @PostMapping("exists")

@@ -173,14 +173,10 @@ export class HttpService {
     return this.http.get<any>(url, { responseType: 'blob' as 'json' });
   }
 
-  public postPDFs(pdfs: any): Observable<any> {
+  public postPDF(pdf: File): Observable<any> {
     const url:string = HttpService.prepareSpringURL(`/api/reports/upload`);
-
     const formData = new FormData();
-    for (let i = 0; i < pdfs.length; i++) {
-      formData.append('pdfs', pdfs[i]);
-    }
-
+    formData.append('pdf', pdf);
     return this.http.post<any>(url, formData);
   }
 

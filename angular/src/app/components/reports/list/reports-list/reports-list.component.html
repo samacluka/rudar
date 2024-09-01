@@ -9,7 +9,7 @@
             <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload PDF">
                 <mat-icon>upload_file</mat-icon>
             </button>
-            <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file">
+            <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
         </div>
         <button mat-mini-fab [matMenuTriggerFor]="menu">
             <mat-icon>menu</mat-icon>

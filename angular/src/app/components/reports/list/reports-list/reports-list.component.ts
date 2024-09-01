@@ -288,32 +288,41 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     const allowedFileTypes = ["application/pdf"];
     const inputElement = event.target as HTMLInputElement;
 
-    if (inputElement.files && inputElement.files.length > 0) {
-      let pdfs = [];
-      for(let i = 0; i < inputElement.files.length; i++){
-        const pdf = inputElement.files.item(i);
-        if(!allowedFileTypes.includes(pdf.type)) continue;
-        pdfs.push(pdf);
-      }
+    if (!inputElement.files || inputElement.files.length == 0) return;
 
-      if(pdfs.length > 0){
-        const pdfNames: string[] = pdfs.map(pdf => pdf.name);
-        this.httpUploadReportSubscription = this.httpService.checkIfPDFExists(pdfNames).subscribe((reports: Report[]) => {
-          const intersection = reports.filter(report => pdfNames.includes(report?.name));
-          if(intersection.length > 0){
-            this.openReprocessReportsConfirmationDialog(intersection, pdfs);
-          }
-          else {
-            this.sendPDFs(pdfs);
-          }
-        });
-      }
+    if (inputElement.files.length > 10) {
+      this.toastr.warning('A maximum of 10 PDFs can be uploaded at a time');
+      return;
+    }
+
+    let pdfs = [];
+    for(let i = 0; i < inputElement.files.length; i++){
+      const pdf = inputElement.files.item(i);
+      if(!allowedFileTypes.includes(pdf.type)) continue;
+      pdfs.push(pdf);
+    }
+
+    if(pdfs.length > 0){
+      const pdfNames: string[] = pdfs.map(pdf => pdf.name);
+      this.httpUploadReportSubscription = this.httpService.checkIfPDFExists(pdfNames).subscribe((reports: Report[]) => {
+        const intersection = reports.filter(report => pdfNames.includes(report?.name));
+        if(intersection.length > 0){
+          this.openReprocessReportsConfirmationDialog(intersection, pdfs);
+        }
+        else {
+          this.sendPDFs(pdfs);
+        }
+      });
     }
   }
 
   public sendPDFs(pdfs: File[]){
-    this.httpUploadReportSubscription = this.httpService.postPDFs(pdfs).subscribe(() => {});
-    this.toastr.success(`Your PDF(s) have been sent to the backend. Please wait while they are being processed.`, 'Success');
+    this.toastr.success(`Your PDF(s) are being processed. You may periodically refresh to see their status.`);
+    for(const pdf of pdfs){
+      setTimeout(() => {
+        this.httpUploadReportSubscription = this.httpService.postPDF(pdf).subscribe(() => {});
+      }, 10);
+    }
   }
 
   openManageFiltersDialog() {
