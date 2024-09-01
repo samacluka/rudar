@@ -3,7 +3,6 @@ services:
     build:
       context: ./mysql
       dockerfile: Dockerfile
-    container_name: ${MYSQL_HOST}
     restart: on-failure
     deploy:
       restart_policy:
@@ -17,13 +16,12 @@ services:
     volumes:
       - ${DB_DIRECTORY}:/var/lib/mysql
     ports:
-      - "${MYSQL_PORT}:${MYSQL_PORT}"
+      - "${MYSQL_PORT}:3306"
     networks:
       - mine-network
 
   rabbitmqapp:
     image: rabbitmq:3.13.7
-    container_name: ${RABBITMQ_HOST}
     restart: on-failure
     deploy:
       restart_policy:
@@ -36,7 +34,6 @@ services:
     volumes:
       - ${RABBITMQ_DIRECTORY}:/var/lib/rabbitmq
     ports:
-      - "${RABBITMQ_PORT}:5672"
       - "${RABBITMQ_MANAGEMENT_PORT}:15672"
     networks:
       - mine-network
@@ -103,9 +100,9 @@ services:
     build:
       context: ./spring
       dockerfile: Dockerfile
-    container_name: ${SPRING_HOST}
     restart: on-failure
     deploy:
+      replicas: 2
       restart_policy:
         condition: on-failure
         max_attempts: 5
@@ -132,8 +129,6 @@ services:
       AZURE_CONTAINER_NAME: ${AZURE_CONTAINER_NAME}
     volumes:
       - ${PDF_DIRECTORY}:/data/pdfs
-    ports:
-      - "${SPRING_PORT}:${SPRING_PORT}"
     networks:
       - mine-network
 
@@ -141,7 +136,6 @@ services:
     build:
       context: ./angular
       dockerfile: Dockerfile
-    container_name: ${ANGULAR_HOST}
     restart: on-failure
     deploy:
       restart_policy:
@@ -151,7 +145,8 @@ services:
       - flaskapp
       - springapp
     ports:
-      - "${ANGULAR_PORT}:${ANGULAR_PORT}"
+      - "${ANGULAR_PORT}:80"
+      - "${ANGULAR_PORT_HTTPS}:443"
     networks:
       - mine-network
 
