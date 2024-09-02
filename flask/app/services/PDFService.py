@@ -517,12 +517,7 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
 
 ### EMBEDDING ###
 
-def add_embeddings_gpu(blocks):
-    print("add_embeddings_gpu NOT IMPLEMENTED")
-    return blocks
-
-def add_embeddings_classic(blocks):
-    print(f'Generating block embeddings using classic mode')    
+def add_embeddings(blocks):    
     embeddings = generate_embeddings(blocks['text'])
     blocks['embedding'] = embeddings.tolist()
     return blocks
@@ -550,10 +545,7 @@ def get_blocks_with_embeddings(report: Report) -> List[Block]:
     start_time = time.time()
     
     try:
-        if Config.EMBEDDING_MODE == 'gpu':
-            blocks = add_embeddings_gpu(blocks)
-        else:
-            blocks = add_embeddings_classic(blocks)
+        blocks = add_embeddings(blocks)
     except Exception as e:
         print(f"Failed to generate embeddings: {e}")
         return []

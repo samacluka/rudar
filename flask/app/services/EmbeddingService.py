@@ -1,18 +1,26 @@
 from sentence_transformers import SentenceTransformer
 from scipy import spatial
 import pandas as pd
+import torch
 from app import Config
+
+if torch.cuda.is_available():
+    device = torch.device("cuda:0")
+    print(f"CUDA is available. Using GPU: {torch.cuda.get_device_name(device)}")
+else:
+    device = torch.device("cpu")
+    print("CUDA is not available. Using CPU.")
 
 # all-MiniLM-L6-v2  --> small
 # all-mpnet-base-v2  --> medium
 # avsolatorio/GIST-large-Embedding-v0  --> large
-embedding_model = SentenceTransformer(Config.EMBEDDING_MODEL, revision=None)
+embedding_model = SentenceTransformer(Config.EMBEDDING_MODEL, revision=None, device=device)
 
 def generate_embeddings(texts):
     if isinstance(texts, pd.Series):
         texts = texts.tolist()
         
-    return embedding_model.encode(texts, convert_to_tensor=False)
+    return embedding_model.encode(texts, convert_to_tensor=False, device=device)
 
 def get_top_search_results(
     query_embedding,

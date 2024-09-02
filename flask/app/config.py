@@ -4,7 +4,6 @@ class Config:
     ENVIRONMENT                     = os.getenv('ENVIRONMENT', 'dev')
     SECRET_KEY                      = os.getenv('SECRET_KEY')
     
-    EMBEDDING_MODE                  = os.getenv('EMBEDDING_MODE', 'classic')
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
     OPENAI_API_KEY                  = os.getenv('OPENAI_API_KEY')
     LLM_STANDARD_MODEL              = os.getenv('LLM_STANDARD_MODEL', 'gpt-3.5-turbo')
