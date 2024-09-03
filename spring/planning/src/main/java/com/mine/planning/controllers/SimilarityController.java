@@ -38,9 +38,9 @@ public class SimilarityController {
         Report report = reportsService.getById(reportId);
         if(report == null) return ResponseEntity.internalServerError().build();
 
-        report.setSimilarities( similaritiesService.getByReportId(reportId) );
-        report.setAnswers( answersService.getByReportId(reportId) );
-        report.setReportParameters( reportParametersService.getByReportId(reportId) );
+        report.setSimilarities( similaritiesService.getNonDeletedByReportId(reportId) );
+        report.setAnswers( answersService.getNonDeletedByReportId(reportId) );
+        report.setReportParameters( reportParametersService.getNonDeletedByReportId(reportId) );
 
         return new ResponseEntity<>(report, HttpStatus.OK);
     }

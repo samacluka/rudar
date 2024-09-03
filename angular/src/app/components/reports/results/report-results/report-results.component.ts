@@ -46,8 +46,8 @@ export class ReportResultsComponent {
       this.report = report;
 
       this.similarities = new Map(
-        report.similarities?.reduce((acc, Similarity) => {
-          acc.set(Similarity.promptId, [...(acc.get(Similarity.promptId) || []), Similarity]);
+        report.similarities?.reduce((acc, similarity) => {
+          acc.set(similarity.promptId, [...(acc.get(similarity.promptId) || []), similarity]);
           return acc;
         }, new Map<number, Similarity[]>())
       );

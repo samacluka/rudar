@@ -14,15 +14,23 @@ public abstract class BTRServiceImpl<T extends BTRModel, R extends BTRRepository
     protected R repository;
 
     public List<T> getByReportId(Long reportId){
-        return this.repository.findAllByReportId(reportId);
+        return this.repository.findByReportId(reportId);
+    }
+
+    public List<T> getNonDeletedByReportId(Long reportId){
+        return this.repository.findByReportIdAndDeletedAtIsNull(reportId);
     }
 
     public List<T> getByReportIds(List<Long> reportIds){
         return this.repository.findByReportIdIn(reportIds);
     }
 
+    public List<T> getNonDeletedByReportIds(List<Long> reportIds){
+        return this.repository.findByReportIdInAndDeletedAtIsNull(reportIds);
+    }
+
     public List<T> getAllNonDeletedByReportId(Long reportId){
-        return this.repository.findAllByReportId(reportId);
+        return this.repository.findByReportId(reportId);
     }
 
     public void deleteByReportId(Long reportId, boolean hard) {

@@ -41,7 +41,7 @@
                     <br>
                 }
 
-                @if (similarities?.size > 0){
+                @if (similarities?.size > 0 && similarities.get(prompt.id)?.length > 0){
                     <div style="height: 300px; flex: 1; overflow-y: auto;">
                         <ag-grid-angular
                             [rowData]="similarities.get(prompt.id)"

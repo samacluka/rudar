@@ -11,9 +11,11 @@ import java.util.List;
 @NoRepositoryBean
 public interface BTRRepository<T extends BaseModel> extends BaseRepository<T> {
 
-    List<T> findAllByReportId(Long reportId);
-    List<T> findAllByReportIdAndDeletedAtIsNull(Long reportId);
+    List<T> findByReportId(Long reportId);
+    List<T> findByReportIdAndDeletedAtIsNull(Long reportId);
+
     List<T> findByReportIdIn(List<Long> reportIds);
+    List<T> findByReportIdInAndDeletedAtIsNull(List<Long> reportIds);
 
     @Transactional
     @Modifying

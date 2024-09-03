@@ -1,13 +1,14 @@
 package com.mine.planning.services.entities;
 
+import com.mine.planning.mappers.SimilarityRowMapper;
 import com.mine.planning.models.entities.Similarity;
 import com.mine.planning.repositories.SimilaritiesRepository;
 import com.mine.planning.services.entities.base.BTRServiceImpl;
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import jakarta.persistence.TypedQuery;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -17,23 +18,32 @@ public class SimilaritiesService extends BTRServiceImpl<Similarity, Similarities
 
     private static final Logger LOG = LoggerFactory.getLogger(SimilaritiesService.class);
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    @Autowired
+    private JdbcTemplate db;
 
-    public List<Similarity> getByReportId(Long reportId) {
-        String jpql = """
-            SELECT s
-            FROM Similarity s
-            JOIN FETCH s.block b
-            WHERE s.deletedAt IS NULL
-              AND b.deletedAt IS NULL
-              AND b.reportId = :reportId
-            ORDER BY s.prompt.orderNumber, s.relatedness DESC
+    @Override
+    public List<Similarity> getNonDeletedByReportId(Long reportId) {
+        String sql = """
+            SELECT
+                s.*,
+                b.page_number AS block_page_number,
+                b.text AS block_text,
+                b.hash AS block_hash
+            FROM similarities s
+            LEFT JOIN blocks b ON s.block_id = b.id
+            LEFT JOIN prompts p ON s.prompt_id = p.id
+            WHERE s.deleted_at IS NULL
+              AND b.deleted_at IS NULL
+              AND b.report_id = ?
+            ORDER BY p.order_number, s.relatedness DESC
         """;
 
-        TypedQuery<Similarity> query = entityManager.createQuery(jpql, Similarity.class);
-        query.setParameter("reportId", reportId);
-        return query.getResultList();
+        try {
+            return db.query(sql, new SimilarityRowMapper(), reportId);
+        } catch(DataAccessException e){
+            LOG.error(e.getMessage());
+            return Collections.emptyList();
+        }
     }
 
 }
