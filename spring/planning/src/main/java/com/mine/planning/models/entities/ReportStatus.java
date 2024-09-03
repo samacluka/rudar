@@ -20,6 +20,11 @@ import java.util.List;
 @Table(name="report_statuses")
 public class ReportStatus extends BaseModel {
 
+    public final static Long UNPROCESSED = 1L;
+    public final static Long PROCESSING = 2L;
+    public final static Long PROCESSED = 3L;
+    public final static Long FAILED = 4L;
+
     @Column(name="name", length=50)
     private String name;
 
@@ -30,17 +35,4 @@ public class ReportStatus extends BaseModel {
     @JsonIgnore
     private transient List<Report> reports;
 
-    @Getter
-    public enum values {
-        UNPROCESSED(1L),
-        PROCESSING(2L),
-        PROCESSED(3L),
-        FAILED(4L);
-
-        private final Long value;
-
-        values(Long value) {
-            this.value = value;
-        }
-    }
 }

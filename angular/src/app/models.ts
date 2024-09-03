@@ -20,7 +20,7 @@ export interface Prompt {
     searchPrompt: string,
     llmPrompt: string,
     orderNumber: number,
-    parameters: Parameter[]
+    parameterIds: number[]
 }
 
 export interface Report {

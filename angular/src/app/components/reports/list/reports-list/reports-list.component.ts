@@ -23,6 +23,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
+import { PromptSelectDialogComponent } from '../prompt-select-dialog/prompt-select-dialog.component';
 
 @Component({
   selector: 'app-reports-list',
@@ -219,7 +220,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     });
   }
 
-  openRunExpressionsConfirmationDialog(){
+  openRunExpressionsConfirmationDialog(): void {
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       height: "60%",
       width: "40%",
@@ -253,23 +254,43 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     });
   }
 
-  evaluateSelected(){
+  evaluateSelected(): void {
     let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
     this.evaluateReprots(selected);
   }
 
-  evaluateReprots(reports: Report[]){
+  evaluateReprots(reports: Report[]): void {
     this.httpEvaluateSelectedReportsSubscription = this.httpService.evaluateSelectedReports(reports).subscribe((evaluated: Report[]) => {
       this.substituteNewReports(evaluated);
     });
   }
 
-  evaluateAll(listQUery: ListQuery){
+  evaluateAll(listQUery: ListQuery): void {
     this.toastr.info('This may take some time.', 'Please wait');
     this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(listQUery).subscribe(() => {});
   }
 
-  private substituteNewReports(newReports: Report[]){
+  openPromptSelectDialog(): void {
+    let selectedReports: Report[] = this.selectedListData.filter(r => r.reportStatusId !== REPORT_STATUS.PROCESSING) ?? [];
+
+    this.dialogRef = this.dialog.open(PromptSelectDialogComponent, {
+      height: "80%",
+      width: "60%",
+      data: {
+        filterModels: this.filterModels,
+        sortModels: this.sortModels,
+        anySelected: !!selectedReports.length,
+        parameters: this.parameters,
+        listQuery: {
+          filterModels: this.filterModels,
+          sortModels: this.sortModels
+        } as ListQuery,
+        selectedReports
+      }
+    });
+  }
+
+  private substituteNewReports(newReports: Report[]): void {
     let newReportMap: Map<number, Report> = new Map( newReports.map(r => [r.id, r]) );
     this.listData.forEach((oldReport, index) => {
       if(newReportMap.has(oldReport.id)){
@@ -336,7 +357,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     }
   }
 
-  openManageFiltersDialog() {
+  openManageFiltersDialog(): void {
     this.dialogRef = this.dialog.open(ManageFiltersDialogComponent, {
       height: "60%",
       width: "40%",

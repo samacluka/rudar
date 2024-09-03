@@ -20,12 +20,10 @@ import java.util.Date;
 @Table(name="report_parameters")
 public class ReportParameter extends BaseModel {
 
-    @Basic
-    @Column(name="report_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="report_id", nullable=false)
     private Long reportId;
 
-    @Basic
-    @Column(name="parameter_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="parameter_id", nullable=false)
     private Long parameterId;
 
     @Column(name="data_type_id", nullable=false)
@@ -55,16 +53,13 @@ public class ReportParameter extends BaseModel {
     @Column(name="boolean_value")
     private Boolean booleanValue;
 
-    @ManyToOne
-    @JoinColumn(name="report_id")
-    @JsonIgnore
-    private Report report;
-
-    @ManyToOne
-    @JoinColumn(name="parameter_id")
     @ToString.Exclude
     @JsonIgnore
-    private Parameter parameter;
+    private transient Report report;
+
+    @ToString.Exclude
+    @JsonIgnore
+    private transient Parameter parameter;
 
     @ToString.Exclude
     @JsonIgnore

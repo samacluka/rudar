@@ -74,18 +74,6 @@ public class ReportController {
         return new ResponseEntity<>(reports, HttpStatus.OK);
     }
 
-    @PostMapping("evaluate")
-    public ResponseEntity<List<Report>> evaluate(@RequestBody List<Report> reports){
-        reports = reportsService.evaluate(reports);
-        return new ResponseEntity<>(reports, HttpStatus.OK);
-    }
-
-    @PostMapping("evaluate/all")
-    public ResponseEntity<Void> evaluate(@RequestBody ListQuery request){
-        reportsService.evaluateAll(request);
-        return ResponseEntity.ok().build();
-    }
-
     @DeleteMapping
     public ResponseEntity<Void> deleteReports(@RequestBody List<Long> ids) {
         for(Long id : ids) {

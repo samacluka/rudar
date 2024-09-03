@@ -41,9 +41,12 @@ class ReportsService:
         
         
     @staticmethod
-    def orchestrate(report: Report):
+    def orchestrate(report: Report, prompt_ids=None):
         print('=== Getting prompts ===')
-        prompts: List[Prompt] = Prompt.getAll()
+        if prompt_ids is not None:
+            prompts: List[Prompt] = Prompt.getByIds(prompt_ids)
+        else:
+            prompts: List[Prompt] = Prompt.getAll()
         
         print('=== Getting blocks ===')
         blocks: List[Block] = BlocksService.extract_and_save_blocks(report)

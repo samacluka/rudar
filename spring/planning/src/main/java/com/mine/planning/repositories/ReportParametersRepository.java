@@ -15,22 +15,22 @@ public interface ReportParametersRepository extends BaseRepository<ReportParamet
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM ReportParameter rp WHERE rp.report.id = :reportId")
+    @Query("DELETE FROM ReportParameter rp WHERE rp.reportId = :reportId")
     void deleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("UPDATE ReportParameter rp SET rp.deletedAt = CURRENT_TIMESTAMP WHERE rp.report.id = :reportId")
+    @Query("UPDATE ReportParameter rp SET rp.deletedAt = CURRENT_TIMESTAMP WHERE rp.reportId = :reportId")
     void softDeleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM ReportParameter rp WHERE rp.parameter.id IN :parameterIds")
+    @Query("DELETE FROM ReportParameter rp WHERE rp.parameterId IN :parameterIds")
     void deleteByParameterIds(List<Long> parameterIds);
 
     @Transactional
     @Modifying
-    @Query("UPDATE ReportParameter rp SET rp.deletedAt = CURRENT_TIMESTAMP WHERE rp.parameter.id IN :parameterIds")
+    @Query("UPDATE ReportParameter rp SET rp.deletedAt = CURRENT_TIMESTAMP WHERE rp.parameterId IN :parameterIds")
     void softDeleteByParameterIds(List<Long> parameterIds);
 
 }

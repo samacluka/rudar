@@ -23,6 +23,10 @@
             <mat-icon>menu</mat-icon>
         </button>
         <mat-menu #menu="matMenu">
+            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openPromptSelectDialog()">
+                <mat-icon>bolt</mat-icon>
+                <span>Run Prompts against Reports</span>
+            </button>
             <button mat-menu-item [disabled]="!anySelected" (click)="evaluateSelected()">
                 <mat-icon>science</mat-icon>
                 <span>Evaluate for Selected</span>

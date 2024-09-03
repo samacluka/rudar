@@ -11,7 +11,7 @@ import org.springframework.amqp.rabbit.listener.api.ChannelAwareMessageListener;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -52,13 +52,13 @@ public class RabbitMQReceiver implements ChannelAwareMessageListener {
             return false;
         }
 
-        List<Integer> messageTypes = Arrays.stream(RabbitMessage.ToSpringTypes.values()).map(RabbitMessage.ToSpringTypes::getValue).toList();
+        List<Integer> messageTypes = Collections.singletonList(RabbitMessage.ToSpringTypes.EVALUATE);
         if(!messageTypes.contains(body.getType())){
             LOG.error("Invalid Message Type: {}", body);
             return false;
         }
 
-        if (RabbitMessage.ToSpringTypes.EVALUATE.getValue().equals(body.getType())) {
+        if (RabbitMessage.ToSpringTypes.EVALUATE.equals(body.getType())) {
             try {
                 Long.valueOf(String.valueOf(body.getPayload()));
             } catch(NumberFormatException e){
@@ -71,7 +71,7 @@ public class RabbitMQReceiver implements ChannelAwareMessageListener {
     }
 
     private void handleBusinessLogic(RabbitMessage body){
-        if (RabbitMessage.ToSpringTypes.EVALUATE.getValue().equals(body.getType())) {
+        if (RabbitMessage.ToSpringTypes.EVALUATE.equals(body.getType())) {
             evaluationsService.evaluateExpressions(((Integer) body.getPayload()).longValue());
         }
     }

@@ -114,6 +114,35 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
+    public List<Long> getReportIds(ListQuery listQuery){
+        QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
+
+        Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
+        queryParams.put("collision_proof_limit_param", listQuery.getLimit() != null ? listQuery.getLimit() : 50);
+        queryParams.put("collision_proof_offset_param", listQuery.getOffset() != null ? listQuery.getOffset() : 0);
+
+        try {
+            String reportListSQL = String.format("""
+                    SELECT r.id
+                    FROM reports r
+                    LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
+                    LEFT JOIN report_parameters rp ON rp.report_id = r.id
+                    LEFT JOIN evaluations e ON e.report_id = r.id
+                    WHERE r.deleted_at IS NULL %s
+                    GROUP BY r.id
+                    ORDER BY %s
+                    LIMIT :collision_proof_limit_param
+                    OFFSET :collision_proof_offset_param
+                    """, queryConditions.getWhereClause(), queryConditions.getOrderBy());
+
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            return namedParameterJdbcTemplate.queryForList(reportListSQL, queryParams, Long.class);
+        } catch (DataAccessException e) {
+            LOG.error(e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
     public ReportListResponse getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
@@ -237,37 +266,6 @@ public class ReportsService {
         return savedReports;
     }
 
-    public List<Report> evaluate(List<Report> reports){
-        if(reports == null || reports.isEmpty()) return reports;
-        reports = save(reports);
-        for(Report report : reports){
-            List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
-            report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (oldValue, newValue) -> newValue)));
-        }
-        return reports;
-    }
-
-    public void evaluateAll(ListQuery listQuery){
-        int limit = 50;
-        int offset = 0;
-        ReportListResponse reportListResponse;
-
-        List<Report> reports;
-        do {
-            listQuery.setLimit(limit);
-            listQuery.setOffset(offset);
-
-            reportListResponse = getReportList(listQuery, Boolean.FALSE, Boolean.FALSE);
-            reports = reportListResponse.getReports();
-
-            for(Report report : reports){
-                rabbitMQSender.queueEvaluation(report.getId());
-            }
-
-            offset += limit;
-        } while(!reports.isEmpty());
-    }
-
     public Report createNewReport(String directoryPath, String name, Boolean directToProcessing){
         Report report = getByPathAndName(directoryPath, name);
 
@@ -284,7 +282,7 @@ public class ReportsService {
             report.setNotes(null);
         }
 
-        Long status = directToProcessing ? ReportStatus.values.PROCESSING.getValue() : ReportStatus.values.UNPROCESSED.getValue();
+        Long status = directToProcessing ? ReportStatus.PROCESSING : ReportStatus.UNPROCESSED;
         report.setReportStatusId(status);
         report.setIsIgnored(Boolean.FALSE);
 
@@ -298,7 +296,7 @@ public class ReportsService {
         String message = null;
 
         Report existingReport = getByPathAndName(appProperties.getFileStorageLocation(), pdf.getOriginalFilename());
-        if(existingReport != null && ReportStatus.values.PROCESSING.getValue().equals(existingReport.getReportStatusId())){
+        if(existingReport != null && ReportStatus.PROCESSING.equals(existingReport.getReportStatusId())){
             message = pdf.getOriginalFilename() + " is already queued to be processed";
         }
         else {
@@ -380,5 +378,36 @@ public class ReportsService {
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
         return Boolean.TRUE;
+    }
+
+    /* ******************************************************************************* */
+    /* *************** MUST GO HERE TO AVOID CIRCULAR DEPENDENCIES ******************* */
+    /* ******************************************************************************* */
+
+    public List<Report> evaluate(List<Report> reports){
+        if(reports == null || reports.isEmpty()) return reports;
+        for(Report report : reports){
+            List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
+            report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (oldValue, newValue) -> newValue)));
+        }
+        return reports;
+    }
+
+    public void evaluateAll(ListQuery listQuery){
+        int limit = 50;
+        int offset = 0;
+
+        List<Long> reportIds;
+        do {
+            listQuery.setLimit(limit);
+            listQuery.setOffset(offset);
+
+            reportIds = getReportIds(listQuery);
+            for(Long id : reportIds){
+                rabbitMQSender.queueEvaluation(id);
+            }
+
+            offset += limit;
+        } while(!reportIds.isEmpty());
     }
 }

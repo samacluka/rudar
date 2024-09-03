@@ -24,8 +24,8 @@ public class ReportParametersService extends BaseServiceImpl<ReportParameter, Re
         return this.repository.findAllByReportIdInAndDeletedAtIsNullOrderByParameterIdAsc(reportIds);
     }
 
-    public List<ReportParameter> getReportParameters(long reportId) {
-        return this.repository.findAllByReportIdAndDataTypeIdAndNumberValueIsNotNull(reportId, DataType.values.NUMBER.getValue());
+    public List<ReportParameter> getNumberTypesByReportId(long reportId) {
+        return this.repository.findAllByReportIdAndDataTypeIdAndNumberValueIsNotNull(reportId, DataType.NUMBER);
     }
 
     public List<ReportParameter> save(List<ReportParameter> reportParameters) {

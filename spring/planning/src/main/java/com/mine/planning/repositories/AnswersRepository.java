@@ -15,11 +15,11 @@ public interface AnswersRepository extends BaseRepository<Answer> {
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM Answer a WHERE a.report.id = :reportId")
+    @Query("DELETE FROM Answer a WHERE a.reportId = :reportId")
     void deleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("UPDATE Answer a SET a.deletedAt = CURRENT_TIMESTAMP WHERE a.report.id = :reportId")
+    @Query("UPDATE Answer a SET a.deletedAt = CURRENT_TIMESTAMP WHERE a.reportId = :reportId")
     void softDeleteByReportId(Long reportId);
 }

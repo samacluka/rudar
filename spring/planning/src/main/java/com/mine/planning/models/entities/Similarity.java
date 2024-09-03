@@ -2,7 +2,7 @@ package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mine.planning.models.entities.base.BaseModel;
+import com.mine.planning.models.entities.base.ReportPropertyModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,11 +16,7 @@ import lombok.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="similarities")
-public class Similarity extends BaseModel {
-
-    @Basic
-    @Column(name="report_id", nullable=false, insertable=false, updatable=false)
-    private Long reportId;
+public class Similarity extends ReportPropertyModel {
 
     @Basic
     @Column(name="block_id", nullable=false, insertable=false, updatable=false)
@@ -38,11 +34,6 @@ public class Similarity extends BaseModel {
 
     @Column(name="relatedness", precision=16)
     private Double relatedness;
-
-    @ManyToOne
-    @JoinColumn(name="report_id")
-    @JsonIgnoreProperties({"uoms", "blocks", "similarities", "answers", "reportParameters", "evaluations"})
-    private Report report;
 
     @ManyToOne
     @JoinColumn(name="block_id")

@@ -23,6 +23,7 @@ public class RabbitMQConfig {
         CachingConnectionFactory connectionFactory = new CachingConnectionFactory(appProperties.getRabbitMQHost(), appProperties.getRabbitMQPort());
         connectionFactory.setUsername(appProperties.getRabbitMQUser());
         connectionFactory.setPassword(appProperties.getRabbitMQPassword());
+        connectionFactory.setConnectionTimeout(120);
         return connectionFactory;
     }
 

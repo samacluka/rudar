@@ -43,7 +43,7 @@ public class EvaluationsService extends BaseServiceImpl<Evaluation, EvaluationsR
                 ));
         variables.putAll(constantsMap);
 
-        List<ReportParameter> reportParameters = reportParametersService.getReportParameters(reportId);
+        List<ReportParameter> reportParameters = reportParametersService.getNumberTypesByReportId(reportId);
         LinkedHashMap<String, Double> reportParametersMap = reportParameters.stream()
                 .collect(Collectors.toMap(
                         ReportParameter::getVariableName,

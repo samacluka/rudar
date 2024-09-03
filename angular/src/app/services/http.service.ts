@@ -36,6 +36,22 @@ export class HttpService {
   }
 
   /* *** ***************************** *** */
+  /* *** ********* EVALUATIONS ******* *** */
+  /* *** ***************************** *** */
+
+  public evaluateSelectedReports(reports: Report[]): Observable<Report[]> {
+    const url: string = HttpService.prepareURL(`/api/evaluations/evaluate`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
+  }
+
+  public evaluateAllReports(listQUery: ListQuery): Observable<Report[]> {
+    const url: string = HttpService.prepareURL(`/api/evaluations/evaluate/all`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify(listQUery), {headers});
+  }
+
+  /* *** ***************************** *** */
   /* *** ********* EXPRESSIONS ******* *** */
   /* *** ***************************** *** */
 
@@ -141,6 +157,18 @@ export class HttpService {
   /* *** ******* PROMPTS ****** *** */
   /* *** ********************** *** */
 
+  public runSelectedReportsAgainstPrompts(promptIds: number[], reports: Report[]): Observable<Report[]> {
+    const url: string = HttpService.prepareURL(`/api/prompts/run`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Report[]>(url, JSON.stringify({promptIds, reports}), {headers});
+  }
+
+  public runFilteredReportsAgainstPrompts(promptIds: number[], listQUery: ListQuery): Observable<void> {
+    const url: string = HttpService.prepareURL(`/api/prompts/run/all`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<void>(url, JSON.stringify({promptIds, listQUery}), {headers});
+  }
+
   public getPromptList(): Observable<Prompt[]> {
     const url:string = HttpService.prepareURL(`/api/prompts`);
     return this.http.get<Prompt[]>(url);
@@ -178,18 +206,6 @@ export class HttpService {
     const formData = new FormData();
     formData.append('pdf', pdf);
     return this.http.post<string>(url, formData);
-  }
-
-  public evaluateSelectedReports(reports: Report[]): Observable<Report[]> {
-    const url: string = HttpService.prepareURL(`/api/reports/evaluate`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
-  }
-
-  public evaluateAllReports(listQUery: ListQuery): Observable<Report[]> {
-    const url: string = HttpService.prepareURL(`/api/reports/evaluate/all`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Report[]>(url, JSON.stringify(listQUery), {headers});
   }
 
   public saveReports(reports: Report[]): Observable<Report[]> {

@@ -1,10 +1,13 @@
 #!/usr/bin/env python
 
+# DO NOT PUT OTHER DEPENDENCIES ABOVE THIS LINE
 from dotenv import load_dotenv
 load_dotenv(verbose=True)
+# PUT ALL OTHER DEPENDENCIES BELOW THIS LINE
 
 import json
 
+from app.models import Report
 from app.services import ReportsService, PromptsService
 from app import Config, RabbitMQConnector
 
@@ -24,6 +27,12 @@ def callback(ch, method, properties, body):
     elif body['type'] == RabbitMQConnector.INBOUND_TYPE_GENERATE_PROMPT_EMBEDDINGS:
         print("Generating prompt embeddings...")
         PromptsService.generate_and_save_prompt_embeddings_by_ids(body['payload'])
+    elif body['type'] == RabbitMQConnector.INBOUND_TYPE_RUN_PROMPT_AGAINST_REPORT:
+        print("Running prompt against report...")
+        reportId = body['payload']['reportId']
+        promptId = body['payload']['promptId']
+        report: Report = Report.getById(reportId)
+        ReportsService.orchestrate(report, [promptId])
         
     ch.basic_ack(delivery_tag=method.delivery_tag)
 

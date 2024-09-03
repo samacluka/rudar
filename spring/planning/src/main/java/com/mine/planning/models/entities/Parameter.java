@@ -53,9 +53,4 @@ public class Parameter extends BaseModel {
     @JsonIgnore
     private transient Prompt prompt;
 
-    @OneToMany(mappedBy="parameter", fetch=FetchType.LAZY)
-    @ToString.Exclude
-    @JsonIgnore
-    private List<ReportParameter> reportParameters;
-
 }

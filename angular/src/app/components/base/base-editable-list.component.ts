@@ -23,9 +23,10 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   
   abstract listData: T[];
   private listDataOrderMap: Map<number, number>;
+  selectedListData: T[] = [];
+  anySelected: boolean = false;
 
   gridApi: GridApi;
-  anySelected: boolean = false;
   isGridDirty: boolean = false;
   dirtyRows: Map<number, number> = new Map();
   @Output() onGridDirtyChange: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -107,7 +108,10 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         defaultColDef: { flex: 1 },
         getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
         onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-        onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
+        onSelectionChanged: (_) => {
+          this.selectedListData = this.gridApi.getSelectedRows();
+          this.anySelected = this.selectedListData?.length !== 0
+        },
         rowDragManaged: true,
         rowDragMultiRow: true,
         rowSelection: "multiple",

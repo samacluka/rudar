@@ -23,9 +23,8 @@ public class Prompt extends BaseModel {
     @Column(name="search_prompt")
     private String searchPrompt;
 
-    @Transient
     @JsonIgnore
-    private double[] searchEmbedding;
+    private transient double[] searchEmbedding;
 
     @Column(name="llm_prompt")
     private String llmPrompt;
@@ -44,15 +43,5 @@ public class Prompt extends BaseModel {
 
     @ToString.Exclude
     private transient List<Long> parameterIds;
-
-    @OneToMany(mappedBy="prompt")
-    @ToString.Exclude
-    @JsonIgnore
-    private List<Answer> answers;
-
-    @OneToMany(mappedBy="prompt")
-    @ToString.Exclude
-    @JsonIgnore
-    private List<Similarity> similarities;
 
 }

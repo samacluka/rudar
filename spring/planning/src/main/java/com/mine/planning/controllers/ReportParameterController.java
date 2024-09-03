@@ -18,14 +18,4 @@ public class ReportParameterController extends BaseController<ReportParameter> {
         super(reportParametersService);
     }
 
-    @GetMapping("/byReportId")
-    public ResponseEntity<List<ReportParameter>> getAllByReportId(@RequestParam("report_id") Long reportId) {
-        List<ReportParameter> reportParameters;
-        try {
-            reportParameters = reportParametersService.getReportParameters(reportId);
-        } catch (Exception e){
-            return ResponseEntity.internalServerError().build();
-        }
-        return ResponseEntity.ok(reportParameters);
-    }
 }

@@ -47,33 +47,27 @@ public class Report extends BaseModel {
     @ToString.Exclude
     private transient ReportStatus reportStatus;
 
-    @OneToMany(mappedBy="report")
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "similarities"})
-    private List<Block> blocks;
+    private transient List<Block> blocks;
 
-    @OneToMany(mappedBy="report")
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "prompt"}) // "block",
-    private List<Similarity> similarities;
+    private transient List<Similarity> similarities;
 
-    @OneToMany(mappedBy="report")
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "prompt"})
-    private List<Answer> answers;
+    private transient List<Answer> answers;
 
-    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "parameter", "dataType", "uom"})
-    private Map<Long, ReportParameter> reportParameters;
+    private transient Map<Long, ReportParameter> reportParameters;
 
-    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "expression", "uom"})
-    private Map<Long, Evaluation> evaluations;
+    private transient Map<Long, Evaluation> evaluations;
 
-    @JsonIgnore
-    @Transient
     @ToString.Exclude
-    private byte[] content;
+    @JsonIgnore
+    private transient byte[] content;
 }

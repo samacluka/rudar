@@ -10,12 +10,12 @@ public interface SimilaritiesRepository extends BaseRepository<Similarity> {
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM Similarity s WHERE s.report.id = :reportId")
+    @Query("DELETE FROM Similarity s WHERE s.reportId = :reportId")
     void deleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("UPDATE Similarity s SET s.deletedAt = CURRENT_TIMESTAMP WHERE s.report.id = :reportId")
+    @Query("UPDATE Similarity s SET s.deletedAt = CURRENT_TIMESTAMP WHERE s.reportId = :reportId")
     void softDeleteByReportId(Long reportId);
 
 }

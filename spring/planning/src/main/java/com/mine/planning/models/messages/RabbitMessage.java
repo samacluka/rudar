@@ -1,33 +1,19 @@
 package com.mine.planning.models.messages;
 
 import lombok.Data;
-import lombok.Getter;
 
 @Data
 public class RabbitMessage {
     private Integer type;
     private Object payload;
 
-    @Getter
-    public enum ToFlaskTypes {
-        PROCESS_REPORT(1),
-        GENERATE_PROMPT_EMBEDDINGS(2);
-
-        private final Integer value;
-
-        ToFlaskTypes(Integer value) {
-            this.value = value;
-        }
+    public static class ToFlaskTypes {
+        public static Integer PROCESS_REPORT = 1;
+        public static Integer GENERATE_PROMPT_EMBEDDINGS = 2;
+        public static Integer RUN_PROMPT_AGAINST_REPORT = 3;
     }
 
-    @Getter
-    public enum ToSpringTypes {
-        EVALUATE(1);
-
-        private final Integer value;
-
-        ToSpringTypes(Integer value) {
-            this.value = value;
-        }
+    public static class ToSpringTypes {
+        public static Integer EVALUATE = 1;
     }
 }

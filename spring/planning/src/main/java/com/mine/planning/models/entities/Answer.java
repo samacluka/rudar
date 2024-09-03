@@ -17,12 +17,10 @@ import lombok.*;
 @Table(name="answers")
 public class Answer extends BaseModel {
 
-    @Basic
-    @Column(name="report_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="report_id", nullable=false)
     private Long reportId;
 
-    @Basic
-    @Column(name="prompt_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="prompt_id", nullable=false)
     private Long promptId;
 
     @Column(name="prompt_text", nullable=false)
@@ -31,13 +29,4 @@ public class Answer extends BaseModel {
     @Column(name="answer")
     private String answer;
 
-    @ManyToOne
-    @JoinColumn(name="report_id")
-    private Report report;
-
-    @ManyToOne
-    @JoinColumn(name="prompt_id")
-    @ToString.Exclude
-    @JsonIgnoreProperties({"parameters", "answers"})
-    private Prompt prompt;
 }

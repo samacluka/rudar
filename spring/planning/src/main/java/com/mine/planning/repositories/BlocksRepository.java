@@ -15,11 +15,11 @@ public interface BlocksRepository extends BaseRepository<Block> {
 
     @Transactional
     @Modifying
-    @Query("DELETE FROM Block b WHERE b.report.id = :reportId")
+    @Query("DELETE FROM Block b WHERE b.reportId = :reportId")
     void deleteByReportId(Long reportId);
 
     @Transactional
     @Modifying
-    @Query("UPDATE Block b SET b.deletedAt = CURRENT_TIMESTAMP WHERE b.report.id = :reportId")
+    @Query("UPDATE Block b SET b.deletedAt = CURRENT_TIMESTAMP WHERE b.reportId = :reportId")
     void softDeleteByReportId(Long reportId);
 }

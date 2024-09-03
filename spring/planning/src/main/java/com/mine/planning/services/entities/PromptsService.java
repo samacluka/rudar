@@ -2,6 +2,8 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.models.entities.Prompt;
+import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.repositories.PromptsRepository;
 import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
@@ -26,6 +28,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
     @Autowired
     private RabbitMQSender rabbitMQSender;
+
+    @Autowired
+    private ReportsService reportsService;
 
     @Autowired
     private ParametersService parametersService;
@@ -105,6 +110,33 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
                 }
             }
         }
+    }
+
+    public boolean run(List<Long> promptIds, List<Long> reportIds){
+        if(promptIds == null || promptIds.isEmpty() || reportIds == null || reportIds.isEmpty()) return false;
+        for(Long reportId : reportIds){
+            for(Long promptId : promptIds){
+                rabbitMQSender.queueRunPrompt(promptId, reportId);
+            }
+        }
+        return true;
+    }
+
+    public void runAll(List<Long> promptIds, ListQuery listQuery){
+        int limit = 50;
+        int offset = 0;
+
+        List<Long> reportIds;
+        boolean success;
+        do {
+            listQuery.setLimit(limit);
+            listQuery.setOffset(offset);
+
+            reportIds = reportsService.getReportIds(listQuery);
+            success = run(promptIds, reportIds);
+
+            offset += limit;
+        } while(!reportIds.isEmpty() && success);
     }
 
     @Override
