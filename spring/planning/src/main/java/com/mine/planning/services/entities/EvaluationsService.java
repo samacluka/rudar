@@ -5,7 +5,7 @@ import com.mine.planning.models.entities.Evaluation;
 import com.mine.planning.models.entities.Expression;
 import com.mine.planning.models.entities.ReportParameter;
 import com.mine.planning.repositories.EvaluationsRepository;
-import com.mine.planning.services.entities.base.BaseServiceImpl;
+import com.mine.planning.services.entities.base.BTRServiceImpl;
 import com.mine.planning.utils.ExpressionsUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +17,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
-public class EvaluationsService extends BaseServiceImpl<Evaluation, EvaluationsRepository> {
+public class EvaluationsService extends BTRServiceImpl<Evaluation, EvaluationsRepository> {
 
     private static final Logger LOG = LoggerFactory.getLogger(EvaluationsService.class);
 
@@ -65,18 +65,6 @@ public class EvaluationsService extends BaseServiceImpl<Evaluation, EvaluationsR
         List<Evaluation> evaluated = ExpressionsUtil.evaluateExpressions(variables, expressions);
         evaluated.forEach(e -> e.setReportId(reportId));
         return super.save(evaluated);
-    }
-
-    public List<Evaluation> getByReportIds(List<Long> reportIds){
-        return this.repository.findAllByReportIdInAndDeletedAtIsNullOrderByOrderNumberAsc(reportIds);
-    }
-
-    public void deleteByReportId(Long reportId, boolean hard) {
-        if(hard) {
-            this.repository.deleteByReportId(reportId);
-        } else {
-            this.repository.softDeleteByReportId(reportId);
-        }
     }
 
     public void deleteByExpressionIds(List<Long> expressionIds, boolean hard) {

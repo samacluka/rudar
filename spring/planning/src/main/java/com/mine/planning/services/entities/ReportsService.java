@@ -197,22 +197,10 @@ public class ReportsService {
 
                 for (Report report : reports) {
                     if (includeReportParameters && reportParameterMap.containsKey(report.getId())) {
-                        report.setReportParameters(reportParameterMap.get(report.getId())
-                                .stream()
-                                .filter(rp -> rp.getParameterId() != null)
-                                .collect(Collectors.toMap(
-                                        ReportParameter::getParameterId,
-                                        Function.identity(),
-                                        (oldValue, newValue) -> newValue)));
+                        report.setReportParameters(reportParameterMap.get(report.getId()));
                     }
                     if (includeEvaluations && evaluationMap.containsKey(report.getId())) {
-                        report.setEvaluations(evaluationMap.get(report.getId())
-                                .stream()
-                                .filter(e -> e.getExpressionId() != null)
-                                .collect(Collectors.toMap(
-                                        Evaluation::getExpressionId,
-                                        Function.identity(),
-                                        (oldValue, newValue) -> newValue)));
+                        report.setEvaluations(evaluationMap.get(report.getId()));
                     }
                 }
             }
@@ -249,7 +237,7 @@ public class ReportsService {
                     report.getReportParameters().values().forEach(rp -> rp.setReportId(finalGeneratedId));
                 }
                 List<ReportParameter> reportParameters = reportParametersService.save(report.getReportParameters().values().stream().toList());
-                report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getParameterId, Function.identity(), (newValue, oldValue) -> newValue)));
+                report.setReportParameters(reportParameters);
             }
 
             if (report.getEvaluations() != null && !report.getEvaluations().isEmpty()) {
@@ -258,7 +246,7 @@ public class ReportsService {
                     report.getEvaluations().values().forEach(rp -> rp.setReportId(finalGeneratedId));
                 }
                 List<Evaluation> reportParameters = evaluationsService.save(report.getEvaluations().values().stream().toList());
-                report.setEvaluations(reportParameters.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (newValue, oldValue) -> newValue)));
+                report.setEvaluations(reportParameters);
             }
 
             savedReports.add(report);
@@ -388,7 +376,7 @@ public class ReportsService {
         if(reports == null || reports.isEmpty()) return reports;
         for(Report report : reports){
             List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
-            report.setEvaluations(evaluations.stream().collect(Collectors.toMap(Evaluation::getExpressionId, Function.identity(), (oldValue, newValue) -> newValue)));
+            report.setEvaluations(evaluations);
         }
         return reports;
     }

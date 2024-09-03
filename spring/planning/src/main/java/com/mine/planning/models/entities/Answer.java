@@ -2,7 +2,7 @@ package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mine.planning.models.entities.base.BaseModel;
+import com.mine.planning.models.entities.base.BTRModel;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -15,10 +15,7 @@ import lombok.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="answers")
-public class Answer extends BaseModel {
-
-    @Column(name="report_id", nullable=false)
-    private Long reportId;
+public class Answer extends BTRModel {
 
     @Column(name="prompt_id", nullable=false)
     private Long promptId;

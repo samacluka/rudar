@@ -10,7 +10,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @MappedSuperclass
-public abstract class ReportPropertyModel extends BaseModel {
+public abstract class BTRModel extends BaseModel {
 
     @Column(name="report_id", nullable=false)
     private Long reportId;

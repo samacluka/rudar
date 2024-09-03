@@ -2,7 +2,7 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.models.entities.Similarity;
 import com.mine.planning.repositories.SimilaritiesRepository;
-import com.mine.planning.services.entities.base.BaseServiceImpl;
+import com.mine.planning.services.entities.base.BTRServiceImpl;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.TypedQuery;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 @Service
-public class SimilaritiesService extends BaseServiceImpl<Similarity, SimilaritiesRepository> {
+public class SimilaritiesService extends BTRServiceImpl<Similarity, SimilaritiesRepository> {
 
     private static final Logger LOG = LoggerFactory.getLogger(SimilaritiesService.class);
 
@@ -34,15 +34,6 @@ public class SimilaritiesService extends BaseServiceImpl<Similarity, Similaritie
         TypedQuery<Similarity> query = entityManager.createQuery(jpql, Similarity.class);
         query.setParameter("reportId", reportId);
         return query.getResultList();
-    }
-
-
-    public void deleteByReportId(long reportId, boolean hard) {
-        if(hard) {
-            this.repository.deleteByReportId(reportId);
-        } else {
-            this.repository.softDeleteByReportId(reportId);
-        }
     }
 
 }

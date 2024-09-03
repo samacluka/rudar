@@ -3,12 +3,10 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mine.planning.models.entities.base.BaseModel;
+import com.mine.planning.models.entities.base.BTRModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.util.List;
 
 @Getter
 @Setter
@@ -19,11 +17,7 @@ import java.util.List;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="blocks")
-public class Block extends BaseModel {
-
-    @Basic
-    @Column(name="report_id", nullable=false, insertable=false, updatable=false)
-    private Long reportId;
+public class Block extends BTRModel {
 
     @Column(name="page_number")
     private Integer pageNumber;
@@ -34,18 +28,8 @@ public class Block extends BaseModel {
     @Column(name="hash")
     private String hash;
 
-    @Transient
     @JsonIgnore
-    private double[] embedding;
-
-    @ManyToOne
-    @JoinColumn(name="report_id")
-    private Report report;
-
-    @OneToMany(mappedBy="block")
-    @ToString.Exclude
-    @JsonIgnoreProperties({"report", "block", "prompt"})
-    private List<Similarity> similarities;
+    private transient double[] embedding;
 
     public void setText(String text){
         this.text = text;

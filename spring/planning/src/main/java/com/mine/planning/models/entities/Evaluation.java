@@ -1,9 +1,8 @@
 package com.mine.planning.models.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mine.planning.models.entities.base.BaseModel;
+import com.mine.planning.models.entities.base.BTRModel;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -16,10 +15,7 @@ import lombok.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="evaluations")
-public class Evaluation extends BaseModel {
-
-    @Column(name="report_id", nullable=false)
-    private Long reportId;
+public class Evaluation extends BTRModel {
 
     @Column(name="expression_id", nullable=false)
     private Long expressionId;
@@ -45,15 +41,4 @@ public class Evaluation extends BaseModel {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient Report report;
-
-    @ToString.Exclude
-    @JsonIgnoreProperties({"evaluations", "uom"})
-    private transient Expression expression;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient UOM uom;
 }

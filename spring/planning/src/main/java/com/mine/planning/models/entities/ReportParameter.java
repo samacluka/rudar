@@ -3,7 +3,7 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mine.planning.models.entities.base.BaseModel;
+import com.mine.planning.models.entities.base.BTRModel;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -18,10 +18,7 @@ import java.util.Date;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="report_parameters")
-public class ReportParameter extends BaseModel {
-
-    @Column(name="report_id", nullable=false)
-    private Long reportId;
+public class ReportParameter extends BTRModel {
 
     @Column(name="parameter_id", nullable=false)
     private Long parameterId;
@@ -52,10 +49,6 @@ public class ReportParameter extends BaseModel {
 
     @Column(name="boolean_value")
     private Boolean booleanValue;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient Report report;
 
     @ToString.Exclude
     @JsonIgnore

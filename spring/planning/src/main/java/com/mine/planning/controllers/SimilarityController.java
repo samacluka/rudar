@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/similarities")
@@ -39,13 +37,11 @@ public class SimilarityController {
     public ResponseEntity<Report> getReportResults(@RequestParam("report_id") Long reportId){
         Report report = reportsService.getById(reportId);
         if(report == null) return ResponseEntity.internalServerError().build();
-        report.setBlocks(null);
-        List<Similarity> similarities = similaritiesService.getByReportId(reportId);
-        List<Answer> answers = answersService.getByReportId(reportId);
-        List<ReportParameter> reportParameters = reportParametersService.getByReportIds(Collections.singletonList(reportId));
-        report.setSimilarities(similarities);
-        report.setAnswers(answers);
-        report.setReportParameters(reportParameters.stream().collect(Collectors.toMap(ReportParameter::getParameterId, Function.identity(), (newValue, oldValue) -> newValue)));
+
+        report.setSimilarities( similaritiesService.getByReportId(reportId) );
+        report.setAnswers( answersService.getByReportId(reportId) );
+        report.setReportParameters( reportParametersService.getByReportId(reportId) );
+
         return new ResponseEntity<>(report, HttpStatus.OK);
     }
 

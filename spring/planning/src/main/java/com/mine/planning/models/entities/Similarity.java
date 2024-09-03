@@ -2,7 +2,7 @@ package com.mine.planning.models.entities;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.mine.planning.models.entities.base.ReportPropertyModel;
+import com.mine.planning.models.entities.base.BTRModel;
 import com.mine.planning.utils.CryptoUtil;
 import jakarta.persistence.*;
 import lombok.*;
@@ -16,14 +16,12 @@ import lombok.*;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
 @Table(name="similarities")
-public class Similarity extends ReportPropertyModel {
+public class Similarity extends BTRModel {
 
-    @Basic
-    @Column(name="block_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="block_id", nullable=false)
     private Long blockId;
 
-    @Basic
-    @Column(name="prompt_id", nullable=false, insertable=false, updatable=false)
+    @Column(name="prompt_id", nullable=false)
     private Long promptId;
 
     @Column(name="prompt_text")
@@ -35,17 +33,13 @@ public class Similarity extends ReportPropertyModel {
     @Column(name="relatedness", precision=16)
     private Double relatedness;
 
-    @ManyToOne
-    @JoinColumn(name="block_id")
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "similarities"})
-    private Block block;
+    private transient Block block;
 
-    @ManyToOne
-    @JoinColumn(name="prompt_id")
     @ToString.Exclude
     @JsonIgnoreProperties({"parameters", "answers"})
-    private Prompt prompt;
+    private transient Prompt prompt;
 
     public void setPromptText(String promptText){
         this.promptText = promptText;

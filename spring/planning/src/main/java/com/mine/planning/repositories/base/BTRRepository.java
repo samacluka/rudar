@@ -1,6 +1,5 @@
 package com.mine.planning.repositories.base;
 
-import com.mine.planning.models.entities.Answer;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.Modifying;
@@ -10,10 +9,11 @@ import org.springframework.data.repository.NoRepositoryBean;
 import java.util.List;
 
 @NoRepositoryBean
-public interface ReportPropertyRepository<T extends BaseModel> extends BaseRepository<T> {
+public interface BTRRepository<T extends BaseModel> extends BaseRepository<T> {
 
-    List<Answer> findAllByReportId(Long reportId);
-    List<Answer> findAllByReportIdAndDeletedAtIsNull(Long reportId);
+    List<T> findAllByReportId(Long reportId);
+    List<T> findAllByReportIdAndDeletedAtIsNull(Long reportId);
+    List<T> findByReportIdIn(List<Long> reportIds);
 
     @Transactional
     @Modifying

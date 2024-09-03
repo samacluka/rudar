@@ -31,8 +31,4 @@ public class ReportStatus extends BaseModel {
     @Column(name="description", length=100)
     private String description;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Report> reports;
-
 }

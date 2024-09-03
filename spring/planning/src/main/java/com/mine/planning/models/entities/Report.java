@@ -9,6 +9,8 @@ import lombok.*;
 
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Getter
 @Setter
@@ -70,4 +72,23 @@ public class Report extends BaseModel {
     @ToString.Exclude
     @JsonIgnore
     private transient byte[] content;
+
+    public void setReportParameters(List<ReportParameter> reportParameters){
+        this.reportParameters = reportParameters.stream()
+                .filter(rp -> rp.getParameterId() != null)
+                .collect(Collectors.toMap(
+                        ReportParameter::getParameterId,
+                        Function.identity(),
+                        (oldValue, newValue) -> newValue));
+    }
+
+    public void setEvaluations(List<Evaluation> evaluations){
+        this.evaluations = evaluations.stream()
+                .filter(e -> e.getExpressionId() != null)
+                .collect(Collectors.toMap(
+                        Evaluation::getExpressionId,
+                        Function.identity(),
+                        (oldValue, newValue) -> newValue));
+    }
+
 }

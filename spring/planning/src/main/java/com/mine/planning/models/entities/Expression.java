@@ -1,13 +1,10 @@
 package com.mine.planning.models.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
-
-import java.util.List;
 
 @Getter
 @Setter
@@ -38,11 +35,4 @@ public class Expression extends BaseModel  {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Evaluation> evaluations;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient UOM uom;
 }
