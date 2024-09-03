@@ -163,10 +163,10 @@ export class HttpService {
     return this.http.post<Report[]>(url, JSON.stringify({promptIds, reports}), {headers});
   }
 
-  public runFilteredReportsAgainstPrompts(promptIds: number[], listQUery: ListQuery): Observable<void> {
+  public runFilteredReportsAgainstPrompts(promptIds: number[], listQuery: ListQuery): Observable<void> {
     const url: string = HttpService.prepareURL(`/api/prompts/run/all`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<void>(url, JSON.stringify({promptIds, listQUery}), {headers});
+    return this.http.post<void>(url, JSON.stringify({promptIds, listQuery}), {headers});
   }
 
   public getPromptList(): Observable<Prompt[]> {

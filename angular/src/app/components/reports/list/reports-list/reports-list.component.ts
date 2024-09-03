@@ -277,6 +277,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
       height: "80%",
       width: "60%",
       data: {
+        that: this,
         filterModels: this.filterModels,
         sortModels: this.sortModels,
         anySelected: !!selectedReports.length,

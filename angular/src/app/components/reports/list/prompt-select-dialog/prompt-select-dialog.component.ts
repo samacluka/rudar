@@ -58,12 +58,14 @@ export class PromptSelectDialogComponent implements OnInit {
       else {
         this.toastr.error(`There was a problem while queueing the selected reports for prompting`);
       }
+      this.dialogRef.close();
     });
   }
 
   runFiltered(): void {
     this.httpRunFilteredPromptsSubscription = this.httpService.runFilteredReportsAgainstPrompts([...this.selectedPromptIds], this.data.listQuery).subscribe(() => {
       this.toastr.success('Reports successfully queued for prompting');
+      this.dialogRef.close();
     });
   }
 

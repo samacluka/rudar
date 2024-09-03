@@ -25,7 +25,7 @@
         <mat-menu #menu="matMenu">
             <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openPromptSelectDialog()">
                 <mat-icon>bolt</mat-icon>
-                <span>Run Prompts against Reports</span>
+                <span>Prompt against Reports</span>
             </button>
             <button mat-menu-item [disabled]="!anySelected" (click)="evaluateSelected()">
                 <mat-icon>science</mat-icon>
@@ -33,7 +33,7 @@
             </button>
             <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openRunExpressionsConfirmationDialog()">
                 <mat-icon>science</mat-icon>
-                <span>Evaluate for All Filtered</span>
+                <span>Evaluate for Filtered</span>
             </button>
         </mat-menu>
     </mat-grid-tile>

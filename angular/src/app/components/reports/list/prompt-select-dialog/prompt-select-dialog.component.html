@@ -31,6 +31,6 @@
     
 <div mat-dialog-actions class="footer">
     <button mat-raised-button color="warn" [mat-dialog-close]="true">Cancel</button>
-    <button mat-raised-button color="primary" [disabled]="!data.anySelected || selectedPromptIds.size === 0" (click)="runSelected()">Run against all Selected</button>
-    <button mat-raised-button color="primary" [disabled]="selectedPromptIds.size === 0" (click)="runFiltered()">Run against all Filtered</button>
+    <button mat-raised-button color="primary" [disabled]="!data.anySelected || selectedPromptIds.size === 0" (click)="runSelected()">Run against Selected</button>
+    <button mat-raised-button color="primary" [disabled]="selectedPromptIds.size === 0" (click)="runFiltered()">Run against Filtered</button>
 </div>
