@@ -44,23 +44,4 @@ public class UOM extends BaseModel {
     @JsonIgnoreProperties("uoms")
     private Dimension dimension;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Constant> constants;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Parameter> parameters;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Expression> expressions;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Evaluation> evaluations;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<ReportParameter> reportParameters;
 }

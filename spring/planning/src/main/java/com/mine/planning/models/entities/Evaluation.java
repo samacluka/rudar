@@ -27,7 +27,7 @@ public class Evaluation extends BTRModel {
     private String displayName;
 
     @Column(name="expression")
-    private String expressionString;
+    private String expression;
 
     @Column(name="value", precision=20)
     private Double value;

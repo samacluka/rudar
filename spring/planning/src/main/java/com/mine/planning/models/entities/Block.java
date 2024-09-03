@@ -28,8 +28,9 @@ public class Block extends BTRModel {
     @Column(name="hash")
     private String hash;
 
+    @Transient
     @JsonIgnore
-    private transient double[] embedding;
+    private double[] embedding;
 
     public void setText(String text){
         this.text = text;

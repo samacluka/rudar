@@ -36,5 +36,4 @@ public class Constant extends BaseModel {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    private transient UOM uom;
 }

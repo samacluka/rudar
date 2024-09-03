@@ -196,10 +196,10 @@ public class ReportsService {
 
                 for (Report report : reports) {
                     if (includeReportParameters && reportParameterMap.containsKey(report.getId())) {
-                        report.setReportParameters(reportParameterMap.get(report.getId()));
+                        report.setReportParametersMap(reportParameterMap.get(report.getId()));
                     }
                     if (includeEvaluations && evaluationMap.containsKey(report.getId())) {
-                        report.setEvaluations(evaluationMap.get(report.getId()));
+                        report.setEvaluationsMap(evaluationMap.get(report.getId()));
                     }
                 }
             }
@@ -236,7 +236,7 @@ public class ReportsService {
                     report.getReportParameters().values().forEach(rp -> rp.setReportId(finalGeneratedId));
                 }
                 List<ReportParameter> reportParameters = reportParametersService.save(report.getReportParameters().values().stream().toList());
-                report.setReportParameters(reportParameters);
+                report.setReportParametersMap(reportParameters);
             }
 
             if (report.getEvaluations() != null && !report.getEvaluations().isEmpty()) {
@@ -245,7 +245,7 @@ public class ReportsService {
                     report.getEvaluations().values().forEach(rp -> rp.setReportId(finalGeneratedId));
                 }
                 List<Evaluation> reportParameters = evaluationsService.save(report.getEvaluations().values().stream().toList());
-                report.setEvaluations(reportParameters);
+                report.setEvaluationsMap(reportParameters);
             }
 
             savedReports.add(report);
@@ -375,7 +375,7 @@ public class ReportsService {
         if(reports == null || reports.isEmpty()) return reports;
         for(Report report : reports){
             List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
-            report.setEvaluations(evaluations);
+            report.setEvaluationsMap(evaluations);
         }
         return reports;
     }

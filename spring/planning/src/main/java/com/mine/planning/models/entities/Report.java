@@ -46,34 +46,42 @@ public class Report extends BaseModel {
     @Column(name="processing_cost")
     private Double processingCost;
 
+    @Transient
     @ToString.Exclude
-    private transient ReportStatus reportStatus;
+    private ReportStatus reportStatus;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "similarities"})
-    private transient List<Block> blocks;
+    private List<Block> blocks;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "prompt"}) // "block",
-    private transient List<Similarity> similarities;
+    private List<Similarity> similarities;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "prompt"})
-    private transient List<Answer> answers;
+    private List<Answer> answers;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "parameter", "dataType", "uom"})
-    private transient Map<Long, ReportParameter> reportParameters;
+    private Map<Long, ReportParameter> reportParameters;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "expression", "uom"})
-    private transient Map<Long, Evaluation> evaluations;
+    private Map<Long, Evaluation> evaluations;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnore
-    private transient byte[] content;
+    private byte[] content;
 
-    public void setReportParameters(List<ReportParameter> reportParameters){
+    @JsonIgnore
+    public void setReportParametersMap(List<ReportParameter> reportParameters){
         this.reportParameters = reportParameters.stream()
                 .filter(rp -> rp.getParameterId() != null)
                 .collect(Collectors.toMap(
@@ -82,7 +90,8 @@ public class Report extends BaseModel {
                         (oldValue, newValue) -> newValue));
     }
 
-    public void setEvaluations(List<Evaluation> evaluations){
+    @JsonIgnore
+    public void setEvaluationsMap(List<Evaluation> evaluations){
         this.evaluations = evaluations.stream()
                 .filter(e -> e.getExpressionId() != null)
                 .collect(Collectors.toMap(

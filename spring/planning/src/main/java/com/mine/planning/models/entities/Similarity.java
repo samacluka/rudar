@@ -33,13 +33,15 @@ public class Similarity extends BTRModel {
     @Column(name="relatedness", precision=16)
     private Double relatedness;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "similarities"})
-    private transient Block block;
+    private Block block;
 
+    @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"parameters", "answers"})
-    private transient Prompt prompt;
+    private Prompt prompt;
 
     public void setPromptText(String promptText){
         this.promptText = promptText;

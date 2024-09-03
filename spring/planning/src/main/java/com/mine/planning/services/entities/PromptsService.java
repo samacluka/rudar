@@ -113,9 +113,11 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
     public boolean run(List<Long> promptIds, List<Long> reportIds){
         if(promptIds == null || promptIds.isEmpty() || reportIds == null || reportIds.isEmpty()) return false;
-        for(Long reportId : reportIds){
-            for(Long promptId : promptIds){
-                rabbitMQSender.queueRunPrompt(promptId, reportId);
+        Set<Long> pids = new HashSet<>(promptIds);
+        Set<Long> rids = new HashSet<>(reportIds);
+        for(Long rid : rids){
+            for(Long pid : pids){
+                rabbitMQSender.queueRunPrompt(pid, rid);
             }
         }
         return true;

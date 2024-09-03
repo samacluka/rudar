@@ -55,7 +55,7 @@ public class ExpressionsUtil {
             evaluation.setExpressionId(expression.getId());
             evaluation.setVariableName(expression.getVariableName());
             evaluation.setDisplayName(expression.getDisplayName());
-            evaluation.setExpressionString(expression.getExpression());
+            evaluation.setExpression(expression.getExpression());
             evaluation.setUomId(expression.getUomId());
             evaluation.setValue(result);
             evaluation.setOrderNumber(expression.getOrderNumber());

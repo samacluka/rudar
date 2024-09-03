@@ -36,7 +36,8 @@ public class Prompt extends BaseModel {
         this.parameterIds = parameters.stream().map(BaseModel::getId).toList();
     }
 
+    @Transient
     @ToString.Exclude
-    private transient List<Long> parameterIds;
+    private List<Long> parameterIds;
 
 }
