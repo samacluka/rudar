@@ -39,16 +39,4 @@ public class Parameter extends BaseModel {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient DataType dataType;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient UOM uom;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient Prompt prompt;
-
 }

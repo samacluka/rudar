@@ -50,16 +50,4 @@ public class ReportParameter extends BTRModel {
     @Column(name="boolean_value")
     private Boolean booleanValue;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient Parameter parameter;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient DataType dataType;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient UOM uom;
-
 }

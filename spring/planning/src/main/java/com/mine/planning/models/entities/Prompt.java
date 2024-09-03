@@ -32,12 +32,7 @@ public class Prompt extends BaseModel {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Parameter> parameters;
-
     public void setParameters(List<Parameter> parameters) {
-        this.parameters = parameters;
         this.parameterIds = parameters.stream().map(BaseModel::getId).toList();
     }
 

@@ -34,11 +34,4 @@ public class DataType extends BaseModel {
     @Column(name="description")
     private String description;
 
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<Parameter> parameters;
-
-    @ToString.Exclude
-    @JsonIgnore
-    private transient List<ReportParameter> reportParameters;
 }
