@@ -3,10 +3,7 @@ package com.mine.planning.controllers;
 import com.mine.planning.controllers.base.BaseController;
 import com.mine.planning.models.entities.ReportParameter;
 import com.mine.planning.services.entities.ReportParametersService;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/reportParameters")

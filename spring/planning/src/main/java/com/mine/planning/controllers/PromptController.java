@@ -3,11 +3,9 @@ package com.mine.planning.controllers;
 import com.mine.planning.controllers.base.BaseController;
 import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.models.entities.Report;
-import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.requests.RunPromptRequest;
 import com.mine.planning.services.entities.PromptsService;
 import com.mine.planning.services.entities.ReportsService;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

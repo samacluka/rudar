@@ -7,8 +7,6 @@ import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.util.List;
-
 @Getter
 @Setter
 @ToString

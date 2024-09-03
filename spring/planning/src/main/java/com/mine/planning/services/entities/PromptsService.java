@@ -2,7 +2,6 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.models.entities.Prompt;
-import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.repositories.PromptsRepository;
 import com.mine.planning.services.communication.RabbitMQSender;

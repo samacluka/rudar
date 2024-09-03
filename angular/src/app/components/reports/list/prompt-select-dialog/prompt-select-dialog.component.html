@@ -1,0 +1,36 @@
+<div class="header">
+    <h1 mat-dialog-title class="header-title">Select Prompts to Run</h1>
+    <button mat-icon-button [mat-dialog-close]="true" tabindex="-1"><mat-icon>close</mat-icon></button>
+</div>
+    
+<div mat-dialog-content class="body">
+    @if(prompts?.length > 0){
+        <mat-list>
+            @for(prompt of prompts; track prompt; let i = $index){
+                @if(i !== 0){
+                    <mat-divider></mat-divider>
+                }
+                <mat-list-item class="vertical-centered-label">
+                    <mat-checkbox tabIndex="-1" (change)="toggleCheckbox($event, prompt.id)">
+                        <span matListItemTitle>{{ prompt.llmPrompt }}</span>
+                        @if(prompt.parameterIds?.length){
+                            <span matListItemLine>{{ dispParameters(prompt.parameterIds) }}</span>
+                        }
+                    </mat-checkbox>
+                </mat-list-item>
+            }
+        </mat-list>
+    }
+    @else {
+        <div class="no-prompts-container">
+            <mat-icon>star_outline</mat-icon>
+            <span>No Prompts</span>
+        </div>
+    }
+</div>
+    
+<div mat-dialog-actions class="footer">
+    <button mat-raised-button color="warn" [mat-dialog-close]="true">Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!data.anySelected || selectedPromptIds.size === 0" (click)="runSelected()">Run against all Selected</button>
+    <button mat-raised-button color="primary" [disabled]="selectedPromptIds.size === 0" (click)="runFiltered()">Run against all Filtered</button>
+</div>
