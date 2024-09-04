@@ -12,6 +12,8 @@ import java.util.List;
 
 public interface FiltersRepository extends BaseRepository<Filter> {
 
+    List<Filter> findAllByDeletedAtIsNullOrderByFavouriteDesc();
+
     @Transactional
     @Modifying
     @Query("UPDATE Filter f SET f.favourite = NOT f.favourite WHERE f.id IN :ids")

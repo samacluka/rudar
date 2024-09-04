@@ -55,8 +55,8 @@ export class HttpService {
   /* *** ********* EXPRESSIONS ******* *** */
   /* *** ***************************** *** */
 
-  public getExpressions(includeDeleted: boolean = false): Observable<Expression[]> {
-    const url: string = HttpService.prepareURL(`/api/expressions${includeDeleted ? '/include-deleted' : ''}`);
+  public getExpressions(): Observable<Expression[]> {
+    const url: string = HttpService.prepareURL(`/api/expressions`);
     return this.http.get<Expression[]>(url);
   }
 
@@ -136,8 +136,8 @@ export class HttpService {
   /* *** ********* PARAMETERS ******* *** */
   /* *** **************************** *** */
 
-  public getParameters(includeDeleted: boolean = false): Observable<Parameter[]> {
-    const url: string = HttpService.prepareURL(`/api/parameters${includeDeleted ? '/include-deleted' : ''}`);
+  public getParameters(): Observable<Parameter[]> {
+    const url: string = HttpService.prepareURL(`/api/parameters`);
     return this.http.get<Parameter[]>(url);
   }
 

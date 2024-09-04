@@ -18,6 +18,10 @@ public class FiltersService extends BaseServiceImpl<Filter, FiltersRepository> {
         toggleFavourites(Collections.singletonList(id));
     }
 
+    public List<Filter> findAllOrderedAndNotDeleted(){
+        return this.repository.findAllByDeletedAtIsNullOrderByFavouriteDesc();
+    }
+
     public void toggleFavourites(List<Long> ids) {
         this.repository.toggleFavouriteByIds(ids);
     }

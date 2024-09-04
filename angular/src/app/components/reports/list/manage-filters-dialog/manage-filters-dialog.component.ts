@@ -11,7 +11,7 @@ import { HttpService } from '../../../../services/http.service';
 import { Filter, ListQuery, AgSortModel } from '../../../../models';
 import { MatListModule } from '@angular/material/list';
 import { FilterModel } from 'ag-grid-community';
-import { generateDescription } from './filter-description.util';
+import { isValidFilter, generateDescription } from './filter-description.util';
 
 @Component({
   selector: 'app-manage-filters-dialog',
@@ -45,6 +45,10 @@ export class ManageFiltersDialogComponent implements OnInit {
 
   generateDescription(filterModel: FilterModel, sortModels: AgSortModel[]): string {
     return generateDescription(filterModel, sortModels, this.parameters, this.expressions);
+  }
+
+  isValidFilter(filterModel: FilterModel, sortModels: AgSortModel[]): boolean {
+    return isValidFilter(filterModel, sortModels, this.parameters, this.expressions);
   }
 
   applyFilter(filter: Filter): void {

@@ -68,12 +68,12 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   ngOnInit(): void {
     this.getReports();
     
-    this.httpGetParametersSubscription = this.httpService.getParameters(true).subscribe((parameters: Parameter[]) => {
+    this.httpGetParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
       this.parameters = parameters;
       this.parametersLoaded = true;
     });
 
-    this.httpGetExpressionsSubscription = this.httpService.getExpressions(true).subscribe((expressions: Expression[]) => {
+    this.httpGetExpressionsSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
       this.expressions = expressions;
       this.expressionsLoaded = true;
     });
@@ -144,13 +144,13 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           headerName: 'Parameters',
           marryChildren: true,
           openByDefault: true,
-          children: buildParameterColumns(this.parameters?.filter(p => p.deletedAt == null))
+          children: buildParameterColumns(this.parameters)
         },
         {
           headerName: 'Expressions',
           marryChildren: true,
           openByDefault: true,
-          children: buildExpressionColumns(this.expressions?.filter(e => e.deletedAt == null))
+          children: buildExpressionColumns(this.expressions)
         },
         {
           headerName: 'Action',
@@ -361,7 +361,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   openManageFiltersDialog(): void {
     this.dialogRef = this.dialog.open(ManageFiltersDialogComponent, {
       height: "60%",
-      width: "40%",
+      width: "45%",
       data: {
         that: this,
         request: {

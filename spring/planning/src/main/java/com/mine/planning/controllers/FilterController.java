@@ -19,6 +19,13 @@ public class FilterController extends BaseController<Filter> {
         this.filtersService = filtersService;
     }
 
+    @Override
+    @GetMapping
+    public ResponseEntity<List<Filter>> getAllWhereNotDeleted() {
+        List<Filter> entities = filtersService.findAllOrderedAndNotDeleted();
+        return ResponseEntity.ok(entities);
+    }
+
     @PostMapping("/favourite")
     public ResponseEntity<Void> toggleFavourite(@RequestBody List<Long> ids) {
         try {
