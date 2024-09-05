@@ -20,7 +20,7 @@ def generate_embeddings(texts):
     if isinstance(texts, pd.Series):
         texts = texts.tolist()
         
-    return embedding_model.encode(texts, convert_to_tensor=False, device=device)
+    return embedding_model.encode(texts, convert_to_tensor=False)
 
 def get_top_search_results(
     query_embedding,
