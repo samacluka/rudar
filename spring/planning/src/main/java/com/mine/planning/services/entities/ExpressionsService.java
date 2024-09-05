@@ -26,11 +26,4 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
         return super.save(expressions);
     }
 
-    public void deleteByIdsIn(Long id, boolean hard){
-        deleteByIdsIn(Collections.singletonList(id), hard);
-    }
-
-    public void deleteByIdsIn(List<Long> ids, boolean hard) {
-        this.deleteById(ids, hard);
-    }
 }

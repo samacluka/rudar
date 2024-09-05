@@ -2,6 +2,8 @@ package com.mine.planning.models.requests;
 
 import lombok.*;
 
+import java.util.List;
+
 @Getter
 @Setter
 @ToString
@@ -13,6 +15,6 @@ public class RunPromptMessage {
     Long reportId;
 
     @ToString.Exclude
-    Long promptId;
+    List<Long> promptIds;
 
 }

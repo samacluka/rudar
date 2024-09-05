@@ -35,11 +35,11 @@ public class RabbitMQSender {
         sendToFlask(JSON.stringify(rabbitMessage));
     }
 
-    public void queueRunPrompt(Long promptId, Long reportId){
-        if(promptId == null) return;
+    public void queueRunPrompt(List<Long> promptIds, Long reportId){
+        if(promptIds == null || promptIds.isEmpty() || reportId == null) return;
 
         RunPromptMessage runPromptMessage = new RunPromptMessage();
-        runPromptMessage.setPromptId(promptId);
+        runPromptMessage.setPromptIds(promptIds);
         runPromptMessage.setReportId(reportId);
 
         RabbitMessage rabbitMessage = new RabbitMessage();

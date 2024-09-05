@@ -53,7 +53,7 @@ export class PromptSelectDialogComponent implements OnInit {
     this.httpRunSelectedPromptsSubscription = this.httpService.runSelectedReportsAgainstPrompts([...this.selectedPromptIds], this.data.selectedReports).subscribe((reports: Report[]) => {
       if(reports.length){
         this.data.that.applyGridTransaction.call(this.data.that, {update: reports})
-        this.toastr.error(`The selected reports where queued for prompting. Refresh periodically to see the results.`);
+        this.toastr.success(`The selected reports where queued for prompting. Refresh periodically to see the results.`);
       }
       else {
         this.toastr.error(`There was a problem while queueing the selected reports for prompting`);

@@ -30,9 +30,9 @@ def callback(ch, method, properties, body):
     elif body['type'] == RabbitMQConnector.INBOUND_TYPE_RUN_PROMPT_AGAINST_REPORT:
         print("Running prompt against report...")
         reportId = body['payload']['reportId']
-        promptId = body['payload']['promptId']
+        promptIds = body['payload']['promptIds']
         report: Report = Report.getById(reportId)
-        ReportsService.orchestrate(report, [promptId])
+        ReportsService.orchestrate(report, promptIds)
         
     ch.basic_ack(delivery_tag=method.delivery_tag)
 
