@@ -213,21 +213,21 @@ public class ReportsService {
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (path, name, report_status_id, notes, is_ignored, processing_milliseconds, processing_cost) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, is_ignored = ?, processing_milliseconds = ?, processing_cost = ? WHERE id = ?";
+        String insertSql = "INSERT INTO reports (path, name, report_status_id, notes, is_ignored) VALUES (?, ?, ?, ?, ?)";
+        String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, is_ignored = ? WHERE id = ?";
 
         Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
-                db.update(insertSql, report.getPath(), report.getName(), report.getReportStatusId(), report.getNotes(), report.getIsIgnored(), report.getProcessingMilliseconds(), report.getProcessingCost());
+                db.update(insertSql, report.getPath(), report.getName(), report.getReportStatusId(), report.getNotes(), report.getIsIgnored());
                 // Retrieve the generated id and set it to the prompt object if needed
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
             }
             else {
                 boolean ignore = report.getIsIgnored() == null ? Boolean.FALSE : report.getIsIgnored();
-                db.update(updateSql, report.getReportStatusId(), report.getNotes(), ignore, report.getProcessingMilliseconds(), report.getProcessingCost(), report.getId());
+                db.update(updateSql, report.getReportStatusId(), report.getNotes(), ignore, report.getId());
             }
 
             if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
@@ -265,7 +265,6 @@ public class ReportsService {
         else {
             deleted = deleteById(report.getId(), Boolean.TRUE);
             if(deleted) report.setId(null);
-            report.setProcessingMilliseconds(null);
             report.setNotes(null);
         }
 

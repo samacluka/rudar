@@ -3,7 +3,6 @@ import { FilterModel } from 'ag-grid-community';
 export interface Answer {
     id: number,
     promptId: number,
-    promptText: string,
     answer: string,
     prompt: Prompt
 }
@@ -55,8 +54,6 @@ export interface Similarity {
     reportId: number,
     blockId: number,
     promptId: number,
-    promptText: string,
-    hash: string,
     relatedness: number,
     report: Report,
     block: Block,
@@ -100,20 +97,14 @@ export interface MathFunction {
 
 export interface DataType {
     id: number,
-    name: string,
-    abbreviation: string,
-    description: string
+    name: string
 }
 
 export interface Evaluation {
     id: number,
     reportId: number,
     expressionId: number,
-    variableName: string,
-    displayName: String,
-    expression: String,
     value: number,
-    uomId: number,
     notes: String,
     orderNumber: number
 }
@@ -123,9 +114,6 @@ export interface ReportParameter {
     reportId: number,
     parameterId: number,
     dataTypeId: number,
-    uomId: number,
-    variableName: string,
-    displayName: string,
     notes: string,
     dateValue: Date,
     stringValue: string,

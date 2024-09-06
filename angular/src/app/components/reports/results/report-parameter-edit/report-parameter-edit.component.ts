@@ -41,9 +41,6 @@ export class ReportParameterEditComponent {
         reportId: this.report?.id,
         parameterId: this.parameter?.id,
         dataTypeId: this.parameter?.dataTypeId,
-        uomId: this.parameter?.uomId,
-        variableName: this.parameter?.variableName,
-        displayName: this.parameter?.displayName,
         dateValue: null,
         stringValue: null,
         numberValue: null,
@@ -98,10 +95,10 @@ export class ReportParameterEditComponent {
     this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter([this.reportParameter]).subscribe((reportParameters: ReportParameter[]) => {
       if(reportParameters.length){
         this.reportParameter = reportParameters[0];
-        this.toastr.success(`Successfully saved ${this.reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Success');
+        this.toastr.success(`Successfully saved ${this.parameter.displayName ?? ''}`, 'Success');
       }
       else {
-        this.toastr.error(`Failed to save ${this.reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Error');
+        this.toastr.error(`Failed to save ${this.parameter.displayName ?? ''}`, 'Error');
       }
     });
   }

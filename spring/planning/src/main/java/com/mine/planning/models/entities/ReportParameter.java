@@ -25,15 +25,6 @@ public class ReportParameter extends BTRModel {
     @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
 
-    @Column(name="uom_id")
-    private Long uomId;
-
-    @Column(name="variable_name", length=75)
-    private String variableName;
-
-    @Column(name="display_name", length=100)
-    private String displayName;
-
     @Column(name="notes", length=300)
     private String notes;
 
@@ -48,5 +39,8 @@ public class ReportParameter extends BTRModel {
 
     @Column(name="boolean_value")
     private Boolean booleanValue;
+
+    @ToString.Exclude
+    private transient Parameter parameter;
 
 }

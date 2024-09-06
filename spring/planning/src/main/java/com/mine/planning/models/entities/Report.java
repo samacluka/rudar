@@ -38,14 +38,6 @@ public class Report extends BaseModel {
     @Column(name="is_ignored", nullable=false)
     private Boolean isIgnored;
 
-    @JsonIgnore
-    @Column(name="processing_milliseconds")
-    private Integer processingMilliseconds;
-
-    @JsonIgnore
-    @Column(name="processing_cost")
-    private Double processingCost;
-
     @Transient
     @ToString.Exclude
     private ReportStatus reportStatus;

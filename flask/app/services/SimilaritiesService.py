@@ -30,7 +30,6 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], r
                     report_id=report.id,
                     block_id=result['id'],
                     prompt_id=prompt.id,
-                    prompt_text=prompt.search_prompt,
                     relatedness=result['relatedness']
                 )
             )

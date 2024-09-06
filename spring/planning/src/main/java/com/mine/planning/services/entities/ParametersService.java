@@ -16,8 +16,8 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
 
     private static final Logger LOG = LoggerFactory.getLogger(ParametersService.class);
 
-    @Autowired
-    private ReportParametersService reportParametersService;
+//    @Autowired
+//    private ReportParametersService reportParametersService;
 
     public List<Parameter> save(List<Parameter> parameters) {
         if(parameters == null || parameters.isEmpty()) return parameters;
@@ -32,7 +32,7 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
 
     @Override
     public void deleteById(List<Long> ids, boolean hard) {
-        reportParametersService.deleteByParameterIds(ids, hard);
+//        reportParametersService.deleteByParameterIds(ids, hard);
         super.deleteById(ids, hard);
     }
 }

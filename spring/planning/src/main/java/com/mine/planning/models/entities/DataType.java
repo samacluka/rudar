@@ -25,10 +25,4 @@ public class DataType extends BaseModel {
     @Column(name="name", length=250)
     private String name;
 
-    @Column(name="abbreviation", length=50)
-    private String abbreviation;
-
-    @Column(name="description")
-    private String description;
-
 }

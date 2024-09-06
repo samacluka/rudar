@@ -20,20 +20,8 @@ public class Evaluation extends BTRModel {
     @Column(name="expression_id", nullable=false)
     private Long expressionId;
 
-    @Column(name="variable_name", length=75)
-    private String variableName;
-
-    @Column(name="display_name", length=100)
-    private String displayName;
-
-    @Column(name="expression")
-    private String expression;
-
     @Column(name="value", precision=20)
     private Double value;
-
-    @Column(name="uom_id", nullable=false)
-    private Long uomId;
 
     @Column(name="notes")
     private String notes;

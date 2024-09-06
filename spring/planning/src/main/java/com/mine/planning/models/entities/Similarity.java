@@ -24,12 +24,6 @@ public class Similarity extends BTRModel {
     @Column(name="prompt_id", nullable=false)
     private Long promptId;
 
-    @Column(name="prompt_text")
-    private String promptText;
-
-    @Column(name="hash", length=64)
-    private String hash;
-
     @Column(name="relatedness", precision=16)
     private Double relatedness;
 
@@ -43,9 +37,4 @@ public class Similarity extends BTRModel {
     @JsonIgnoreProperties({"parameters", "answers"})
     private Prompt prompt;
 
-    public void setPromptText(String promptText){
-        this.promptText = promptText;
-        if(promptText == null) this.hash = null;
-        else this.hash = CryptoUtil.SHA256(this.promptText);
-    }
 }

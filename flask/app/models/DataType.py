@@ -9,11 +9,7 @@ class DataType(Base):
     BOOLEAN = 4
 
     name = Column('name')
-    abbreviation = Column('abbreviation')
-    description = Column('description')
     
-    def __init__(self, id=None, deleted_at=None, name=None, abbreviation=None, description=None):
+    def __init__(self, id=None, deleted_at=None, name=None):
         super().__init__(id, deleted_at)
         self.name = name
-        self.abbreviation = abbreviation
-        self.description = description

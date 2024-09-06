@@ -153,7 +153,6 @@ def ask_unstructure(client, prompt, report):
         answer = Answer(
             report_id=report.id,
             prompt_id=prompt.id,
-            prompt_text=prompt.llm_prompt,
             answer=answer_message
         )
         answer.save()

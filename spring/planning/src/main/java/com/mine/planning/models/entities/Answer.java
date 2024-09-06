@@ -20,9 +20,6 @@ public class Answer extends BTRModel {
     @Column(name="prompt_id", nullable=false)
     private Long promptId;
 
-    @Column(name="prompt_text", nullable=false)
-    private String promptText;
-
     @Column(name="answer")
     private String answer;
 

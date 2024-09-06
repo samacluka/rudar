@@ -43,10 +43,11 @@ public class EvaluationsService extends BTRServiceImpl<Evaluation, EvaluationsRe
                 ));
         variables.putAll(constantsMap);
 
-        List<ReportParameter> reportParameters = reportParametersService.getNumberTypesByReportId(reportId);
+        List<ReportParameter> reportParameters = reportParametersService.getNumberTypesByReportIdWithParameters(reportId);
         LinkedHashMap<String, Double> reportParametersMap = reportParameters.stream()
+                .filter(rp -> rp.getParameter() != null)
                 .collect(Collectors.toMap(
-                        ReportParameter::getVariableName,
+                        rp -> rp.getParameter().getVariableName(),
                         ReportParameter::getNumberValue,
                         (oldValue, newValue) -> newValue,
                         LinkedHashMap::new

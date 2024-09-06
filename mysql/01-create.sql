@@ -27,7 +27,6 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
-  `prompt_text` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
@@ -83,8 +82,6 @@ CREATE TABLE IF NOT EXISTS `data_types` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(250) DEFAULT NULL,
-  `abbreviation` varchar(50) DEFAULT NULL,
-  `description` text DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -112,21 +109,15 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `expression_id` bigint(20) unsigned NOT NULL,
-  `variable_name` varchar(75) DEFAULT NULL,
-  `display_name` varchar(100) DEFAULT NULL,
-  `expression` text DEFAULT NULL,
   `value` decimal(50,20) DEFAULT NULL,
-  `uom_id` bigint(20) unsigned NOT NULL,
   `notes` text DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   KEY `report_id` (`report_id`),
   KEY `expression_id` (`expression_id`),
-  KEY `uom_id` (`uom_id`),
   KEY `value` (`value`),
   CONSTRAINT `FK_evaluation_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`),
-  CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`),
-  CONSTRAINT `FK_evaluation_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -214,15 +205,11 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `path` varchar(300) NOT NULL,
   `name` varchar(100) NOT NULL,
-  `report_status_id` bigint(20) unsigned NOT NULL,
   `notes` text DEFAULT NULL,
   `is_ignored` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `processing_milliseconds` int(10) unsigned DEFAULT NULL,
-  `processing_cost` decimal(20,6) unsigned DEFAULT NULL,
+  `report_status_id` int(11) DEFAULT 1,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE,
-  KEY `status` (`report_status_id`) USING BTREE,
-  CONSTRAINT `FK_report_status` FOREIGN KEY (`report_status_id`) REFERENCES `report_statuses` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+  UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -236,9 +223,6 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `report_id` bigint(20) unsigned NOT NULL,
   `parameter_id` bigint(20) unsigned NOT NULL,
   `data_type_id` bigint(20) unsigned NOT NULL,
-  `uom_id` bigint(20) unsigned DEFAULT NULL,
-  `variable_name` varchar(75) DEFAULT NULL,
-  `display_name` varchar(100) DEFAULT NULL,
   `notes` varchar(300) DEFAULT NULL,
   `date_value` timestamp NULL DEFAULT NULL,
   `string_value` varchar(250) DEFAULT NULL,
@@ -248,12 +232,10 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   KEY `report_id` (`report_id`) USING BTREE,
   KEY `parameter_id` (`parameter_id`) USING BTREE,
   KEY `data_type_id` (`data_type_id`) USING BTREE,
-  KEY `uom_id` (`uom_id`),
   KEY `date_value` (`date_value`),
   KEY `string_value` (`string_value`),
   KEY `number_value` (`number_value`),
   KEY `boolean_value` (`boolean_value`),
-  CONSTRAINT `FK_report_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
@@ -283,8 +265,6 @@ CREATE TABLE IF NOT EXISTS `similarities` (
   `report_id` bigint(20) unsigned NOT NULL,
   `block_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
-  `prompt_text` text CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
-  `hash` varchar(64) CHARACTER SET utf8 COLLATE utf8_unicode_ci NOT NULL,
   `relatedness` double DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `block_id` (`block_id`) USING BTREE,
