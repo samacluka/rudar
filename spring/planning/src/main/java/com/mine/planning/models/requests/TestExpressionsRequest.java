@@ -1,18 +1,21 @@
 package com.mine.planning.models.requests;
 
 import com.mine.planning.models.entities.Expression;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Map;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
 public class TestExpressionsRequest {
 
+    @ToString.Exclude
     Map<String, Double> availableVariables;
+
+    @ToString.Exclude
     Map<String, Expression> expressionsMap;
 
 }

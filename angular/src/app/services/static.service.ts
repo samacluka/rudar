@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Currency, Location, UOM } from '../models';
+import { UOM } from '../models';
 
 interface Cache {
   flushExpired: () => void;
@@ -89,17 +89,13 @@ export class StaticService {
     return StaticService.lscache.set(key, value, this.defaultExpiryMinutes);
   }
 
-  // retrieve the value from localStorage and sync it with the observables
-  // this method ensures we're making the best use of the lscache's expiry system
-  private static lsGetAndSync(key:string, behaviourSubject:BehaviorSubject<any> = null){
-    let retVal:any = null; // if not in localStorage we return an empty array
+  private static lsGetAndSync(key:string){
+    let retVal:any = null;
 
     key = StaticService.prepareLsCacheKey(key);
     if(StaticService.lsKeyExists(key)){
       retVal = StaticService.lscache.get(key);
     }
-
-    if(behaviourSubject != null) behaviourSubject.next(retVal); // we want the observable's value to be derived from the localStorage value
 
     return retVal;
   }
@@ -116,37 +112,21 @@ export class StaticService {
   /* *** ***************** *** */
   /* *** GLOBALS VARIABLES *** */
   /* *** ***************** *** */
-
-  // Locations
-  private _locations = new BehaviorSubject<Array<Location>>([]);
-  public locations = this._locations.asObservable(); // observable (subscribable) object exposed externally
-  public setLocations(locations:Array<Location>){ StaticService.lsSetAndSync('locations', locations, this._locations); }
-  public getLocations(){ return StaticService.lsGetAndSync('locations', this._locations); }
-  public unsetLocations(){ return StaticService.lsUnsetAndSync('locations', this._locations); }
-
-  // Currencies
-  private _currencies = new BehaviorSubject<Array<Currency>>([]);
-  public currencies = this._currencies.asObservable(); // observable (subscribable) object exposed externally
-  public setCurrencies(currencies:Array<Currency>){ StaticService.lsSetAndSync('currencies', currencies, this._currencies); }
-  public getCurrencies(){ return StaticService.lsGetAndSync('currencies', this._currencies); }
-  public unsetCurrencies(){ return StaticService.lsUnsetAndSync('currencies', this._currencies); }
-
+  
   // UOM
   private _UOM = new BehaviorSubject<Array<UOM>>([]);
   public UOM = this._UOM.asObservable(); // observable (subscribable) object exposed externally
   public setUOM(UOM:Array<UOM>){ StaticService.lsSetAndSync('UOM', UOM, this._UOM); }
-  public getUOM(){ return StaticService.lsGetAndSync('UOM', this._UOM); }
+  public getUOM(){ return StaticService.lsGetAndSync('UOM'); }
   public unsetUOM(){ return StaticService.lsUnsetAndSync('UOM', this._UOM); }
+  public triggerUOM(){ this._UOM.next(this.getUOM()); }
 
   /* *** ******************** *** */
   /* *** SEARCH PARAM HELPERS *** */
   /* *** ******************** *** */
 
-  public static unsecureHash(str: any): number {
-    if (str == null) return 0;
-    if (typeof str === 'number' && Number.isFinite(str)) return Math.floor(str);
-    if (typeof str !== 'string') str = JSON.stringify(str);
-
+  public static unsecureHash(obj: any): number {
+    const str = JSON.stringify(obj);
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       const chr = str.charCodeAt(i);
@@ -154,5 +134,52 @@ export class StaticService {
       hash |= 0; // Convert to 32bit integer
     }
     return hash;
+  }
+
+  public static groupBy<T>(array: T[], key: keyof T): any {
+    return array.reduce((result, currentItem) => {
+        const groupKey = String(StaticService.getNestedProperty(currentItem, String(key)));
+        if (!result[groupKey]) {
+            result[groupKey] = [];
+        }
+        result[groupKey].push(currentItem);
+        return result;
+    }, {});
+  }
+
+  public static getNestedProperty(obj: any, path: string): any {
+    if (!obj || typeof path !== 'string') {
+      return undefined;
+    }
+    return path.split('.').reduce((acc, prop) => acc && acc[prop], obj);
+  }
+  
+  public static setNestedProperty<T>(obj: T, path: string, value: any): T {
+    if (!obj || typeof path !== 'string') {
+      return obj;
+    }
+  
+    const properties = path.split('.');
+    let current = obj;
+  
+    for (let i = 0; i < properties.length; i++) {
+      const prop = properties[i];
+  
+      // If we're at the last property, set the value
+      if (i === properties.length - 1) {
+        current[prop] = value;
+        return obj;
+      }
+  
+      // If the property doesn't exist, create it as an object
+      if (!current[prop] || typeof current[prop] !== 'object') {
+        current[prop] = {};
+      }
+  
+      // Move to the next property in the path
+      current = current[prop];
+    }
+  
+    return obj;
   }
 }

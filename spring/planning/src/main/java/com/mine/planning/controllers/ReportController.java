@@ -62,26 +62,16 @@ public class ReportController {
     }
 
     @PostMapping("upload")
-    public void uploadPDFs(@RequestParam("pdfs") List<MultipartFile> pdfs) {
-        reportsService.processUploadedPDFs(pdfs);
+    public ResponseEntity<String> uploadPDF(@RequestParam("pdf") MultipartFile pdf) {
+        String errorMessage = reportsService.processUploadedPDF(pdf);
+        if(errorMessage == null) return ResponseEntity.ok().build();
+        else return ResponseEntity.unprocessableEntity().body(errorMessage);
     }
 
     @PostMapping("exists")
     public ResponseEntity<List<Report>> getReportList(@RequestBody List<String> names){
         List<Report> reports = reportsService.getByNames(names);
         return new ResponseEntity<>(reports, HttpStatus.OK);
-    }
-
-    @PostMapping("evaluate")
-    public ResponseEntity<List<Report>> evaluate(@RequestBody List<Report> reports){
-        reports = reportsService.evaluate(reports);
-        return new ResponseEntity<>(reports, HttpStatus.OK);
-    }
-
-    @PostMapping("evaluate/all")
-    public ResponseEntity<Void> evaluate(@RequestBody ListQuery request){
-        reportsService.evaluateAll(request);
-        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping

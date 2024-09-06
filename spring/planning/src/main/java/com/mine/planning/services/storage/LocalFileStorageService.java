@@ -1,16 +1,16 @@
 package com.mine.planning.services.storage;
 
+import com.mine.planning.config.AppProperties;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.nio.file.*;
 import java.io.IOException;
-import java.util.List;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
 @Service
@@ -18,35 +18,35 @@ public class LocalFileStorageService implements FileStorageService {
 
     private static final Logger LOG = LoggerFactory.getLogger(LocalFileStorageService.class);
 
-    @Value("${file.storage.directory}")
-    private String storageLocation;
+    @Autowired
+    private AppProperties appProperties;
 
     @Override
-    public boolean saveFile(String filename, byte[] content) {
-        if (!new File(storageLocation).exists()){
-            LOG.info(String.format("Invalid storage directory (%s).", storageLocation));
-            return Boolean.FALSE;
+    public String saveFile(String filename, byte[] content) {
+        if (!new File(appProperties.getFileStorageLocation()).exists()){
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageLocation()));
+            return null;
         }
 
         try {
-            Files.write(Paths.get(storageLocation, filename), content);
-            return Boolean.TRUE;
+            Files.write(Paths.get(appProperties.getFileStorageLocation(), filename), content);
+            return appProperties.getFileStorageLocation();
         } catch (IOException e) {
             LOG.error(e.getMessage());
         }
 
-        return Boolean.FALSE;
+        return null;
     }
 
     @Override
     public byte[] readFile(String filename) {
-        if (!new File(storageLocation).exists()){
-            LOG.info(String.format("Invalid storage directory (%s).", storageLocation));
+        if (!new File(appProperties.getFileStorageLocation()).exists()){
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageLocation()));
             return null;
         }
 
         try {
-            return Files.readAllBytes(Paths.get(storageLocation, filename));
+            return Files.readAllBytes(Paths.get(appProperties.getFileStorageLocation(), filename));
         } catch (IOException e) {
             LOG.error(e.getMessage());
             return null;
@@ -54,39 +54,17 @@ public class LocalFileStorageService implements FileStorageService {
     }
 
     @Override
-    public void forEachPDF(Consumer<String> method){
-        pullPDFsToRoot();
-        Path pdfRoot = Paths.get(storageLocation);
+    public void forEachPDF(BiConsumer<String, String> method){
+        Path pdfRoot = Paths.get(appProperties.getFileStorageLocation());
         try (Stream<Path> stream = Files.walk(pdfRoot)) {
             stream.filter(this::isPDF)
-                    .map(Path::getFileName)
-                    .map(Path::toString)
-                    .forEach(method);
+                    .forEach(path -> {
+                        String directoryPath = path.getParent().toAbsolutePath().toString();
+                        String fileName = path.getFileName().toString();
+                        method.accept(directoryPath, fileName);
+                    });
         } catch (IOException e) {
             LOG.error(e.getMessage());
-        }
-    }
-
-    private void pullPDFsToRoot(){
-        Path pdfRoot = Paths.get(storageLocation);
-
-        if(!Files.exists(pdfRoot)){
-            LOG.info("Directory does not exist");
-            return;
-        }
-
-        try (Stream<Path> walk = Files.walk(pdfRoot)) {
-            List<Path> pdfFiles = walk.filter(this::isPDF).toList();
-
-            for(Path pdf : pdfFiles){
-                if(pdf.getParent().equals(pdfRoot)) continue;
-
-                Path target = pdfRoot.resolve(pdf.getFileName());
-                Files.move(pdf, target, StandardCopyOption.REPLACE_EXISTING);
-                LOG.info("Moved " + pdf + " -> " + target);
-            }
-        } catch (IOException e) {
-            throw new RuntimeException(e);
         }
     }
 

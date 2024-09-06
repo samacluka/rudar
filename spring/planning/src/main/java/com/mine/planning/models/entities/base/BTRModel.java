@@ -1,0 +1,23 @@
+package com.mine.planning.models.entities.base;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.mine.planning.models.entities.Report;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
+
+@Getter
+@Setter
+@MappedSuperclass
+public abstract class BTRModel extends BaseModel {
+
+    @Column(name="report_id", nullable=false)
+    private Long reportId;
+
+    @Transient
+    @ToString.Exclude
+    @JsonIgnore
+    private Report report;
+
+}

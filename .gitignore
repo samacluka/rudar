@@ -5,6 +5,9 @@
 **/*.bat
 **/launch.json
 **/.editorconfig
+**/.jpb
+**/logs/
+**/ssl/
 
 # Compiled output
 **/dist/

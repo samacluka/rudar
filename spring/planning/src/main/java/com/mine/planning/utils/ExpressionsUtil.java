@@ -1,6 +1,7 @@
 package com.mine.planning.utils;
 
 import java.lang.reflect.Method;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.function.Function;
 import java.util.regex.Matcher;
@@ -92,6 +93,12 @@ public class ExpressionsUtil {
                 });
     }
 
+    private static String doubleToString(Double number){
+        if(number == null || number.isNaN()) return "";
+        BigDecimal bd = new BigDecimal(number);
+        return bd.toPlainString();
+    }
+
     // Method to evaluate an expression
     private static double evaluate(Map<String, Double> variables, String expression) {
         // Replace variables in the expression with their values
@@ -99,14 +106,14 @@ public class ExpressionsUtil {
         for (String key : found) {
             Double value = variables.get(key);
             if(value == null) throw new IllegalStateException(String.format("Variable %s not found or invalid", key));
-            expression = expression.replace("$" + key, value.toString());
+            expression = expression.replace("$" + key, doubleToString(value));
         }
 
         return evaluateExpression(expression);
     }
 
     public static List<String> getVariables(String expression) {
-        Pattern pattern = Pattern.compile(VariableNameUtil.EXPRESSION_VARIABLE_STRUCTURE_REGEX);
+        Pattern pattern = Pattern.compile(StringUtil.EXPRESSION_VARIABLE_STRUCTURE_REGEX);
         Matcher matcher = pattern.matcher(expression);
 
         List<String> matches = new ArrayList<>();
