@@ -14,7 +14,7 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
       valueSetter: reportParamsValueSetter,
       tooltipValueGetter: (params) => {
         if(reportParameterInError(params, parameter)){
-          return params.data.reportParameters[parameter.id].notes;
+          return params.data.reportParameters[parameter.id].errorNotes;
         }
         return '';
       },
@@ -37,9 +37,9 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
       cellDataType: 'number',
       filter: 'agNumberColumnFilter',
       valueParser: numberValueParser,
-      tooltipValueGetter: (params) => params.data.notes || params.data.expression || '',
+      tooltipValueGetter: (params) => params.data.errorNotes || params.data.expression || '',
       cellStyle: params => {
-        if(params.data.notes && (params.data.value === null || params.data.value === undefined)){
+        if(!!params.data.errorNotes){
           return {'border-color': 'red'};
         }
         return {'border-color': ''};
@@ -108,21 +108,7 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
 
 function reportParameterInError(params: any, parameter: Parameter): boolean {
   return params.data.reportParameters 
-    && !!params.data.reportParameters[parameter.id]?.notes
-    && reportParameterIsFalsey(params.data.reportParameters[parameter.id]);
-}
-
-function reportParameterIsFalsey(reportParameter: ReportParameter): boolean {
-  if(reportParameter.dataTypeId === DATA_TYPE.STRING){
-    return reportParameter.stringValue === null || reportParameter.stringValue === undefined;
-  } else if(reportParameter.dataTypeId === DATA_TYPE.DATE){
-    return reportParameter.dateValue === null || reportParameter.dateValue === undefined;
-  } else if(reportParameter.dataTypeId === DATA_TYPE.NUMBER){
-    return reportParameter.numberValue === null || reportParameter.numberValue === undefined;
-  } else if(reportParameter.dataTypeId === DATA_TYPE.BOOLEAN){
-    return reportParameter.booleanValue === null || reportParameter.booleanValue === undefined;
-  }
-  return false;
+    && !!params.data.reportParameters[parameter.id]?.errorNotes;
 }
 
 function reportParamsValueSetter(params: ValueSetterParams){

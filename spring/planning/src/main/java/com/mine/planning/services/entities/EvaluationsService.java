@@ -68,6 +68,18 @@ public class EvaluationsService extends BTRServiceImpl<Evaluation, EvaluationsRe
         return super.save(evaluated);
     }
 
+    @Override
+    public List<Evaluation> save(List<Evaluation> evaluations) {
+        if(evaluations == null || evaluations.isEmpty()) return evaluations;
+        evaluations.forEach(evaluation -> {
+            if( evaluation.getValue() != null ){
+                evaluation.setErrorNotes(null);
+            }
+        });
+
+        return super.save(evaluations);
+    }
+
     public void deleteByExpressionIds(List<Long> expressionIds, boolean hard) {
         if(hard) {
             this.repository.deleteByExpressionIds(expressionIds);

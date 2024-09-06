@@ -25,8 +25,8 @@ public class ReportParameter extends BTRModel {
     @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
 
-    @Column(name="notes", length=300)
-    private String notes;
+    @Column(name="error_notes", length=300)
+    private String errorNotes;
 
     @Column(name="date_value")
     private Date dateValue;

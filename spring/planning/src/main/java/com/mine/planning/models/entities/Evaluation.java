@@ -23,8 +23,8 @@ public class Evaluation extends BTRModel {
     @Column(name="value", precision=20)
     private Double value;
 
-    @Column(name="notes")
-    private String notes;
+    @Column(name="error_notes")
+    private String errorNotes;
 
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;

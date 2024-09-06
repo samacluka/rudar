@@ -34,8 +34,8 @@ public class ReportParametersService extends BTRServiceImpl<ReportParameter, Rep
     public List<ReportParameter> save(List<ReportParameter> reportParameters) {
         if(reportParameters == null || reportParameters.isEmpty()) return reportParameters;
         reportParameters.forEach(reportParameter -> {
-            if( reportParameter.getDateValue() != null && reportParameter.getStringValue() != null && reportParameter.getNumberValue() != null && reportParameter.getBooleanValue() != null ){
-                reportParameter.setNotes(null);
+            if( reportParameter.getDateValue() != null || reportParameter.getStringValue() != null || reportParameter.getNumberValue() != null || reportParameter.getBooleanValue() != null ){
+                reportParameter.setErrorNotes(null);
             }
         });
 

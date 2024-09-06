@@ -32,8 +32,8 @@ public class Report extends BaseModel {
     @Column(name="report_status_id", nullable=false)
     private Long reportStatusId;
 
-    @Column(name="notes")
-    private String notes;
+    @Column(name="error_notes")
+    private String errorNotes;
 
     @Column(name="is_ignored", nullable=false)
     private Boolean isIgnored;

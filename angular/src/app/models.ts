@@ -26,7 +26,7 @@ export interface Report {
     id: number,
     name: string,
     reportStatusId: number,
-    notes: string,
+    errorNotes: string,
     isIgnored: boolean,
     reportStatus: ReportStatus,
     blocks: Block[],
@@ -105,7 +105,7 @@ export interface Evaluation {
     reportId: number,
     expressionId: number,
     value: number,
-    notes: String,
+    errorNotes: String,
     orderNumber: number
 }
 
@@ -114,7 +114,7 @@ export interface ReportParameter {
     reportId: number,
     parameterId: number,
     dataTypeId: number,
-    notes: string,
+    errorNotes: string,
     dateValue: Date,
     stringValue: string,
     numberValue: number,

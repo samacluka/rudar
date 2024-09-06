@@ -56,10 +56,10 @@ function getValueColDef(gridApi: string): ColDef {
             headerName: 'Value',
             field: 'value',
             valueGetter: (params: ValueGetterParams) => {
-                return params.data.evaluation?.value ?? params.data.evaluation?.notes ?? '';
+                return params.data.evaluation?.value ?? params.data.evaluation?.errorNotes ?? '';
             },
             tooltipValueGetter: (params: ITooltipParams) => {
-                return params.data.evaluation?.value ?? params.data.evaluation?.notes ?? '';
+                return params.data.evaluation?.value ?? params.data.evaluation?.errorNotes ?? '';
             }
         } as ColDef;
     }

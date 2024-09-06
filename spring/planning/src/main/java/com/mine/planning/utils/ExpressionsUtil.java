@@ -45,9 +45,9 @@ public class ExpressionsUtil {
             try {
                 result = evaluate(variables, expression.getExpression());
             } catch(EmptyStackException e) {
-                evaluation.setNotes("Unknown token in expression");
+                evaluation.setErrorNotes("Unknown token in expression");
             } catch(Exception e) {
-                evaluation.setNotes(e.getMessage());
+                evaluation.setErrorNotes(e.getMessage());
             }
 
             variables.put(key, result);

@@ -20,21 +20,16 @@ class ReportsService:
         
         start_time_ms = time.time_ns() / 1_000_000
         
-        processing_cost = None
         try:
-            processing_cost = ReportsService.orchestrate(report)
+            ReportsService.orchestrate(report)
             report.report_status_id = ReportStatus.PROCESSED
             
-            execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms
-            report.processing_milliseconds = execution_time_ms
-            report.processing_cost = processing_cost
-            
+            execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms            
             minutes, seconds = divmod(execution_time_ms / 1000, 60)
             print(f'Report processing for report {report_id} took {int(minutes)} minutes and {seconds:.6f} seconds')
-            
         except Exception as e:
             print(f"An exception occured while processing report {report.id}: {e}")
-            report.notes = str(e)
+            report.error_notes = str(e)
             report.report_status_id = ReportStatus.FAILED
         
         report.save()

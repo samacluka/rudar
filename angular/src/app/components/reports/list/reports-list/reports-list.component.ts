@@ -124,7 +124,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               field: 'reportStatusId',
               cellRenderer: StatusCellComponent,
               width: 120,
-              tooltipValueGetter: params => params.data.reportStatusId !== REPORT_STATUS.FAILURE ? params.data.reportStatus.description : params.data.notes,
+              tooltipValueGetter: params => params.data.reportStatusId !== REPORT_STATUS.FAILURE ? params.data.reportStatus.description : params.data.errorNotes,
               filter: 'agNumberColumnFilter', 
               filterParams: statusFilter
             },

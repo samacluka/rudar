@@ -10,7 +10,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
     
     parsed_json = json.loads(json_str)
     for parameter in parameters:
-        notes = None
+        error_notes = None
         report_param = ReportParameter()
         try:
             report_param.report_id = report.id
@@ -34,7 +34,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             elif parameter.data_type_id == DataType.NUMBER:
                 report_param.number_value = parsed_json[parameter.variable_name]
                 if parsed_json[f"{parameter.variable_name}_units"] == "null":
-                    notes = "The AI could not find the correct units"
+                    error_notes = "The AI could not find the correct units"
                 else:
                     try:
                         report_param.number_value = converter(
@@ -44,13 +44,13 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                         )
                     except Exception as e:
                         print(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
-                        notes = str(e)
+                        error_notes = str(e)
                     
         except Exception as e:
             print(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
-            notes = str(e)
+            error_notes = str(e)
             
-        report_param.notes = notes
+        report_param.error_notes = error_notes
         report_parameters.append(report_param)
     
     return report_parameters
