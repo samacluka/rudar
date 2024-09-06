@@ -1,9 +1,9 @@
 package com.mine.planning.services.storage.interfaces;
 
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
 
 public interface FileStorageService {
-    boolean saveFile(String filename, byte[] content);
+    String saveFile(String filename, byte[] content);
     byte[] readFile(String filename);
-    void forEachPDF(Consumer<String> method);
+    void forEachPDF(BiConsumer<String, String> method);
 }

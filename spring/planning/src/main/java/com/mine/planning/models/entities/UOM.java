@@ -1,15 +1,47 @@
 package com.mine.planning.models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BaseModel;
+import jakarta.persistence.*;
+import lombok.*;
 
-@Data
+import java.util.List;
+
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class UOM {
-    private Long id;
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="uoms")
+public class UOM extends BaseModel {
+
+    @Column(name="name", length=100)
     private String name;
-    private String abbreviation;
-    private String description;
+
+    @Column(name="pint_name", length=100)
+    private String pintName;
+
+    @Column(name="symbol", length=50)
+    private String symbol;
+
+    @Column(name="pint_symbol", length=50)
+    private String pintSymbol;
+
+    @Column(name="from_pint")
+    private Boolean fromPint;
+
+    @Basic
+    @Column(name="dimension_id", insertable=false, updatable=false)
+    private Long dimensionId;
+
+    @ManyToOne
+    @JoinColumn(name="dimension_id")
+    @JsonIgnoreProperties("uoms")
+    private Dimension dimension;
+
 }

@@ -1,6 +1,6 @@
 <app-toolbar></app-toolbar>
 
-@if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
+@if (uomMapBuilt) {
   <app-constants-list
       [(constants)]="constants"
       (constantsChange)="onConstantsChange($event)"
@@ -9,7 +9,7 @@
       [duplicate$]="duplicates"
   ></app-constants-list>
 
-  @if (dataTypeMap?.size > 0 || (dataTypes && !dataTypes?.length)) {
+  @if (dataTypeMapBuilt) {
     <app-parameters-list
         [(parameters)]="parameters"
         (parametersChange)="onParametersChange($event)"
@@ -23,7 +23,7 @@
 }
 
 @if (functions) {
-  <mat-expansion-panel style="width: 80%; margin: 3% auto;">
+  <mat-expansion-panel style="width: 85%; margin: 3% auto;">
     <mat-expansion-panel-header>
       <mat-panel-title>
         Available Functions ({{ functions.length }})
@@ -51,7 +51,7 @@
   </mat-expansion-panel>
 }
 
-@if (uomMap?.size > 0 || (uoms && !uoms?.length)) {
+@if (uomMapBuilt) {
   <app-expressions-list
       [(expressions)]="expressions"
       (expressionsChange)="onExpressionsChange($event)"

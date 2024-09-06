@@ -1,22 +1,43 @@
 package com.mine.planning.models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BaseModel;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.List;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class Prompt {
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="prompts")
+public class Prompt extends BaseModel {
 
-    private Long id;
+    @Column(name="search_prompt")
     private String searchPrompt;
-    private double[] searchEmbedding;
+
+    @JsonIgnore
+    private transient double[] searchEmbedding;
+
+    @Column(name="llm_prompt")
     private String llmPrompt;
+
+    @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
+    public void setParameters(List<Parameter> parameters) {
+        this.parameterIds = parameters.stream().map(BaseModel::getId).toList();
+    }
+
+    @Transient
+    @ToString.Exclude
     private List<Long> parameterIds;
 
 }

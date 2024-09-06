@@ -1,20 +1,41 @@
 package com.mine.planning.models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BaseModel;
+import jakarta.persistence.*;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class Parameter {
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="parameters")
+public class Parameter extends BaseModel {
 
-    private Long id;
+    @Column(name="variable_name", unique=true, length=75)
     private String variableName;
+
+    @Column(name="display_name", length=100)
     private String displayName;
+
+    @Column(name="short_description", length=250)
     private String shortDescription;
+
+    @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
+
+    @Column(name="uom_id")
     private Long uomId;
+
+    @Column(name="prompt_id")
     private Long promptId;
+
+    @Column(name="order_number", nullable=false)
+    private Integer orderNumber;
 
 }

@@ -1,0 +1,176 @@
+from typing import List, Dict, Any
+
+from openai import OpenAI
+import tiktoken
+
+from app import Config
+from app.models import Answer, Prompt, Report, DataType, Parameter, Similarity
+from app.services.ReportParametersService import parse_and_save_json
+
+not_found_message = '!IDK!'
+
+usd_per_million_tokens = {
+    'gpt-3.5-turbo':          0.5, 
+    'gpt-4o-mini':            0.15,
+    'gpt-4o-mini-2024-07-18': 0.15,
+    'gpt-4o':                 5,   
+    'gpt-4o-2024-08-06':      2.5, 
+    'gpt-4o-2024-05-13':      5   
+}
+
+def get_cost(token_count, model):
+    return usd_per_million_tokens.get(model) * float(token_count) / 1000000.0
+
+def get_num_tokens(text, model):
+    encoding = tiktoken.encoding_for_model(model)
+    return len(encoding.encode(text))
+
+def build_message(prompt: Prompt, similarities: List[Similarity], introduction: str, model: str):
+    token_budget = 4096 - 500
+    
+    question = f"\n\nQuestion: {prompt}"
+    
+    message = introduction
+    for similarity in similarities:
+        next_block = f'\n\nText section:\n"""\n{similarity.block.text}\n"""'
+        if (get_num_tokens(message + next_block + question, model) > token_budget):
+            break
+        else:
+            message += next_block
+    message += question
+    
+    return message
+
+def get_introduction():
+    return f'''
+        Use the below text from the mining report to answer the subsequent question. 
+        If the answer cannot be found in the text, your response should be "{not_found_message}" and nothing else.
+    '''
+
+def get_messages(prompt: Prompt, model: str):
+    has_params = prompt.parameters is not None and len(prompt.parameters) > 0
+    introduction = get_introduction()
+    message = build_message(prompt.llm_prompt, prompt.similarities, introduction, model)
+    
+    system_message = "You are an expert on Canadian NI 43-101 mining reports."
+    if has_params:
+        system_message = "You are an expert at structured data extraction on Canadian NI 43-101 mining reports. You will be given unstructured text from a Canadian NI 43-101 mining report and should convert it into the given structure."
+    
+    messages = [
+        {"role": "system", "content": system_message},
+        {"role": "user", "content": message}
+    ]
+    
+    return messages
+
+def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
+    required = []
+    properties = {}
+    result = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "extracted_parameters",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": False
+            }
+        }
+    }
+    
+    for parameter in parameters:            
+        if parameter.variable_name is not None and parameter.data_type_id is not None:
+            units_entry = None
+            property_entry = {
+                "type": None,
+                "description": parameter.short_description,
+            }
+            
+            if parameter.data_type_id == DataType.STRING:
+                property_entry["type"] = "string"
+            elif parameter.data_type_id == DataType.DATE:
+                property_entry["type"] = "string"
+                property_entry["description"] += f"\nIn the format YYYY-MM-DD"
+            elif parameter.data_type_id == DataType.BOOLEAN:
+                property_entry["type"] = "boolean"
+            elif parameter.data_type_id == DataType.NUMBER:
+                property_entry["type"] = "number"
+                units_entry = {
+                    "type": "string", 
+                    "description": f"The unit of measurement for {parameter.variable_name}"
+                }
+                if parameter.uom is not None:
+                    siblings = parameter.uom.get_siblings()
+                    sibling_names = [sibling.get_unit() for sibling in siblings]
+                    self_name = parameter.uom.get_unit()
+                    enums = [*sibling_names, self_name, "null"]
+                    filtered_enums = [enum for enum in enums if enum is not None and enum != '']
+                    if filtered_enums is not None and len(filtered_enums) > 1:
+                        units_entry["enum"] = filtered_enums
+                else:
+                    print(f"No uom on parameter {parameter.id}")
+        
+            properties[parameter.variable_name] = property_entry
+            required.append(parameter.variable_name)
+            if units_entry is not None:
+                properties[f'{parameter.variable_name}_units'] = units_entry
+                required.append(f'{parameter.variable_name}_units')
+    
+    print("response parameters: ", properties)
+    result["json_schema"]["schema"]["properties"] = properties
+    result["json_schema"]["schema"]["required"] = required
+    return result
+
+def ask_structured(client, prompt, report):
+    model=Config.LLM_STRUCTURED_OUTPUT_MODEL
+    temperature = 0
+    messages = get_messages(prompt, model)
+    response_format = generate_json(prompt.parameters)
+    
+    try:
+        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
+    except Exception as e:
+        print(f"Failed to get OpenAI response: {e}")
+
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report)    
+    return get_cost(response.usage.total_tokens, model)
+    
+def ask_unstructure(client, prompt, report):
+    model = Config.LLM_STANDARD_MODEL
+    temperature = 0.5
+    messages = get_messages(prompt, model)
+    
+    answer_message = None
+    try:
+        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature)
+        answer_message = response.choices[0].message.content
+    except Exception as e:
+        print(f"Failed to get OpenAI response: {e}")
+        
+    if answer_message != not_found_message:
+        answer = Answer(
+            report_id=report.id,
+            prompt_id=prompt.id,
+            prompt_text=prompt.llm_prompt,
+            answer=answer_message
+        )
+        answer.save()
+    
+    return get_cost(response.usage.total_tokens, model)
+
+def ask_and_save(prompt: Prompt, report: Report):
+    if prompt.llm_prompt is None or prompt.similarities is None or len(prompt.similarities) <= 0:
+        print('Invalid LLM prompt. Will NOT proceed to LLM.')
+        return None
+    
+    client = OpenAI(api_key=Config.OPENAI_API_KEY)
+    
+    cost = 0
+    if prompt.parameters is not None and len(prompt.parameters) > 0:
+        cost = ask_structured(client, prompt, report)
+    else:
+        cost = ask_unstructure(client, prompt, report)
+    
+    return cost

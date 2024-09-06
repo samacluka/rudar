@@ -1,20 +1,35 @@
 import { FilterModel } from 'ag-grid-community';
 import { AgSortModel } from '../../../../models';
 
-export function generateDescription(filterModel: FilterModel, sortModel: AgSortModel[], parameters: Map<number, string>, expressions: Map<number, string>): string {
+export function isValidFilter(filterModel: FilterModel, sortModels: AgSortModel[], parameters: Map<number, string>, expressions: Map<number, string>): boolean {
+    let isValid: boolean = false;
+
+    if(filterModel){
+        isValid = Object.keys(filterModel)?.some(key => getColumnName(key, parameters, expressions) !== undefined) ?? false;
+    }
+
+    if(!isValid && sortModels && sortModels.length){
+        isValid = sortModels.some(sortModel => getColumnName(sortModel.colId, parameters, expressions) !== undefined);
+    }
+
+    return isValid;
+}
+
+export function generateDescription(filterModel: FilterModel, sortModels: AgSortModel[], parameters: Map<number, string>, expressions: Map<number, string>): string {
     let filterDescription = "";
     if(filterModel){
         const filterDescriptions = Object.keys(filterModel)?.map(column => {
             const columnName: string = getColumnName(column, parameters, expressions);
+            if(columnName === undefined) return null;
             const filter = filterModel[column];
             return describeFilter(columnName, filter);
-        }) ?? [];
+        }).filter(column => column !== null) ?? [];
         filterDescription = filterDescriptions.join(' AND ');
     }
 
     let sortDescription = "";
-    if(sortModel && sortModel.length){
-        sortDescription = describeSort(sortModel, parameters, expressions);
+    if(sortModels && sortModels.length){
+        sortDescription = describeSort(sortModels, parameters, expressions);
     }
 
     if(filterDescription.length && sortDescription){
@@ -37,13 +52,13 @@ function getColumnName(column: string, parameters: Map<number, string>, expressi
     }
     else if(split.length == 3) {
         if(split[0] === 'reportParameters'){
-            return parameters?.get(parseInt(split[1])) ?? column;
+            return parameters?.get(parseInt(split[1])) ?? undefined;
         }
         else if(split[0] === 'evaluations'){
-            return expressions?.get(parseInt(split[1])) ?? column;
+            return expressions?.get(parseInt(split[1])) ?? undefined;
         }
     }
-    return column;
+    return undefined;
 }
 
 function describeFilter(column: string, filter: any): string {
@@ -101,6 +116,7 @@ function describeSort(sortModels: AgSortModel[], parameters: Map<number, string>
     let order = [];
     for(let sortModel of sortModels){
         columnName = getColumnName(sortModel.colId, parameters, expressions);
+        if(columnName === undefined) continue;
         order.push(describeSingleSortModel(sortModel, columnName))
     }
     

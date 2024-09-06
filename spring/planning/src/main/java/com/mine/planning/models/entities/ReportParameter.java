@@ -1,26 +1,52 @@
 package com.mine.planning.models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BTRModel;
+import jakarta.persistence.*;
+import lombok.*;
 
 import java.util.Date;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReportParameter {
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="report_parameters")
+public class ReportParameter extends BTRModel {
 
-    private Long id;
-    private Long reportId;
+    @Column(name="parameter_id", nullable=false)
     private Long parameterId;
+
+    @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
+
+    @Column(name="uom_id")
     private Long uomId;
+
+    @Column(name="variable_name", length=75)
     private String variableName;
+
+    @Column(name="display_name", length=100)
     private String displayName;
+
+    @Column(name="notes", length=300)
+    private String notes;
+
+    @Column(name="date_value")
     private Date dateValue;
+
+    @Column(name="string_value", length=250)
     private String stringValue;
+
+    @Column(name="number_value", length=20)
     private Double numberValue;
+
+    @Column(name="boolean_value")
     private Boolean booleanValue;
 
 }

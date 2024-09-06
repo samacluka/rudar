@@ -1,20 +1,49 @@
 <app-toolbar></app-toolbar>
 
-<mat-grid-list cols="2" rowHeight="50px">
+<mat-grid-list cols="2" rowHeight="70px">
     <mat-grid-tile>
         <h2>Reports</h2>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button *ngIf="anySelected" color="warn" (click)="openDeleteReportsConfirmationDialog()">Delete</button>
-        <button mat-raised-button *ngIf="totalNumReports > 0" color="{{anySelected ? 'primary' : 'warn' }}" (click)="checkRunExpressionType()">{{anySelected ? 'Evaluate' : 'Evaluate for All'}}</button>
-        <button mat-raised-button *ngIf="isGridDirty" color="primary" (click)="save()">Save</button>
+        <app-editable-list-buttons
+            [anySelected]="anySelected"
+            [isGridDirty]="isGridDirty"
+            [isAddHidden]="true"
+            (onSave)="saveDirty()"
+            (onDelete)="openDeleteConfirmationDialog()"
+            (onAdd)="addNewRow()"
+        ></app-editable-list-buttons>
         <div class="csv-upload-container">
-            <button mat-raised-button color="primary" (click)="fileInput.click()">Upload PDF</button>
-            <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file">
+            <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload">
+                <mat-icon>file_upload</mat-icon>
+            </button>
+            <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
         </div>
+        <button mat-mini-fab [matMenuTriggerFor]="menu">
+            <mat-icon>menu</mat-icon>
+        </button>
+        <mat-menu #menu="matMenu">
+            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openPromptSelectDialog()">
+                <mat-icon>bolt</mat-icon>
+                <span>Prompt against Reports</span>
+            </button>
+            <button mat-menu-item [disabled]="!anySelected" (click)="evaluateSelected()">
+                <mat-icon>science</mat-icon>
+                <span>Evaluate for Selected</span>
+            </button>
+            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openRunExpressionsConfirmationDialog()">
+                <mat-icon>science</mat-icon>
+                <span>Evaluate for Filtered</span>
+            </button>
+        </mat-menu>
     </mat-grid-tile>
     <mat-grid-tile>
-        <button mat-raised-button color="primary" (click)="openManageFiltersDialog()">Manage Filters</button>
+        <button mat-mini-fab color="primary" (click)="openManageFiltersDialog()" matTooltip="Manage Filters">
+            <mat-icon>filter_list</mat-icon>
+        </button>
+        <button mat-mini-fab color="warn" (click)="clearFilters()" matTooltip="Clear Filters" [disabled]="!filterModels && !sortModels">
+            <mat-icon>filter_list_off</mat-icon>
+        </button>
     </mat-grid-tile>
     <mat-grid-tile>
         <mat-paginator
@@ -29,11 +58,11 @@
     </mat-grid-tile>
 </mat-grid-list>
     
-@if (mathDataLoaded) {
+@if (parametersLoaded && expressionsLoaded) {
     <ag-grid-angular
-    [rowData]="reports"
-    [gridOptions]="getGridOptions()"
-    class="ag-theme-quartz"
-    style="height: 100%;"
+        [rowData]="listData"
+        [gridOptions]="getGridOptions()"
+        class="ag-theme-quartz"
+        style="height: 100%;"
     />
 }

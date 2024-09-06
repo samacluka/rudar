@@ -102,10 +102,10 @@ public class QueryUtil {
 
     private static void initializeCustomFilterParameters() {
         customFilterParameters = Map.of(
-                "unprocessed", ReportStatus.values.UNPROCESSED.getValue(),
-                "processing", ReportStatus.values.PROCESSING.getValue(),
-                "processed", ReportStatus.values.PROCESSED.getValue(),
-                "failure", ReportStatus.values.FAILED.getValue()
+                "unprocessed", ReportStatus.UNPROCESSED,
+                "processing", ReportStatus.PROCESSING,
+                "processed", ReportStatus.PROCESSED,
+                "failure", ReportStatus.FAILED
         );
     }
 

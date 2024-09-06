@@ -1,24 +1,5 @@
 import { FilterModel } from 'ag-grid-community';
 
-export interface Currency {
-    id: number,
-    abbreviation: string,
-    name: string,
-    precision: number
-}
-
-export interface Location {
-    id: number,
-    name: string,
-    currencyId: number
-}
-
-export interface StaticData {
-    locations: Array<Location>,
-    currencies: Array<Currency>,
-    uoms: Array<UOM>
-}
-
 export interface Answer {
     id: number,
     promptId: number,
@@ -29,7 +10,7 @@ export interface Answer {
 
 export interface Block {
     id: number,
-    pageNum: number,
+    pageNumber: number,
     text: string,
     hash: string
 }
@@ -71,12 +52,15 @@ export enum REPORT_STATUS {
 
 export interface Similarity {
     id: number,
-    block: Block,
-    prompt: Prompt,
+    reportId: number,
+    blockId: number,
     promptId: number,
     promptText: string,
     hash: string,
-    relatedness: number
+    relatedness: number,
+    report: Report,
+    block: Block,
+    prompt: Prompt,
 }
 
 export interface ReportListResponse {
@@ -84,11 +68,21 @@ export interface ReportListResponse {
     totalNumReports: number
 }
 
+export interface Dimension {
+    id: number,
+    name: string,
+    fromPint: boolean,
+}
+
 export interface UOM {
     id: number,
     name: string,
-    abbreviation: string,
-    description: string
+    pintName: string,
+    symbol: string,
+    pintSymbol: string,
+    fromPint: boolean,
+    dimensionId: number,
+    dimension: Dimension
 }
 
 export interface MathData {
@@ -132,6 +126,7 @@ export interface ReportParameter {
     uomId: number,
     variableName: string,
     displayName: string,
+    notes: string,
     dateValue: Date,
     stringValue: string,
     numberValue: number,
@@ -147,6 +142,7 @@ export enum DATA_TYPE {
 
 export interface Expression {
     id: number,
+    deletedAt: Date,
     variableName: string,
     displayName: string,
     shortDescription: string,
@@ -157,12 +153,14 @@ export interface Expression {
 
 export interface Parameter {
     id: number,
+    deletedAt: Date,
     variableName: string,
     displayName: string,
     shortDescription: string,
     dataTypeId: number,
     uomId: number,
-    promptId: number
+    promptId: number,
+    orderNumber: number
 }
 
 export interface Constant {

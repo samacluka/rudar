@@ -2,18 +2,15 @@ import { Routes } from '@angular/router';
 import { PromptsComponent } from './components/prompts/prompts.component';
 import { ReportsListComponent } from './components/reports/list/reports-list/reports-list.component';
 import { ReportResultsComponent } from './components/reports/results/report-results/report-results.component';
-import { LocationListComponent } from './components/statics/location/location-list/location-list.component';
-import { UomListComponent } from './components/statics/uom/uom-list/uom-list.component';
-import { CurrencyListComponent } from './components/statics/currency/currency-list/currency-list.component';
+import { UnitsComponent } from './components/statics/units/units.component';
 import { MathComponent } from './components/math/math.component';
+import { isDirtyGuard } from './guards/is-dirty.guard';
 
 export const routes: Routes = [
     { path: '', redirectTo: '/reports', pathMatch: 'full' },
     { path: 'reports', component: ReportsListComponent, title: `Mine - Reports` },
     { path: 'reports/:id', component: ReportResultsComponent, title: `Mine - Report` },
-    { path: 'prompts', component: PromptsComponent, title: `Mine - Prompts` },
-    { path: 'math', component: MathComponent, title: 'Mine - Math'},
-    { path: 'locations', component: LocationListComponent, title: 'Mine - Locations'},
-    { path: 'uoms', component: UomListComponent, title: 'Mine - UOMs'},
-    { path: 'currencies', component: CurrencyListComponent, title: 'Mine - Currencies'}
+    { path: 'prompts', component: PromptsComponent, title: `Mine - Prompts`, canDeactivate: [isDirtyGuard] },
+    { path: 'math', component: MathComponent, title: 'Mine - Math', canDeactivate: [isDirtyGuard] },
+    { path: 'units', component: UnitsComponent, title: 'Mine - Units', canDeactivate: [isDirtyGuard] }
 ];

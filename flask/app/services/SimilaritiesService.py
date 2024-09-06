@@ -1,0 +1,39 @@
+from typing import List
+import pandas as pd
+
+from app.models import Block, Prompt, Similarity, Report
+from app.services import PromptsService
+from app.services.EmbeddingService import get_top_search_results
+
+def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], report: Report):
+    blockDict = [
+        {'id': block.id, 'embedding': block.embedding}
+        for block in blocks
+    ]
+    
+    blockDf = pd.DataFrame(blockDict)
+    
+    prompts_to_generate_embeddings_for = [prompt for prompt in prompts if prompt.search_embedding is None]
+    prompt_ids_to_generate_embeddings_for = [prompt.id for prompt in prompts_to_generate_embeddings_for]
+    if len(prompts_to_generate_embeddings_for) > 0:
+        print(f'Prompt Search Embedding is empty for {prompt_ids_to_generate_embeddings_for}. Generating and committing to database.')
+        unModifiedPrompts = [prompt for prompt in prompts if prompt.id not in prompt_ids_to_generate_embeddings_for]
+        modifiedPrompts = PromptsService.generate_and_save_prompt_embeddings(prompts_to_generate_embeddings_for)
+        prompts = unModifiedPrompts + modifiedPrompts
+    
+    similarities: List[Similarity] = []
+    for prompt in prompts:
+        results = get_top_search_results(prompt.search_embedding, blockDf, top_n=10, embeddingColumn='embedding')
+        for result in results:
+            similarities.append(
+                Similarity(
+                    report_id=report.id,
+                    block_id=result['id'],
+                    prompt_id=prompt.id,
+                    prompt_text=prompt.search_prompt,
+                    relatedness=result['relatedness']
+                )
+            )
+    
+    return Similarity.saveAll(similarities)
+    

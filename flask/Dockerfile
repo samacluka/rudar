@@ -1,4 +1,4 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -6,11 +6,12 @@ COPY requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY *.py .
+COPY app/ app/
+COPY app.py .
 
-VOLUME ["/data/pdfs"]
+RUN mkdir -p /usr/share/nltk_data && python -m nltk.downloader -d /usr/share/nltk_data stopwords
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0')"
 
-EXPOSE 5000
+VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
 
-CMD ["python", "controller.py"]
-
+CMD ["python", "app.py"]

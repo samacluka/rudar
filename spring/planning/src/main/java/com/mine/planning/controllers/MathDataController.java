@@ -1,6 +1,5 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.models.requests.DeleteMathRequest;
 import com.mine.planning.models.grouped.MathData;
 import com.mine.planning.services.entities.ConstantsService;
 import com.mine.planning.services.entities.DataTypesService;
@@ -32,37 +31,13 @@ public class MathDataController {
         MathData mathData = new MathData();
         try {
             mathData.setFunctions(ExpressionsUtil.getMathFunctions());
-            mathData.setDataTypes(dataTypesService.getAll());
-            mathData.setConstants(constantsService.getAll());
-            mathData.setParameters(parametersService.getAll());
-            mathData.setExpressions(expressionsService.getAll());
+            mathData.setDataTypes(dataTypesService.findAllWhereNotDeleted());
+            mathData.setConstants(constantsService.findAllWhereNotDeleted());
+            mathData.setParameters(parametersService.findAllWhereNotDeleted());
+            mathData.setExpressions(expressionsService.findAllWhereNotDeleted());
         } catch(Exception e){
             return ResponseEntity.internalServerError().build();
         }
         return ResponseEntity.ok(mathData);
-    }
-
-    @PostMapping
-    public ResponseEntity<MathData> setMathData(@RequestBody MathData mathData) {
-        try {
-            mathData.setConstants(constantsService.save(mathData.getConstants()));
-            mathData.setParameters(parametersService.save(mathData.getParameters()));
-            mathData.setExpressions(expressionsService.save(mathData.getExpressions()));
-        } catch(Exception e){
-            return ResponseEntity.internalServerError().build();
-        }
-        return ResponseEntity.ok(mathData);
-    }
-
-    @DeleteMapping
-    public ResponseEntity<Void> setMathData(@RequestBody DeleteMathRequest deleteMathRequest) {
-        try {
-            constantsService.deleteByIds(deleteMathRequest.getConstantIds(), Boolean.FALSE);
-            parametersService.deleteByIds(deleteMathRequest.getParameterIds(), Boolean.FALSE);
-            expressionsService.deleteByIds(deleteMathRequest.getExpressionIds(), Boolean.FALSE);
-        } catch(Exception e){
-            return ResponseEntity.internalServerError().build();
-        }
-        return ResponseEntity.ok().build();
     }
 }

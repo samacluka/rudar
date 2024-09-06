@@ -1,33 +1,51 @@
 package com.mine.planning.models.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BTRModel;
 import com.mine.planning.utils.CryptoUtil;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import jakarta.persistence.*;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class Similarity {
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="similarities")
+public class Similarity extends BTRModel {
 
-    private Long id;
-
+    @Column(name="block_id", nullable=false)
     private Long blockId;
-    private Block block;
 
+    @Column(name="prompt_id", nullable=false)
     private Long promptId;
-    private String promptText;
-    private Prompt prompt;
 
+    @Column(name="prompt_text")
+    private String promptText;
+
+    @Column(name="hash", length=64)
     private String hash;
+
+    @Column(name="relatedness", precision=16)
     private Double relatedness;
 
-    public String getHash(){
-        if(this.promptText != null && (this.hash == null || this.hash.isBlank())){
-            this.hash = CryptoUtil.SHA256(this.promptText);
-        }
-        return this.hash;
+    @Transient
+    @ToString.Exclude
+    @JsonIgnoreProperties({"report", "similarities"})
+    private Block block;
+
+    @Transient
+    @ToString.Exclude
+    @JsonIgnoreProperties({"parameters", "answers"})
+    private Prompt prompt;
+
+    public void setPromptText(String promptText){
+        this.promptText = promptText;
+        if(promptText == null) this.hash = null;
+        else this.hash = CryptoUtil.SHA256(this.promptText);
     }
-
-
 }

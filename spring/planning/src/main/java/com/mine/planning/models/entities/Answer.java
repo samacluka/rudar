@@ -1,19 +1,29 @@
 package com.mine.planning.models.entities;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BTRModel;
+import jakarta.persistence.*;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
+@ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class Answer {
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="answers")
+public class Answer extends BTRModel {
 
-    private Long id;
+    @Column(name="prompt_id", nullable=false)
     private Long promptId;
-    private String promptText;
-    private String answer;
 
-    private Prompt prompt;
+    @Column(name="prompt_text", nullable=false)
+    private String promptText;
+
+    @Column(name="answer")
+    private String answer;
 
 }
