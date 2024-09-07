@@ -113,7 +113,6 @@ export interface ReportParameter {
     id: number,
     reportId: number,
     parameterId: number,
-    dataTypeId: number,
     errorNotes: string,
     dateValue: Date,
     stringValue: string,

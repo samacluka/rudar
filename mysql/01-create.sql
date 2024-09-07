@@ -31,9 +31,9 @@ CREATE TABLE IF NOT EXISTS `answers` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
-  CONSTRAINT `FK_llm_results_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_llm_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_llm_results_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_llm_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=202 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -50,8 +50,8 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   `embedding` mediumblob DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `report_id` (`report_id`),
-  CONSTRAINT `FK_block_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_block_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=15023 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -65,13 +65,13 @@ CREATE TABLE IF NOT EXISTS `constants` (
   `display_name` varchar(100) DEFAULT NULL,
   `short_description` varchar(250) DEFAULT NULL,
   `value` decimal(50,20) DEFAULT NULL,
-  `uom_id` bigint(20) unsigned NOT NULL,
+  `uom_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
-  CONSTRAINT `FK_constants_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_constant_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -83,7 +83,7 @@ CREATE TABLE IF NOT EXISTS `data_types` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(250) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -97,7 +97,7 @@ CREATE TABLE IF NOT EXISTS `dimensions` (
   `pint_name` varchar(100) DEFAULT NULL,
   `from_pint` tinyint(1) unsigned DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -116,9 +116,9 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   KEY `report_id` (`report_id`),
   KEY `expression_id` (`expression_id`),
   KEY `value` (`value`),
-  CONSTRAINT `FK_evaluation_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`),
-  CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_evaluation_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=108 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -137,8 +137,8 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
-  CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -153,7 +153,7 @@ CREATE TABLE IF NOT EXISTS `filters` (
   `hash` varchar(64) DEFAULT NULL,
   `favourite` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -175,10 +175,10 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   KEY `data_type_id` (`data_type_id`) USING BTREE,
   KEY `uom_id` (`uom_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`),
-  CONSTRAINT `FK_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_paramter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_paramter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_parameter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
+  CONSTRAINT `FK_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -194,7 +194,7 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   `llm_prompt` text DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -211,7 +211,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `report_status_id` int(11) DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=29 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -223,7 +223,6 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `parameter_id` bigint(20) unsigned NOT NULL,
-  `data_type_id` bigint(20) unsigned NOT NULL,
   `error_notes` varchar(300) DEFAULT NULL,
   `date_value` timestamp NULL DEFAULT NULL,
   `string_value` varchar(250) DEFAULT NULL,
@@ -232,15 +231,13 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
   KEY `parameter_id` (`parameter_id`) USING BTREE,
-  KEY `data_type_id` (`data_type_id`) USING BTREE,
   KEY `date_value` (`date_value`),
   KEY `string_value` (`string_value`),
   KEY `number_value` (`number_value`),
   KEY `boolean_value` (`boolean_value`),
-  CONSTRAINT `FK_report_paramter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=109 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -253,7 +250,7 @@ CREATE TABLE IF NOT EXISTS `report_statuses` (
   `name` varchar(50) DEFAULT NULL,
   `description` varchar(100) DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -271,10 +268,10 @@ CREATE TABLE IF NOT EXISTS `similarities` (
   KEY `block_id` (`block_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
   KEY `Column 6` (`report_id`),
-  CONSTRAINT `FK_similarities_block` FOREIGN KEY (`block_id`) REFERENCES `blocks` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_similarities_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
-  CONSTRAINT `FK_similarities_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_similarities_block` FOREIGN KEY (`block_id`) REFERENCES `blocks` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_similarities_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_similarities_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=9151 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
@@ -292,117 +289,105 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   `dimension_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `uom_dimension_id` (`dimension_id`) USING BTREE,
-  CONSTRAINT `FK_uom_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+  CONSTRAINT `FK_uom_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB AUTO_INCREMENT=254 DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.variable_name_registry
-CREATE TABLE IF NOT EXISTS `variable_name_registry` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `variable_name` varchar(75) NOT NULL,
-  `table_name` varchar(50) NOT NULL,
-  PRIMARY KEY (`id`),
-  UNIQUE KEY `unique_variable_name` (`variable_name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Data exporting was unselected.
-
--- Dumping structure for trigger mine.after_delete_constants
+-- Dumping structure for trigger mine.before_insert_answers
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER after_delete_constants
-AFTER DELETE ON constants
+CREATE TRIGGER before_insert_answers
+BEFORE INSERT ON answers
 FOR EACH ROW
 BEGIN
-    DELETE FROM variable_name_registry WHERE variable_name = OLD.variable_name AND table_name = 'constants';
+    UPDATE answers
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE report_id = NEW.report_id
+    AND prompt_id = NEW.prompt_id
+    AND deleted_at IS NULL;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.after_delete_expressions
+-- Dumping structure for trigger mine.before_insert_evaluations
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER after_delete_expressions
-AFTER DELETE ON expressions
+CREATE TRIGGER before_insert_evaluations
+BEFORE INSERT ON evaluations
 FOR EACH ROW
 BEGIN
-    DELETE FROM variable_name_registry WHERE variable_name = OLD.variable_name AND table_name = 'expressions';
+    UPDATE evaluations
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE report_id = NEW.report_id
+    AND expression_id = NEW.expression_id
+    AND deleted_at IS NULL;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.after_delete_parameters
+-- Dumping structure for trigger mine.before_insert_report_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER after_delete_parameters
-AFTER DELETE ON parameters
+CREATE TRIGGER before_insert_report_parameters
+BEFORE INSERT ON report_parameters
 FOR EACH ROW
 BEGIN
-    DELETE FROM variable_name_registry WHERE variable_name = OLD.variable_name AND table_name = 'parameters';
+    UPDATE report_parameters
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE report_id = NEW.report_id
+    AND parameter_id = NEW.parameter_id
+    AND deleted_at IS NULL;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_insert_constants
+-- Dumping structure for trigger mine.before_insert_similarities
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER before_insert_constants
-BEFORE INSERT ON constants
+CREATE TRIGGER before_insert_similarities
+BEFORE INSERT ON similarities
 FOR EACH ROW
 BEGIN
-    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
-    ELSE
-        INSERT INTO variable_name_registry (variable_name, table_name) VALUES (NEW.variable_name, 'constants');
-    END IF;
+    UPDATE similarities
+    SET deleted_at = CURRENT_TIMESTAMP
+    WHERE report_id = NEW.report_id
+    AND prompt_id = NEW.prompt_id
+    AND deleted_at IS NULL;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_insert_expressions
+-- Dumping structure for trigger mine.before_update_blocks
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER before_insert_expressions
-BEFORE INSERT ON expressions
-FOR EACH ROW
-BEGIN
-    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
-    ELSE
-        INSERT INTO variable_name_registry (variable_name, table_name) VALUES (NEW.variable_name, 'expressions');
-    END IF;
+CREATE TRIGGER `before_update_blocks` BEFORE UPDATE ON `blocks` FOR EACH ROW BEGIN
+	-- cascading soft delete
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+      UPDATE similarities
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE block_id = NEW.id AND deleted_at IS NULL;
+      
+   -- Deny updates if corresponding similari
+   ELSEIF EXISTS (SELECT 1 FROM blocks b LEFT JOIN similarities s ON s.block_id = b.id AND s.deleted_at IS NULL WHERE b.id = NEW.id) THEN
+      SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Blocks with corresponding similarities may not be updated';
+   END IF;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_insert_parameters
+-- Dumping structure for trigger mine.before_update_dimensions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER before_insert_parameters
-BEFORE INSERT ON parameters
+CREATE TRIGGER before_update_dimensions
+BEFORE UPDATE ON dimensions
 FOR EACH ROW
 BEGIN
-    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name) THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
-    ELSE
-        INSERT INTO variable_name_registry (variable_name, table_name) VALUES (NEW.variable_name, 'parameters');
-    END IF;
-END//
-DELIMITER ;
-SET SQL_MODE=@OLDTMP_SQL_MODE;
-
--- Dumping structure for trigger mine.before_update_constants
-SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
-DELIMITER //
-CREATE TRIGGER before_update_constants
-BEFORE UPDATE ON constants
-FOR EACH ROW
-BEGIN
-    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name AND table_name <> 'constants') THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
-    ELSE
-        UPDATE variable_name_registry SET variable_name = NEW.variable_name WHERE variable_name = OLD.variable_name AND table_name = 'constants';
+    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+        UPDATE uoms
+        SET deleted_at = CURRENT_TIMESTAMP
+        WHERE dimension_id = NEW.id AND deleted_at IS NULL;
     END IF;
 END//
 DELIMITER ;
@@ -411,15 +396,17 @@ SET SQL_MODE=@OLDTMP_SQL_MODE;
 -- Dumping structure for trigger mine.before_update_expressions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER before_update_expressions
-BEFORE UPDATE ON expressions
-FOR EACH ROW
-BEGIN
-    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name AND table_name <> 'expressions') THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
-    ELSE
-        UPDATE variable_name_registry SET variable_name = NEW.variable_name WHERE variable_name = OLD.variable_name AND table_name = 'expressions';
-    END IF;
+CREATE TRIGGER `before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
+    -- cascading soft deletes
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+      UPDATE evaluations
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE expression_id = NEW.id AND deleted_at IS NULL;
+   -- deny updates if has children
+   ELSEIF EXISTS (SELECT 1 FROM expressions ex LEFT JOIN evaluations ev ON ev.expression_id = ex.id AND ev.deleted_at IS NULL WHERE ex.id = NEW.id) THEN
+      SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Expressions with corresponding evaluations may not be updated';
+   END IF;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
@@ -427,15 +414,108 @@ SET SQL_MODE=@OLDTMP_SQL_MODE;
 -- Dumping structure for trigger mine.before_update_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER before_update_parameters
-BEFORE UPDATE ON parameters
-FOR EACH ROW
-BEGIN
-    IF EXISTS (SELECT 1 FROM variable_name_registry WHERE variable_name = NEW.variable_name AND table_name <> 'parameters') THEN
-        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'variable_name must be unique across tables';
-    ELSE
-        UPDATE variable_name_registry SET variable_name = NEW.variable_name WHERE variable_name = OLD.variable_name AND table_name = 'parameters';
-    END IF;
+CREATE TRIGGER `before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN   
+    -- cascading soft deletes
+	IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+		UPDATE report_parameters
+		SET deleted_at = CURRENT_TIMESTAMP
+		WHERE parameter_id = NEW.id AND deleted_at IS NULL;
+	-- deny updates if report parameters e
+	ELSEIF EXISTS (SELECT 1 FROM parameters p LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND a.deleted_at IS NULL WHERE p.id = NEW.id) THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'Prompts with corresponding report_parameters may not be updated';
+	END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_update_prompts
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER `before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
+	-- soft delete cascading
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+      UPDATE similarities
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE prompt_id = NEW.id AND deleted_at IS NULL;
+
+      UPDATE answers
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE prompt_id = NEW.id AND deleted_at IS NULL;
+        
+   ELSE
+   	-- deny updates if has non-deleted children
+		IF EXISTS (
+	      SELECT 1
+	      FROM prompts p
+	      LEFT JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
+	      LEFT JOIN similarities s ON s.prompt_id = p.id AND s.deleted_at IS NULL
+	      WHERE p.id = NEW.id
+	   ) THEN
+	      SIGNAL SQLSTATE '45000'
+	      SET MESSAGE_TEXT = 'Prompts with corresponding answers or similarities may not be updated';
+	   END IF;
+   END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_update_reports
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER `before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
+   -- If the parent is being soft deleted
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+      -- Soft delete corresponding child rows in answers
+      UPDATE answers
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE report_id = NEW.id AND deleted_at IS NULL;
+
+      -- Soft delete corresponding child rows in blocks
+      UPDATE blocks
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE report_id = NEW.id AND deleted_at IS NULL;
+
+      -- Soft delete corresponding child rows in similarities
+      UPDATE similarities
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE report_id = NEW.id AND deleted_at IS NULL;
+
+      -- Soft delete corresponding child rows in report_parameters
+      UPDATE report_parameters
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE report_id = NEW.id AND deleted_at IS NULL;
+
+      -- Soft delete corresponding child rows in evaluations
+      UPDATE evaluations
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE report_id = NEW.id AND deleted_at IS NULL;
+   END IF;
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
+
+-- Dumping structure for trigger mine.before_update_uoms
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER `before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
+    -- If the parent is being soft deleted
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+      -- Set corresponding foreign key in constants to NULL
+      UPDATE constants
+      SET uom_id = NULL
+      WHERE uom_id = NEW.id;
+
+      -- Set corresponding foreign key in parameters to NULL
+      UPDATE parameters
+      SET uom_id = NULL
+      WHERE uom_id = NEW.id;
+
+      -- Set corresponding foreign key in expressions to NULL
+      UPDATE expressions
+      SET uom_id = NULL
+      WHERE uom_id = NEW.id;
+   END IF;
 END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;

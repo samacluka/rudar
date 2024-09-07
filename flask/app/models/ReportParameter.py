@@ -5,7 +5,6 @@ class ReportParameter(Base):
 
     report_id = Column('report_id')
     parameter_id = Column('parameter_id')
-    data_type_id = Column('data_type_id')
     error_notes = Column('error_notes')
     date_value = Column('date_value')
     string_value = Column('string_value')
@@ -17,11 +16,10 @@ class ReportParameter(Base):
     data_type = None
     uom = None
     
-    def __init__(self, id=None, deleted_at=None, report_id=None, parameter_id=None, data_type_id=None, error_notes=None, date_value=None, string_value=None, number_value=None, boolean_value=None):
+    def __init__(self, id=None, deleted_at=None, report_id=None, parameter_id=None, error_notes=None, date_value=None, string_value=None, number_value=None, boolean_value=None):
         super().__init__(id, deleted_at)
         self.report_id = report_id
         self.parameter_id = parameter_id
-        self.data_type_id = data_type_id
         self.error_notes = error_notes
         self.date_value = date_value
         self.string_value = string_value

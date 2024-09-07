@@ -11,7 +11,6 @@ import java.util.List;
 public interface ReportParametersRepository extends BTRRepository<ReportParameter> {
 
     List<ReportParameter> findAllByReportIdInAndDeletedAtIsNullOrderByParameterIdAsc(List<Long> reportIds);
-    List<ReportParameter> findAllByReportIdAndDataTypeIdAndNumberValueIsNotNull(Long reportId, Long dataTypeId);
 
     @Transactional
     @Modifying

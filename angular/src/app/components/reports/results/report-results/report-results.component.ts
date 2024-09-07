@@ -87,7 +87,7 @@ export class ReportResultsComponent {
               height: "60%",
               width: "60%",
               data: {
-                title: `Page: ${event.data.block?.pageNum} | Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
+                title: `Page: ${event.data.block?.pageNumber} | Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
                 allowCloseWithoutAction: true,
                 message: event.data.block?.text,
                 confirm: false,

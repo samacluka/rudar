@@ -11,7 +11,9 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
       cellDataType: getCellDataType(parameter.dataTypeId),
       ...getDataTypeSpecificProperties(parameter.dataTypeId),
       editable: true,
-      valueSetter: reportParamsValueSetter,
+      valueSetter: (params: ValueParserParams) => {
+        return reportParamsValueSetter(params, parameter);
+      },
       tooltipValueGetter: (params) => {
         if(reportParameterInError(params, parameter)){
           return params.data.reportParameters[parameter.id].errorNotes;
@@ -111,22 +113,16 @@ function reportParameterInError(params: any, parameter: Parameter): boolean {
     && !!params.data.reportParameters[parameter.id]?.errorNotes;
 }
 
-function reportParamsValueSetter(params: ValueSetterParams){
-  const levels = params.colDef.field.split(".");
-  if(levels.length === 3) levels.splice(2, 1); // remove the last index
-  const reportParamKey = levels.join(".");
-  let reportParameters = StaticService.getNestedProperty(params.data, reportParamKey);
-  if(!reportParameters) return false;
-
-  if(reportParameters.dataTypeId === DATA_TYPE.STRING){
+function reportParamsValueSetter(params: ValueSetterParams, parameter: Parameter){
+  if(parameter.dataTypeId === DATA_TYPE.STRING){
     StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
-  } else if(reportParameters.dataTypeId === DATA_TYPE.DATE){
+  } else if(parameter.dataTypeId === DATA_TYPE.DATE){
     StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
-  } else if(reportParameters.dataTypeId === DATA_TYPE.NUMBER){
+  } else if(parameter.dataTypeId === DATA_TYPE.NUMBER){
     if(!isNaN(Number(params.newValue))) {
       StaticService.setNestedProperty(params.data, params.colDef.field, Number(params.newValue));
     }
-  } else if(reportParameters.dataTypeId === DATA_TYPE.BOOLEAN){
+  } else if(parameter.dataTypeId === DATA_TYPE.BOOLEAN){
     StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
   }
   

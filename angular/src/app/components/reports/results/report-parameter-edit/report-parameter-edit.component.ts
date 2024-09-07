@@ -40,7 +40,6 @@ export class ReportParameterEditComponent {
         id: null,
         reportId: this.report?.id,
         parameterId: this.parameter?.id,
-        dataTypeId: this.parameter?.dataTypeId,
         dateValue: null,
         stringValue: null,
         numberValue: null,
