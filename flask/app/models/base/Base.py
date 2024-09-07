@@ -133,17 +133,22 @@ class Base:
             for i in range(0, len(all_instances), cls._batch_size):
                 batch = all_instances[i:i + cls._batch_size]
                 insert_values = []
+                insert_instances = []
                 update_instances = []
 
                 for instance in batch:
                     if instance.id is None:
                         values = tuple(getattr(instance, field) for field in columns.keys())
                         insert_values.append(values)
+                        insert_instances.append(instance)
                     else:
                         update_instances.append(instance)
 
                 # Execute single INSERT statement for the batch
                 if insert_values:
+                    if hasattr(cls, 'beforeInsertHook'):
+                        cls.beforeInsertHook(connection, insert_instances)
+                        
                     insert_query = f"INSERT INTO {cls.__tablename__} ({insert_columns}) VALUES ({placeholders})"
                     cursor.executemany(insert_query, insert_values)
                     

@@ -19,3 +19,11 @@ class Similarity(Base):
         self.block_id = block_id
         self.prompt_id = prompt_id        
         self.relatedness = relatedness
+        
+    @classmethod
+    def beforeInsertHook(self, connection, insert_instances):
+        cursor = connection.cursor()
+        for instance in insert_instances:
+            values = (instance.report_id, instance.prompt_id)
+            update_query = f"CALL _soft_delete_similarities_by_report_and_prompt(%s, %s);"
+            cursor.execute(update_query, values)

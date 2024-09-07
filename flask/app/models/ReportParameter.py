@@ -26,3 +26,11 @@ class ReportParameter(Base):
         self.number_value = number_value
         self.boolean_value = boolean_value
         
+    @classmethod
+    def beforeInsertHook(self, connection, insert_instances):
+        cursor = connection.cursor()
+        for instance in insert_instances:
+            values = (instance.report_id, instance.parameter_id)
+            update_query = f"CALL _soft_delete_report_parameters_by_report_and_parameter(%s, %s);"
+            cursor.execute(update_query, values)
+        

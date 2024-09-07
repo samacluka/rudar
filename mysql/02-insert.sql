@@ -221,10 +221,6 @@ SELECT 'Poundal', 'poundal', 'pdl', 'pdl', 1, 13 UNION ALL
 SELECT 'Peck', 'peck', 'pk', 'pk', 1, 7 UNION ALL
 SELECT 'Rod', 'rod', 'rd', 'rd', 1, 2 UNION ALL
 SELECT 'Pica', 'pica', 'pica', 'pica', 1, 2 UNION ALL
-SELECT 'Planck Length', 'planck_length', 'planck length', 'planck_length', 1, 2 UNION ALL
-SELECT 'Planck Mass', 'planck_mass', 'planck mass', 'planck_mass', 1, 4 UNION ALL
-SELECT 'Planck Temperature', 'planck_temperature', 'planck temperature', 'planck_temperature', 1, 5 UNION ALL
-SELECT 'Planck Time', 'planck_time', 'planck time', 'planck_time', 1, 3 UNION ALL
 SELECT 'Quadrillion Btu', 'quadrillion_Btu', 'quad', 'quad', 1, 19 UNION ALL
 SELECT 'Quarter', 'quarter', 'quarter', 'quarter', 1, 4 UNION ALL
 SELECT 'Refrigeration Ton', 'refrigeration_ton', 'refrigeration ton', 'refrigeration_ton', 1, 15 UNION ALL

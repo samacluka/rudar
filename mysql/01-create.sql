@@ -294,74 +294,76 @@ CREATE TABLE IF NOT EXISTS `uoms` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for trigger mine.before_insert_answers
-SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+-- Dumping structure for procedure mine._soft_delete_answers_by_report_and_prompt
 DELIMITER //
-CREATE TRIGGER before_insert_answers
-BEFORE INSERT ON answers
-FOR EACH ROW
+CREATE PROCEDURE `_soft_delete_answers_by_report_and_prompt`(
+	IN `reportId` BIGINT,
+	IN `promptId` BIGINT
+)
 BEGIN
-    UPDATE answers
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE report_id = NEW.report_id
-    AND prompt_id = NEW.prompt_id
-    AND deleted_at IS NULL;
+	UPDATE answers
+   SET deleted_at = CURRENT_TIMESTAMP
+   WHERE report_id = reportId
+   AND prompt_id = promptId
+   AND deleted_at IS NULL;
 END//
 DELIMITER ;
-SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_insert_evaluations
-SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+-- Dumping structure for procedure mine._soft_delete_evaluations_by_report_and_expression
 DELIMITER //
-CREATE TRIGGER before_insert_evaluations
-BEFORE INSERT ON evaluations
-FOR EACH ROW
+CREATE PROCEDURE `_soft_delete_evaluations_by_report_and_expression`(
+	IN `reportId` BIGINT,
+	IN `expressionId` BIGINT
+)
 BEGIN
-    UPDATE evaluations
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE report_id = NEW.report_id
-    AND expression_id = NEW.expression_id
-    AND deleted_at IS NULL;
+	
+	UPDATE evaluations
+   SET deleted_at = CURRENT_TIMESTAMP
+   WHERE report_id = reportId
+   AND expression_id = expressionId
+   AND deleted_at IS NULL;
+
 END//
 DELIMITER ;
-SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_insert_report_parameters
-SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+-- Dumping structure for procedure mine._soft_delete_report_parameters_by_report_and_parameter
 DELIMITER //
-CREATE TRIGGER before_insert_report_parameters
-BEFORE INSERT ON report_parameters
-FOR EACH ROW
+CREATE PROCEDURE `_soft_delete_report_parameters_by_report_and_parameter`(
+	IN `reportId` BIGINT,
+	IN `parameterId` BIGINT
+)
 BEGIN
-    UPDATE report_parameters
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE report_id = NEW.report_id
-    AND parameter_id = NEW.parameter_id
-    AND deleted_at IS NULL;
+
+   UPDATE report_parameters
+   SET deleted_at = CURRENT_TIMESTAMP
+   WHERE report_id = reportId
+   AND parameter_id = parameterId
+   AND deleted_at IS NULL;
+
 END//
 DELIMITER ;
-SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_insert_similarities
-SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+-- Dumping structure for procedure mine._soft_delete_similarities_by_report_and_prompt
 DELIMITER //
-CREATE TRIGGER before_insert_similarities
-BEFORE INSERT ON similarities
-FOR EACH ROW
+CREATE PROCEDURE `_soft_delete_similarities_by_report_and_prompt`(
+	IN `reportId` BIGINT,
+	IN `promptId` BIGINT
+)
 BEGIN
-    UPDATE similarities
-    SET deleted_at = CURRENT_TIMESTAMP
-    WHERE report_id = NEW.report_id
-    AND prompt_id = NEW.prompt_id
-    AND deleted_at IS NULL;
+
+	UPDATE similarities
+   SET deleted_at = CURRENT_TIMESTAMP
+   WHERE report_id = reportId
+   AND prompt_id = promptId
+   AND deleted_at IS NULL;
+
 END//
 DELIMITER ;
-SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_blocks
+-- Dumping structure for trigger mine._before_update_blocks
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `before_update_blocks` BEFORE UPDATE ON `blocks` FOR EACH ROW BEGIN
+CREATE TRIGGER `_before_update_blocks` BEFORE UPDATE ON `blocks` FOR EACH ROW BEGIN
 	-- cascading soft delete
    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       UPDATE similarities
@@ -377,13 +379,10 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_dimensions
+-- Dumping structure for trigger mine._before_update_dimensions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER before_update_dimensions
-BEFORE UPDATE ON dimensions
-FOR EACH ROW
-BEGIN
+CREATE TRIGGER `_before_update_dimensions` BEFORE UPDATE ON `dimensions` FOR EACH ROW BEGIN
     IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
         UPDATE uoms
         SET deleted_at = CURRENT_TIMESTAMP
@@ -393,10 +392,10 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_expressions
+-- Dumping structure for trigger mine._before_update_expressions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
+CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
     -- cascading soft deletes
    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       UPDATE evaluations
@@ -411,10 +410,10 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_parameters
+-- Dumping structure for trigger mine._before_update_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN   
+CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN   
     -- cascading soft deletes
 	IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
 		UPDATE report_parameters
@@ -429,10 +428,10 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_prompts
+-- Dumping structure for trigger mine._before_update_prompts
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
+CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
 	-- soft delete cascading
    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       UPDATE similarities
@@ -460,10 +459,10 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_reports
+-- Dumping structure for trigger mine._before_update_reports
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
+CREATE TRIGGER `_before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
    -- If the parent is being soft deleted
    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       -- Soft delete corresponding child rows in answers
@@ -495,10 +494,10 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine.before_update_uoms
+-- Dumping structure for trigger mine._before_update_uoms
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
+CREATE TRIGGER `_before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
     -- If the parent is being soft deleted
    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       -- Set corresponding foreign key in constants to NULL
