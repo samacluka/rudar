@@ -38,6 +38,7 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
       field: `evaluations.${expression.id}.value`,
       cellDataType: 'number',
       filter: 'agNumberColumnFilter',
+      editable: true,
       valueParser: numberValueParser,
       tooltipValueGetter: (params) => params.data.evaluations[expression.id]?.errorNotes || params.data.expression || '',
       cellStyle: params => {
