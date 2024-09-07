@@ -24,9 +24,6 @@ def callback(ch, method, properties, body):
     if body['type'] == RabbitMQConnector.INBOUND_TYPE_PROCESS_REPORT:
         print("Processing Report...")
         ReportsService.process(body['payload'])
-    elif body['type'] == RabbitMQConnector.INBOUND_TYPE_GENERATE_PROMPT_EMBEDDINGS:
-        print("Generating prompt embeddings...")
-        PromptsService.generate_and_save_prompt_embeddings_by_ids(body['payload'])
     elif body['type'] == RabbitMQConnector.INBOUND_TYPE_RUN_PROMPT_AGAINST_REPORT:
         print("Running prompt against report...")
         reportId = body['payload']['reportId']

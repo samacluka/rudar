@@ -10,7 +10,6 @@ class RabbitMQConnector:
     _instance = None
     
     INBOUND_TYPE_PROCESS_REPORT = 1
-    INBOUND_TYPE_GENERATE_PROMPT_EMBEDDINGS = 2
     INBOUND_TYPE_RUN_PROMPT_AGAINST_REPORT = 3
     
     def __new__(cls, *args, **kwargs):

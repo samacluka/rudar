@@ -34,7 +34,4 @@ public class AppProperties {
     @Value("#{'${spring.rabbitmq.to.flask}'.trim()}")
     private String rabbitMQToFlask;
 
-    @Value("#{'${spring.rabbitmq.to.spring}'.trim()}")
-    private String rabbitMQToSpring;
-
 }

@@ -11,16 +11,6 @@ class PromptsService:
         
         for prompt in prompts:
             prompt.search_embedding = generate_embeddings(prompt.search_prompt).tolist()
-                
-        Prompt.saveAll(prompts)
         
-        return prompts
-    
-    @staticmethod
-    def generate_and_save_prompt_embeddings_by_ids(prompt_ids: List[int]) -> List[Prompt]:
-        if len(prompt_ids) == 0:
-            return []
-        
-        prompts = Prompt.getByIds(prompt_ids)
-        return PromptsService.generate_and_save_prompt_embeddings(prompts)
+        return Prompt.saveAll(prompts)
         

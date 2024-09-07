@@ -24,7 +24,8 @@ public class Prompt extends BaseModel {
     private String searchPrompt;
 
     @JsonIgnore
-    private transient double[] searchEmbedding;
+    @Column(name="search_embedding")
+    private double[] searchEmbedding;
 
     @Column(name="llm_prompt")
     private String llmPrompt;

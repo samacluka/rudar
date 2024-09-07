@@ -50,23 +50,30 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         return new ArrayList<>(promptsMap.values());
     }
 
-    /**
-     *
+    /*
      * This method is important for saving prompt-parameter relationships
      * especially with newly created prompts
-     *
-     * @param prompts
-     * @return
      */
     @Override
     public List<Prompt> save(List<Prompt> prompts){
+        List<Prompt> oldPrompts = this.findByIdIn(prompts.stream().map(Prompt::getId).filter(Objects::nonNull).toList());
+        Map<Long, Prompt> oldPromptsMap = oldPrompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
+        Prompt oldPrompt;
+        Prompt prompt;
 
         // banking on consistent indexes
         // save parameters in map by index
         Map<Integer, List<Long>> promptParameterIdsMap = new HashMap<>();
         for(int i = 0; i < prompts.size(); i++){
-            if(prompts.get(i) == null) continue;
-            promptParameterIdsMap.put(i, prompts.get(i).getParameterIds());
+            prompt = prompts.get(i);
+            promptParameterIdsMap.put(i, prompt.getParameterIds());
+
+            if(prompt.getId() != null){
+                oldPrompt = oldPromptsMap.get(prompt.getId());
+                if(oldPrompt == null || !Objects.equals(oldPrompt.getSearchPrompt(), prompt.getSearchPrompt())){
+                    prompt.setSearchEmbedding(null);
+                }
+            }
         }
 
         // use save and flush
@@ -150,11 +157,6 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
             }
         }
         return idsForNewEmbedding;
-    }
-
-    public void generatePromptEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
-        List<Long> idsForNewEmbedding = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
-        rabbitMQSender.generatePromptEmbeddings(idsForNewEmbedding);
     }
 }
 

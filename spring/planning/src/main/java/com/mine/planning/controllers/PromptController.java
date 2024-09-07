@@ -31,21 +31,6 @@ public class PromptController extends BaseController<Prompt> {
         return ResponseEntity.ok(entities);
     }
 
-    @Override
-    @PostMapping
-    public ResponseEntity<List<Prompt>> saveAll(@RequestBody List<Prompt> prompts) {
-        if(prompts == null || prompts.isEmpty()) return ResponseEntity.badRequest().build();
-        List<Prompt> oldPrompts = promptsService.findByIdIn(prompts.stream().map(Prompt::getId).toList());
-        List<Prompt> newPrompts = promptsService.save(prompts);
-        promptsService.generatePromptEmbeddings(newPrompts, oldPrompts);
-        if(newPrompts != null && !newPrompts.isEmpty()){
-            return ResponseEntity.ok(newPrompts);
-        }
-        else {
-            return ResponseEntity.internalServerError().build();
-        }
-    }
-
     @PostMapping("run")
     public ResponseEntity<List<Report>> run(@RequestBody RunPromptRequest request){
         if(request.getPromptIds() == null || request.getPromptIds().isEmpty() || request.getReports() == null || request.getReports().isEmpty()){
