@@ -34,6 +34,7 @@
                             [parameter]="parameter"
                             [report]="report"
                             [reportParameter]="getReportParameter(parameter.id)"
+                            [uom]="uomMap.get(parameter.uomId)"
                         ></app-report-parameter-edit>
                     }
                 }

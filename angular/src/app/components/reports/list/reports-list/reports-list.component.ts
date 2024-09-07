@@ -80,8 +80,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
       this.expressionsLoaded = true;
     });
 
-    this.httpGetUOMsSubscription = this.httpService.getUOMs().subscribe((uom: UOM[]) => {
-      this.uomMap = new Map( uom.map((uom: UOM) => [uom.id, uom]) );
+    this.httpGetUOMsSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
+      this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
       setTimeout(() => this.uomsLoaded = true);
     });
   }

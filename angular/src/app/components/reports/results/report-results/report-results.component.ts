@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
-import { Answer, Parameter, Prompt, Report, ReportParameter, Similarity } from "../../../../models";
+import { Answer, Parameter, Prompt, Report, ReportParameter, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -25,16 +25,20 @@ import { ReportParameterEditComponent } from '../report-parameter-edit/report-pa
 export class ReportResultsComponent {
 
   report: Report;
-  similarities: Map<number, Similarity[]>;
-  answers: Map<number, Answer>;
   prompts: Prompt[];
+  answers: Map<number, Answer>;
+  similarities: Map<number, Similarity[]>;
   parameters: Map<number, Parameter[]>;
+  uomMap: Map<number, UOM>;
+
+  uomsLoaded: boolean = false;
 
   private dialogRef: MatDialogRef<any> = null;
 
   private getReportResultsSubscription: Subscription;
-  private getParametersSubscription: Subscription;
   private getPromptsSubscription: Subscription;
+  private getParametersSubscription: Subscription;
+  private getUOMSubscription: Subscription;
   private deleteSimilaritiesAndAnswersSubscription: Subscription;
 
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog){}
@@ -66,6 +70,11 @@ export class ReportResultsComponent {
 
     this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
       this.prompts = prompts;
+    });
+
+    this.getUOMSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
+      this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
+      setTimeout(() => this.uomsLoaded = true);
     });
   }
 
@@ -152,6 +161,7 @@ export class ReportResultsComponent {
     if(this.getReportResultsSubscription) this.getReportResultsSubscription.unsubscribe();
     if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
+    if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
     if(this.deleteSimilaritiesAndAnswersSubscription) this.deleteSimilaritiesAndAnswersSubscription.unsubscribe();
   }
 

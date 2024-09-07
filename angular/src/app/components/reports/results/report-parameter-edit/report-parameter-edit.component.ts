@@ -6,7 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DATA_TYPE, ReportParameter, Report, Parameter } from '../../../../models';
+import { DATA_TYPE, ReportParameter, Report, Parameter, UOM } from '../../../../models';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { Subscription } from 'rxjs';
@@ -25,6 +25,7 @@ export class ReportParameterEditComponent {
 
   @Input() report: Report;
   @Input() parameter: Parameter;
+  @Input() uom: UOM;
 
   private _reportParameter: ReportParameter;
   @Input()
@@ -89,6 +90,13 @@ export class ReportParameterEditComponent {
   public isDateType = () => this.parameter.dataTypeId === DATA_TYPE.DATE;
   public isNumberType = () => this.parameter.dataTypeId === DATA_TYPE.NUMBER;
   public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
+
+  getUOMSymbol(): string {
+    if(this.uom) {
+      return this.uom.symbol ? ` (${this.uom.symbol})` : '';
+    }
+    return '';
+  }
 
   save(){
     this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter([this.reportParameter]).subscribe((reportParameters: ReportParameter[]) => {
