@@ -9,6 +9,7 @@ import com.mine.planning.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -34,8 +35,8 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     @Autowired
     private ParametersService parametersService;
 
-    public List<Prompt> findAllOrderedAndNotDeleted() {
-        List<Prompt> prompts = this.repository.findAllByDeletedAtIsNullOrderByOrderNumberAsc();
+    public List<Prompt> findAllNotDeletedWithParameterIds() {
+        List<Prompt> prompts = this.findAllWhereNotDeleted();
         Map<Long, Prompt> promptsMap = prompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
         List<Parameter> parameters = parametersService.findAllWhereNotDeleted();
         for(Parameter parameter : parameters){
@@ -57,23 +58,12 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     @Override
     public List<Prompt> save(List<Prompt> prompts){
         List<Prompt> oldPrompts = this.findByIdIn(prompts.stream().map(Prompt::getId).filter(Objects::nonNull).toList());
-        Map<Long, Prompt> oldPromptsMap = oldPrompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
-        Prompt oldPrompt;
-        Prompt prompt;
 
         // banking on consistent indexes
         // save parameters in map by index
         Map<Integer, List<Long>> promptParameterIdsMap = new HashMap<>();
         for(int i = 0; i < prompts.size(); i++){
-            prompt = prompts.get(i);
-            promptParameterIdsMap.put(i, prompt.getParameterIds());
-
-            if(prompt.getId() != null){
-                oldPrompt = oldPromptsMap.get(prompt.getId());
-                if(oldPrompt == null || !Objects.equals(oldPrompt.getSearchPrompt(), prompt.getSearchPrompt())){
-                    prompt.setSearchEmbedding(null);
-                }
-            }
+            promptParameterIdsMap.put(i, prompts.get(i).getParameterIds());
         }
 
         // use save and flush
@@ -87,6 +77,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
         // save parameterIds
         this.updatePromptParameters(prompts);
+
+        // if the search prompt was modified NULLIFY the search embedding (will be regenerated in python)
+        nullIfyNecessarySearchEmbeddings(prompts, oldPrompts);
 
         return prompts;
     }
@@ -143,6 +136,13 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
             offset += limit;
         } while(!reportIds.isEmpty() && success);
+    }
+
+    private void nullIfyNecessarySearchEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
+        Map<String, Object> params = new HashMap<>();
+        params.put("ids", calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts));
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        namedParameterJdbcTemplate.update("UPDATE prompts SET search_embedding = NULL WHERE id IN (:ids)", params);
     }
 
     private List<Long> calculatePromptIdsThatNeedEmbeddingUpdate(List<Prompt> newPrompts, List<Prompt> _oldPrompts){

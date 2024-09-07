@@ -27,7 +27,7 @@ public class PromptController extends BaseController<Prompt> {
     @Override
     @GetMapping
     public ResponseEntity<List<Prompt>> getAllWhereNotDeleted() {
-        List<Prompt> entities = promptsService.findAllOrderedAndNotDeleted();
+        List<Prompt> entities = promptsService.findAllNotDeletedWithParameterIds();
         return ResponseEntity.ok(entities);
     }
 
