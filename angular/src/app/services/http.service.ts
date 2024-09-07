@@ -36,22 +36,6 @@ export class HttpService {
   }
 
   /* *** ***************************** *** */
-  /* *** ********* EVALUATIONS ******* *** */
-  /* *** ***************************** *** */
-
-  public evaluateSelectedReports(reports: Report[]): Observable<Report[]> {
-    const url: string = HttpService.prepareURL(`/api/evaluations/evaluate`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
-  }
-
-  public evaluateAllReports(listQUery: ListQuery): Observable<Report[]> {
-    const url: string = HttpService.prepareURL(`/api/evaluations/evaluate/all`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Report[]>(url, JSON.stringify(listQUery), {headers});
-  }
-
-  /* *** ***************************** *** */
   /* *** ********* EXPRESSIONS ******* *** */
   /* *** ***************************** *** */
 
@@ -70,13 +54,6 @@ export class HttpService {
     const url: string = HttpService.prepareURL(`/api/expressions`);
     const body: number[] = expressions?.map(e => e.id) ?? [];
     return this.http.delete<void>(url, {body});
-  }
-
-  public testExpressions(availableVariables: {[key: string]: number}, expressionsMap: {[key: string]: Expression}): Observable<{[key: string]: Evaluation}> {
-    const req = { availableVariables, expressionsMap };
-    const url: string = HttpService.prepareURL(`/api/expressions/test`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<{[key: string]: Evaluation}>(url, JSON.stringify(req), {headers});
   }
 
   /* *** ********************** *** */

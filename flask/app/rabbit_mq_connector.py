@@ -13,8 +13,6 @@ class RabbitMQConnector:
     INBOUND_TYPE_GENERATE_PROMPT_EMBEDDINGS = 2
     INBOUND_TYPE_RUN_PROMPT_AGAINST_REPORT = 3
     
-    OUTBOUND_TYPE_EVALUATE = 1
-    
     def __new__(cls, *args, **kwargs):
         if not cls._instance:
             cls._instance = super(RabbitMQConnector, cls).__new__(cls)
@@ -40,11 +38,7 @@ class RabbitMQConnector:
             )
         )
         self.inbound_channel = self.connection.channel()
-        self.inbound_channel.queue_declare(queue=Config.RABBITMQ_TO_FLASK, durable=True)
-        
-        self.outbound_channel = self.connection.channel()
-        self.outbound_channel.queue_declare(queue=Config.RABBITMQ_TO_SPRING, durable=True)
-        
+        self.inbound_channel.queue_declare(queue=Config.RABBITMQ_TO_FLASK, durable=True)        
         self.start_heartbeat_thread()
         
         self._initialized = True
@@ -61,24 +55,6 @@ class RabbitMQConnector:
         heartbeat_thread = threading.Thread(target=send_heartbeat)
         heartbeat_thread.daemon = True
         heartbeat_thread.start()
-        
-    def send_message(self, message_type, payload):
-        message = {
-            'type': message_type,
-            'payload': payload
-        }
-        message_json = json.dumps(message)
-        
-        self.outbound_channel.basic_publish(
-            exchange='',
-            routing_key=Config.RABBITMQ_TO_SPRING,
-            body=message_json,
-            properties=pika.BasicProperties(
-                delivery_mode=2  # make message persistent
-            )
-        )
-        print()
-        print(f"Sent message to {Config.RABBITMQ_TO_SPRING}: {message_json}")
 
     def consume_messages(self, callback):
         self.inbound_channel.basic_consume(

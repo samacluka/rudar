@@ -13,7 +13,6 @@ import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortMode
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
-import { ActionsCellComponent } from './actions-cell.component';
 import { MatInputModule } from '@angular/material/input';
 import { buildParameterColumns, buildExpressionColumns, booleanFilter, statusFilter } from './reports-list.util';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
@@ -91,6 +90,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         this.listData = [...res.reports];
         this.applyGridTransaction({remove: oldReports});
         this.applyGridTransaction({add: this.listData});
+        console.log(this.listData);
       });
   }
 
@@ -109,7 +109,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           children: [
             {
               ...this.getDefaultIDColDef(),
-              width: 200
+              pinned: 'left',
+              width: 150
             },
             {
               headerName: 'Name',
@@ -151,19 +152,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           marryChildren: true,
           openByDefault: true,
           children: buildExpressionColumns(this.expressions)
-        },
-        {
-          headerName: 'Action',
-          marryChildren: true,
-          openByDefault: true,
-          children: [
-            { 
-              cellRenderer: ActionsCellComponent,
-              cellRendererParams: { "that": this },
-              type: 'rightAligned',
-              width: 225
-            }
-          ]
         }
       ],
       ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225 } }),
@@ -218,56 +206,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         }
       }
     });
-  }
-
-  openRunExpressionsConfirmationDialog(): void {
-    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
-      data: {
-        title: `Run All Expressions?`,
-        allowCloseWithoutAction: true,
-        message: `You are about to reprocess the expressions for ${this.totalNumReports} report(s). This may take some time, but no additional cost. Are you sure you would like to continue?<br>Unsaved work on this page will not be computed. Please save first if you would like to see these values enter the calculations.`,
-        confirm: {
-          text: `Yes`,
-          callback: () => {
-            this.evaluateAll({
-              filterModels: this.filterModels,
-              sortModels: this.sortModels,
-              limit: this.pageSize,
-              offset: this.pageIndex
-            } as ListQuery);
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        },
-        cancel: {
-          text: `Cancel`,
-          callback: () => {
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        }
-      }
-    });
-  }
-
-  evaluateSelected(): void {
-    let selected: Report[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Report);
-    this.evaluateReprots(selected);
-  }
-
-  evaluateReprots(reports: Report[]): void {
-    this.httpEvaluateSelectedReportsSubscription = this.httpService.evaluateSelectedReports(reports).subscribe((evaluated: Report[]) => {
-      this.substituteNewReports(evaluated);
-    });
-  }
-
-  evaluateAll(listQUery: ListQuery): void {
-    this.toastr.info('This may take some time.', 'Please wait');
-    this.httpEvaluateAllReportsSubscription = this.httpService.evaluateAllReports(listQUery).subscribe(() => {});
   }
 
   openPromptSelectDialog(): void {
@@ -345,17 +283,30 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
     let anyErrors: boolean = false;
     for(const pdf of pdfs){
-      setTimeout(() => {
-        this.httpUploadReportSubscription = this.httpService.postPDF(pdf).subscribe((errorMessage) => {
-          if(errorMessage){
-            this.toastr.warning(errorMessage);
-            anyErrors = true;
-          } else if(!anyErrors && pdf.name === lastName){
-            this.toastr.success(`Your Report(s) are being processed. You may periodically refresh to see their status.`);
-          }
-        });
-      }, 10);
+      this.httpUploadReportSubscription = this.httpService.postPDF(pdf).subscribe((errorMessage) => {
+        if(errorMessage){
+          this.toastr.warning(errorMessage);
+          anyErrors = true;
+        } else if(!anyErrors && pdf.name === lastName){
+          this.toastr.success(`Your Report(s) are being processed. You may periodically refresh to see their status.`);
+        }
+      });
     }
+  }
+
+  downloadPDFs(): void {
+    if(!this.anySelected || this.selectedListData.length > 10) return;
+
+    this.selectedListData.forEach((report: Report) => {
+      this.httpDownloadReportSubscription = this.httpService.downloadReport(report.id).subscribe((blob) => {
+        const a = document.createElement('a');
+        const objectUrl = URL.createObjectURL(blob);
+        a.href = objectUrl;
+        a.download = report.name;
+        a.click();
+        URL.revokeObjectURL(objectUrl);
+      });
+    });
   }
 
   openManageFiltersDialog(): void {

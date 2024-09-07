@@ -138,19 +138,6 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         } while(!reportIds.isEmpty() && success);
     }
 
-    @Override
-    public void deleteById(Long id, boolean hard){
-        deleteById(Collections.singletonList(id), hard);
-    }
-
-    @Override
-    public void deleteById(List<Long> ids, boolean hard) {
-        if(hard) {
-            parametersService.deleteById(ids, true);
-        }
-        super.deleteById(ids, hard);
-    }
-
     private List<Long> calculatePromptIdsThatNeedEmbeddingUpdate(List<Prompt> newPrompts, List<Prompt> _oldPrompts){
         Map<Long, Prompt> oldPrompts = _oldPrompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
         List<Long> idsForNewEmbedding = new ArrayList<>();

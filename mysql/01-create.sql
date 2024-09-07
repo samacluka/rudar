@@ -441,6 +441,10 @@ CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW 
       UPDATE answers
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE prompt_id = NEW.id AND deleted_at IS NULL;
+
+      UPDATE prompts
+      SET prompt_id = NULL
+      WHERE prompt_id = NEW.id;
         
    ELSE
    	-- deny updates if has non-deleted children

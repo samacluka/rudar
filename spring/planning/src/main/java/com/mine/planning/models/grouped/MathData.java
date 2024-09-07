@@ -16,9 +16,6 @@ import java.util.List;
 public class MathData {
 
     @ToString.Exclude
-    private List<MathFunction> functions;
-
-    @ToString.Exclude
     private List<DataType> dataTypes;
 
     @ToString.Exclude

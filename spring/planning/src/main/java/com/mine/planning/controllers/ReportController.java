@@ -18,11 +18,6 @@ public class ReportController {
     @Autowired
     ReportsService reportsService;
 
-    @GetMapping("process_all_pdfs")
-    public void processAllPDFs(){
-        reportsService.processAllPDFs();
-    }
-
     @GetMapping("download")
     public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
         Report report = reportsService.downloadPDF(id);

@@ -16,5 +16,4 @@ public class UOMController extends BaseController<UOM> {
         super(uomsService);
     }
 
-
 }

@@ -14,11 +14,14 @@
             (onAdd)="addNewRow()"
         ></app-editable-list-buttons>
         <div class="csv-upload-container">
-            <button mat-mini-fab color="primary" (click)="fileInput.click()" matTooltip="Upload">
+            <button mat-mini-fab color="primary" aria-label="Upload" matTooltip="Upload" (click)="fileInput.click()">
                 <mat-icon>file_upload</mat-icon>
             </button>
             <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
         </div>
+        <button mat-mini-fab color="primary" aria-label="Download" matTooltip="Download" [disabled]="!anySelected" (click)="downloadPDFs()">
+            <mat-icon>download_file</mat-icon>
+        </button>
         <button mat-mini-fab [matMenuTriggerFor]="menu">
             <mat-icon>menu</mat-icon>
         </button>
@@ -26,14 +29,6 @@
             <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openPromptSelectDialog()">
                 <mat-icon>bolt</mat-icon>
                 <span>Prompt against Reports</span>
-            </button>
-            <button mat-menu-item [disabled]="!anySelected" (click)="evaluateSelected()">
-                <mat-icon>science</mat-icon>
-                <span>Evaluate for Selected</span>
-            </button>
-            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openRunExpressionsConfirmationDialog()">
-                <mat-icon>science</mat-icon>
-                <span>Evaluate for Filtered</span>
             </button>
         </mat-menu>
     </mat-grid-tile>

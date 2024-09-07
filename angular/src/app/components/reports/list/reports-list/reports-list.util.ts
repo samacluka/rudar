@@ -39,9 +39,9 @@ export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
       cellDataType: 'number',
       filter: 'agNumberColumnFilter',
       valueParser: numberValueParser,
-      tooltipValueGetter: (params) => params.data.errorNotes || params.data.expression || '',
+      tooltipValueGetter: (params) => params.data.evaluations[expression.id]?.errorNotes || params.data.expression || '',
       cellStyle: params => {
-        if(!!params.data.errorNotes){
+        if(!!params.data.evaluations[expression.id]?.errorNotes){
           return {'border-color': 'red'};
         }
         return {'border-color': ''};

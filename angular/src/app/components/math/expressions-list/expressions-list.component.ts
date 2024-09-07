@@ -10,7 +10,6 @@ import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
-import { TestExpressionsDialogComponent } from './test-expressions-dialog/test-expressions-dialog.component';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
@@ -224,21 +223,6 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
 
   override httpDeleteCallback(): void {
     this.checkExpressionValidity();
-  }
-
-  openTestExpressionsDialog(){
-    this.syncListData();
-    this.dialogRef = this.dialog.open(TestExpressionsDialogComponent, {
-      height: "80%",
-      width: "80%",
-      data: {
-        that: this,
-        constants: this.constants,
-        parameters: this.parameters,
-        expressions: this.expressions,
-        uomMap: this.uomMap
-      }
-    });
   }
 
   ngOnDestroy(): void {

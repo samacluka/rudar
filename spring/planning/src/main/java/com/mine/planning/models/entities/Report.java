@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 @Table(name="reports", uniqueConstraints=@UniqueConstraint(columnNames={"path", "name"}))
 public class Report extends BaseModel {
 
+    @JsonIgnore
     @Column(name="path", nullable=false, unique=true, updatable=false, length=300)
     private String path;
 

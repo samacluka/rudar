@@ -15,10 +15,6 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
 
     private static final Logger LOG = LoggerFactory.getLogger(ExpressionsService.class);
 
-    public List<Expression> getAll(){
-        return this.repository.findAllByDeletedAtIsNullOrderByOrderNumberAsc();
-    }
-
     @Override
     public List<Expression> save(List<Expression> expressions) {
         if(expressions == null || expressions.isEmpty()) return expressions;

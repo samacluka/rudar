@@ -338,11 +338,6 @@ public class ReportsService {
     }
 
     public boolean deleteById(long id, boolean hard) {
-        answersService.deleteByReportId(id, hard);
-        similaritiesService.deleteByReportId(id, hard);
-        reportParametersService.deleteByReportId(id, hard);
-        evaluationsService.deleteByReportId(id, hard);
-
         // hard deletion is only used when processing reports
         // therefore we actually want to (soft) delete when we
         // get a request from the frontend for deletion
@@ -366,34 +361,4 @@ public class ReportsService {
         return Boolean.TRUE;
     }
 
-    /* ******************************************************************************* */
-    /* *************** MUST GO HERE TO AVOID CIRCULAR DEPENDENCIES ******************* */
-    /* ******************************************************************************* */
-
-    public List<Report> evaluate(List<Report> reports){
-        if(reports == null || reports.isEmpty()) return reports;
-        for(Report report : reports){
-            List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
-            report.setEvaluationsMap(evaluations);
-        }
-        return reports;
-    }
-
-    public void evaluateAll(ListQuery listQuery){
-        int limit = 50;
-        int offset = 0;
-
-        List<Long> reportIds;
-        do {
-            listQuery.setLimit(limit);
-            listQuery.setOffset(offset);
-
-            reportIds = getReportIds(listQuery);
-            for(Long id : reportIds){
-                rabbitMQSender.queueEvaluation(id);
-            }
-
-            offset += limit;
-        } while(!reportIds.isEmpty());
-    }
 }

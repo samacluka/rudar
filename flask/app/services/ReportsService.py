@@ -4,8 +4,8 @@ import time
 from app.models import Report, Prompt, Similarity, Block, Parameter, ReportStatus
 from app.services import BlocksService, ParametersService, AnswersService
 from app.services.SimilaritiesService import generate_and_save_similarities
+from app.services.EvaluationsService import evaluate_expressions
 from app.utils.dictionary_util import group_by_fk
-from app.rabbit_mq_connector import RabbitMQConnector
 
 class ReportsService:
     
@@ -66,16 +66,7 @@ class ReportsService:
         print('=== Generating Answers ===')
         processing_cost = AnswersService.generate_and_save_answers(prompts, report)
         
-        print('=== Queueing for Evaluation ===')
-        ReportsService.queueForEvaluation(report.id)
-        
-        print('=== Finishing Up ===')
-        return processing_cost
+        print('=== Running Evaluations ===')
+        evaluate_expressions(report.id)
     
-    @staticmethod
-    def queueForEvaluation(report_id: int):
-        rabbitmq = RabbitMQConnector()
-        try:
-            rabbitmq.send_message(RabbitMQConnector.OUTBOUND_TYPE_EVALUATE, report_id)
-        except Exception as e:
-            print(f"Failed to queue report {report_id} for evaluation")
+        return processing_cost
