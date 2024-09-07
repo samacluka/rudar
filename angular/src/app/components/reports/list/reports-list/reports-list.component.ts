@@ -9,7 +9,7 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridOptions, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS, UOM } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -43,8 +43,10 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   public parameters: Parameter[];
   public expressions: Expression[];
+  public uomMap: Map<number, UOM>;
   public parametersLoaded: boolean = false;
   public expressionsLoaded: boolean = false;
+  public uomsLoaded: boolean = false;
 
   public filterModels: FilterModel = null;
   public sortModels: AgSortModel[] = null;
@@ -54,6 +56,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   private httpGetParametersSubscription: Subscription;
   private httpGetExpressionsSubscription: Subscription;
+  private httpGetUOMsSubscription: Subscription;
   private httpGetReportListSubscription: Subscription;
   private httpEvaluateSelectedReportsSubscription: Subscription;
   private httpEvaluateAllReportsSubscription: Subscription;
@@ -75,6 +78,11 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     this.httpGetExpressionsSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
       this.expressions = expressions;
       this.expressionsLoaded = true;
+    });
+
+    this.httpGetUOMsSubscription = this.httpService.getUOMs().subscribe((uom: UOM[]) => {
+      this.uomMap = new Map( uom.map((uom: UOM) => [uom.id, uom]) );
+      setTimeout(() => this.uomsLoaded = true);
     });
   }
 
@@ -145,13 +153,13 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           headerName: 'Parameters',
           marryChildren: true,
           openByDefault: true,
-          children: buildParameterColumns(this.parameters)
+          children: buildParameterColumns(this.parameters, this.uomMap)
         },
         {
           headerName: 'Expressions',
           marryChildren: true,
           openByDefault: true,
-          children: buildExpressionColumns(this.expressions)
+          children: buildExpressionColumns(this.expressions, this.uomMap)
         }
       ],
       ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225 } }),
@@ -167,6 +175,59 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         this.getReports();
       }
     } as GridOptions;
+  }
+
+  openPromptSelectDialog(): void {
+    let selectedReports: Report[] = this.selectedListData.filter(r => r.reportStatusId !== REPORT_STATUS.PROCESSING) ?? [];
+
+    this.dialogRef = this.dialog.open(PromptSelectDialogComponent, {
+      height: "80%",
+      width: "60%",
+      data: {
+        that: this,
+        filterModels: this.filterModels,
+        sortModels: this.sortModels,
+        anySelected: !!selectedReports.length,
+        parameters: this.parameters,
+        listQuery: {
+          filterModels: this.filterModels,
+          sortModels: this.sortModels
+        } as ListQuery,
+        selectedReports
+      }
+    });
+  }
+
+  uploadPDF(event: Event): void {
+    const allowedFileTypes = ["application/pdf"];
+    const inputElement = event.target as HTMLInputElement;
+
+    if (!inputElement.files || inputElement.files.length == 0) return;
+
+    if (inputElement.files.length > 10) {
+      this.toastr.warning('A maximum of 10 PDFs can be uploaded at a time');
+      return;
+    }
+
+    let pdfs = [];
+    for(let i = 0; i < inputElement.files.length; i++){
+      const pdf = inputElement.files.item(i);
+      if(!allowedFileTypes.includes(pdf.type)) continue;
+      pdfs.push(pdf);
+    }
+
+    if(pdfs.length > 0){
+      const pdfNames: string[] = pdfs.map(pdf => pdf.name);
+      this.httpUploadReportSubscription = this.httpService.checkIfPDFExists(pdfNames).subscribe((reports: Report[]) => {
+        const intersection = reports.filter(report => pdfNames.includes(report?.name));
+        if(intersection.length > 0){
+          this.openReprocessReportsConfirmationDialog(intersection, pdfs);
+        }
+        else {
+          this.sendPDFs(pdfs);
+        }
+      });
+    }
   }
 
   openReprocessReportsConfirmationDialog(existingReports: Report[], pdfs: File[]){
@@ -208,71 +269,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     });
   }
 
-  openPromptSelectDialog(): void {
-    let selectedReports: Report[] = this.selectedListData.filter(r => r.reportStatusId !== REPORT_STATUS.PROCESSING) ?? [];
-
-    this.dialogRef = this.dialog.open(PromptSelectDialogComponent, {
-      height: "80%",
-      width: "60%",
-      data: {
-        that: this,
-        filterModels: this.filterModels,
-        sortModels: this.sortModels,
-        anySelected: !!selectedReports.length,
-        parameters: this.parameters,
-        listQuery: {
-          filterModels: this.filterModels,
-          sortModels: this.sortModels
-        } as ListQuery,
-        selectedReports
-      }
-    });
-  }
-
-  private substituteNewReports(newReports: Report[]): void {
-    let newReportMap: Map<number, Report> = new Map( newReports.map(r => [r.id, r]) );
-    this.listData.forEach((oldReport, index) => {
-      if(newReportMap.has(oldReport.id)){
-        this.listData[index] = newReportMap.get(oldReport.id);
-      }
-    });
-    
-    this.applyGridTransaction({update: this.listData});
-  }
-
-  public uploadPDF(event: Event): void {
-    const allowedFileTypes = ["application/pdf"];
-    const inputElement = event.target as HTMLInputElement;
-
-    if (!inputElement.files || inputElement.files.length == 0) return;
-
-    if (inputElement.files.length > 10) {
-      this.toastr.warning('A maximum of 10 PDFs can be uploaded at a time');
-      return;
-    }
-
-    let pdfs = [];
-    for(let i = 0; i < inputElement.files.length; i++){
-      const pdf = inputElement.files.item(i);
-      if(!allowedFileTypes.includes(pdf.type)) continue;
-      pdfs.push(pdf);
-    }
-
-    if(pdfs.length > 0){
-      const pdfNames: string[] = pdfs.map(pdf => pdf.name);
-      this.httpUploadReportSubscription = this.httpService.checkIfPDFExists(pdfNames).subscribe((reports: Report[]) => {
-        const intersection = reports.filter(report => pdfNames.includes(report?.name));
-        if(intersection.length > 0){
-          this.openReprocessReportsConfirmationDialog(intersection, pdfs);
-        }
-        else {
-          this.sendPDFs(pdfs);
-        }
-      });
-    }
-  }
-
-  public sendPDFs(pdfs: File[]): void {
+  sendPDFs(pdfs: File[]): void {
     if(!pdfs || !pdfs.length) return;
 
     let lastName;
@@ -343,6 +340,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   ngDestroy(): void {
     if(this.httpGetParametersSubscription) this.httpGetExpressionsSubscription.unsubscribe();
     if(this.httpGetExpressionsSubscription) this.httpGetExpressionsSubscription.unsubscribe();
+    if(this.httpGetUOMsSubscription) this.httpGetUOMsSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();
     if(this.httpEvaluateSelectedReportsSubscription) this.httpEvaluateSelectedReportsSubscription.unsubscribe();
     if(this.httpEvaluateAllReportsSubscription) this.httpEvaluateAllReportsSubscription.unsubscribe();

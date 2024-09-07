@@ -1,11 +1,11 @@
-import { Parameter, Expression, DATA_TYPE, REPORT_STATUS, ReportParameter } from "../../../../models";
+import { Parameter, Expression, DATA_TYPE, REPORT_STATUS, UOM } from "../../../../models";
 import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
 import { StaticService } from "../../../../services/static.service";
 
-export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
+export function buildParameterColumns(parameters: Parameter[], uomMap: Map<number, UOM>): ColDef[] {
   return parameters?.filter(p => p !== null && p !== undefined)?.map((parameter) => {
     return {
-      headerName: parameter.displayName || "Parameter",
+      headerName: parameter.displayName ? `${parameter.displayName}${getUOMSymbol(parameter.uomId, uomMap)}` : "Parameter",
       headerTooltip: parameter.shortDescription,
       field: `reportParameters.${parameter.id}.${getDataTypeName(parameter.dataTypeId)}Value`,
       cellDataType: getCellDataType(parameter.dataTypeId),
@@ -30,10 +30,10 @@ export function buildParameterColumns(parameters: Parameter[]): ColDef[] {
   })?.filter(cd => cd !== null) ?? [];
 }
 
-export function buildExpressionColumns(expressions: Expression[]): ColDef[] {
+export function buildExpressionColumns(expressions: Expression[], uomMap: Map<number, UOM>): ColDef[] {
   return expressions?.filter(e => e !== null && e !== undefined)?.map((expression) => {
     return {
-      headerName: expression.displayName || 'Expression',
+      headerName: expression.displayName ? `${expression.variableName}${getUOMSymbol(expression.uomId, uomMap)}` : 'Expression',
       headerTooltip: expression.shortDescription,
       field: `evaluations.${expression.id}.value`,
       cellDataType: 'number',
@@ -107,6 +107,13 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
     default:
       return {};
   }
+}
+
+function getUOMSymbol(id: number, uomMap: Map<number, UOM>): string {
+  if(!id || id == 1 || !uomMap) return '';
+  let uom: UOM = uomMap.get(id);
+  if(!uom || !uom.symbol) return '';
+  return ` (${uom.symbol})`;
 }
 
 function reportParameterInError(params: any, parameter: Parameter): boolean {
