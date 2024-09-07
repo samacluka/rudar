@@ -110,10 +110,10 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
 }
 
 function getUOMSymbol(id: number, uomMap: Map<number, UOM>): string {
-  if(!id || id == 1 || !uomMap) return '';
-  let uom: UOM = uomMap.get(id);
-  if(!uom || !uom.symbol) return '';
-  return ` (${uom.symbol})`;
+  if(id && id != 1 && uomMap && uomMap.has(id)) {
+    return uomMap.get(id).symbol ? ` (${uomMap.get(id).symbol})` : '';
+  }
+  return '';
 }
 
 function reportParameterInError(params: any, parameter: Parameter): boolean {
