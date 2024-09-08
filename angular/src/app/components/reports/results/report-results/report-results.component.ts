@@ -14,11 +14,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ReportParameterEditComponent } from '../report-parameter-edit/report-parameter-edit.component';
+import {MatTabsModule} from '@angular/material/tabs';
 
 @Component({
   selector: 'app-report-results',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, ReportParameterEditComponent],
+  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, ReportParameterEditComponent, MatTabsModule],
   templateUrl: './report-results.component.html',
   styleUrl: './report-results.component.scss'
 })
@@ -111,6 +112,40 @@ export class ReportResultsComponent {
           filter: 'agNumberColumnFilter',
           valueFormatter: (params) => Math.round(params.value * 100)
         },
+      ],
+      defaultColDef: { flex: 1 },
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      singleClickEdit: true
+    } as GridOptions;
+  }
+
+  getBlockListGridOptions(): GridOptions {
+    return {
+      columnDefs: [
+        {
+          headerName: 'Page Number',
+          field: 'pageNumber',
+          filter: 'agNumberColumnFilter'
+        },
+        {
+          headerName: 'Text',
+          field: 'text',
+          filter: 'agTextColumnFilter',
+          flex: 5,
+          onCellClicked: (event: CellClickedEvent) => {
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+              height: "60%",
+              width: "60%",
+              data: {
+                title: `Page: ${event.data.pageNumber}`,
+                allowCloseWithoutAction: true,
+                message: event.data.text,
+                confirm: false,
+                cancel: false
+              }
+            });
+          }
+        }
       ],
       defaultColDef: { flex: 1 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,

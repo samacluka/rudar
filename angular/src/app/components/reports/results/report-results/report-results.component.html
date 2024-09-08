@@ -6,53 +6,70 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-@if (report && prompts?.length > 0) {
-    <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
-        @for (prompt of prompts; track prompt) {
-            <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
-                <h3 class="prompt-text">
-                    <strong>{{ prompt.orderNumber }}. {{ prompt.llmPrompt ?? '' }}</strong>
-                    @if (answers?.get(prompt.id) || (similarities?.size > 0 && similarities?.get(prompt.id))) {
-                        <button mat-icon-button class="float-right" color="warn" aria-label="Delete" title="Delete" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
-                            <mat-icon>delete</mat-icon>
-                        </button>
-                    }
-                </h3>
-
-                @if (answers?.size > 0 && answers.has(prompt.id)) {
-                    @if (!answers.get(prompt.id)?.answer) {
-                        <h5 class="answer">Could not find an answer</h5>
-                    }
-                    @else {
-                        <h4 class="answer">{{ answers.get(prompt.id).answer }}</h4>
-                    }
-                }
-                @else if (parameters?.get(prompt.id)?.length > 0) {
-                    <br>
-                    @for (parameter of parameters?.get(prompt.id); track parameter) {
-                        <app-report-parameter-edit
-                            [parameter]="parameter"
-                            [report]="report"
-                            [reportParameter]="getReportParameter(parameter.id)"
-                            [uom]="uomMap.get(parameter.uomId)"
-                        ></app-report-parameter-edit>
-                    }
-                }
-                @else {
-                    <br>
-                }
-
-                @if (similarities?.size > 0 && similarities.get(prompt.id)?.length > 0){
-                    <div style="height: 300px; flex: 1; overflow-y: auto;">
-                        <ag-grid-angular
-                            [rowData]="similarities.get(prompt.id)"
-                            [gridOptions]="getGridOptions()"
-                            class="ag-theme-quartz"
-                            style="height: 100%;"
-                        />
+<mat-tab-group>
+    <mat-tab label="Parameters & Answers">        
+        @if (report && prompts?.length > 0) {
+            <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
+                @for (prompt of prompts; track prompt) {
+                    <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
+                        <h3 class="prompt-text">
+                            <strong>{{ prompt.orderNumber }}. {{ prompt.llmPrompt ?? '' }}</strong>
+                            @if (answers?.get(prompt.id) || (similarities?.size > 0 && similarities?.get(prompt.id))) {
+                                <button mat-icon-button class="float-right" color="warn" aria-label="Delete" title="Delete" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            }
+                        </h3>
+        
+                        @if (answers?.size > 0 && answers.has(prompt.id)) {
+                            @if (!answers.get(prompt.id)?.answer) {
+                                <h5 class="answer">Could not find an answer</h5>
+                            }
+                            @else {
+                                <h4 class="answer">{{ answers.get(prompt.id).answer }}</h4>
+                            }
+                        }
+                        @else if (parameters?.get(prompt.id)?.length > 0) {
+                            <br>
+                            @for (parameter of parameters?.get(prompt.id); track parameter) {
+                                <app-report-parameter-edit
+                                    [parameter]="parameter"
+                                    [report]="report"
+                                    [reportParameter]="getReportParameter(parameter.id)"
+                                    [uom]="uomMap.get(parameter.uomId)"
+                                ></app-report-parameter-edit>
+                            }
+                        }
+                        @else {
+                            <br>
+                        }
+        
+                        @if (similarities?.size > 0 && similarities.get(prompt.id)?.length > 0){
+                            <div style="height: 300px; flex: 1; overflow-y: auto;">
+                                <ag-grid-angular
+                                    [rowData]="similarities.get(prompt.id)"
+                                    [gridOptions]="getGridOptions()"
+                                    class="ag-theme-quartz"
+                                    style="height: 100%;"
+                                />
+                            </div>
+                        }
                     </div>
                 }
             </div>
         }
-    </div>
-}
+    </mat-tab>
+    <mat-tab label="All Report Content">
+        <div class="tab-content">
+            @if (report?.blocks?.length > 0) {
+                <ag-grid-angular
+                    [rowData]="report.blocks"
+                    [gridOptions]="getBlockListGridOptions()"
+                    class="ag-theme-quartz"
+                    style="height: 400px; width: 85%; margin: 15px auto;"
+                />
+            }
+        </div>
+    </mat-tab>
+</mat-tab-group>
+  
