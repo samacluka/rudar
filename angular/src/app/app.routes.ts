@@ -9,11 +9,11 @@ import { authGuard } from './guards/auth.guard';
 import { LoginComponent } from './components/login/login.component';
 
 export const routes: Routes = [
-    { path: 'login', component: LoginComponent, title: `CM - Login`, canActivate:[authGuard] },
-    { path: 'reports', component: ReportsListComponent, title: `CM - Reports`, canActivate:[authGuard] },
-    { path: 'reports/:id', component: ReportResultsComponent, title: `CM - Report`, canActivate:[authGuard] },
-    { path: 'prompts', component: PromptsComponent, title: `CM - Prompts`, canActivate:[authGuard], canDeactivate: [isDirtyGuard] },
-    { path: 'math', component: MathComponent, title: 'CM - Math', canActivate:[authGuard], canDeactivate: [isDirtyGuard] },
-    { path: 'units', component: UnitsComponent, title: 'CM - Units', canActivate:[authGuard], canDeactivate: [isDirtyGuard] },
+    { path: 'login', component: LoginComponent, title: `Mission Control - Login`, canActivate:[authGuard] },
+    { path: 'reports', component: ReportsListComponent, title: `Mission Control - Reports`, canActivate:[authGuard] },
+    { path: 'reports/:id', component: ReportResultsComponent, title: `Mission Control - Report`, canActivate:[authGuard] },
+    { path: 'prompts', component: PromptsComponent, title: `Mission Control - Prompts`, canActivate:[authGuard], canDeactivate: [isDirtyGuard] },
+    { path: 'math', component: MathComponent, title: 'Mission Control - Math', canActivate:[authGuard], canDeactivate: [isDirtyGuard] },
+    { path: 'units', component: UnitsComponent, title: 'Mission Control - Units', canActivate:[authGuard], canDeactivate: [isDirtyGuard] },
     { path: '**', redirectTo: '/login' }
 ];
