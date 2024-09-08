@@ -5,12 +5,13 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideToastr } from 'ngx-toastr';
+import { httpHeadersInterceptor } from './interceptors/http-headers.interceptor';
 import { httpErrorsInterceptor } from './interceptors/http-errors.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
-    provideHttpClient(withInterceptors([httpErrorsInterceptor])),
+    provideHttpClient(withInterceptors([httpHeadersInterceptor, httpErrorsInterceptor])),
     provideAnimationsAsync(),
     provideToastr({
       maxOpened: 4,

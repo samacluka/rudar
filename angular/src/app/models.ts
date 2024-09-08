@@ -173,3 +173,16 @@ export interface Filter {
     hash: string;
     favourite: boolean;
 }
+
+export interface Role {
+    id: number,
+    name: string
+}
+
+export interface User {
+    id: number,
+    firstName: String,
+    lastName: String,
+    userName: String,
+    role: Role
+}

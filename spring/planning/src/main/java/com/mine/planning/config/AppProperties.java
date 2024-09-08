@@ -13,6 +13,9 @@ public class AppProperties {
     @Value("#{'${spring.profiles.active}'.trim()}")
     private String activeProfile;
 
+    @Value("#{'${spring.auth.secretkey}'.trim()}")
+    private String secretKey;
+
     @Value("#{'${spring.application.name}'.trim()}")
     private String appName;
 

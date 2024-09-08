@@ -310,15 +310,11 @@ export class HttpService {
   /* *** ******* HELPERS ****** *** */
   /* *** ********************** *** */
 
-  private static prepareURL(url:string, query: string | Record<string, any> = null): string {
-    return environment.API_ORIGIN + this.prepareURLPath(url, query);    
-  }
-
-  private static prepareURLPath(url:string, query: string | Record<string, any> = null): string {
+  public static prepareURL(url:string, query: string | Record<string, any> = null): string {
     if(typeof query === "object") query = HttpService.objectToQueryString(query);
     url = url.replace(/\/null/g, "").replace(/[?|\/]*$/g,"") + ((typeof query !== "undefined") ? `?${query}` : '');
     if(url.indexOf("undefined") != -1) throw new Error("Undefined route param");
-    return url;
+    return environment.API_ORIGIN + url;
   }
 
   private static objectToQueryString(obj: Record<string, any>): string {

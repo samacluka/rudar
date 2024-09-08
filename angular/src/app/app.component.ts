@@ -9,5 +9,5 @@ import { Router, RouterOutlet } from '@angular/router';
   imports: [RouterOutlet]
 })
 export class AppComponent {
-  title = 'Mine';
+  title = 'Control Module';
 }
