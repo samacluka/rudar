@@ -1,6 +1,8 @@
 package com.mine.planning.authentication;
 
+import com.mine.planning.models.entities.Role;
 import com.mine.planning.models.entities.User;
+import com.mine.planning.repositories.RolesRepository;
 import com.mine.planning.repositories.UsersRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -12,9 +14,14 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
+    @Autowired
+    private RolesRepository rolesRepository;
 
     @Autowired
     private UsersRepository usersRepository;
@@ -43,17 +50,29 @@ public class AuthController {
         }
     }
 
-//    @Secured("ADMIN")
-    @PostMapping("add")
+    @Secured("ADMIN")
+    @GetMapping("users")
+    public ResponseEntity<List<User>> getAllUsers(){
+        return ResponseEntity.ok(usersRepository.findByDeletedAtIsNull());
+    }
+
+    @Secured("ADMIN")
+    @GetMapping("roles")
+    public ResponseEntity<List<Role>> getAllRoles(){
+        return ResponseEntity.ok(rolesRepository.findAll());
+    }
+
+    @Secured("ADMIN")
+    @PostMapping
     public ResponseEntity<User> addNewUser(@RequestBody User user){
         user.setPasswordHash(passwordEncoder.encode(user.getPasswordHash()));
         return ResponseEntity.ok(usersRepository.save(user));
     }
 
-//    @Secured("ADMIN")
-    @DeleteMapping("remove")
-    public ResponseEntity<Void> addNewUser(@RequestBody Long userId){
-        usersRepository.deleteById(userId);
+    @Secured("ADMIN")
+    @DeleteMapping
+    public ResponseEntity<Void> deleteUserById(@RequestBody Long userId){
+        usersRepository.softDelete(userId);
         return ResponseEntity.ok().build();
     }
 }

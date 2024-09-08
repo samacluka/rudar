@@ -24,7 +24,7 @@
                     }
                 </mat-form-field>
 
-                <button type="submit" mat-raised-button (click)="login()">Login</button>
+                <button type="submit" mat-raised-button (click)="login()" [disabled]="loginDisabled()">Login</button>
             </form>
 
         </mat-card-content>

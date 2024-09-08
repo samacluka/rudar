@@ -287,3 +287,16 @@ SELECT 9, 'What is the mining history of the area in which mining is planned or 
 SELECT 10, 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
 SELECT 11, 'Are there any detailed tailings deposition plans available?', 'Are there any detailed tailings deposition plans available?', 11
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);
+
+-- Insert into roles if table is empty
+INSERT INTO `roles` (`id`, `name`) VALUES
+SELECT 1, 'ADMIN' UNION ALL
+SELECT 2, 'STANDARD'
+WHERE NOT EXISTS (SELECT 1 FROM `roles`);
+
+-- Insert into users if table is empty
+INSERT INTO `users` (`id`, `first_name`, `last_name`, `user_name`, `password_hash`, `role_id`) VALUES
+SELECT 1, 'Luka', 'Samac', 'luka', '$2a$10$kNvIGG8ebAY.S7Iq83rSMusts24oP1H2sZF0qFjcs3BNnhnomCBKK', 1 UNION ALL
+SELECT 2, 'Justin', 'Ballaro', 'justin', '$2a$10$gRowYdwxj2gfKiLgDMY7aeA0mi7SgtplkYC3EjvqvZabBFybkafMS', 1 UNION ALL
+SELECT 3, 'Max', 'Hajdecki', 'max', '$2a$10$k7tYIhVYaEr7PeDNKALJOep.g4EVQPR7z3OHqGwlGi4mlmG6a8oMm', 1
+WHERE NOT EXISTS (SELECT 1 FROM `users`);

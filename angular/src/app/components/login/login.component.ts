@@ -29,6 +29,10 @@ export class LoginComponent {
 
   constructor(private authService: AuthService, private router: Router){}
 
+  loginDisabled(): boolean {
+    return !!this.usernameFormControl.errors || !!this.passwordFormControl.errors;
+  }
+
   login(): void {
     this.authService.login(this.usernameFormControl.value, this.passwordFormControl.value).subscribe(() => {
       this.router.navigate(['/reports']);

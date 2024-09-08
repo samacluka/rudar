@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension} from "../models";
+import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -304,6 +304,31 @@ export class HttpService {
       });
       this.staticService.setUOM(newCache);
     }));
+  }
+
+  /* *** ************************ *** */
+  /* *** ********* USERS ******** *** */
+  /* *** ************************ *** */
+
+  public getAllUsers(): Observable<User[]> {
+    const url: string = HttpService.prepareURL(`/api/auth/users`);
+    return this.http.get<User[]>(url);
+  }
+
+  public getRoles(): Observable<Role[]> {
+    const url: string = HttpService.prepareURL(`/api/auth/roles`);
+    return this.http.get<Role[]>(url);
+  }
+
+  public saveUser(user: any): Observable<User> {
+    const url: string = HttpService.prepareURL(`/api/auth`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<User>(url, JSON.stringify(user), {headers});
+  }
+
+  public deleteUser(user: User): Observable<void> {
+    const url: string = HttpService.prepareURL(`/api/auth`);
+    return this.http.delete<void>(url, {body: user.id});
   }
 
   /* *** ********************** *** */

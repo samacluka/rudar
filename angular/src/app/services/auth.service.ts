@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { User } from '../models';
+import { ROLE, User } from '../models';
 import { LsService } from './ls.service';
 import { tap, shareReplay } from 'rxjs';
 import { HttpService } from './http.service';
@@ -39,6 +39,12 @@ export class AuthService {
   public getCurrentUser(): User {
     if(this.isLoggedOut()) return null;
     return this.lsService.get(this.userKey) as User;
+  }
+
+  public isAdmin(): boolean {
+    let user: User = this.getCurrentUser();
+    if(user == null) return false;
+    return user.role.id === ROLE.ADMIN;
   }
 
   public getToken(): string {

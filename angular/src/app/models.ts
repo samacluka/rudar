@@ -186,3 +186,8 @@ export interface User {
     userName: String,
     role: Role
 }
+
+export enum ROLE {
+    ADMIN = 1,
+    STANDARD = 2
+}

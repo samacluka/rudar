@@ -7,5 +7,18 @@
     <button mat-button [routerLink]="['/prompts']">Prompts</button>
     <button mat-button [routerLink]="['/math']">Math</button>
     <button mat-button [routerLink]="['/units']">Units</button>
+
+    
+    <button mat-button [matMenuTriggerFor]="menu">User</button>
+    <mat-menu #menu="matMenu">
+        <button mat-menu-item [disabled]="true">{{ getUserFullName() }}</button>
+        <mat-divider></mat-divider>
+        @if(isAdmin()){
+            <button mat-menu-item (click)="openAddNewUserDialog()">Add New User</button>
+            <button mat-menu-item (click)="openRemoveUserDialog()">Delete User</button>
+        }
+        <button mat-menu-item (click)="logout()">Logout</button>
+    </mat-menu>
+
 </mat-toolbar>
   
