@@ -33,12 +33,13 @@ public class Prompt extends BaseModel {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
+    @ToString.Exclude
+    private transient List<Long> parameterIds;
+
+    private transient Boolean updatable;
+
     public void setParameters(List<Parameter> parameters) {
         this.parameterIds = parameters.stream().map(BaseModel::getId).toList();
     }
-
-    @Transient
-    @ToString.Exclude
-    private List<Long> parameterIds;
 
 }

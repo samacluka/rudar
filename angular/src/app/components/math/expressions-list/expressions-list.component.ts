@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Constant, Expression, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -147,7 +147,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agTextCellEditor',
           valueSetter: params => variableNameValueSetter(params, this),
           cellStyle: params => variableNameCellStyles(params, this.duplicates)
@@ -156,21 +156,21 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           headerName: 'Display Name',
           field: 'displayName',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Short Description',
           field: 'shortDescription',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agTextCellEditor',
           flex: 2
         },
         {
           headerName: 'Expression',
           field: 'expression',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 3,
@@ -192,7 +192,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
         {
           headerName: 'UOM',
           field: 'uomId',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,

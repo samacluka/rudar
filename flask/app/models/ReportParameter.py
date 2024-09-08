@@ -5,6 +5,7 @@ class ReportParameter(Base):
 
     report_id = Column('report_id')
     parameter_id = Column('parameter_id')
+    prompt_id = Column('prompt_id')
     error_notes = Column('error_notes')
     date_value = Column('date_value')
     string_value = Column('string_value')
@@ -13,6 +14,7 @@ class ReportParameter(Base):
 
     report = None
     parameter = None
+    prompt = None
     data_type = None
     uom = None
     

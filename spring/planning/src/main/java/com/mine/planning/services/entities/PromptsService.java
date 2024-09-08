@@ -1,6 +1,6 @@
 package com.mine.planning.services.entities;
 
-import com.mine.planning.models.entities.Parameter;
+import com.mine.planning.mappers.PromptRowMapper;
 import com.mine.planning.models.entities.Prompt;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.repositories.PromptsRepository;
@@ -36,19 +36,20 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     private ParametersService parametersService;
 
     public List<Prompt> findAllNotDeletedWithParameterIds() {
-        List<Prompt> prompts = this.findAllWhereNotDeleted();
-        Map<Long, Prompt> promptsMap = prompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
-        List<Parameter> parameters = parametersService.findAllWhereNotDeleted();
-        for(Parameter parameter : parameters){
-            if(parameter.getPromptId() == null || !promptsMap.containsKey(parameter.getPromptId())) {
-                continue;
-            }
-            else if(promptsMap.get(parameter.getPromptId()).getParameterIds() == null) {
-                promptsMap.get(parameter.getPromptId()).setParameterIds(new ArrayList<>());
-            }
-            promptsMap.get(parameter.getPromptId()).getParameterIds().add(parameter.getId());
-        }
-        return new ArrayList<>(promptsMap.values());
+        String sql = """
+                SELECT
+                    p.*,
+                    (COUNT(a.id)=0 AND COUNT(s.id)=0 AND COUNT(rp.id)=0) AS updatable,
+                    GROUP_CONCAT(DISTINCT pa.id ORDER BY pa.id ASC SEPARATOR ',') AS parameter_ids
+                FROM prompts p
+                LEFT JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
+                LEFT JOIN similarities s ON s.prompt_id = p.id AND a.deleted_at IS NULL
+                LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.deleted_at IS NULL
+                LEFT JOIN report_parameters rp ON rp.prompt_id = p.id AND rp.deleted_at IS NULL
+                WHERE p.deleted_at IS NULL
+                GROUP BY p.id
+                """;
+        return db.query(sql, new PromptRowMapper());
     }
 
     /*

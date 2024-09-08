@@ -76,6 +76,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             report_param.report_id = report.id
             report_param.parameter_id = parameter.id
             report_param.data_type_id = parameter.data_type_id
+            report_param.prompt_id = parameter.prompt_id
         except Exception as e:
             print(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
             continue

@@ -19,7 +19,8 @@ export interface Prompt {
     searchPrompt: string,
     llmPrompt: string,
     orderNumber: number,
-    parameterIds: number[]
+    parameterIds: number[],
+    updatable: boolean
 }
 
 export interface Report {
@@ -129,7 +130,8 @@ export interface Expression {
     shortDescription: string,
     expression: string,
     uomId: number,
-    orderNumber: number
+    orderNumber: number,
+    updatable: boolean
 }
 
 export interface Parameter {
@@ -141,7 +143,8 @@ export interface Parameter {
     dataTypeId: number,
     uomId: number,
     promptId: number,
-    orderNumber: number
+    orderNumber: number,
+    updatable: boolean
 }
 
 export interface Constant {

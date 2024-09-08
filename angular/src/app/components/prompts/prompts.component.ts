@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { Parameter, Prompt } from '../../models';
 import { MatDialog } from '@angular/material/dialog';
-import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams, EditableCallbackParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { HttpService } from '../../services/http.service';
@@ -66,7 +66,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerTooltip: 'This is the text that is used to search the report (ctrl+f).',
           field: 'searchPrompt',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
@@ -76,7 +76,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerTooltip: 'This is the text that is sent to Open AI to answer. This can be rather open ended.',
           field: 'llmPrompt',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
@@ -84,7 +84,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
         {
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: AgSelectComponent,
           flex: 2,
           cellEditorParams: {

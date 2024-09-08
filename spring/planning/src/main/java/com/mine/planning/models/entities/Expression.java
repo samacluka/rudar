@@ -35,4 +35,6 @@ public class Expression extends BaseModel  {
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
 
+    private transient Boolean updatable;
+
 }

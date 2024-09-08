@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { DATA_TYPE, DataType, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, CellClassParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams, EditableCallbackParams } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -74,7 +74,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agTextCellEditor',
           valueSetter: (params) => variableNameValueSetter(params, this),
           cellStyle: (params: CellClassParams) => variableNameCellStyles(params, this.duplicates)
@@ -83,7 +83,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerName: 'Display Name',
           field: 'displayName',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agTextCellEditor'
         },
         {
@@ -91,14 +91,14 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerTooltip: 'This will be used in prompting the LLM to better describe the desired parameter.',
           field: 'shortDescription',
           filter: 'agTextColumnFilter',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: 'agTextCellEditor',
           flex: 2
         },
         {
           headerName: 'Data Type',
           field: 'dataTypeId',
-          editable: true,
+          editable: (params: EditableCallbackParams) => params.data.updatable,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
             getOptions: () => this.dataTypes,
@@ -115,8 +115,9 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerName: 'UOM',
           field: 'uomId',
           editable: (params) => {
-            return params.data.dataTypeId === DATA_TYPE.NUMBER
-            || params.data.dataTypeId === DATA_TYPE.STRING
+            return params.data.updatable
+            && (params.data.dataTypeId === DATA_TYPE.NUMBER
+            || params.data.dataTypeId === DATA_TYPE.STRING)
           },
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
