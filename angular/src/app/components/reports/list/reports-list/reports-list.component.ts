@@ -98,7 +98,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         this.listData = [...res.reports];
         this.applyGridTransaction({remove: oldReports});
         this.applyGridTransaction({add: this.listData});
-        console.log(this.listData);
       });
   }
 
