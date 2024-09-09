@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { UOM } from '../models';
+import { SystemSettings, UOM } from '../models';
 import { LsService } from './ls.service';
 
 @Injectable({
@@ -48,6 +48,13 @@ export class StaticService {
   public getUOM(){ return this.lsGetAndSync('UOM'); }
   public unsetUOM(){ return this.lsUnsetAndSync('UOM', this._UOM); }
   public triggerUOM(){ this._UOM.next(this.getUOM()); }
+
+  private _SystemSettings = new BehaviorSubject<SystemSettings>({} as SystemSettings);
+  public SystemSettings = this._SystemSettings.asObservable(); // observable (subscribable) object exposed externally
+  public setSystemSettings(SystemSettings:SystemSettings){ this.lsSetAndSync('SystemSettings', SystemSettings, this._SystemSettings); }
+  public getSystemSettings(){ return this.lsGetAndSync('SystemSettings'); }
+  public unsetSystemSettings(){ return this.lsUnsetAndSync('SystemSettings', this._SystemSettings); }
+  public triggerSystemSettings(){ this._SystemSettings.next(this.getSystemSettings()); }
 
   /* *** ******************** *** */
   /* *** SEARCH PARAM HELPERS *** */

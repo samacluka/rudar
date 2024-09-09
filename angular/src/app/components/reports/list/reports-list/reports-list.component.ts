@@ -9,7 +9,7 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridOptions, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS, UOM } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS, UOM, SystemSettings } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -23,6 +23,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
 import { PromptSelectDialogComponent } from '../prompt-select-dialog/prompt-select-dialog.component';
+import { StaticService } from '../../../../services/static.service';
 
 @Component({
   selector: 'app-reports-list',
@@ -54,6 +55,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   public pageSize: number = 50;
   public totalNumReports: number;
 
+  public systemSettings: SystemSettings;
+
   private httpGetParametersSubscription: Subscription;
   private httpGetExpressionsSubscription: Subscription;
   private httpGetUOMsSubscription: Subscription;
@@ -63,11 +66,13 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   private httpUploadReportSubscription: Subscription;
   private httpDownloadReportSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog){
+  constructor(private httpService: HttpService, private staticService: StaticService, private router: Router, toastr: ToastrService, dialog: MatDialog){
     super(toastr, dialog);
   }
 
   ngOnInit(): void {
+    this.systemSettings = this.staticService.getSystemSettings() ?? { isDiskEnabled: false } as SystemSettings;
+
     this.getReports();
     
     this.httpGetParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {

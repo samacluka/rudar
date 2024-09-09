@@ -194,3 +194,7 @@ export enum ROLE {
     ADMIN = 1,
     STANDARD = 2
 }
+
+export interface SystemSettings {
+    isDiskEnabled: boolean
+}

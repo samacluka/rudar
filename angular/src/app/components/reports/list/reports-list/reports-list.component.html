@@ -13,15 +13,17 @@
             (onDelete)="openDeleteConfirmationDialog()"
             (onAdd)="addNewRow()"
         ></app-editable-list-buttons>
-        <div class="csv-upload-container">
-            <button mat-mini-fab color="primary" aria-label="Upload" matTooltip="Upload" (click)="fileInput.click()">
-                <mat-icon>file_upload</mat-icon>
+        @if(systemSettings.isDiskEnabled) {
+            <div class="csv-upload-container">
+                <button mat-mini-fab color="primary" aria-label="Upload" matTooltip="Upload" (click)="fileInput.click()">
+                    <mat-icon>file_upload</mat-icon>
+                </button>
+                <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
+            </div>
+            <button mat-mini-fab color="primary" aria-label="Download" matTooltip="Download" [disabled]="!anySelected" (click)="downloadPDFs()">
+                <mat-icon>download_file</mat-icon>
             </button>
-            <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
-        </div>
-        <button mat-mini-fab color="primary" aria-label="Download" matTooltip="Download" [disabled]="!anySelected" (click)="downloadPDFs()">
-            <mat-icon>download_file</mat-icon>
-        </button>
+        }
         <button mat-mini-fab [matMenuTriggerFor]="menu">
             <mat-icon>menu</mat-icon>
         </button>

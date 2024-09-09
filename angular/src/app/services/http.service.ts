@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role} from "../models";
+import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -329,6 +329,15 @@ export class HttpService {
   public deleteUser(user: User): Observable<void> {
     const url: string = HttpService.prepareURL(`/api/auth`);
     return this.http.delete<void>(url, {body: user.id});
+  }
+
+  /* *** ********************************** *** */
+  /* *** ********* SYSTEM SETTINGS ******** *** */
+  /* *** ********************************** *** */
+
+  public getSystemSettings(): Observable<SystemSettings> {
+    const url: string = HttpService.prepareURL(`/api/system`);
+    return this.http.get<SystemSettings>(url);
   }
 
   /* *** ********************** *** */

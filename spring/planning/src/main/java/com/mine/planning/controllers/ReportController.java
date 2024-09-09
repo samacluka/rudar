@@ -1,5 +1,6 @@
 package com.mine.planning.controllers;
 
+import com.mine.planning.config.AppProperties;
 import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.responses.ReportListResponse;
@@ -16,10 +17,15 @@ import java.util.List;
 public class ReportController {
 
     @Autowired
+    AppProperties appProperties;
+
+    @Autowired
     ReportsService reportsService;
 
     @GetMapping("download")
     public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
+        if(appProperties.getFileStorageLocation() == null) return ResponseEntity.badRequest().build();
+
         Report report = reportsService.downloadPDF(id);
         if(report == null) ResponseEntity.notFound().build();
 
@@ -58,6 +64,8 @@ public class ReportController {
 
     @PostMapping("upload")
     public ResponseEntity<String> uploadPDF(@RequestParam("pdf") MultipartFile pdf) {
+        if(appProperties.getFileStorageLocation() == null) return ResponseEntity.badRequest().build();
+
         String errorMessage = reportsService.processUploadedPDF(pdf);
         if(errorMessage == null) return ResponseEntity.ok().build();
         else return ResponseEntity.unprocessableEntity().body(errorMessage);
