@@ -8,7 +8,7 @@ import { HttpService } from './http.service';
 interface AuthResponse {
   user: User,
   jwt: string,
-  expiry: Date
+  millisecondsToExpiry: number
 }
 
 @Injectable({
@@ -32,12 +32,11 @@ export class AuthService {
   }
         
   private setSession(authResponse: AuthResponse) {
-      this.lsService.setWithExpiryDate(this.userKey, authResponse.user, authResponse.expiry);
-      this.lsService.setWithExpiryDate(this.jwtKey, authResponse.jwt, authResponse.expiry);
+      this.lsService.set(this.userKey, authResponse.user, authResponse.millisecondsToExpiry);
+      this.lsService.set(this.jwtKey, authResponse.jwt, authResponse.millisecondsToExpiry);
   }
 
   public getCurrentUser(): User {
-    if(this.isLoggedOut()) return null;
     return this.lsService.get(this.userKey) as User;
   }
 
@@ -48,7 +47,6 @@ export class AuthService {
   }
 
   public getToken(): string {
-    if(this.isLoggedOut()) return null;
     return this.lsService.get(this.jwtKey);
   }
 
@@ -57,7 +55,7 @@ export class AuthService {
   }
 
   public isLoggedIn(): boolean {
-    return new Date() < this.getExpirationDate();
+    return this.lsService.exists(this.jwtKey);
   }
 
   public isLoggedOut(): boolean {
@@ -65,7 +63,7 @@ export class AuthService {
   }
 
   public getExpirationDate(): Date {
-    return this.lsService.getExpiry(this.jwtKey);
+    return this.lsService.getExpiryDate(this.jwtKey);
   }
   
 }

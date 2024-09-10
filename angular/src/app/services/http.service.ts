@@ -326,6 +326,12 @@ export class HttpService {
     return this.http.post<User>(url, JSON.stringify(user), {headers});
   }
 
+  public changePassword(user: any): Observable<User> {
+    const url: string = HttpService.prepareURL(`/api/auth`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.put<User>(url, JSON.stringify(user), {headers});
+  }
+
   public deleteUser(user: User): Observable<void> {
     const url: string = HttpService.prepareURL(`/api/auth`);
     return this.http.delete<void>(url, {body: user.id});
@@ -336,8 +342,14 @@ export class HttpService {
   /* *** ********************************** *** */
 
   public getSystemSettings(): Observable<SystemSettings> {
+    if(this.staticService?.getSystemSettings()?.length){
+      return this.staticService.SystemSettings;
+    }
+
     const url: string = HttpService.prepareURL(`/api/system`);
-    return this.http.get<SystemSettings>(url);
+    return this.http.get<SystemSettings>(url).pipe(tap(systemSettings => {
+      this.staticService.setSystemSettings(systemSettings);
+    }));
   }
 
   /* *** ********************** *** */

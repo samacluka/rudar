@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
@@ -8,6 +8,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { AddNewUserDialogComponent } from '../../dialogs/add-new-user-dialog/add-new-user-dialog.component';
 import { RemoveUserDialogComponent } from '../../dialogs/remove-user-dialog/remove-user-dialog.component';
 import { MatDividerModule } from '@angular/material/divider';
+import { ChangePasswordDialogComponent } from '../../dialogs/change-password-dialog/change-password-dialog.component';
 
 @Component({
   selector: 'app-toolbar',
@@ -32,6 +33,10 @@ export class ToolbarComponent {
 
   openRemoveUserDialog(){
     this.dialogRef = this.dialog.open(RemoveUserDialogComponent);
+  }
+
+  openChangePasswordDialog(){
+    this.dialogRef = this.dialog.open(ChangePasswordDialogComponent);
   }
 
   getUserFullName(): string {

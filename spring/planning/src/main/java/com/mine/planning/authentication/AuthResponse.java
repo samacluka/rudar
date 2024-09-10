@@ -11,5 +11,5 @@ import java.util.Date;
 public class AuthResponse {
     private User user;
     private String jwt;
-    private Date expiry;
+    private long millisecondsToExpiry;
 }

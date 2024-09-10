@@ -24,7 +24,13 @@
                     }
                 </mat-form-field>
 
-                <button type="submit" mat-raised-button (click)="login()" [disabled]="loginDisabled()">Login</button>
+
+                @if (loggingIn) {
+                    <mat-spinner diameter="25"></mat-spinner>
+                }
+                @else {
+                    <button type="submit" mat-raised-button (click)="login()" [disabled]="loginDisabled()">Login</button>
+                }
             </form>
 
         </mat-card-content>

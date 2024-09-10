@@ -8,8 +8,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridOptions, CellClickedEvent, IRowNode, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, MathData, AgSortModel, ListQuery, REPORT_STATUS, UOM, SystemSettings } from '../../../../models';
+import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
+import { ReportListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, REPORT_STATUS, UOM, SystemSettings } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -57,6 +57,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   public systemSettings: SystemSettings;
 
+  private httpGetSystemSettingsSubscription: Subscription;
   private httpGetParametersSubscription: Subscription;
   private httpGetExpressionsSubscription: Subscription;
   private httpGetUOMsSubscription: Subscription;
@@ -71,7 +72,9 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   }
 
   ngOnInit(): void {
-    this.systemSettings = this.staticService.getSystemSettings() ?? { isDiskEnabled: false } as SystemSettings;
+    this.httpGetSystemSettingsSubscription = this.httpService.getSystemSettings().subscribe((systemSettings: SystemSettings) => {
+      this.systemSettings = systemSettings;
+    });
 
     this.getReports();
     
@@ -342,7 +345,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   }
 
   ngDestroy(): void {
-    if(this.httpGetParametersSubscription) this.httpGetExpressionsSubscription.unsubscribe();
+    if(this.httpGetSystemSettingsSubscription) this.httpGetSystemSettingsSubscription.unsubscribe();
+    if(this.httpGetParametersSubscription) this.httpGetParametersSubscription.unsubscribe();
     if(this.httpGetExpressionsSubscription) this.httpGetExpressionsSubscription.unsubscribe();
     if(this.httpGetUOMsSubscription) this.httpGetUOMsSubscription.unsubscribe();
     if(this.httpGetReportListSubscription) this.httpGetReportListSubscription.unsubscribe();

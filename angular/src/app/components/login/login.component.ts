@@ -3,24 +3,26 @@ import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card'
 import { MatButtonModule } from '@angular/material/button'
 import { MatInputModule } from '@angular/material/input'
+import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
 import { FormControl, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService } from '../../services/auth.service';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { finalize, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule, MatInputModule, FormsModule, MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatTooltipModule],
+  imports: [CommonModule, MatCardModule, MatButtonModule, MatInputModule, FormsModule, MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
   templateUrl: './login.component.html',
   styleUrl: './login.component.scss'
 })
 export class LoginComponent {
 
   passwordVisible: boolean = false;
+  loggingIn: boolean = false;
   
   usernameFormControl = new FormControl('', [Validators.required]);
   passwordFormControl = new FormControl('', [Validators.required]);
@@ -30,13 +32,16 @@ export class LoginComponent {
   constructor(private authService: AuthService, private router: Router){}
 
   loginDisabled(): boolean {
-    return !!this.usernameFormControl.errors || !!this.passwordFormControl.errors;
+    return this.loggingIn || !!this.usernameFormControl.errors || !!this.passwordFormControl.errors;
   }
 
   login(): void {
-    this.authService.login(this.usernameFormControl.value, this.passwordFormControl.value).subscribe(() => {
-      this.router.navigate(['/reports']);
-    });
+    this.loggingIn = true;
+    this.authService.login(this.usernameFormControl.value, this.passwordFormControl.value)
+      .pipe(finalize(() => this.loggingIn = false))
+      .subscribe(() => {
+        this.router.navigate(['/reports']);
+      });
   }
 
   ngOnDestroy(){
