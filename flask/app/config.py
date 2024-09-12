@@ -22,5 +22,3 @@ class Config:
     RABBITMQ_PORT                   = int(os.getenv('RABBITMQ_PORT', 5672))
     RABBITMQ_USERNAME               = os.getenv('RABBITMQ_USERNAME', 'guest')
     RABBITMQ_PASSWORD               = os.getenv('RABBITMQ_PASSWORD', 'guest')
-    RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 120))
-    RABBITMQ_TO_FLASK               = os.getenv('RABBITMQ_TO_FLASK', 'to_flask')

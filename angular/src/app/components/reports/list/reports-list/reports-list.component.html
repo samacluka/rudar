@@ -13,7 +13,7 @@
             (onDelete)="openDeleteConfirmationDialog()"
             (onAdd)="addNewRow()"
         ></app-editable-list-buttons>
-        @if(systemSettings && systemSettings.isDiskEnabled) {
+        @if(systemSettings?.isDiskEnabled) {
             <div class="csv-upload-container">
                 <button mat-mini-fab color="primary" aria-label="Upload" matTooltip="Upload" (click)="fileInput.click()">
                     <mat-icon>file_upload</mat-icon>

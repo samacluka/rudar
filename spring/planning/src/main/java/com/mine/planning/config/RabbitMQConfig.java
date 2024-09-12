@@ -1,6 +1,5 @@
 package com.mine.planning.config;
 
-import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
@@ -28,9 +27,5 @@ public class RabbitMQConfig {
         return new RabbitTemplate(connectionFactory);
     }
 
-    @Bean
-    public Queue toFlask() {
-        return new Queue(appProperties.getRabbitMQToFlask(), true);
-    }
 }
 

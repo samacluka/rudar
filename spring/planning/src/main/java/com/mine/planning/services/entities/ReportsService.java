@@ -304,18 +304,6 @@ public class ReportsService {
         return message;
     }
 
-    public void processAllPDFs() {
-        fileStorageService.forEachPDF((directoryPath, fileName) -> {
-            Report existingReport = getByPathAndName(directoryPath, fileName);
-            if(existingReport != null) {
-                LOG.info(fileName + " already exists in status " + existingReport.getReportStatusId());
-                return;
-            }
-
-            processPDF(directoryPath, fileName);
-        });
-    }
-
     private void processPDF(String directoryPath, String fileName){
         Report report = createNewReport(directoryPath, fileName, Boolean.TRUE);
         if(report == null) {
