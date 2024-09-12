@@ -6,15 +6,17 @@ class Answer(Base):
     report_id = Column('report_id')
     prompt_id = Column('prompt_id')
     answer = Column('answer')
+    processing_cost = Column('processing_cost')
 
     report = None
     prompt = None
     
-    def __init__(self, id=None, deleted_at=None, report_id=None, prompt_id=None, answer=None):
+    def __init__(self, id=None, deleted_at=None, report_id=None, prompt_id=None, answer=None, processing_cost=None):
         super().__init__(id, deleted_at)
         self.report_id = report_id
         self.prompt_id = prompt_id
         self.answer = answer
+        self.processing_cost = processing_cost
         
     @classmethod
     def beforeInsertHook(self, connection, insert_instances):

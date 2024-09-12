@@ -65,7 +65,7 @@ def get_number_types_by_report_id_with_parameters(report_id):
         cursor.close()
         connection.close()
 
-def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
+def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report, processing_cost: float) -> List[ReportParameter]:
     report_parameters = []
     
     parsed_json = json.loads(json_str)
@@ -77,6 +77,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             report_param.parameter_id = parameter.id
             report_param.data_type_id = parameter.data_type_id
             report_param.prompt_id = parameter.prompt_id
+            report_param.processing_cost = parameter.processing_cost
         except Exception as e:
             print(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
             continue
@@ -117,8 +118,9 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
     return report_parameters
     
 
-def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report) -> List[ReportParameter]:
+def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report, total_processing_cost) -> List[ReportParameter]:
     print(f"Parsing JSON: {json_str}")
-    report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report)
+    processing_cost_per_parameter = total_processing_cost / len(parameters)
+    report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report, processing_cost_per_parameter)
     report_parameters = ReportParameter.saveAll(report_parameters)
     return report_parameters

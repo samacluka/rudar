@@ -1,4 +1,5 @@
 from .Answer import Answer
+from .Batch import Batch
 from .Block import Block
 from .Constant import Constant
 from .DataType import DataType
@@ -11,5 +12,8 @@ from .Report import Report
 from .ReportParameter import ReportParameter
 from .ReportStatus import ReportStatus
 from .Similarity import Similarity
+from .Step import Step
+from .Task import Task
+from .TaskStatus import TaskStatus
 from .UOM import UOM
 from .Dimension import Dimension

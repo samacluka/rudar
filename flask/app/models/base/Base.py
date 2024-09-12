@@ -113,7 +113,8 @@ class Base:
             connection.close()
 
     def save(self):
-        self.__class__.saveAll([self])
+        saved = self.__class__.saveAll([self])
+        return saved[0] if saved is not None and len(saved) > 0 else None
 
     @classmethod
     def saveAll(cls, all_instances):

@@ -1,0 +1,172 @@
+from typing import List
+import time
+import pandas as pd
+
+from app.models import Block, Report, Prompt, Similarity, Parameter, Task, Step
+from app.services import BlocksService, ParametersService, AnswersService
+from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
+from app.services.EvaluationsService import evaluate_expressions
+from app.services.EmbeddingService import generate_embeddings
+from app.utils.dictionary_util import group_by_fk
+from app.utils.crypto_util import sha256
+from app.utils.db_util import get_db_connection
+
+class TaskService:    
+    
+    def __init__(self, task_id: int, prompt_ids: List = None):
+        self.blocks = None
+        self.blocks_map = None
+        self.similarities = None
+        self.similarities_map = None
+        
+        self.task, self.report = TaskService.load_task_and_report(task_id)
+        if self.task is None or self.report is None:
+            raise ValueError("Failed to retrieve task and report")
+        else:
+            self.task_id = self.task.id
+            self.report_id = self.report.id
+        
+        if prompt_ids is not None:
+            self.prompt_ids = prompt_ids
+            if prompt_ids is None or len(prompt_ids) == 0:
+                self.prompts = Prompt.getAll()
+            else:
+                self.prompts = Prompt.getByIds(prompt_ids)
+            
+            if self.prompts is None or len(self.prompts) != len(prompt_ids):
+                raise ValueError("Failed to get prompts: " + prompt_ids)
+            
+            
+    def run_blocks_step(self, fresh: bool = True):
+        if fresh:
+            self.blocks = BlocksService.extract_blocks(self.report)
+            Block.saveAll(self.blocks)
+        else:
+            self.blocks = BlocksService.get_blocks_by_report_id(self.report.id)
+            
+        self.blocks_map = {block.id: block for block in self.blocks}
+        
+    def run_embeddings_step(self):
+        blocks = pd.DataFrame(self.blocks)
+    
+        start_time = time.time()
+        
+        try:
+            embeddings = generate_embeddings(blocks['text'])
+            blocks['embedding'] = embeddings.tolist()
+        except Exception as e:
+            print(f"Failed to generate embeddings: {e}")
+            return []
+        
+        minutes, seconds = divmod(time.time() - start_time, 60)
+        print(f'Embedding generation for report {self.report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
+        
+        blocks = blocks.to_dict('records')
+        self.blocks = [
+            Block(report_id=self.report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
+            for block in blocks 
+        ]
+        
+        Block.saveAll(self.blocks)
+    
+    def run_similarities_step(self, fresh: bool = True):
+        print('=== Getting similarities ===')
+        if fresh:
+            self.similarities = generate_similarities(self.blocks, self.prompts, self.report)
+            Similarity.saveAll(self.similarities)
+        else:
+            self.similarities = get_similarities_by_report_and_prompt_ids(self.prompt_ids, self.report_id)
+            
+        for similarty in self.similarities:
+            similarty.block = self.blocks_map.get(similarty.block_id)
+        
+        self.similarities_map = group_by_fk(self.similarities, 'prompt_id')
+        
+        
+    def run_answers_step(self):
+        print('=== Getting Parameters ===')
+        parameters: List[Parameter] = ParametersService.get_all_parameters_with_uoms()
+        parameters_map = group_by_fk(parameters, 'prompt_id')
+        
+        for prompt in self.prompts:
+            prompt.similarities = self.similarities_map.get(prompt.id)
+            prompt.parameters = parameters_map.get(prompt.id)
+            
+        print('=== Generating Answers ===')
+        processing_cost = AnswersService.generate_and_save_answers(self.prompts, self.report)
+        
+    def run_evaluations_step(self):
+        print('=== Running Evaluations ===')
+        evaluate_expressions(self.report.id)
+        
+    def can_run(self, step_id: int) -> bool:
+        if step_id == Step.BLOCKS:
+            return self.report is not None
+        
+        elif step_id == Step.EMBEDDING:
+            return self.blocks is not None
+        
+        elif step_id == Step.SIMILARITIES:
+            return self.blocks is not None and self.blocks_map is not None and self.report is not None and self.prompts is not None
+        
+        elif step_id == Step.ANSWERS:
+            return self.similarities is not None and self.prompts is not None and self.report is not None
+        
+        elif step_id == Step.EVALUATIONS:
+            return self.report is not None
+        
+    def set_task_status_id(self, task_status_id: int, error_notes: str = None):
+        self.task.task_status_id = task_status_id
+        if error_notes is not None:
+            self.task.error_notes = error_notes
+        Task.save(self.task)
+        
+    def set_tasks_last_completed_step_id(self, step_id: int):
+        self.task.last_completed_step_id = step_id
+        Task.save(self.task)
+        
+    def get_report(self) -> Report:
+        return self.report
+        
+    @staticmethod
+    def load_task_and_report(task_id):
+        connection = get_db_connection()
+        if connection is None:
+            return None
+
+        try:
+            cursor = connection.cursor(dictionary=True)
+            
+            task_alias = "t"
+            task_prefix = "task_"
+            task_columns = Task.get_columns()
+            task_columns_sql = [f"{task_alias}.{c} AS {task_prefix}{c}" for c in task_columns]
+            task_columns_sql = ', '.join(task_columns_sql)
+            task_fieldmap = {f"{task_prefix}{db_col}": attr for attr, db_col in task_columns.items()}
+            
+            report_alias = "r"
+            report_prefix = "report_"
+            report_columns = Report.get_columns()
+            report_columns_sql = [f"{report_prefix}.{c}" for c in report_columns]
+            report_columns_sql = ', '.join(report_columns_sql)
+            report_fieldmap = {f"{report_prefix}{db_col}": attr for attr, db_col in report_columns.items()}
+            
+            query = f"""
+                SELECT {task_columns_sql}, {report_columns_sql}
+                FROM tasks AS {task_alias}
+                LEFT JOIN reports AS {report_alias} ON {task_alias}.report_id = {report_alias}.id
+                WHERE {task_alias}.id = %s
+            """
+            cursor.execute(query, (task_id,))
+            row = cursor.fetchone()
+            
+            task = Task(**{task_fieldmap[col]: val for col, val in row if col.startswith(task_prefix)})
+            report = Report(**{report_fieldmap[col]: val for col, val in row if col.startswith(report_prefix)})
+            return task, report
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while getting by report and prompt ids from table similarities: {e}")
+            return None
+        finally:
+            cursor.close()
+            connection.close()

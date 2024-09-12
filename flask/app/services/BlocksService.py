@@ -1,6 +1,6 @@
 from typing import List
 from app.models import Block, Report
-from app.services.PDFService import get_blocks_with_embeddings
+from app.services.PDFService import get_blocks_by_report
 from app.utils.db_util import get_db_connection
 
 class BlocksService:
@@ -43,14 +43,7 @@ class BlocksService:
             connection.close()
     
     @staticmethod
-    def extract_and_save_blocks(report: Report) -> List[Block]:
-        blocks = BlocksService.get_blocks_by_report_id(report.id)
-        if blocks is None or len(blocks) > 0:
-            print(f'Found {len(blocks)} blocks in database skipping PDF processing')
-            return blocks
-        
+    def extract_blocks(report: Report) -> List[Block]:
         print('Extracting blocks')
-        blocks = get_blocks_with_embeddings(report)
-        blocks = Block.saveAll(blocks)
-        return blocks
+        return get_blocks_by_report(report)
         

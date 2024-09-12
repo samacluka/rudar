@@ -1,8 +1,9 @@
 from .AnswersService import AnswersService
 from .BlocksService import BlocksService
+from .BatchService import BatchService
 from .ParametersService import ParametersService
 from .PromptsService import PromptsService
-from .ReportsService import ReportsService
+from .TaskService import TaskService
 # from .ReportParametersService import ReportParametersService
 # from .SimilaritiesService import SimilaritiesService
 

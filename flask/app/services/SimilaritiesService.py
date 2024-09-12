@@ -5,7 +5,41 @@ from app.models import Block, Prompt, Similarity, Report
 from app.services import PromptsService
 from app.services.EmbeddingService import get_top_search_results
 
-def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], report: Report):
+from app.utils.db_util import get_db_connection
+
+def get_similarities_by_report_and_prompt_ids(prompt_ids: List[int], report_id: int):
+    connection = get_db_connection()
+    if connection is None:
+        return None
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+        columns = Similarity.get_columns()
+        column_names = ', '.join(columns.values())
+        placeholders = ', '.join(['%s'] * len(prompt_ids))
+        field_map = {v: k for k, v in columns.items()}
+        similarities = []
+        
+        query = f"""
+            SELECT {column_names} 
+            FROM similarities
+            WHERE deleted_at IS NULL
+            AND report_id = %s
+            AND prompt_id IN ({placeholders})
+        """
+        cursor.execute(query, tuple(report_id, *prompt_ids))
+        rows = cursor.fetchall()
+        similarities.extend(Similarity(**{field_map[col]: val for col, val in row.items()}) for row in rows)
+        return similarities
+    except Exception as e:
+        connection.rollback()
+        print(f"An error occured while getting by report and prompt ids from table similarities: {e}")
+        return None
+    finally:
+        cursor.close()
+        connection.close()
+
+def generate_similarities(blocks: List[Block], prompts: List[Prompt], report: Report):
     blockDict = [
         {'id': block.id, 'embedding': block.embedding}
         for block in blocks
@@ -34,5 +68,5 @@ def generate_and_save_similarities(blocks: List[Block], prompts: List[Prompt], r
                 )
             )
     
-    return Similarity.saveAll(similarities)
+    return similarities
     

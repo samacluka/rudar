@@ -7,7 +7,7 @@ import logging
 from celery import Celery
 from celery.signals import after_setup_logger, after_setup_task_logger
 from app import Config
-from app.services import ReportsService
+from app.services import BatchService
 
 celery_app = Celery(
     'tasks',
@@ -42,9 +42,17 @@ celery_app.conf.update(
     task_protocol=2
 )
 
+@celery_app.task(name='register_batch')
+def process_report_task(batch_id=None):
+    if batch_id is None:
+        print("Failed to register batch. Batch ID is null")
+
 @celery_app.task(name='process_report')
-def process_report_task(report_id):
-    ReportsService.process(report_id)
+def process_report_task(batch_id=None, task_id=None):
+    if batch_id is None or task_id is None:
+        print("Failed to run task. Batch ID or Task ID is/are null")
+    batch_service = BatchService(batch_id, task_id)
+    batch_service.execute()
 
 if Config.ENVIRONMENT == 'dev':
     for key, value in vars(Config).items():

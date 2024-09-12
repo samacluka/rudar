@@ -134,8 +134,9 @@ def ask_structured(client, prompt, report):
     except Exception as e:
         print(f"Failed to get OpenAI response: {e}")
 
-    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report)    
-    return get_cost(response.usage.total_tokens, model)
+    processing_cost = get_cost(response.usage.total_tokens, model)
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, processing_cost)
+    return processing_cost
     
 def ask_unstructure(client, prompt, report):
     model = Config.LLM_STANDARD_MODEL
@@ -150,14 +151,17 @@ def ask_unstructure(client, prompt, report):
         print(f"Failed to get OpenAI response: {e}")
         
     if answer_message != not_found_message:
-        answer = Answer(
-            report_id=report.id,
-            prompt_id=prompt.id,
-            answer=answer_message
-        )
-        answer.save()
+        answer_message = None
+        
+    answer = Answer(
+        report_id=report.id,
+        prompt_id=prompt.id,
+        answer=answer_message,
+        processing_cost=get_cost(response.usage.total_tokens, model)
+    )
+    answer.save()
     
-    return get_cost(response.usage.total_tokens, model)
+    return answer.processing_cost
 
 def ask_and_save(prompt: Prompt, report: Report):
     if prompt.llm_prompt is None or prompt.similarities is None or len(prompt.similarities) <= 0:
