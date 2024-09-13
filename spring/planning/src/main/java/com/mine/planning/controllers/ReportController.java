@@ -4,6 +4,7 @@ import com.mine.planning.config.AppProperties;
 import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.responses.ReportListResponse;
+import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
@@ -11,6 +12,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/reports")
@@ -21,6 +24,9 @@ public class ReportController {
 
     @Autowired
     ReportsService reportsService;
+
+    @Autowired
+    RabbitMQSender rabbitMQSender;
 
     @GetMapping("download")
     public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
@@ -75,6 +81,12 @@ public class ReportController {
     public ResponseEntity<List<Report>> getReportList(@RequestBody List<String> names){
         List<Report> reports = reportsService.getByNames(names);
         return new ResponseEntity<>(reports, HttpStatus.OK);
+    }
+
+    @PostMapping("rescan")
+    public ResponseEntity<Void> rescanDrive(){
+        rabbitMQSender.rescanDrive();
+        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping

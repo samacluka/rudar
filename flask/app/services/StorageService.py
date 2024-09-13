@@ -1,4 +1,7 @@
 import os
+import mimetypes
+import pathlib
+import logging
 import pymupdf
 from app import Config
 
@@ -8,4 +11,23 @@ def read_pdf(path: str, name: str):
         return pymupdf.open(file_path)
     except Exception as e:
         print(f'Failed to read local file {file_path}: {e}')
-        return None    
+        return None
+    
+def for_each_pdf(method):
+    try:
+        for root, _, files in os.walk(Config.FILE_STORAGE_LOCATION):
+            for file_name in files:
+                file_path = pathlib.Path(root) / file_name
+                if is_pdf(file_path):
+                    directory_path = file_path.parent.absolute().as_posix()  # Get directory path as a string
+                    method(directory_path, file_name)  # Execute the method with directory path and file name
+    except Exception as e:
+        logging.error(str(e))
+
+def is_pdf(path):
+    try:
+        return not os.path.isdir(path) and (
+            mimetypes.guess_type(path)[0] == 'application/pdf' or '.pdf' in os.path.basename(path).lower()
+        )
+    except Exception as e:
+        raise RuntimeError(str(e))

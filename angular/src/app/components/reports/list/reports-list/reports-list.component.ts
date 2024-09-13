@@ -65,6 +65,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   private httpEvaluateAllReportsSubscription: Subscription;
   private httpUploadReportSubscription: Subscription;
   private httpDownloadReportSubscription: Subscription;
+  private httpRescanDriveSubscription: Subscription;
 
   constructor(private httpService: HttpService, private staticService: StaticService, private router: Router, toastr: ToastrService, dialog: MatDialog){
     super(toastr, dialog);
@@ -303,6 +304,12 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     });
   }
 
+  rescanDrive(): void {
+    this.httpRescanDriveSubscription = this.httpService.rescanDrive().subscribe(() => {
+      this.toastr.success(`Rescanning the drive has been initiated`);
+    });
+  }
+
   openManageFiltersDialog(): void {
     this.dialogRef = this.dialog.open(ManageFiltersDialogComponent, {
       height: "60%",
@@ -344,6 +351,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     if(this.httpEvaluateAllReportsSubscription) this.httpEvaluateAllReportsSubscription.unsubscribe();
     if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
     if(this.httpDownloadReportSubscription) this.httpDownloadReportSubscription.unsubscribe();
+    if(this.httpRescanDriveSubscription) this.httpRescanDriveSubscription.unsubscribe();
   }
 
 }

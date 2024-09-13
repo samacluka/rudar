@@ -37,9 +37,6 @@ public class ReportsService {
     private AppProperties appProperties;
 
     @Autowired
-    private AnswersService answersService;
-
-    @Autowired
     private BlockService blockService;
 
     @Autowired
@@ -49,23 +46,13 @@ public class ReportsService {
     private ReportParametersService reportParametersService;
 
     @Autowired
-    private SimilaritiesService similaritiesService;
-
-    @Autowired
-    private RabbitMQSender rabbitMQSender;
-
-    @Autowired
     private FileStorageService fileStorageService;
 
     public Report getById(long id) {
         String sql = """
-                SELECT
-                    r.*,
-                    rs.name AS report_status_name,
-                    rs.description AS report_status_description
+                SELECT *
                 FROM reports r
-                LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
-                WHERE r.id = ?
+                WHERE id = ?
                 """;
 
         try {
@@ -252,7 +239,7 @@ public class ReportsService {
         report.setPath(directoryPath);
         report.setName(name);
         report.setIsIgnored(Boolean.FALSE);
-        save(Collections.singletonList(report)).getFirst();
+        save(Collections.singletonList(report));
     }
 
     public String processUploadedPDF(MultipartFile pdf){
@@ -293,15 +280,6 @@ public class ReportsService {
     }
 
     public boolean deleteById(long id, boolean hard) {
-        // hard deletion is only used when processing reports
-        // therefore we actually want to (soft) delete when we
-        // get a request from the frontend for deletion
-        if("dev".equals(appProperties.getActiveProfile()) && hard) {
-            return Boolean.FALSE;
-        }
-
-        blockService.deleteByReportId(id, hard);
-
         String sql;
         if(hard){
             sql = "DELETE FROM reports WHERE id = :id";
