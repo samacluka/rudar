@@ -16,6 +16,7 @@ public class PromptRowMapper implements RowMapper<Prompt> {
     public Prompt mapRow(ResultSet rs, int rowNum) throws SQLException {
         Prompt prompt = new Prompt();
         prompt.setId(getLong(rs,"id"));
+        prompt.setName(getString(rs,"name"));
         prompt.setSearchPrompt(getString(rs, "search_prompt"));
         prompt.setLlmPrompt(getString(rs, "llm_prompt"));
         prompt.setOrderNumber(getInt(rs, "order_number"));

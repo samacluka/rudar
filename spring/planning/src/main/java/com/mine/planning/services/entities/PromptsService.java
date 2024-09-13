@@ -113,7 +113,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
     private void nullIfyNecessarySearchEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
         Map<String, Object> params = new HashMap<>();
-        params.put("ids", calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts));
+        List<Long> ids = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
+        if(ids.isEmpty()) return;
+        params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update("UPDATE prompts SET search_embedding = NULL WHERE id IN (:ids)", params);
     }

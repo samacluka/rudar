@@ -16,6 +16,7 @@ export interface Block {
 
 export interface Prompt {
     id: number,
+    name: string,
     searchPrompt: string,
     llmPrompt: string,
     orderNumber: number,

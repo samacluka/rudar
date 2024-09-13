@@ -25,14 +25,37 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
+  `batch_id` bigint(20) unsigned NOT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
+  `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
+  KEY `FK_answer_batch` (`batch_id`),
+  CONSTRAINT `FK_answer_batch` FOREIGN KEY (`batch_id`) REFERENCES `batches` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_llm_results_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_llm_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.batches
+CREATE TABLE IF NOT EXISTS `batches` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(75) NOT NULL,
+  `request_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`request_json`)),
+  `start_step_id` tinyint(3) unsigned NOT NULL,
+  `end_step_id` tinyint(3) unsigned NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_start_step` (`start_step_id`),
+  KEY `FK_end_step` (`end_step_id`),
+  CONSTRAINT `FK_end_step` FOREIGN KEY (`end_step_id`) REFERENCES `steps` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_start_step` FOREIGN KEY (`start_step_id`) REFERENCES `steps` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -221,8 +244,11 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
+  `batch_id` bigint(20) unsigned NOT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `parameter_id` bigint(20) unsigned NOT NULL,
+  `prompt_id` bigint(20) unsigned NOT NULL,
+  `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
   `error_notes` varchar(300) DEFAULT NULL,
   `date_value` timestamp NULL DEFAULT NULL,
   `string_value` varchar(250) DEFAULT NULL,
@@ -235,6 +261,10 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   KEY `string_value` (`string_value`),
   KEY `number_value` (`number_value`),
   KEY `boolean_value` (`boolean_value`),
+  KEY `prompt_id` (`prompt_id`),
+  KEY `FK_report_parameter_batch` (`batch_id`),
+  CONSTRAINT `FK_report_parameter_batch` FOREIGN KEY (`batch_id`) REFERENCES `batches` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_report_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -249,6 +279,16 @@ CREATE TABLE IF NOT EXISTS `report_statuses` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(50) DEFAULT NULL,
   `description` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.roles
+CREATE TABLE IF NOT EXISTS `roles` (
+  `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(50) NOT NULL,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
@@ -275,6 +315,56 @@ CREATE TABLE IF NOT EXISTS `similarities` (
 
 -- Data exporting was unselected.
 
+-- Dumping structure for table mine.steps
+CREATE TABLE IF NOT EXISTS `steps` (
+  `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(75) NOT NULL,
+  `icon_name` varchar(25) NOT NULL,
+  `order_number` tinyint(3) unsigned NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.tasks
+CREATE TABLE IF NOT EXISTS `tasks` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `batch_id` bigint(20) unsigned NOT NULL,
+  `report_id` bigint(20) unsigned NOT NULL,
+  `last_completed_step_id` tinyint(3) unsigned DEFAULT NULL,
+  `task_status_id` tinyint(3) unsigned NOT NULL,
+  `celery_task_id` varchar(50) DEFAULT NULL,
+  `error_notes` tinytext DEFAULT NULL,
+  `processing_milliseconds` int(10) unsigned DEFAULT NULL,
+  `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_task_batch` (`batch_id`),
+  KEY `FK_task_report` (`report_id`),
+  KEY `FK_last_completed_step` (`last_completed_step_id`),
+  KEY `FK_task_status` (`task_status_id`),
+  CONSTRAINT `FK_last_completed_step` FOREIGN KEY (`last_completed_step_id`) REFERENCES `steps` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_task_batch` FOREIGN KEY (`batch_id`) REFERENCES `batches` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_task_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_task_status` FOREIGN KEY (`task_status_id`) REFERENCES `task_statuses` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.task_statuses
+CREATE TABLE IF NOT EXISTS `task_statuses` (
+  `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(50) NOT NULL,
+  `description` varchar(250) NOT NULL,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
 -- Dumping structure for table mine.uoms
 CREATE TABLE IF NOT EXISTS `uoms` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -290,6 +380,25 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   PRIMARY KEY (`id`),
   KEY `uom_dimension_id` (`dimension_id`) USING BTREE,
   CONSTRAINT `FK_uom_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.users
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `first_name` varchar(75) NOT NULL,
+  `last_name` varchar(75) NOT NULL,
+  `user_name` varchar(75) NOT NULL,
+  `password_hash` varchar(64) NOT NULL,
+  `role_id` tinyint(3) unsigned DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `user_name` (`user_name`),
+  KEY `FK_user_roles` (`role_id`),
+  CONSTRAINT `FK_user_roles` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -442,13 +551,13 @@ CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW 
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE prompt_id = NEW.id AND deleted_at IS NULL;
 
-      UPDATE prompts
+      UPDATE parameters
       SET prompt_id = NULL
       WHERE prompt_id = NEW.id;
-        
-   ELSE
-   	-- deny updates if has non-deleted children
-		IF EXISTS (
+
+	-- deny updates if has non-deleted children 
+   ELSEIF (NEW.search_prompt <> OLD.search_prompt OR NEW.search_embedding <> OLD.search_embedding OR NEW.llm_prompt <> OLD.llm_prompt)
+	 	AND EXISTS (
 	      SELECT 1
 	      FROM prompts p
 	      LEFT JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
@@ -457,7 +566,6 @@ CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW 
 	   ) THEN
 	      SIGNAL SQLSTATE '45000'
 	      SET MESSAGE_TEXT = 'Prompts with corresponding answers or similarities may not be updated';
-	   END IF;
    END IF;
 END//
 DELIMITER ;

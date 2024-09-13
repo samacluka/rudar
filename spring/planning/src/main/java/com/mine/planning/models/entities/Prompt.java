@@ -20,6 +20,9 @@ import java.util.List;
 @Table(name="prompts")
 public class Prompt extends BaseModel {
 
+    @Column(name="name")
+    private String name;
+
     @Column(name="search_prompt")
     private String searchPrompt;
 

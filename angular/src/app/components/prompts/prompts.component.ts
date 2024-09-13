@@ -9,7 +9,7 @@ import { HttpService } from '../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
-import { CommonModule, SlicePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../base/base-editable-list.component';
@@ -23,8 +23,8 @@ import { BaseEditableListComponent } from '../base/base-editable-list.component'
 })
 export class PromptsComponent extends BaseEditableListComponent<Prompt> implements OnInit {
 
-  override itemNameSingular: string = 'unit';
-  override itemNamePlural: string = 'units';
+  override itemNameSingular: string = 'prompt';
+  override itemNamePlural: string = 'prompts';
   override hasOrderNumber: boolean = true;
   override listData: Prompt[];
   
@@ -60,6 +60,13 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           checkboxSelection: true,
           rowDrag: true,
           filter: 'agNumberColumnFilter'
+        },
+        {
+          headerName: 'Name',
+          field: 'name',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Search Prompt',
