@@ -1,0 +1,46 @@
+package com.mine.planning.models.entities;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.mine.planning.models.entities.base.BTRModel;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import lombok.*;
+
+@Getter
+@Setter
+@ToString
+@NoArgsConstructor
+@AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonInclude(JsonInclude.Include.NON_NULL)
+@Entity
+@Table(name="batches")
+public class Task extends BTRModel {
+
+    @Column(name="batch_id", nullable=false)
+    private Long batchId;
+
+    @Column(name="report_id", nullable=false)
+    private Long reportId;
+
+    @Column(name="last_completed_step_id")
+    private Long lastCompletedStepId;
+
+    @Column(name="task_status_id", nullable=false)
+    private Long taskStatusId;
+
+    @Column(name="celery_task_id")
+    private String celeryTaskId;
+
+    @Column(name="error_notes")
+    private String errorNotes;
+
+    @Column(name="processing_milliseconds")
+    private String processingMilliseconds;
+
+    @Column(name="processing_cost")
+    private String processingCost;
+
+}

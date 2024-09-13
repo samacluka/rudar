@@ -17,6 +17,10 @@ public class StringUtil {
     // Starts with "$" + groups the allowed characters (i.e. uses regex group notation "()" )
     public final static String EXPRESSION_VARIABLE_STRUCTURE_REGEX = "\\$(" + ALLOWED_CHARACTERS_REGEX + "+)";
 
+    public static String removeWhiteSpace(String str){
+        return str.replaceAll("\\s+", "");
+    }
+
     public static String removeAndCamelCase(String str) {
         // Remove all non-alphanumeric characters (excluding whitespace)
         String cleanedStr = str.replaceAll("[^a-zA-Z0-9\\s]", "").trim();
@@ -57,6 +61,16 @@ public class StringUtil {
 
         // Return the singularized text
         return singularText.toString().trim();
+    }
+
+    public static String leftPad(Long num){
+        return leftPad(num, '0', 5);
+    }
+
+    public static String leftPad(Long num, char pad, int length){
+        if(num == null) return null;
+        String numStr = String.valueOf(num);
+        return String.valueOf(pad).repeat(Math.max(0, (length - numStr.length()))) + numStr;
     }
 
     private static String singularize(String word) {

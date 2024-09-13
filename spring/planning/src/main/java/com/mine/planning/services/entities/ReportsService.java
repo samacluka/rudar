@@ -113,7 +113,7 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public List<Long> getReportIds(ListQuery listQuery){
+    public List<Report> getJustReport(ListQuery listQuery){
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
@@ -122,7 +122,7 @@ public class ReportsService {
 
         try {
             String reportListSQL = String.format("""
-                    SELECT r.id
+                    SELECT r.id, r.name
                     FROM reports r
                     LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
@@ -135,7 +135,7 @@ public class ReportsService {
                     """, queryConditions.getWhereClause(), queryConditions.getOrderBy());
 
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-            return namedParameterJdbcTemplate.queryForList(reportListSQL, queryParams, Long.class);
+            return namedParameterJdbcTemplate.query(reportListSQL, queryParams, new ReportRowMapper());
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
             return Collections.emptyList();
@@ -253,37 +253,20 @@ public class ReportsService {
         return savedReports;
     }
 
-    public Report createNewReport(String directoryPath, String name, Boolean directToProcessing){
-        Report report = getByPathAndName(directoryPath, name);
-
-        boolean deleted = Boolean.TRUE;
-        if(report == null) {
-            report = new Report();
-            report.setPath(directoryPath);
-            report.setName(name);
-        }
-        else {
-            deleted = deleteById(report.getId(), Boolean.TRUE);
-            if(deleted) report.setId(null);
-            report.setErrorNotes(null);
-        }
-
-        Long status = directToProcessing ? ReportStatus.PROCESSING : ReportStatus.UNPROCESSED;
-        report.setReportStatusId(status);
+    public void createNewReport(String directoryPath, String name){
+        Report report = new Report();
+        report.setPath(directoryPath);
+        report.setName(name);
         report.setIsIgnored(Boolean.FALSE);
-
-        if(deleted){
-            return save(Collections.singletonList(report)).getFirst();
-        }
-        return report;
+        save(Collections.singletonList(report)).getFirst();
     }
 
     public String processUploadedPDF(MultipartFile pdf){
         String message = null;
 
         Report existingReport = getByPathAndName(appProperties.getFileStorageLocation(), pdf.getOriginalFilename());
-        if(existingReport != null && ReportStatus.PROCESSING.equals(existingReport.getReportStatusId())){
-            message = pdf.getOriginalFilename() + " is already queued to be processed";
+        if(existingReport != null){
+            message = pdf.getOriginalFilename() + " already exists";
         }
         else {
             try {
@@ -292,7 +275,7 @@ public class ReportsService {
                     message = "Failed to save report";
                 }
                 else {
-                    processPDF(directoryPath, pdf.getOriginalFilename());
+                    createNewReport(directoryPath, pdf.getOriginalFilename());
                 }
             } catch (IOException e) {
                 LOG.error(e.getMessage());
@@ -302,16 +285,6 @@ public class ReportsService {
 
         if(message != null) LOG.info(message);
         return message;
-    }
-
-    private void processPDF(String directoryPath, String fileName){
-        Report report = createNewReport(directoryPath, fileName, Boolean.TRUE);
-        if(report == null) {
-            LOG.error("Failed to create new report.");
-            return;
-        }
-
-        rabbitMQSender.processReport(report.getId());
     }
 
     public Report downloadPDF(Long id){

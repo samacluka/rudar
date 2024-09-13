@@ -11,15 +11,23 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class RunPromptRequest {
+public class RunBatchRequest {
+
+    private String name;
 
     @ToString.Exclude
-    List<Report> reports;
+    private List<Report> reports;
 
     @ToString.Exclude
-    List<Long> promptIds;
+    private List<Long> reportIds;
 
     @ToString.Exclude
-    ListQuery listQuery;
+    private List<Long> promptIds;
+
+    @ToString.Exclude
+    private ListQuery listQuery;
+
+    private Integer startStepId;
+    private Integer endStepId;
 
 }

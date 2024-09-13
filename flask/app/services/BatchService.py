@@ -17,10 +17,12 @@ class BatchService:
         
         self.orchestrate()
         
-        execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms            
+        execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms
         minutes, seconds = divmod(execution_time_ms / 1000, 60)
         report = self.task_service.get_report()
         print(f'Report processing for report {report.id} {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
+        
+        self.task_service.set_execution_time(execution_time_ms)
         
     def orchestrate(self):
         must_run_blocks_step = self.batch.start_step_id <= Step.BLOCKS and self.batch.end_step_id >= Step.BLOCKS
@@ -33,40 +35,26 @@ class BatchService:
         implicit_run_blocks_steps = not must_run_blocks_step and (must_run_embedding_step or must_run_similarities_step or implicit_run_similarities_steps)
         
         try:
-            if must_run_blocks_step and self.task_service.can_run(Step.BLOCKS):
+            if must_run_blocks_step:
                 self.task_service.run_blocks_step(True)
-                self.task_service.set_tasks_last_completed_step_id(Step.BLOCKS)
-            elif implicit_run_blocks_steps and self.task_service.can_run(Step.BLOCKS):
+            elif implicit_run_blocks_steps:
                 self.task_service.run_blocks_step(False)
-                self.task_service.set_tasks_last_completed_step_id(Step.BLOCKS)
-            else:
-                raise ValueError("Could not get blocks")
                 
-                
-            if must_run_embedding_step and self.task_service.can_run(Step.EMBEDDING):
+            if must_run_embedding_step:
                 self.task_service.run_embeddings_step()
-                self.task_service.set_tasks_last_completed_step_id(Step.EMBEDDING)
-                
-                
-            if must_run_similarities_step and self.task_service.can_run(Step.SIMILARITIES):
+                    
+            if must_run_similarities_step:
                 self.task_service.run_similarities_step(True)
-                self.task_service.set_tasks_last_completed_step_id(Step.SIMILARITIES)
-            elif implicit_run_similarities_steps and self.task_service.can_run(Step.SIMILARITIES):
+            elif implicit_run_similarities_steps:
                 self.task_service.run_similarities_step(False)
-                self.task_service.set_tasks_last_completed_step_id(Step.SIMILARITIES)
-            else:
-                raise ValueError("Could not get blocks")
             
-                
-            if must_run_answers_step and self.task_service.can_run(Step.ANSWERS):
+            if must_run_answers_step:
                 self.task_service.run_answers_step()
-                self.task_service.set_tasks_last_completed_step_id(Step.ANSWERS)
                 
-                
-            if must_run_evaluations_step and self.task_service.can_run(Step.EVALUATIONS):
+            if must_run_evaluations_step:
                 self.task_service.run_evaluations_step()
-                self.task_service.set_tasks_last_completed_step_id(Step.EVALUATIONS)
-        
+                
+            self.task_service.set_task_status_id(TaskStatus.COMPLETED)
         except Exception as e:
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
         

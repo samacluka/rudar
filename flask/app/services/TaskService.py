@@ -26,18 +26,20 @@ class TaskService:
             self.task_id = self.task.id
             self.report_id = self.report.id
         
-        if prompt_ids is not None:
-            self.prompt_ids = prompt_ids
-            if prompt_ids is None or len(prompt_ids) == 0:
-                self.prompts = Prompt.getAll()
-            else:
-                self.prompts = Prompt.getByIds(prompt_ids)
-            
-            if self.prompts is None or len(self.prompts) != len(prompt_ids):
-                raise ValueError("Failed to get prompts: " + prompt_ids)
+        self.prompt_ids = prompt_ids
+        if prompt_ids is None or len(prompt_ids) == 0:
+            self.prompts = Prompt.getAll()
+        else:
+            self.prompts = Prompt.getByIds(prompt_ids)
+        
+        if self.prompts is None:
+            raise ValueError("Failed to get prompts: " + prompt_ids)
             
             
     def run_blocks_step(self, fresh: bool = True):
+        if not self.can_run(Step.BLOCKS):
+            raise ValueError("Missing input(s) to report dissection")
+            
         if fresh:
             self.blocks = BlocksService.extract_blocks(self.report)
             Block.saveAll(self.blocks)
@@ -46,7 +48,12 @@ class TaskService:
             
         self.blocks_map = {block.id: block for block in self.blocks}
         
+        self.set_tasks_last_completed_step_id(Step.BLOCKS)
+        
     def run_embeddings_step(self):
+        if not self.can_run(Step.EMBEDDING):
+            raise ValueError("Missing input(s) to embedding generation")
+        
         blocks = pd.DataFrame(self.blocks)
     
         start_time = time.time()
@@ -68,9 +75,13 @@ class TaskService:
         ]
         
         Block.saveAll(self.blocks)
+        
+        self.set_tasks_last_completed_step_id(Step.EMBEDDING)
     
     def run_similarities_step(self, fresh: bool = True):
-        print('=== Getting similarities ===')
+        if self.can_run(Step.SIMILARITIES):
+            raise ValueError("Missing input(s) to similarities comparison")
+        
         if fresh:
             self.similarities = generate_similarities(self.blocks, self.prompts, self.report)
             Similarity.saveAll(self.similarities)
@@ -82,9 +93,14 @@ class TaskService:
         
         self.similarities_map = group_by_fk(self.similarities, 'prompt_id')
         
+        self.set_tasks_last_completed_step_id(Step.SIMILARITIES)
+        
         
     def run_answers_step(self):
         print('=== Getting Parameters ===')
+        if not self.can_run(Step.ANSWERS):
+            raise ValueError("Missing input(s) to answers extraction")
+            
         parameters: List[Parameter] = ParametersService.get_all_parameters_with_uoms()
         parameters_map = group_by_fk(parameters, 'prompt_id')
         
@@ -94,10 +110,18 @@ class TaskService:
             
         print('=== Generating Answers ===')
         processing_cost = AnswersService.generate_and_save_answers(self.prompts, self.report)
+        self.task.processing_cost = processing_cost
+        
+        self.set_tasks_last_completed_step_id(Step.ANSWERS)
         
     def run_evaluations_step(self):
         print('=== Running Evaluations ===')
+        if not self.can_run(Step.ANSWERS):
+            raise ValueError("Missing input(s) to expression evaluation")
+        
         evaluate_expressions(self.report.id)
+        
+        self.set_tasks_last_completed_step_id(Step.EVALUATIONS)
         
     def can_run(self, step_id: int) -> bool:
         if step_id == Step.BLOCKS:
@@ -119,10 +143,14 @@ class TaskService:
         self.task.task_status_id = task_status_id
         if error_notes is not None:
             self.task.error_notes = error_notes
-        Task.save(self.task)
         
     def set_tasks_last_completed_step_id(self, step_id: int):
         self.task.last_completed_step_id = step_id
+        
+    def set_execution_time(self, millis):
+        self.task.processing_milliseconds = millis
+        
+    def save_task(self):
         Task.save(self.task)
         
     def get_report(self) -> Report:
