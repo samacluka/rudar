@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PromptSelectDialogComponent } from './prompt-select-dialog.component';
+import { PromptSelectDialogComponent } from './run-batch-dialog.component';
 
 describe('PromptSelectDialogComponent', () => {
   let component: PromptSelectDialogComponent;

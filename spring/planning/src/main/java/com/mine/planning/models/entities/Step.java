@@ -16,7 +16,7 @@ import lombok.*;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
-@Table(name="batches")
+@Table(name="steps")
 public class Step extends BaseModel {
 
     public final static Long REPORT_DISSECTION = 1L;
@@ -26,12 +26,12 @@ public class Step extends BaseModel {
     public final static Long EXPRESSION_EVALUATION = 5L;
 
     @Column(name="name", nullable=false)
-    private Long name;
+    private String name;
 
     @Column(name="icon_name", nullable=false)
     private String iconName;
 
     @Column(name="order_number")
-    private String orderNumber;
+    private Integer orderNumber;
 
 }

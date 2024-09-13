@@ -3,7 +3,6 @@
   justify-content: space-between;
   align-items: center;
   border-bottom: 1px solid #ccc;
-  margin-bottom: 3rem;
 
   .header-title {
     margin-bottom: 0;
@@ -20,10 +19,9 @@
   justify-content: end;
   align-items: center;
   border-top: 1px solid #ccc;
-  padding: 2rem 0.5rem;
-  margin-top: 3rem;
-
+  padding: 16px;
+  
   button {
-    margin: 2px;
+    margin-left: 2px;
   }
 }

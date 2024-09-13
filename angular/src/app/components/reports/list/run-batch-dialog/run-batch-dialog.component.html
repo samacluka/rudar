@@ -1,0 +1,75 @@
+<div class="header">
+    <h1 mat-dialog-title class="header-title">Run New Batch</h1>
+    <button mat-icon-button [mat-dialog-close]="true" tabindex="-1"><mat-icon>close</mat-icon></button>
+</div>
+    
+<div mat-dialog-content class="body">
+    <mat-grid-list cols="2" rowHeight="90px">
+        <mat-grid-tile>
+            <mat-form-field style="width: 95%">
+                <mat-label>Batch Name</mat-label>
+                <input matInput type="text" [(ngModel)]="batchName">
+            </mat-form-field>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <mat-label>Batch Type</mat-label>
+            <mat-radio-group [(ngModel)]="batchStyle" class="batch-style-radio-group">
+                <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected</mat-radio-button>
+                <mat-radio-button [value]="STYLE_FILTERED">Filtered</mat-radio-button>
+            </mat-radio-group>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <mat-form-field style="width: 95%">
+                <mat-label>Start Step</mat-label>
+                <mat-select [(ngModel)]="startStep" name="startStep">
+                    @for(step of steps; track step){
+                        <mat-option [value]="step" [disabled]="endStep && step.orderNumber > endStep.orderNumber">
+                            {{ step.orderNumber }}. {{ step.name }}
+                            @if(step.iconName){
+                                <mat-icon>{{ step.iconName }}</mat-icon>
+                            }
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>   
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <mat-form-field style="width: 95%">
+                <mat-label>End Step</mat-label>
+                <mat-select [(ngModel)]="endStep" name="endStep">
+                    @for(step of steps; track step){
+                        <mat-option [value]="step" [disabled]="startStep && step.orderNumber < startStep.orderNumber">
+                            {{ step.orderNumber }}. {{ step.name }}
+                            @if(step.iconName){
+                                <mat-icon>{{ step.iconName }}</mat-icon>
+                            }
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>   
+        </mat-grid-tile>
+        @if(requiresPrompts()){
+            <mat-grid-tile colspan="2" rowspan="3">
+                @if(prompts?.length > 0){
+                    <ag-grid-angular
+                        [rowData]="prompts"
+                        [gridOptions]="getGridOptions()"
+                        class="ag-theme-quartz"
+                        style="height: 100%; width: 95%;"
+                    />
+                }
+                @else {
+                    <div class="no-prompts-container">
+                        <mat-icon>star_outline</mat-icon>
+                        <span>No Prompts</span>
+                    </div>
+                }
+            </mat-grid-tile>
+        }
+    </mat-grid-list>
+</div>
+    
+<div mat-dialog-actions class="footer">
+    <button mat-raised-button color="warn" [mat-dialog-close]="true">Cancel</button>
+    <button mat-raised-button color="primary" [disabled]="!canProceed()" (click)="runBatch()">Run</button>
+</div>

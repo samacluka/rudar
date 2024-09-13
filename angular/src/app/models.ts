@@ -198,3 +198,22 @@ export enum ROLE {
 export interface SystemSettings {
     isDiskEnabled: boolean
 }
+
+export interface Batch {
+    id: number
+}
+
+export interface Step {
+    id: number,
+    name: string,
+    iconName: string,
+    orderNumber: number
+}
+
+export enum STEP {
+    REPORT_DISSECTION = 1,
+    EMBEDDING_GENERATION = 2,
+    SIMILARITIES_COMPARISON = 3,
+    ANSWERS_EXTRACTION = 4,
+    EXPRESSION_EVALUATION = 5
+}

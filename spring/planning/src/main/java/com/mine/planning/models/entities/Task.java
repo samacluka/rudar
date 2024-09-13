@@ -16,7 +16,7 @@ import lombok.*;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
-@Table(name="batches")
+@Table(name="tasks")
 public class Task extends BTRModel {
 
     @Column(name="batch_id", nullable=false)
@@ -38,9 +38,9 @@ public class Task extends BTRModel {
     private String errorNotes;
 
     @Column(name="processing_milliseconds")
-    private String processingMilliseconds;
+    private Integer processingMilliseconds;
 
     @Column(name="processing_cost")
-    private String processingCost;
+    private Double processingCost;
 
 }

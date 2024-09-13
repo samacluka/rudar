@@ -22,7 +22,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
-import { PromptSelectDialogComponent } from '../prompt-select-dialog/prompt-select-dialog.component';
+import { PromptSelectDialogComponent } from '../run-batch-dialog/run-batch-dialog.component';
 import { StaticService } from '../../../../services/static.service';
 
 @Component({

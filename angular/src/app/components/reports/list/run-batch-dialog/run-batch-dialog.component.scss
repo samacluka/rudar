@@ -13,6 +13,12 @@
     min-height: 150px;
     overflow-y: auto;
 
+    .batch-style-radio-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
     .mat-mdc-list-item-title.mdc-list-item__primary-text {
       margin-bottom: 0;
     }
@@ -36,9 +42,9 @@
     justify-content: end;
     align-items: center;
     border-top: 1px solid #ccc;
-    padding: 2rem 0.5rem;
+    padding: 16px;
   
     button {
-      margin: 2px;
+      margin-left: 2px;
     }
   }

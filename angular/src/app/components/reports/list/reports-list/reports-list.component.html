@@ -24,15 +24,9 @@
                 <mat-icon>download_file</mat-icon>
             </button>
         }
-        <button mat-mini-fab [matMenuTriggerFor]="menu">
-            <mat-icon>menu</mat-icon>
+        <button mat-mini-fab color="primary" aria-label="Run Batch Process" matTooltip="Run Batch Process" [disabled]="totalNumReports == 0" (click)="openPromptSelectDialog()">
+            <mat-icon>bolt</mat-icon>
         </button>
-        <mat-menu #menu="matMenu">
-            <button mat-menu-item [disabled]="totalNumReports == 0" (click)="openPromptSelectDialog()">
-                <mat-icon>bolt</mat-icon>
-                <span>Prompt against Reports</span>
-            </button>
-        </mat-menu>
     </mat-grid-tile>
     <mat-grid-tile>
         <button mat-mini-fab color="primary" (click)="openManageFiltersDialog()" matTooltip="Manage Filters">

@@ -16,7 +16,7 @@ import lombok.*;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @Entity
-@Table(name="batches")
+@Table(name="task_statuses")
 public class TaskStatus extends BaseModel {
 
     public final static Long QUEUED = 1L;

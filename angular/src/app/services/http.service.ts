@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings} from "../models";
+import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -13,6 +13,16 @@ import { FilterModel } from 'ag-grid-community';
 export class HttpService {
 
   constructor(private http: HttpClient, private staticService: StaticService) { }
+
+  /* *** ***************************** *** */
+  /* *** ********* BATCHES ******* *** */
+  /* *** ***************************** *** */
+
+  public runBatch(request: any): Observable<Batch> {
+    const url: string = HttpService.prepareURL(`/api/prompts/run/all`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<Batch>(url, JSON.stringify(request), {headers});
+  }
 
   /* *** ***************************** *** */
   /* *** ********* CONSTANTS ******* *** */
@@ -134,18 +144,6 @@ export class HttpService {
   /* *** ******* PROMPTS ****** *** */
   /* *** ********************** *** */
 
-  public runSelectedReportsAgainstPrompts(promptIds: number[], reports: Report[]): Observable<Report[]> {
-    const url: string = HttpService.prepareURL(`/api/prompts/run`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Report[]>(url, JSON.stringify({promptIds, reports}), {headers});
-  }
-
-  public runFilteredReportsAgainstPrompts(promptIds: number[], listQuery: ListQuery): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/prompts/run/all`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<void>(url, JSON.stringify({promptIds, listQuery}), {headers});
-  }
-
   public getPromptList(): Observable<Prompt[]> {
     const url:string = HttpService.prepareURL(`/api/prompts`);
     return this.http.get<Prompt[]>(url);
@@ -227,6 +225,15 @@ export class HttpService {
     const similarityIds: number[] = similarities.map(s => s.id);
     const answerId: number = answer ? answer.id : null;
     return this.http.delete<void>(url, {body: { similarityIds, answerId }});
+  }
+
+  /* *** *************************** *** */
+  /* *** ********** STEPS ********** *** */
+  /* *** *************************** *** */
+
+  public getAllSteps(): Observable<Step[]> {
+    const url: string = HttpService.prepareURL(`/api/steps`);
+    return this.http.get<Step[]>(url);
   }
 
   /* *** ********************************* *** */
