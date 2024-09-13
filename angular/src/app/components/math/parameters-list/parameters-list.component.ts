@@ -141,7 +141,8 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
     } as GridOptions;
   }
 
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
   }
 }

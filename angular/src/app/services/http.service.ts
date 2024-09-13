@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, ReportListResponse, Report, Similarity, Answer, MathData, Expression, Evaluation, AgSortModel, Filter, ListQuery, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch} from "../models";
+import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -17,6 +17,11 @@ export class HttpService {
   /* *** ***************************** *** */
   /* *** ********* BATCHES ******* *** */
   /* *** ***************************** *** */
+
+  public getBatches(limit: number = 100, offset: number = 0): Observable<ListResponse<Batch>> {
+    const url: string = HttpService.prepareURL(`/api/batches/paginate`, {limit, offset});
+    return this.http.get<ListResponse<Batch>>(url);
+  }
 
   public runBatch(request: any): Observable<Batch> {
     const url: string = HttpService.prepareURL(`/api/batches/run`);
@@ -165,10 +170,10 @@ export class HttpService {
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
 
-  public getReports(filterModels: FilterModel, sortModels: AgSortModel[], offset: number, limit: number): Observable<ReportListResponse> {
+  public getReports(filterModels: FilterModel, sortModels: AgSortModel[], offset: number, limit: number): Observable<ListResponse<Report>> {
     const url:string = HttpService.prepareURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<ReportListResponse>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
+    return this.http.post<ListResponse<Report>>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
   }
 
   public downloadReport(report_id: number): Observable<any> {

@@ -96,7 +96,8 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
     } as GridOptions;
   }
 
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.dimensionsSubscription) this.dimensionsSubscription.unsubscribe();
   }
 

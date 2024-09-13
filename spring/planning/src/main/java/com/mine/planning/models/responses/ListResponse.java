@@ -1,6 +1,5 @@
 package com.mine.planning.models.responses;
 
-import com.mine.planning.models.entities.Report;
 import lombok.*;
 
 import java.util.List;
@@ -10,10 +9,10 @@ import java.util.List;
 @ToString
 @NoArgsConstructor
 @AllArgsConstructor
-public class ReportListResponse {
+public class ListResponse<T> {
     @ToString.Exclude
-    private List<Report> reports;
+    private List<T> listData;
 
     @ToString.Exclude
-    private Integer totalNumReports;
+    private Integer totalRows;
 }

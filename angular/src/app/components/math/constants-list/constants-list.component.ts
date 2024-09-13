@@ -121,7 +121,8 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
     } as GridOptions;
   }
 
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
   }
 

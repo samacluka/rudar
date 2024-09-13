@@ -305,7 +305,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       if(this.httpDeleteCallback) this.httpDeleteCallback(deleted);
   }
 
-  ngOnDelete(): void {
+  ngOnDestroy(): void {
     if(this.httpGetSubscription) this.httpGetSubscription.unsubscribe()
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe()
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe()

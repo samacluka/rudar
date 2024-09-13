@@ -5,8 +5,7 @@ import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.entities.*;
 import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.filters.ListQuery;
-import com.mine.planning.models.responses.ReportListResponse;
-import com.mine.planning.services.communication.RabbitMQSender;
+import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
 import com.mine.planning.utils.QueryUtil;
 import org.slf4j.Logger;
@@ -128,7 +127,7 @@ public class ReportsService {
         }
     }
 
-    public ReportListResponse getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
+    public ListResponse<Report> getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
@@ -185,10 +184,10 @@ public class ReportsService {
                 }
             }
 
-            return new ReportListResponse(reports, totalCount);
+            return new ListResponse<Report>(reports, totalCount);
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
-            return new ReportListResponse(Collections.emptyList(), 0); // Return empty list and count 0 on exception
+            return new ListResponse<Report>(Collections.emptyList(), 0); // Return empty list and count 0 on exception
         }
     }
 

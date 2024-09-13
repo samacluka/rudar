@@ -47,9 +47,9 @@ export interface Similarity {
     prompt: Prompt,
 }
 
-export interface ReportListResponse {
-    reports: Report[],
-    totalNumReports: number
+export interface ListResponse<T> {
+    listData: T[],
+    totalRows: number
 }
 
 export interface Dimension {

@@ -225,7 +225,8 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     this.checkExpressionValidity();
   }
 
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();

@@ -126,7 +126,8 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
     } as GridOptions;
   }
 
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.httpParametersSubscription) this.httpParametersSubscription.unsubscribe();
   }
 }

@@ -9,7 +9,7 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, UOM, SystemSettings } from '../../../../models';
+import { ListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, UOM, SystemSettings } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
@@ -22,7 +22,6 @@ import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
 import { RunBatchDialogComponent } from '../run-batch-dialog/run-batch-dialog.component';
-import { StaticService } from '../../../../services/static.service';
 
 @Component({
   selector: 'app-reports-list',
@@ -67,7 +66,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   private httpDownloadReportSubscription: Subscription;
   private httpRescanDriveSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private staticService: StaticService, private router: Router, toastr: ToastrService, dialog: MatDialog){
+  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog){
     super(toastr, dialog);
   }
 
@@ -100,10 +99,10 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     this.gridApi?.setGridOption("loading", true);
     this.httpGetReportListSubscription = this.httpService.getReports(this.filterModels, this.sortModels, this.pageIndex, this.pageSize)
       .pipe(finalize(() => this.gridApi?.setGridOption("loading", false)))
-      .subscribe((res: ReportListResponse) => {
-        this.totalNumReports = res.totalNumReports;
+      .subscribe((res: ListResponse<Report>) => {
+        this.totalNumReports = res.totalRows;
 
-        this.listData = [...res.reports];
+        this.listData = [...res.listData];
         this.applyGridTransaction({remove: oldReports});
         this.applyGridTransaction({add: this.listData});
       });
@@ -341,7 +340,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     this.dialogRef.close();
   }
 
-  ngDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.httpGetSystemSettingsSubscription) this.httpGetSystemSettingsSubscription.unsubscribe();
     if(this.httpGetParametersSubscription) this.httpGetParametersSubscription.unsubscribe();
     if(this.httpGetExpressionsSubscription) this.httpGetExpressionsSubscription.unsubscribe();

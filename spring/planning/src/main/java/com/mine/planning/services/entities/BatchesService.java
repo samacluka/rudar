@@ -1,27 +1,32 @@
 package com.mine.planning.services.entities;
 
+import com.mine.planning.mappers.BatchRowMapper;
+import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.models.entities.Batch;
 import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.entities.Task;
 import com.mine.planning.models.entities.TaskStatus;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
+import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.requests.RunBatchRequest;
+import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.repositories.BatchesRepository;
 import com.mine.planning.repositories.TaskStatusRepository;
 import com.mine.planning.repositories.TasksRepository;
 import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
 import com.mine.planning.utils.JSON;
+import com.mine.planning.utils.QueryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static com.mine.planning.utils.StringUtil.leftPad;
 import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
@@ -32,6 +37,9 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     private static final Logger LOG = LoggerFactory.getLogger(BatchesService.class);
 
     @Autowired
+    JdbcTemplate db;
+
+    @Autowired
     RabbitMQSender rabbitMQSender;
 
     @Autowired
@@ -40,6 +48,38 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     @Autowired
     private TasksService tasksService;
 
+    public ListResponse<Batch> getAllBatches(Integer limit, Integer offset){
+        Map<String, Object> queryParams = new HashMap<>();
+        queryParams.put("limit", limit != null ? limit : 250);
+        queryParams.put("offset", offset != null ? offset : 0);
+
+        try {
+            String countSQL = """
+                    SELECT COUNT(b.id)
+                    FROM batches b
+                    WHERE b.deleted_at IS NULL
+                    LIMIT :limit
+                    OFFSET :offset
+                    """;
+
+            String listDataSQL = """
+                    SELECT b.*
+                    FROM batches b
+                    WHERE b.deleted_at IS NULL
+                    GROUP BY b.id
+                    LIMIT :limit
+                    OFFSET :offset
+                    """;
+
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            List<Batch> batches = namedParameterJdbcTemplate.query(listDataSQL, queryParams, new BatchRowMapper());
+            Integer totalCount = namedParameterJdbcTemplate.queryForObject(countSQL, queryParams, Integer.class);
+            return new ListResponse<Batch>(batches, totalCount);
+        } catch (DataAccessException e) {
+            LOG.error(e.getMessage());
+            return new ListResponse<Batch>(Collections.emptyList(), 0);
+        }
+    }
 
     public Batch runBatch(RunBatchRequest runBatchRequest){
         List<Report> reports = runBatchRequest.getReports();
