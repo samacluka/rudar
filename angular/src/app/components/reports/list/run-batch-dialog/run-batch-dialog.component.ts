@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Batch, Parameter, Prompt, Report, STEP, Step } from '../../../../models';
+import { Batch, Parameter, Prompt, STEP, Step, SystemSettings } from '../../../../models';
 import { ToastrService } from 'ngx-toastr';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -38,11 +38,13 @@ export class PromptSelectDialogComponent implements OnInit {
   parameters: Parameter[];
   steps: Step[];
   parametersMap: Map<number, Parameter>;
+  systemSettings: SystemSettings;
 
   gridApi: GridApi;
 
   httpGetPromptsSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
+  getSystemSettingSubscription: Subscription;
   httpRunBatchSubscription: Subscription;
 
   constructor(private httpService: HttpService, private toastr: ToastrService, public dialogRef: MatDialogRef<PromptSelectDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
@@ -58,10 +60,30 @@ export class PromptSelectDialogComponent implements OnInit {
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.steps = steps;
     });
+
+    this.getSystemSettingSubscription = this.httpService.getSystemSettings().subscribe((systemSettings: SystemSettings) => {
+      this.systemSettings = systemSettings;
+    });
   }
 
   dispParameters(parameterIds: number[]){
     return parameterIds.map(id => this.parametersMap?.get(id)?.displayName).join(' | ');
+  }
+
+  allResourcesAvailable(step: Step): boolean {
+    if(step.id === STEP.REPORT_DISSECTION){
+      return this.systemSettings.isDiskEnabled;
+    }
+    return true;
+  }
+
+  
+  takesALongTime(){
+    return this.startStep?.orderNumber <= STEP.EMBEDDING_GENERATION && this.endStep?.orderNumber >= STEP.EMBEDDING_GENERATION;
+  }
+
+  costsMoney(){
+    return this.startStep?.orderNumber <= STEP.ANSWERS_EXTRACTION && this.endStep?.orderNumber >= STEP.ANSWERS_EXTRACTION;
   }
 
   requiresPrompts(): boolean {
@@ -74,15 +96,19 @@ export class PromptSelectDialogComponent implements OnInit {
   }
 
   canProceed(){
-    const requiresPrompts = this.requiresPrompts();
-    const validPromptSelection = (!requiresPrompts || (requiresPrompts && this.selectedPromptIds.size !== 0));
-    const stepsDefined = this.startStep != null && this.endStep !== null;
+    const hasName = !!this.batchName;
+    const validPromptSelection = !this.requiresPrompts() || this.selectedPromptIds.size !== 0;
+    const stepsDefined = !!this.startStep && !!this.endStep;
+
+    const basics = hasName && validPromptSelection && stepsDefined;
+
     if(this.batchStyle == this.STYLE_SELECTED){
-      return this.data.anySelected && validPromptSelection && stepsDefined;
+      return this.data.anySelected && basics;
     }
     else if(this.batchStyle == this.STYLE_FILTERED){
-      return validPromptSelection && stepsDefined;
+      return validPromptSelection && basics;
     }
+
     return false;
   }
 
@@ -118,8 +144,8 @@ export class PromptSelectDialogComponent implements OnInit {
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => {
         this.selectedPromptIds = new Set();
-        this.gridApi.getSelectedRows().forEach((rowNode: IRowNode) => {
-          this.selectedPromptIds.add(rowNode.data.id);
+        this.gridApi.getSelectedRows().forEach((prompt: Prompt) => {
+          this.selectedPromptIds.add(prompt.id);
         });
       },
       rowSelection: "multiple",
@@ -131,7 +157,7 @@ export class PromptSelectDialogComponent implements OnInit {
     const runBatchRequest = {
       name: this.batchName,
       reports: this.data.selectedReports,
-      promptIds: this.selectedPromptIds,
+      promptIds: [...this.selectedPromptIds],
       listQuery: this.data.listQuery,
       startStepId: this.startStep.id,
       endStepId: this.endStep.id
@@ -143,7 +169,11 @@ export class PromptSelectDialogComponent implements OnInit {
       }
 
       if(batch && batch.id){
-        this.toastr.success(`Batch process id #${batch.id} was successfully created.`);
+        const message = `Batch process ${batch.id} was successfully created.`;
+        const anchor = `<a href="/batches/${batch.id}">${message}</a>`;
+        this.toastr.success(anchor, null, {
+          enableHtml: true
+        });
         this.dialogRef.close();
       }
       else {
@@ -155,6 +185,7 @@ export class PromptSelectDialogComponent implements OnInit {
   ngOnDestroy(): void {
     if(this.httpGetPromptsSubscription) this.httpGetPromptsSubscription.unsubscribe();
     if(this.httpGetStepsSubscription) this.httpGetStepsSubscription.unsubscribe();
+    if(this.getSystemSettingSubscription) this.getSystemSettingSubscription.unsubscribe();
     if(this.httpRunBatchSubscription) this.httpRunBatchSubscription.unsubscribe();
   }
 

@@ -122,7 +122,7 @@ public class ReportsService {
 
         try {
             String reportListSQL = String.format("""
-                    SELECT r.id, r.name
+                    SELECT r.*
                     FROM reports r
                     LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id

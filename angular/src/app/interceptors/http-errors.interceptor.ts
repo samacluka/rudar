@@ -9,10 +9,7 @@ export const httpErrorsInterceptor: HttpInterceptorFn = (req, next) => {
   const router = inject(Router);
   return next(req).pipe(
     catchError((err: any, _: Observable<any>) => {
-      if(err.status == 401){
-        return router.navigate(['/login']);
-      }
-
+      
       let msg: string = "";
       switch(err?.status){
         case 100: msg = `<h3>100 Continue</h3>`; break;
@@ -96,6 +93,11 @@ export const httpErrorsInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       toastr.error(msg, title, { enableHtml: true });
+
+      if(err.status == 401){
+        return router.navigate(['/login']);
+      }
+
       return throwError(() => err);
     })
   );

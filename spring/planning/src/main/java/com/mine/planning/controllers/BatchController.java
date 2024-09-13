@@ -24,10 +24,10 @@ public class BatchController extends BaseController<Batch> {
     }
 
     @PostMapping("/run")
-    public ResponseEntity<Boolean> saveAll(@RequestBody RunBatchRequest runBatchRequest) {
-        if((runBatchRequest.getReportIds() == null && runBatchRequest.getListQuery() == null) && (runBatchRequest.getStartStepId() == null || runBatchRequest.getEndStepId() == null)) return ResponseEntity.badRequest().build();
-        Boolean savedEntities = batchesService.runBatch(runBatchRequest);
-        return ResponseEntity.ok(savedEntities);
+    public ResponseEntity<Batch> saveAll(@RequestBody RunBatchRequest runBatchRequest) {
+        if((runBatchRequest.getReports() == null && runBatchRequest.getListQuery() == null) && (runBatchRequest.getStartStepId() == null || runBatchRequest.getEndStepId() == null)) return ResponseEntity.badRequest().build();
+        Batch batch = batchesService.runBatch(runBatchRequest);
+        return ResponseEntity.ok(batch);
     }
 
 }

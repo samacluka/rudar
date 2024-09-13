@@ -22,6 +22,9 @@ public class Batch extends BaseModel {
     @Column(name="name", nullable=false)
     private String name;
 
+    @Column(name="celery_task_id")
+    private String celeryTaskId;
+
     @Column(name="request_json", nullable=false)
     private String requestJson;
 

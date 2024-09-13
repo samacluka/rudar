@@ -34,11 +34,14 @@ public class SecurityConfig {
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/auth/**").permitAll() // Permit all access to /api/auth
-                .anyRequest().authenticated()// Require authentication for everything else
+                .anyRequest().authenticated() // Require authentication for everything else
             )
             .exceptionHandling(exception -> exception
                 .authenticationEntryPoint((request, response, authException) -> {
-                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized"); // Send 401 error for unauthorized access
+                    response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized Access");
+                })
+                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                    response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access Denied");
                 })
             )
             .addFilterBefore(new JwtAuthenticationFilter(authUserDetailsService, jwtService), UsernamePasswordAuthenticationFilter.class);

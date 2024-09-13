@@ -9,6 +9,7 @@ import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.requests.RunBatchRequest;
 import com.mine.planning.repositories.BatchesRepository;
 import com.mine.planning.repositories.TaskStatusRepository;
+import com.mine.planning.repositories.TasksRepository;
 import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
 import com.mine.planning.utils.JSON;
@@ -17,6 +18,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -27,18 +29,19 @@ import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
 @Service
 public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
 
+    private static final Logger LOG = LoggerFactory.getLogger(BatchesService.class);
+
     @Autowired
     RabbitMQSender rabbitMQSender;
 
     @Autowired
     ReportsService reportsService;
 
-    private static final Logger LOG = LoggerFactory.getLogger(BatchesService.class);
     @Autowired
-    private TaskStatusRepository taskStatusRepository;
+    private TasksService tasksService;
 
 
-    public boolean runBatch(RunBatchRequest runBatchRequest){
+    public Batch runBatch(RunBatchRequest runBatchRequest){
         List<Report> reports = runBatchRequest.getReports();
         if(runBatchRequest.getReports() != null && !runBatchRequest.getReports().isEmpty()){
             reportsService.save(runBatchRequest.getReports());
@@ -53,23 +56,34 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         batch.setRequestJson(JSON.stringify(runBatchRequest));
         batch = save(batch);
 
+        String name = removeWhiteSpace(runBatchRequest.getName());
+        name = name.substring(0, Math.min(43, name.length()));
+        batch.setCeleryTaskId(String.format("B%s-%s", leftPad(batch.getId()), name));
+        batch = save(batch);
+
+        rabbitMQSender.registerBatch(batch);
+
+        boolean success = false;
         if(runBatchRequest.getReportIds() != null && !runBatchRequest.getReportIds().isEmpty()){
-            return runSelected(batch, reports, runBatchRequest.getPromptIds());
+            success = runSelected(batch, reports, runBatchRequest.getPromptIds());
         }
         else if(runBatchRequest.getListQuery() != null){
-            return runFiltered(batch, runBatchRequest.getListQuery(), runBatchRequest.getPromptIds());
+            success = runFiltered(batch, runBatchRequest.getListQuery(), runBatchRequest.getPromptIds());
         }
-        return false;
+
+        if(success) return batch;
+        else return null;
     }
 
     private boolean runSelected(Batch batch, List<Report> reportList, List<Long> promptIds){
-        if(promptIds == null || promptIds.isEmpty() || reportList == null || reportList.isEmpty()) return false;
+        if(batch == null || promptIds == null || promptIds.isEmpty() || reportList == null || reportList.isEmpty()) return true;
         Set<Report> reports = new HashSet<>(reportList);
+        List<Task> tasks = new ArrayList<>();
         boolean success = true;
         for(Report report : reports){
             try {
                 String name = removeWhiteSpace(report.getName());
-                name = name.substring(0, 35);
+                name = name.substring(0, Math.min(35, name.length()));
                 String celeryTaskId = String.format("B%s-R%s-%s", leftPad(batch.getId()), leftPad(report.getId()), name);
 
                 Task task = new Task();
@@ -77,13 +91,24 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                 task.setReportId(report.getId());
                 task.setTaskStatusId(TaskStatus.QUEUED);
                 task.setCeleryTaskId(celeryTaskId);
-                rabbitMQSender.processReport(batch, task);
+                tasks.add(task);
             }
             catch(Exception e){
                 LOG.error(e.getMessage());
                 success = false;
             }
         }
+
+        if(success){
+            try {
+                rabbitMQSender.processReport(batch, tasksService.save(tasks));
+            }
+            catch(Exception e){
+                LOG.error(e.getMessage());
+                success = false;
+            }
+        }
+
         return success;
     }
 

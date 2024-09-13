@@ -19,7 +19,7 @@ export class HttpService {
   /* *** ***************************** *** */
 
   public runBatch(request: any): Observable<Batch> {
-    const url: string = HttpService.prepareURL(`/api/prompts/run/all`);
+    const url: string = HttpService.prepareURL(`/api/batches/run`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Batch>(url, JSON.stringify(request), {headers});
   }
@@ -349,7 +349,8 @@ export class HttpService {
   /* *** ********************************** *** */
 
   public getSystemSettings(): Observable<SystemSettings> {
-    if(this.staticService?.getSystemSettings()?.length){
+    if(!!this.staticService?.getSystemSettings()){
+      setTimeout(() => this.staticService.triggerSystemSettings())
       return this.staticService.SystemSettings;
     }
 
