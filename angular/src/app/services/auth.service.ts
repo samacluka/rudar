@@ -51,7 +51,7 @@ export class AuthService {
   }
 
   public logout(): void {
-    this.lsService.remove(this.jwtKey);
+    this.lsService.purge();
   }
 
   public isLoggedIn(): boolean {

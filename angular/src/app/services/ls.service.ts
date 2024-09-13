@@ -19,6 +19,10 @@ export class LsService {
     });
   }
 
+  public purge() {
+    localStorage.clear();
+  }
+
   public get(key: any): any {
     if(!key) return;
     key = this.getKey(key);
