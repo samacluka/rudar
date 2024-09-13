@@ -1,4 +1,4 @@
-import { Parameter, Expression, DATA_TYPE, REPORT_STATUS, UOM } from "../../../../models";
+import { Parameter, Expression, DATA_TYPE, UOM } from "../../../../models";
 import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
 import { StaticService } from "../../../../services/static.service";
 
@@ -178,42 +178,6 @@ export const booleanFilter: INumberFilterParams = {
           displayName: 'False',
           predicate: (_, cellValue) => +cellValue === 0,
           numberOfInputs: 0,
-      }
-  ] as IFilterOptionDef[]
-}
-
-export const statusFilter: INumberFilterParams = {
-  maxNumConditions: 1,
-  filterOptions: [
-      {
-        displayKey: 'none',
-        displayName: '<None>',
-        predicate: (_, cellValue) => true,
-        numberOfInputs: 0,
-      },
-      {
-          displayKey: 'unprocessed',
-          displayName: 'Unprocessed',
-          predicate: (_, cellValue) => +cellValue === REPORT_STATUS.UNPROCESSED,
-          numberOfInputs: 0
-      },
-      {
-        displayKey: 'processing',
-        displayName: 'Processing',
-        predicate: (_, cellValue) => +cellValue === REPORT_STATUS.PROCESSING,
-        numberOfInputs: 0
-      },
-      {
-        displayKey: 'processed',
-        displayName: 'Processed',
-        predicate: (_, cellValue) => +cellValue === REPORT_STATUS.PROCESSED,
-        numberOfInputs: 0
-      },
-      {
-        displayKey: 'failure',
-        displayName: 'Failure',
-        predicate: (_, cellValue) => +cellValue === REPORT_STATUS.FAILURE,
-        numberOfInputs: 0
       }
   ] as IFilterOptionDef[]
 }

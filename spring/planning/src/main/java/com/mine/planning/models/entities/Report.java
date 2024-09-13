@@ -30,18 +30,8 @@ public class Report extends BaseModel {
     @Column(name="name", nullable=false, unique=true, updatable=false, length=100)
     private String name;
 
-    @Column(name="report_status_id", nullable=false)
-    private Long reportStatusId;
-
-    @Column(name="error_notes")
-    private String errorNotes;
-
     @Column(name="is_ignored", nullable=false)
     private Boolean isIgnored;
-
-    @Transient
-    @ToString.Exclude
-    private ReportStatus reportStatus;
 
     @Transient
     @ToString.Exclude

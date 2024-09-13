@@ -9,20 +9,19 @@ import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
-import { ReportListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, REPORT_STATUS, UOM, SystemSettings } from '../../../../models';
+import { ReportListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, UOM, SystemSettings } from '../../../../models';
 import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
 import { MatInputModule } from '@angular/material/input';
-import { buildParameterColumns, buildExpressionColumns, booleanFilter, statusFilter } from './reports-list.util';
+import { buildParameterColumns, buildExpressionColumns, booleanFilter } from './reports-list.util';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
-import { StatusCellComponent } from '../../../partials/report-status/status-cell.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
-import { PromptSelectDialogComponent } from '../run-batch-dialog/run-batch-dialog.component';
+import { RunBatchDialogComponent } from '../run-batch-dialog/run-batch-dialog.component';
 import { StaticService } from '../../../../services/static.service';
 
 @Component({
@@ -135,15 +134,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
               width: 400
             },
-            { 
-              headerName: 'Status',
-              field: 'reportStatusId',
-              cellRenderer: StatusCellComponent,
-              width: 120,
-              tooltipValueGetter: params => params.data.reportStatusId !== REPORT_STATUS.FAILURE ? params.data.reportStatus.description : params.data.errorNotes,
-              filter: 'agNumberColumnFilter', 
-              filterParams: statusFilter
-            },
             {
               headerName: 'Ignore',
               headerTooltip: 'Check this field to remove this report from future processing',
@@ -184,10 +174,10 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     } as GridOptions;
   }
 
-  openPromptSelectDialog(): void {
-    let selectedReports: Report[] = this.selectedListData.filter(r => r.reportStatusId !== REPORT_STATUS.PROCESSING) ?? [];
+  openRunBatchDialog(): void {
+    let selectedReports: Report[] = this.selectedListData ?? [];
 
-    this.dialogRef = this.dialog.open(PromptSelectDialogComponent, {
+    this.dialogRef = this.dialog.open(RunBatchDialogComponent, {
       height: "80%",
       width: "60%",
       data: {

@@ -27,28 +27,13 @@ export interface Prompt {
 export interface Report {
     id: number,
     name: string,
-    reportStatusId: number,
-    errorNotes: string,
     isIgnored: boolean,
-    reportStatus: ReportStatus,
+
     blocks: Block[],
     similarities: Similarity[],
     answers: Answer[],
     reportParameters: Map<number, ReportParameter>,
     evaluations: Map<number, Evaluation>
-}
-
-export interface ReportStatus {
-    id: number,
-    name: string,
-    description: string
-}
-
-export enum REPORT_STATUS {
-    UNPROCESSED = 1,
-    PROCESSING = 2,
-    PROCESSED = 3,
-    FAILURE = 4
 }
 
 export interface Similarity {

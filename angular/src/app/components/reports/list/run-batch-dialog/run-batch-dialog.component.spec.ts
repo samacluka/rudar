@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { PromptSelectDialogComponent } from './run-batch-dialog.component';
+import { RunBatchDialogComponent } from './run-batch-dialog.component';
 
 describe('PromptSelectDialogComponent', () => {
-  let component: PromptSelectDialogComponent;
-  let fixture: ComponentFixture<PromptSelectDialogComponent>;
+  let component: RunBatchDialogComponent;
+  let fixture: ComponentFixture<RunBatchDialogComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [PromptSelectDialogComponent]
+      imports: [RunBatchDialogComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(PromptSelectDialogComponent);
+    fixture = TestBed.createComponent(RunBatchDialogComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

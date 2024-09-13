@@ -23,7 +23,7 @@ import { AgGridModule } from 'ag-grid-angular';
   templateUrl: './run-batch-dialog.component.html',
   styleUrl: './run-batch-dialog.component.scss'
 })
-export class PromptSelectDialogComponent implements OnInit {
+export class RunBatchDialogComponent implements OnInit {
 
   STYLE_SELECTED = 1
   STYLE_FILTERED = 2
@@ -47,7 +47,7 @@ export class PromptSelectDialogComponent implements OnInit {
   getSystemSettingSubscription: Subscription;
   httpRunBatchSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private toastr: ToastrService, public dialogRef: MatDialogRef<PromptSelectDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
+  constructor(private httpService: HttpService, private toastr: ToastrService, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
     this.parametersMap = new Map( data.parameters?.map(p => [p.id, p]) );
     this.batchStyle = !data.anySelected ? this.STYLE_FILTERED : null;
   }

@@ -10,7 +10,6 @@ from .Parameter import Parameter
 from .Prompt import Prompt
 from .Report import Report
 from .ReportParameter import ReportParameter
-from .ReportStatus import ReportStatus
 from .Similarity import Similarity
 from .Step import Step
 from .Task import Task
