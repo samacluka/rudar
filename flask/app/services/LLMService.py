@@ -123,7 +123,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
     result["json_schema"]["schema"]["required"] = required
     return result
 
-def ask_structured(client, prompt, report):
+def ask_structured(client, prompt, report, batch_id):
     model=Config.LLM_STRUCTURED_OUTPUT_MODEL
     temperature = 0
     messages = get_messages(prompt, model)
@@ -135,10 +135,10 @@ def ask_structured(client, prompt, report):
         print(f"Failed to get OpenAI response: {e}")
 
     processing_cost = get_cost(response.usage.total_tokens, model)
-    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, processing_cost)
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, processing_cost)
     return processing_cost
     
-def ask_unstructure(client, prompt, report):
+def ask_unstructure(client, prompt, report, batch_id):
     model = Config.LLM_STANDARD_MODEL
     temperature = 0.5
     messages = get_messages(prompt, model)
@@ -154,6 +154,7 @@ def ask_unstructure(client, prompt, report):
         answer_message = None
         
     answer = Answer(
+        batch_id=batch_id,
         report_id=report.id,
         prompt_id=prompt.id,
         answer=answer_message,

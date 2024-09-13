@@ -25,11 +25,11 @@ class BatchService:
         self.task_service.set_execution_time(execution_time_ms)
         
     def orchestrate(self):
-        must_run_blocks_step = self.batch.start_step_id <= Step.BLOCKS and self.batch.end_step_id >= Step.BLOCKS
-        must_run_embedding_step = self.batch.start_step_id <= Step.EMBEDDING and self.batch.end_step_id >= Step.EMBEDDING
-        must_run_similarities_step = self.batch.start_step_id <= Step.SIMILARITIES and self.batch.end_step_id >= Step.SIMILARITIES
-        must_run_answers_step = self.batch.start_step_id <= Step.ANSWERS and self.batch.end_step_id >= Step.ANSWERS
-        must_run_evaluations_step = self.batch.start_step_id <= Step.EVALUATIONS and self.batch.end_step_id >= Step.EVALUATIONS
+        must_run_blocks_step = self.batch.start_step_id <= Step.REPORT_DISSECTION and self.batch.end_step_id >= Step.REPORT_DISSECTION
+        must_run_embedding_step = self.batch.start_step_id <= Step.EMBEDDING_GENERATION and self.batch.end_step_id >= Step.EMBEDDING_GENERATION
+        must_run_similarities_step = self.batch.start_step_id <= Step.SIMILARITIES_COMPARISON and self.batch.end_step_id >= Step.SIMILARITIES_COMPARISON
+        must_run_answers_step = self.batch.start_step_id <= Step.ANSWERS_EXTRACTION and self.batch.end_step_id >= Step.ANSWERS_EXTRACTION
+        must_run_evaluations_step = self.batch.start_step_id <= Step.EXPRESSION_EVALUATION and self.batch.end_step_id >= Step.EXPRESSION_EVALUATION
         
         implicit_run_similarities_steps = not must_run_similarities_step and must_run_answers_step
         implicit_run_blocks_steps = not must_run_blocks_step and (must_run_embedding_step or must_run_similarities_step or implicit_run_similarities_steps)

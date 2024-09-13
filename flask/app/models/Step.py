@@ -3,11 +3,11 @@ from app.models.base import Base, Column
 class Step(Base):
     __tablename__ = 'steps'
     
-    BLOCKS = 1
-    EMBEDDING = 2
-    SIMILARITIES = 3
-    ANSWERS = 4
-    EVALUATIONS = 5
+    REPORT_DISSECTION = 1
+    EMBEDDING_GENERATION = 2
+    SIMILARITIES_COMPARISON = 3
+    ANSWERS_EXTRACTION = 4
+    EXPRESSION_EVALUATION = 5
 
     name = Column('name')
     icon_name = Column('icon_name')

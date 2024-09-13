@@ -37,7 +37,7 @@ class TaskService:
             
             
     def run_blocks_step(self, fresh: bool = True):
-        if not self.can_run(Step.BLOCKS):
+        if not self.can_run(Step.REPORT_DISSECTION):
             raise ValueError("Missing input(s) to report dissection")
             
         if fresh:
@@ -48,10 +48,10 @@ class TaskService:
             
         self.blocks_map = {block.id: block for block in self.blocks}
         
-        self.set_tasks_last_completed_step_id(Step.BLOCKS)
+        self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
         
     def run_embeddings_step(self):
-        if not self.can_run(Step.EMBEDDING):
+        if not self.can_run(Step.EMBEDDING_GENERATION):
             raise ValueError("Missing input(s) to embedding generation")
         
         blocks = pd.DataFrame(self.blocks)
@@ -76,10 +76,10 @@ class TaskService:
         
         Block.saveAll(self.blocks)
         
-        self.set_tasks_last_completed_step_id(Step.EMBEDDING)
+        self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
     
     def run_similarities_step(self, fresh: bool = True):
-        if self.can_run(Step.SIMILARITIES):
+        if self.can_run(Step.SIMILARITIES_COMPARISON):
             raise ValueError("Missing input(s) to similarities comparison")
         
         if fresh:
@@ -93,12 +93,12 @@ class TaskService:
         
         self.similarities_map = group_by_fk(self.similarities, 'prompt_id')
         
-        self.set_tasks_last_completed_step_id(Step.SIMILARITIES)
+        self.set_tasks_last_completed_step_id(Step.SIMILARITIES_COMPARISON)
         
         
-    def run_answers_step(self):
+    def run_answers_step(self, batch_id):
         print('=== Getting Parameters ===')
-        if not self.can_run(Step.ANSWERS):
+        if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to answers extraction")
             
         parameters: List[Parameter] = ParametersService.get_all_parameters_with_uoms()
@@ -109,34 +109,34 @@ class TaskService:
             prompt.parameters = parameters_map.get(prompt.id)
             
         print('=== Generating Answers ===')
-        processing_cost = AnswersService.generate_and_save_answers(self.prompts, self.report)
+        processing_cost = AnswersService.generate_and_save_answers(batch_id, self.prompts, self.report)
         self.task.processing_cost = processing_cost
         
-        self.set_tasks_last_completed_step_id(Step.ANSWERS)
+        self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
         
     def run_evaluations_step(self):
         print('=== Running Evaluations ===')
-        if not self.can_run(Step.ANSWERS):
+        if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to expression evaluation")
         
         evaluate_expressions(self.report.id)
         
-        self.set_tasks_last_completed_step_id(Step.EVALUATIONS)
+        self.set_tasks_last_completed_step_id(Step.EXPRESSION_EVALUATION)
         
     def can_run(self, step_id: int) -> bool:
-        if step_id == Step.BLOCKS:
+        if step_id == Step.REPORT_DISSECTION:
             return self.report is not None
         
-        elif step_id == Step.EMBEDDING:
+        elif step_id == Step.EMBEDDING_GENERATION:
             return self.blocks is not None
         
-        elif step_id == Step.SIMILARITIES:
+        elif step_id == Step.SIMILARITIES_COMPARISON:
             return self.blocks is not None and self.blocks_map is not None and self.report is not None and self.prompts is not None
         
-        elif step_id == Step.ANSWERS:
+        elif step_id == Step.ANSWERS_EXTRACTION:
             return self.similarities is not None and self.prompts is not None and self.report is not None
         
-        elif step_id == Step.EVALUATIONS:
+        elif step_id == Step.EXPRESSION_EVALUATION:
             return self.report is not None
         
     def set_task_status_id(self, task_status_id: int, error_notes: str = None):

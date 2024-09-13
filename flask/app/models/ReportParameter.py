@@ -3,6 +3,7 @@ from app.models.base import Base, Column
 class ReportParameter(Base):
     __tablename__ = 'report_parameters'
 
+    batch_id = Column('batch_id')
     report_id = Column('report_id')
     parameter_id = Column('parameter_id')
     prompt_id = Column('prompt_id')
@@ -19,8 +20,9 @@ class ReportParameter(Base):
     data_type = None
     uom = None
     
-    def __init__(self, id=None, deleted_at=None, report_id=None, parameter_id=None, error_notes=None, processing_cost=None, date_value=None, string_value=None, number_value=None, boolean_value=None):
+    def __init__(self, id=None, deleted_at=None, batch_id=None, report_id=None, parameter_id=None, error_notes=None, processing_cost=None, date_value=None, string_value=None, number_value=None, boolean_value=None):
         super().__init__(id, deleted_at)
+        self.batch_id = batch_id
         self.report_id = report_id
         self.parameter_id = parameter_id
         self.error_notes = error_notes
