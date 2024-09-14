@@ -2,7 +2,7 @@ from typing import List
 import time
 import pandas as pd
 
-from app.models import Block, Report, Prompt, Similarity, Parameter, Task, Step
+from app.models import Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
 from app.services import BlocksService, ParametersService, AnswersService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
 from app.services.EvaluationsService import evaluate_expressions
@@ -25,6 +25,9 @@ class TaskService:
         else:
             self.task_id = self.task.id
             self.report_id = self.report.id
+            
+        self.set_task_status_id(TaskStatus.EXECUTING)
+        self.save_task()
         
         self.prompt_ids = prompt_ids
         if prompt_ids is None or len(prompt_ids) == 0:
@@ -138,6 +141,9 @@ class TaskService:
         
         elif step_id == Step.EXPRESSION_EVALUATION:
             return self.report is not None
+        
+    def all_blocks_have_valid_embeddings(self):
+        return all(block.embedding is not None for block in self.blocks)
         
     def set_task_status_id(self, task_status_id: int, error_notes: str = None):
         self.task.task_status_id = task_status_id

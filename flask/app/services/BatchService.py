@@ -40,7 +40,11 @@ class BatchService:
             elif implicit_run_blocks_steps:
                 self.task_service.run_blocks_step(False)
                 
+            implicit_run_embedding_step = (must_run_similarities_step or must_run_answers_step or must_run_evaluations_step) and not self.task_service.all_blocks_have_valid_embeddings()
+                
             if must_run_embedding_step:
+                self.task_service.run_embeddings_step()
+            elif implicit_run_embedding_step:
                 self.task_service.run_embeddings_step()
                     
             if must_run_similarities_step:

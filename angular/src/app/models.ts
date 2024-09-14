@@ -186,7 +186,25 @@ export interface SystemSettings {
 }
 
 export interface Batch {
-    id: number
+    id: number,
+    name: string,
+    celeryTaskId: string,
+    requestJson: string,
+    startStepId: number,
+    endStepId: number
+}
+
+export interface Task {
+    id: number,
+    batchId: number, 
+    reportId: number, 
+    lastCompletedStepId: number, 
+    taskStatusId: number, 
+    celeryTaskId: string, 
+    errorNotes: string
+    processingMilliseconds: number
+    processingCost: number
+    properties: Map<string, any>
 }
 
 export interface Step {
@@ -202,4 +220,13 @@ export enum STEP {
     SIMILARITIES_COMPARISON = 3,
     ANSWERS_EXTRACTION = 4,
     EXPRESSION_EVALUATION = 5
+}
+
+export interface BatchOverviewResponse {
+    batch: Batch,
+    failed: number,
+    completed: number,
+    remaining: number,
+    total: number,
+    tasks: Task[]
 }

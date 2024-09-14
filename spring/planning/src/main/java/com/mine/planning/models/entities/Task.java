@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.*;
 
+import java.util.Map;
+
 @Getter
 @Setter
 @ToString
@@ -42,5 +44,7 @@ public class Task extends BTRModel {
 
     @Column(name="processing_cost")
     private Double processingCost;
+
+    private transient Map<String, Object> properties;
 
 }

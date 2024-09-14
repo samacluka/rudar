@@ -2,14 +2,13 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.BatchRowMapper;
 import com.mine.planning.mappers.ReportRowMapper;
-import com.mine.planning.models.entities.Batch;
-import com.mine.planning.models.entities.Report;
-import com.mine.planning.models.entities.Task;
-import com.mine.planning.models.entities.TaskStatus;
+import com.mine.planning.mappers.TaskRowMapper;
+import com.mine.planning.models.entities.*;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.requests.RunBatchRequest;
+import com.mine.planning.models.responses.BatchOverviewResponse;
 import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.repositories.BatchesRepository;
 import com.mine.planning.repositories.TaskStatusRepository;
@@ -30,6 +29,7 @@ import java.util.*;
 
 import static com.mine.planning.utils.StringUtil.leftPad;
 import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
+import static com.mine.planning.utils.RowMapperUtil.*;
 
 @Service
 public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
@@ -47,6 +47,78 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
 
     @Autowired
     private TasksService tasksService;
+
+    public BatchOverviewResponse getBatchOverview(long batchId, Integer limit, Integer offset){
+        BatchOverviewResponse batchOverviewResponse = getBatchOverviewDetails(batchId, limit, offset);
+        batchOverviewResponse.setTasks( getTasks(batchId) );
+        return batchOverviewResponse;
+    }
+
+    private List<Task> getTasks(long batchId){
+        try {
+            String sql = """
+                    SELECT
+                    	t.*,
+                    	r.name AS report_name,
+                    	ts.name as task_status_name
+                    FROM tasks t
+                    LEFT JOIN reports r ON t.report_id = r.id
+                    LEFT JOIN task_statuses ts ON t.task_status_id = ts.id
+                    WHERE t.deleted_at IS NULL AND t.batch_id = ?
+                    """;
+
+            return db.query(sql, new TaskRowMapper(), batchId);
+        }  catch (DataAccessException e) {
+            LOG.error(e.getMessage());
+            return Collections.emptyList();
+        }
+    }
+
+    private BatchOverviewResponse getBatchOverviewDetails(long batchId, Integer limit, Integer offset){
+        Map<String, Object> queryParams = new HashMap<>();
+        queryParams.put("limit", limit != null ? limit : 250);
+        queryParams.put("offset", offset != null ? offset : 0);
+        queryParams.put("critical", TaskStatus.CRITICAL_FAILURE);
+        queryParams.put("general", TaskStatus.GENERAL_FAILURE);
+        queryParams.put("completed", TaskStatus.COMPLETED);
+        queryParams.put("queued", TaskStatus.QUEUED);
+        queryParams.put("batchId", batchId);
+
+        try {
+            String sql = """
+                    SELECT
+                        b.*,
+                    	COUNT(DISTINCT tf.id) AS failed,
+                    	COUNT(DISTINCT tc.id) AS completed,
+                    	COUNT(DISTINCT tr.id) AS remaining,
+                    	COUNT(DISTINCT t.id) AS total
+                    FROM batches b
+                    LEFT JOIN tasks t ON t.batch_id = b.id AND t.deleted_at IS NULL
+                    LEFT JOIN tasks tf ON tf.batch_id = b.id AND tf.deleted_at IS NULL AND tf.task_status_id IN (:critical, :general)
+                    LEFT JOIN tasks tc ON tc.batch_id = b.id AND tc.deleted_at IS NULL AND tc.task_status_id = :completed
+                    LEFT JOIN tasks tr ON tr.batch_id = b.id AND tr.deleted_at IS NULL AND tr.task_status_id = :queued
+                    WHERE b.id = :batchId
+                    GROUP BY b.id
+                    """;
+
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            return namedParameterJdbcTemplate.queryForObject(sql, queryParams, (rs, rowNum) -> {
+                BatchOverviewResponse batchOverviewResponse = new BatchOverviewResponse();
+                batchOverviewResponse.setFailed(getInt(rs, "failed"));
+                batchOverviewResponse.setCompleted(getInt(rs, "completed"));
+                batchOverviewResponse.setRemaining(getInt(rs, "remaining"));
+                batchOverviewResponse.setTotal(getInt(rs, "total"));
+
+                Batch batch = (new BatchRowMapper()).mapRow(rs, rowNum);
+                batchOverviewResponse.setBatch(batch);
+
+                return batchOverviewResponse;
+            });
+        }  catch (DataAccessException e) {
+            LOG.error(e.getMessage());
+            return new BatchOverviewResponse();
+        }
+    }
 
     public ListResponse<Batch> getAllBatches(Integer limit, Integer offset){
         Map<String, Object> queryParams = new HashMap<>();

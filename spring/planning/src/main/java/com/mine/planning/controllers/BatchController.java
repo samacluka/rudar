@@ -3,6 +3,7 @@ package com.mine.planning.controllers;
 import com.mine.planning.controllers.base.BaseController;
 import com.mine.planning.models.entities.Batch;
 import com.mine.planning.models.requests.RunBatchRequest;
+import com.mine.planning.models.responses.BatchOverviewResponse;
 import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.services.entities.BatchesService;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +23,11 @@ public class BatchController extends BaseController<Batch> {
     @GetMapping("/paginate")
     public ResponseEntity<ListResponse<Batch>> getAllBatches(@RequestParam Integer limit, @RequestParam Integer offset){
         return ResponseEntity.ok( batchesService.getAllBatches(limit, offset) );
+    }
+
+    @GetMapping("/overview")
+    public ResponseEntity<BatchOverviewResponse> getOverview(@RequestParam Integer batchId, @RequestParam Integer limit, @RequestParam Integer offset){
+        return ResponseEntity.ok( batchesService.getBatchOverview(batchId, limit, offset) );
     }
 
     @PostMapping("/run")

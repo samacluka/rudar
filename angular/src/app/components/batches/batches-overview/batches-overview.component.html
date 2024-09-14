@@ -1,0 +1,70 @@
+<app-toolbar></app-toolbar>
+
+<mat-grid-list cols="4" rowHeight="80px" style="width: 80%; margin: 0 auto;">
+    <mat-grid-tile colspan="4">
+        <h2>{{ overview?.batch?.name ?? batchId }} Overview</h2>
+    </mat-grid-tile>
+
+    <mat-grid-tile>
+        <div class="big-number">
+            <h3 class="section-title">Completed</h3>
+            <h1 class="number">{{ overview?.completed }}</h1>
+        </div>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <div class="big-number">
+            <h3 class="section-title">Failed</h3>
+            <h1 class="number">{{ overview?.failed }}</h1>
+        </div>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <div class="big-number">
+            <h3 class="section-title">Remaining</h3>
+            <h1 class="number">{{ overview?.remaining }}</h1>
+        </div>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <div class="big-number">
+            <h3 class="section-title">Total</h3>
+            <h1 class="number">{{ overview?.total }}</h1>
+        </div>
+    </mat-grid-tile>
+
+    <mat-grid-tile colspan="4">
+        <div class="big-number" style="width: 100%;">
+            <h3 class="section-title" style="align-self: flex-start;">Progress</h3>
+            <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
+        </div>
+    </mat-grid-tile>
+
+    <mat-grid-tile colspan="4" rowspan="2">
+        @if(stepsLoaded){
+            <div class="stepper-container">
+                <h3 class="section-title">Steps</h3>
+                <div class="stepper">
+                    @for(step of stepsMap.values(); track step; let i = $index){
+                        @if(i != 0){
+                            <div class="horizontal-line"></div>
+                        }
+
+                        <div class="step" [class.disabled]="overview?.batch?.startStepId > step.id || overview?.batch?.endStepId < step.id">
+                            <h1><mat-icon>{{ step.iconName }}</mat-icon></h1>
+                            <h3>{{ step.orderNumber }}. {{ step.name }}</h3>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </mat-grid-tile>
+
+    <mat-grid-tile colspan="4" rowspan="5">
+        @if(overviewLoaded && stepsLoaded){
+            <ag-grid-angular
+                [rowData]="overview?.tasks"
+                [gridOptions]="getGridOptions()"
+                class="ag-theme-quartz"
+                style="height: 100%; width: 100%; margin: 0 auto;"
+            />
+        }
+    </mat-grid-tile>
+</mat-grid-list>

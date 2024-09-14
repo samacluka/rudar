@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse} from "../models";
+import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -21,6 +21,11 @@ export class HttpService {
   public getBatches(limit: number = 100, offset: number = 0): Observable<ListResponse<Batch>> {
     const url: string = HttpService.prepareURL(`/api/batches/paginate`, {limit, offset});
     return this.http.get<ListResponse<Batch>>(url);
+  }
+
+  public getBatchOverview(batchId: number, limit: number = 100, offset: number = 0): Observable<BatchOverviewResponse> {
+    const url: string = HttpService.prepareURL(`/api/batches/overview`, {batchId, limit, offset});
+    return this.http.get<BatchOverviewResponse>(url);
   }
 
   public runBatch(request: any): Observable<Batch> {
