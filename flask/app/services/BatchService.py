@@ -1,16 +1,20 @@
+import logging
+logger = logging.getLogger()
+
 import time
 
 from app.models import Batch, Step, TaskStatus
-from app.services import TaskService
+from app.services.TaskService import TaskService
 
 class BatchService:
     
     def __init__(self, batch_id: int, task_id: int):
         self.batch: Batch = Batch.getById(batch_id)
         if self.batch is None:
-            raise ValueError("Failed to find batch by id: " + batch_id)
+            raise ValueError(f"Failed to find batch by id: {batch_id}")
         
-        self.task_service = TaskService(task_id, self.batch.request['prompt_ids'])
+        prompt_ids = self.batch.request['promptIds'] if 'promptIds' in self.batch.request else None
+        self.task_service = TaskService(task_id, prompt_ids)
             
     def execute(self):
         start_time_ms = time.time_ns() / 1_000_000
@@ -20,9 +24,10 @@ class BatchService:
         execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms
         minutes, seconds = divmod(execution_time_ms / 1000, 60)
         report = self.task_service.get_report()
-        print(f'Report processing for report {report.id} {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
+        logger.info(f'Report processing for report {report.id} {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
         
         self.task_service.set_execution_time(execution_time_ms)
+        self.task_service.save_task()
         
     def orchestrate(self):
         must_run_blocks_step            = self.batch.start_step_id <= Step.REPORT_DISSECTION        and self.batch.end_step_id >= Step.REPORT_DISSECTION
@@ -61,4 +66,5 @@ class BatchService:
             self.task_service.set_task_status_id(TaskStatus.COMPLETED)
         except Exception as e:
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
+            self.task_service.dump_state()
         

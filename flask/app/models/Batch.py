@@ -2,7 +2,7 @@ import json
 from app.models.base import Base, Column
 
 class Batch(Base):
-    __tablename__ = 'batch'
+    __tablename__ = 'batches'
 
     name = Column('name')
     start_step_id = Column('start_step_id')

@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 import datetime
 import json
 from typing import List
@@ -59,7 +62,7 @@ def get_number_types_by_report_id_with_parameters(report_id):
 
         return report_parameters
     except Exception as e:
-        print(f"Error fetching report parameters: {e}")
+        logger.error(f"Error fetching report parameters: {e}")
         return []
     finally:
         cursor.close()
@@ -80,7 +83,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             report_param.prompt_id = parameter.prompt_id
             report_param.processing_cost = processing_cost
         except Exception as e:
-            print(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
+            logger.error(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
             continue
         
         try:
@@ -106,11 +109,11 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                             to_unit     = parameter.uom.get_unit()
                         )
                     except Exception as e:
-                        print(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
+                        logger.error(f"Failed to convert units [parameter id: {parameter.id}]: {e}")
                         error_notes = str(e)
                     
         except Exception as e:
-            print(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
+            logger.error(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
             error_notes = str(e)
             
         report_param.error_notes = error_notes
@@ -120,7 +123,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
     
 
 def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report, batch_id: int, total_processing_cost: float) -> List[ReportParameter]:
-    print(f"Parsing JSON: {json_str}")
+    logger.info(f"Parsing JSON: {json_str}")
     processing_cost_per_parameter = total_processing_cost / len(parameters)
     report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report, batch_id, processing_cost_per_parameter)
     report_parameters = ReportParameter.saveAll(report_parameters)

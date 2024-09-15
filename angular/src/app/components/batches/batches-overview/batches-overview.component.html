@@ -2,7 +2,7 @@
 
 <mat-grid-list cols="4" rowHeight="80px" style="width: 80%; margin: 0 auto;">
     <mat-grid-tile colspan="4">
-        <h2>{{ overview?.batch?.name ?? batchId }} Overview</h2>
+        <h2>{{ overview?.batch?.name ?? ('#' + batchId + ' Overview') }}</h2>
     </mat-grid-tile>
 
     <mat-grid-tile>
@@ -32,14 +32,14 @@
 
     <mat-grid-tile colspan="4">
         <div class="big-number" style="width: 100%;">
-            <h3 class="section-title" style="align-self: flex-start;">Progress</h3>
+            <h3 class="section-title" style="align-self: flex-start;">Progress ({{ progress }}%)</h3>
             <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
         </div>
     </mat-grid-tile>
 
     <mat-grid-tile colspan="4" rowspan="2">
         @if(stepsLoaded){
-            <div class="stepper-container">
+            <div class="section">
                 <h3 class="section-title">Steps</h3>
                 <div class="stepper">
                     @for(step of stepsMap.values(); track step; let i = $index){
@@ -56,6 +56,21 @@
             </div>
         }
     </mat-grid-tile>
+
+    @if (logs$ | async; as logs) {
+        <mat-grid-tile colspan="4" rowspan="5">
+            <div class="section">
+                <h3 class="section-title">Logs</h3>
+                <div class="logs">
+                    <ul>
+                        @for(log of logs; track log) {
+                            <li>{{ log }}</li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </mat-grid-tile>
+    }
 
     <mat-grid-tile colspan="4" rowspan="5">
         @if(overviewLoaded && stepsLoaded){

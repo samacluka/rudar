@@ -82,6 +82,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         queryParams.put("general", TaskStatus.GENERAL_FAILURE);
         queryParams.put("completed", TaskStatus.COMPLETED);
         queryParams.put("queued", TaskStatus.QUEUED);
+        queryParams.put("executing", TaskStatus.EXECUTING);
         queryParams.put("batchId", batchId);
 
         try {
@@ -96,7 +97,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     LEFT JOIN tasks t ON t.batch_id = b.id AND t.deleted_at IS NULL
                     LEFT JOIN tasks tf ON tf.batch_id = b.id AND tf.deleted_at IS NULL AND tf.task_status_id IN (:critical, :general)
                     LEFT JOIN tasks tc ON tc.batch_id = b.id AND tc.deleted_at IS NULL AND tc.task_status_id = :completed
-                    LEFT JOIN tasks tr ON tr.batch_id = b.id AND tr.deleted_at IS NULL AND tr.task_status_id = :queued
+                    LEFT JOIN tasks tr ON tr.batch_id = b.id AND tr.deleted_at IS NULL AND tr.task_status_id IN (:queued, :executing)
                     WHERE b.id = :batchId
                     GROUP BY b.id
                     """;

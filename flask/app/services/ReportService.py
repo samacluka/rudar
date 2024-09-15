@@ -32,7 +32,7 @@ def get_files_in_db(limit, offset):
         return files_in_db
     except Exception as e:
         connection.rollback()
-        print(f"An error occured while getting by report and prompt ids from table similarities: {e}")
+        logging.error(f"An error occured while getting by report and prompt ids from table similarities: {e}")
         return None
     finally:
         cursor.close()

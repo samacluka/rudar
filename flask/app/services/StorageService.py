@@ -1,7 +1,9 @@
+import logging
+logger = logging.getLogger()
+
 import os
 import mimetypes
 import pathlib
-import logging
 import pymupdf
 from app import Config
 
@@ -10,7 +12,7 @@ def read_pdf(path: str, name: str):
     try:
         return pymupdf.open(file_path)
     except Exception as e:
-        print(f'Failed to read local file {file_path}: {e}')
+        logger.error(f'Failed to read local file {str(file_path)}: {e}')
         return None
     
 def for_each_pdf(method):
@@ -22,7 +24,7 @@ def for_each_pdf(method):
                     directory_path = file_path.parent.absolute().as_posix()  # Get directory path as a string
                     method(directory_path, file_name)  # Execute the method with directory path and file name
     except Exception as e:
-        logging.error(str(e))
+        logger.error(str(e))
 
 def is_pdf(path):
     try:

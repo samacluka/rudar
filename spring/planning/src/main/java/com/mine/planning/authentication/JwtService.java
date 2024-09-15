@@ -31,22 +31,22 @@ public class JwtService {
     }
 
     public String extractUsername(String token) {
-        Key key = Keys.hmacShaKeyFor(appProperties.getSecretKey().getBytes()); // Convert secret key to bytes
+        Key key = Keys.hmacShaKeyFor(appProperties.getSecretKey().getBytes());
 
-        return Jwts.parserBuilder()   // Use parserBuilder
-                .setSigningKey(key)   // Set the signing key
-                .build()              // Build the parser
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
                 .parseClaimsJws(token)
                 .getBody()
                 .getSubject();
     }
 
     public Date getExpiry(String token) {
-        Key key = Keys.hmacShaKeyFor(appProperties.getSecretKey().getBytes()); // Convert secret key to bytes
+        Key key = Keys.hmacShaKeyFor(appProperties.getSecretKey().getBytes());
 
-        return Jwts.parserBuilder()   // Use parserBuilder
-                .setSigningKey(key)   // Set the signing key
-                .build()              // Build the parser
+        return Jwts.parserBuilder()
+                .setSigningKey(key)
+                .build()
                 .parseClaimsJws(token)
                 .getBody()
                 .getExpiration();

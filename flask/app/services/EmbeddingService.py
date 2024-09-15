@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 from sentence_transformers import SentenceTransformer
 from scipy import spatial
 import pandas as pd

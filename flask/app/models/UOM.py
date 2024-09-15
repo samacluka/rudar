@@ -44,7 +44,7 @@ class UOM(Base):
             return UOM.from_dict_list(siblings)
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting the siblings of uom id:{self.id}: {e}")
+            logging.error(f"An error occured while getting the siblings of uom id:{self.id}: {e}")
             return []
         finally:
             cursor.close()

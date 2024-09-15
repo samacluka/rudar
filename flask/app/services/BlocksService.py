@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 from typing import List
 from app.models import Block, Report
 from app.services.PDFService import get_blocks_by_report
@@ -36,7 +39,7 @@ class BlocksService:
             return all_instances
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting all from table {Block.__tablename__}: {e}")
+            logger.error(f"An error occured while getting all from table {Block.__tablename__}: {e}")
             return []
         finally:
             cursor.close()
@@ -44,6 +47,6 @@ class BlocksService:
     
     @staticmethod
     def extract_blocks(report: Report) -> List[Block]:
-        print('Extracting blocks')
+        logger.info(f'Extracting blocks from {report.name}')
         return get_blocks_by_report(report)
         

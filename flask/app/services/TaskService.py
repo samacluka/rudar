@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 from typing import List
 import time
 import pandas as pd
@@ -65,11 +68,11 @@ class TaskService:
             embeddings = generate_embeddings(blocks['text'])
             blocks['embedding'] = embeddings.tolist()
         except Exception as e:
-            print(f"Failed to generate embeddings: {e}")
+            logger.error(f"Failed to generate embeddings: {e}")
             return []
         
         minutes, seconds = divmod(time.time() - start_time, 60)
-        print(f'Embedding generation for report {self.report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
+        logger.info(f'Embedding generation for report {self.report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
         
         blocks = blocks.to_dict('records')
         self.blocks = [
@@ -82,7 +85,7 @@ class TaskService:
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
     
     def run_similarities_step(self, fresh: bool = True):
-        if self.can_run(Step.SIMILARITIES_COMPARISON):
+        if not self.can_run(Step.SIMILARITIES_COMPARISON):
             raise ValueError("Missing input(s) to similarities comparison")
         
         if fresh:
@@ -100,7 +103,6 @@ class TaskService:
         
         
     def run_answers_step(self, batch_id):
-        print('=== Getting Parameters ===')
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to answers extraction")
             
@@ -111,14 +113,14 @@ class TaskService:
             prompt.similarities = self.similarities_map.get(prompt.id)
             prompt.parameters = parameters_map.get(prompt.id)
             
-        print('=== Generating Answers ===')
+        logger.info('=== Generating Answers ===')
         processing_cost = AnswersService.generate_and_save_answers(batch_id, self.prompts, self.report)
         self.task.processing_cost = processing_cost
         
         self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
         
     def run_evaluations_step(self):
-        print('=== Running Evaluations ===')
+        logger.info('=== Running Evaluations ===')
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to expression evaluation")
         
@@ -141,6 +143,15 @@ class TaskService:
         
         elif step_id == Step.EXPRESSION_EVALUATION:
             return self.report is not None
+        
+    def dump_state(self):
+        print(f"Task: {self.task}")
+        print(f"Report: {self.report}")
+        print(f"Blocks length {len(self.blocks) if self.blocks is not None else []}")
+        print(f"Blocks Map == null: {self.blocks_map is None}")
+        print(f"Prompt IDS: {self.prompt_ids}")
+        print(f"Prompts: {self.prompts}")
+        print(f"Similarities: {self.similarities}")
         
     def all_blocks_have_valid_embeddings(self):
         return all(block.embedding is not None for block in self.blocks)
@@ -166,7 +177,7 @@ class TaskService:
     def load_task_and_report(task_id):
         connection = get_db_connection()
         if connection is None:
-            return None
+            return None, None
 
         try:
             cursor = connection.cursor(dictionary=True)
@@ -174,14 +185,14 @@ class TaskService:
             task_alias = "t"
             task_prefix = "task_"
             task_columns = Task.get_columns()
-            task_columns_sql = [f"{task_alias}.{c} AS {task_prefix}{c}" for c in task_columns]
+            task_columns_sql = [f"{task_alias}.{db_col} AS {task_prefix}{db_col}" for db_col in task_columns.values()]
             task_columns_sql = ', '.join(task_columns_sql)
             task_fieldmap = {f"{task_prefix}{db_col}": attr for attr, db_col in task_columns.items()}
             
             report_alias = "r"
             report_prefix = "report_"
             report_columns = Report.get_columns()
-            report_columns_sql = [f"{report_prefix}.{c}" for c in report_columns]
+            report_columns_sql = [f"{report_alias}.{db_col} AS {report_prefix}{db_col}" for db_col in report_columns.values()]
             report_columns_sql = ', '.join(report_columns_sql)
             report_fieldmap = {f"{report_prefix}{db_col}": attr for attr, db_col in report_columns.items()}
             
@@ -194,13 +205,21 @@ class TaskService:
             cursor.execute(query, (task_id,))
             row = cursor.fetchone()
             
-            task = Task(**{task_fieldmap[col]: val for col, val in row if col.startswith(task_prefix)})
-            report = Report(**{report_fieldmap[col]: val for col, val in row if col.startswith(report_prefix)})
+            if row is None:
+                return None, None
+            
+            task_data = {task_fieldmap[col]: val for col, val in row.items() if col.startswith(task_prefix)}
+            report_data = {report_fieldmap[col]: val for col, val in row.items() if col.startswith(report_prefix)}
+            
+            task = Task(**task_data)
+            report = Report(**report_data)
+            
             return task, report
+
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting by report and prompt ids from table similarities: {e}")
-            return None
+            logger.error(f"An error occurred while loading task and report: {e}")
+            return None, None
         finally:
             cursor.close()
             connection.close()

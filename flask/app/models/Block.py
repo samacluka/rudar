@@ -29,6 +29,9 @@ class Block(Base):
             self.embedding = embedding
         elif embedding_blob is not None:
             self.embedding_blob = embedding_blob
+            
+    def __repr__(self):
+        return f"Block(report_id={self.report_id}, page_number={self.page_number}, text={self.text}, hash={self.hash})"
 
     @property
     def embedding(self):

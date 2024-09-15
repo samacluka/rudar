@@ -33,7 +33,7 @@ def get_similarities_by_report_and_prompt_ids(prompt_ids: List[int], report_id: 
         return similarities
     except Exception as e:
         connection.rollback()
-        print(f"An error occured while getting by report and prompt ids from table similarities: {e}")
+        logging.error(f"An error occured while getting by report and prompt ids from table similarities: {e}")
         return None
     finally:
         cursor.close()
@@ -50,7 +50,7 @@ def generate_similarities(blocks: List[Block], prompts: List[Prompt], report: Re
     prompts_to_generate_embeddings_for = [prompt for prompt in prompts if prompt.search_embedding is None]
     prompt_ids_to_generate_embeddings_for = [prompt.id for prompt in prompts_to_generate_embeddings_for]
     if len(prompts_to_generate_embeddings_for) > 0:
-        print(f'Prompt Search Embedding is empty for {prompt_ids_to_generate_embeddings_for}. Generating and committing to database.')
+        logging.info(f'Prompt Search Embedding is empty for {prompt_ids_to_generate_embeddings_for}. Generating and committing to database.')
         unModifiedPrompts = [prompt for prompt in prompts if prompt.id not in prompt_ids_to_generate_embeddings_for]
         modifiedPrompts = PromptsService.generate_and_save_prompt_embeddings(prompts_to_generate_embeddings_for)
         prompts = unModifiedPrompts + modifiedPrompts

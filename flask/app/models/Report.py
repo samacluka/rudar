@@ -12,3 +12,6 @@ class Report(Base):
         self.path = path
         self.name = name
         self.is_ignored = is_ignored
+        
+    def __repr__(self):
+        return f"Report(path={self.path}, name={self.name}, is_ignored={self.is_ignored})"

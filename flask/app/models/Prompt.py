@@ -27,6 +27,9 @@ class Prompt(Base):
             self.search_embedding = search_embedding
         elif search_embedding_blob is not None:
             self.search_embedding_blob = search_embedding_blob
+            
+    def __repr__(self):
+        return f"Prompt(name={self.name}, search_prompt={self.search_prompt}, llm_prompt={self.llm_prompt}, order_number={self.order_number})"
     
     @property
     def search_embedding(self):

@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 from typing import List
 import pandas as pd
 from app.utils.db_util import get_db_connection
@@ -70,7 +73,7 @@ class Base:
             return all_instances
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting from table {cls.__tablename__} for ids {batch}: {e}")
+            logger.error(f"An error occured while getting from table {cls.__tablename__} for ids {batch}: {e}")
             return []
         finally:
             cursor.close()
@@ -106,7 +109,7 @@ class Base:
             return all_instances
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting all from table {cls.__tablename__}: {e}")
+            logger.error(f"An error occured while getting all from table {cls.__tablename__}: {e}")
             return []
         finally:
             cursor.close()
@@ -170,7 +173,7 @@ class Base:
             return all_instances
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while saving to table {cls.__tablename__}: {e}")
+            logger.error(f"An error occured while saving to table {cls.__tablename__}: {e}")
             return []
         finally:
             cursor.close()
@@ -210,7 +213,7 @@ class Base:
             connection.commit()
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while deleting from table {cls.__tablename__} by ids {batch}: {e}")
+            logger.error(f"An error occured while deleting from table {cls.__tablename__} by ids {batch}: {e}")
             return
         finally:
             cursor.close()

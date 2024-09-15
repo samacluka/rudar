@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 from typing import List, Dict, Any
 
 from openai import OpenAI
@@ -110,7 +113,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                     if filtered_enums is not None and len(filtered_enums) > 1:
                         units_entry["enum"] = filtered_enums
                 else:
-                    print(f"No uom on parameter {parameter.id}")
+                    logger.info(f"No uom on parameter {parameter.id}")
         
             properties[parameter.variable_name] = property_entry
             required.append(parameter.variable_name)
@@ -118,7 +121,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                 properties[f'{parameter.variable_name}_units'] = units_entry
                 required.append(f'{parameter.variable_name}_units')
     
-    print("response parameters: ", properties)
+    logger.info("OPENAI structured response parameters: ", properties)
     result["json_schema"]["schema"]["properties"] = properties
     result["json_schema"]["schema"]["required"] = required
     return result
@@ -132,7 +135,7 @@ def ask_structured(client, prompt, report, batch_id):
     try:
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
     except Exception as e:
-        print(f"Failed to get OpenAI response: {e}")
+        logger.error(f"Failed to get OpenAI response: {e}")
 
     processing_cost = get_cost(response.usage.total_tokens, model)
     parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, processing_cost)
@@ -148,7 +151,7 @@ def ask_unstructure(client, prompt, report, batch_id):
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature)
         answer_message = response.choices[0].message.content
     except Exception as e:
-        print(f"Failed to get OpenAI response: {e}")
+        logger.error(f"Failed to get OpenAI response: {e}")
         
     if answer_message != not_found_message:
         answer_message = None
@@ -166,7 +169,7 @@ def ask_unstructure(client, prompt, report, batch_id):
 
 def ask_and_save(prompt: Prompt, report: Report):
     if prompt.llm_prompt is None or prompt.similarities is None or len(prompt.similarities) <= 0:
-        print('Invalid LLM prompt. Will NOT proceed to LLM.')
+        logger.error('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
     
     client = OpenAI(api_key=Config.OPENAI_API_KEY)

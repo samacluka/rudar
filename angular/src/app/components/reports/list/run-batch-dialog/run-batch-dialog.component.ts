@@ -15,6 +15,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-run-batch-dialog',
@@ -47,7 +48,7 @@ export class RunBatchDialogComponent implements OnInit {
   getSystemSettingSubscription: Subscription;
   httpRunBatchSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private toastr: ToastrService, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
+  constructor(private httpService: HttpService, private toastr: ToastrService, private router: Router, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
     this.parametersMap = new Map( data.parameters?.map(p => [p.id, p]) );
     this.batchStyle = !data.anySelected ? this.STYLE_FILTERED : null;
   }
@@ -169,11 +170,7 @@ export class RunBatchDialogComponent implements OnInit {
       }
 
       if(batch && batch.id){
-        const message = `Batch process ${batch.id} was successfully created.`;
-        const anchor = `<a href="/batches/${batch.id}">${message}</a>`;
-        this.toastr.success(anchor, null, {
-          enableHtml: true
-        });
+        this.router.navigate(['batches', batch.id]);
         this.dialogRef.close();
       }
       else {

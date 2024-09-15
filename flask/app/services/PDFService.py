@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger()
+
 from typing import List, Dict
 import re
 import io
@@ -48,8 +51,8 @@ def redact_bbox_from_page(page, bbox):
         page.add_redact_annot(rect, fill=(0, 0, 0))
         page.apply_redactions()
     except Exception as e:
-        print(f'Error details: {e}')
-        print(f'Could not redact table on page {page.number}')
+        logger.error(f'Error details: {e}')
+        logger.error(f'Could not redact table on page {page.number}')
     return page
 
 def replace_page_in_pdf(pdf_document, page_number, new_page):
@@ -331,7 +334,7 @@ def remove_headers_and_footers(pdf_document, page_offset):
             rect = get_page_body_rect(page, header_height, footer_height)
             page.set_cropbox(rect)
         except ValueError:
-            print(f'page {page_offset + page_num} not cropped')
+            logger.error(f'page {page_offset + page_num} not cropped')
         
     return pdf_document
 
@@ -515,13 +518,13 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
 
 def get_blocks_by_report(report: Report) -> List[Dict[str, str]]:
     pdf_document = get_pdf_document(report.path, report.name)
-    print('Removing useless pages')
+    logger.info('Removing useless pages')
     page_offset, pdf_document = remove_useless_pages(pdf_document)
-    print('removing headers and footers')
+    logger.info('removing headers and footers')
     pdf_document = remove_headers_and_footers(pdf_document, page_offset)
-    print('Extracting tables and figures')
+    logger.info('Extracting tables and figures')
     all_tables, all_captions, pdf_document = remove_tables_and_image_captions(pdf_document, page_offset)
-    print('Extracting blocks')
+    logger.info('Extracting blocks')
     all_blocks = extract_text_blocks_with_continuation(pdf_document, page_offset)
     all = all_blocks + all_tables + all_captions
     return [

@@ -91,9 +91,12 @@ public class RabbitMQSender {
         messageProperties.setPriority(9);
         messageProperties.setHeaders(headers);
 
+        Map<String, Object> kwargs = new HashMap<>();
+        kwargs.put("batch_id", batch.getId());
+
         Map<String, Object> messageBody = new HashMap<>();
         messageBody.put("args", new Object[0]);
-        messageBody.put("kwargs", new HashMap<>());
+        messageBody.put("kwargs", kwargs);
 
         String messageBodyJson = JSON.stringify(messageBody);
         if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");

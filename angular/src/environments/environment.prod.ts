@@ -1,5 +1,5 @@
 export const environment = {
     production: true,
-    API_ORIGIN: window.location.origin,
+    API_HOST: window.location.host,
     FLOWER_ORIGIN: null
 }
