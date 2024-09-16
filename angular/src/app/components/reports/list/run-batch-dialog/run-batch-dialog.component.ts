@@ -157,12 +157,20 @@ export class RunBatchDialogComponent implements OnInit {
   runBatch(): void {
     const runBatchRequest = {
       name: this.batchName,
-      reports: this.data.selectedReports,
       promptIds: [...this.selectedPromptIds],
-      listQuery: this.data.listQuery,
       startStepId: this.startStep.id,
       endStepId: this.endStep.id
     };
+
+    if(this.batchStyle == this.STYLE_SELECTED){
+      runBatchRequest['reports'] = this.data.selectedReports;
+    } else if(this.batchStyle == this.STYLE_FILTERED) {
+      this.data.that.saveDirty();
+      runBatchRequest['listQuery'] = this.data.listQuery;
+    } else {
+      console.log(`The impossible happened! - Batch style besides selected or filtered was selected.`);
+      return;
+    }
 
     this.httpRunBatchSubscription = this.httpService.runBatch(runBatchRequest).subscribe((batch: Batch) => {
       if(this.data.selectedReports.length){
