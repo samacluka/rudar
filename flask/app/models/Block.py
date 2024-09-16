@@ -96,7 +96,7 @@ class Block(Base):
         
         try:
             cursor = connection.cursor()
-            cursor.execute("CALL _soft_delete_blocks_by_report(%s);", (report_id,))
+            cursor.execute("CALL _delete_blocks_by_report(%s);", (report_id,))
             connection.commit()
         except Exception as e:
             connection.rollback()

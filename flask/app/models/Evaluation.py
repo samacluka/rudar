@@ -24,5 +24,5 @@ class Evaluation(Base):
         cursor = connection.cursor()
         for instance in insert_instances:
             values = (instance.report_id, instance.expression_id)
-            update_query = f"CALL _soft_delete_evaluations_by_report_and_expression(%s, %s);"
+            update_query = f"CALL _delete_evaluations_by_report_and_expression(%s, %s);"
             cursor.execute(update_query, values)
