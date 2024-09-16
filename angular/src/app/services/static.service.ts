@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { SystemSettings, UOM } from '../models';
+import { Step, SystemSettings, UOM } from '../models';
 import { LsService } from './ls.service';
 
 @Injectable({
@@ -14,8 +14,7 @@ export class StaticService {
   /* *** SYNC + GET/SET HELPERS *** */
   /* *** ********************** *** */
 
-  private lsSetAndSync(key: string, value:any, behaviourSubject:BehaviorSubject<any> = null){
-    if(behaviourSubject != null) behaviourSubject.next(value);
+  private lsSetAndSync(key: string, value:any){
     return this.lsService.set(key, value);
   }
 
@@ -29,32 +28,39 @@ export class StaticService {
     return retVal;
   }
 
-  private lsUnsetAndSync(key: string, behaviourSubject:BehaviorSubject<any> = null){
+  private lsUnsetAndSync(key: string){
     if(this.lsService.exists(key)){
       this.lsService.remove(key);
     }
-
-    if(behaviourSubject != null) behaviourSubject.next(null);
   }
 
   /* *** ***************** *** */
   /* *** GLOBALS VARIABLES *** */
   /* *** ***************** *** */
+
+  // Steps
+  private _Steps = new BehaviorSubject<Step[]>([]);
+  public Steps = this._Steps.asObservable(); // observable (subscribable) object exposed externally
+  public setSteps(steps: Step[]){ this.lsSetAndSync('steps', steps); }
+  public getSteps(){ return this.lsGetAndSync('steps'); }
+  public unsetSteps(){ return this.lsUnsetAndSync('steps'); }
+  public triggerSteps(){ this._Steps.next(this.getSteps()); }
+
+  // System Settings
+  private _SystemSettings = new BehaviorSubject<SystemSettings>({} as SystemSettings);
+  public SystemSettings = this._SystemSettings.asObservable(); // observable (subscribable) object exposed externally
+  public setSystemSettings(SystemSettings:SystemSettings){ this.lsSetAndSync('SystemSettings', SystemSettings); }
+  public getSystemSettings(){ return this.lsGetAndSync('SystemSettings'); }
+  public unsetSystemSettings(){ return this.lsUnsetAndSync('SystemSettings'); }
+  public triggerSystemSettings(){ this._SystemSettings.next(this.getSystemSettings()); }
   
   // UOM
   private _UOM = new BehaviorSubject<Array<UOM>>([]);
   public UOM = this._UOM.asObservable(); // observable (subscribable) object exposed externally
-  public setUOM(UOM:Array<UOM>){ this.lsSetAndSync('UOM', UOM, this._UOM); }
+  public setUOM(UOM:Array<UOM>){ this.lsSetAndSync('UOM', UOM); }
   public getUOM(){ return this.lsGetAndSync('UOM'); }
-  public unsetUOM(){ return this.lsUnsetAndSync('UOM', this._UOM); }
+  public unsetUOM(){ return this.lsUnsetAndSync('UOM'); }
   public triggerUOM(){ this._UOM.next(this.getUOM()); }
-
-  private _SystemSettings = new BehaviorSubject<SystemSettings>({} as SystemSettings);
-  public SystemSettings = this._SystemSettings.asObservable(); // observable (subscribable) object exposed externally
-  public setSystemSettings(SystemSettings:SystemSettings){ this.lsSetAndSync('SystemSettings', SystemSettings, this._SystemSettings); }
-  public getSystemSettings(){ return this.lsGetAndSync('SystemSettings'); }
-  public unsetSystemSettings(){ return this.lsUnsetAndSync('SystemSettings', this._SystemSettings); }
-  public triggerSystemSettings(){ this._SystemSettings.next(this.getSystemSettings()); }
 
   /* *** ******************** *** */
   /* *** SEARCH PARAM HELPERS *** */

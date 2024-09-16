@@ -258,8 +258,15 @@ export class HttpService {
   /* *** *************************** *** */
 
   public getAllSteps(): Observable<Step[]> {
+    if(this.staticService?.getSteps()?.length){
+      setTimeout(() => this.staticService.triggerSteps());
+      return this.staticService.Steps;
+    }
+
     const url: string = HttpService.prepareURL(`/api/steps`);
-    return this.http.get<Step[]>(url);
+    return this.http.get<Step[]>(url).pipe(tap(steps => {
+      this.staticService.setSteps(steps);
+    }));
   }
 
   /* *** ********************************* *** */
@@ -289,9 +296,7 @@ export class HttpService {
 
   public getUOMs(): Observable<UOM[]> {
     if(this.staticService?.getUOM()?.length){
-      setTimeout(() => {
-        this.staticService.triggerUOM();
-      });
+      setTimeout(() => this.staticService.triggerUOM());
       return this.staticService.UOM;
     }
 

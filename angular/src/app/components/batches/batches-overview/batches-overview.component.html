@@ -89,7 +89,7 @@
 
     <mat-grid-tile colspan="4">
         <mat-paginator
-            [length]="overview.tasks.totalRows"
+            [length]="overview?.tasks?.totalRows ?? 0"
             [pageSize]="pageSize"
             [pageIndex]="pageIndex"
             [showFirstLastButtons]="true"
