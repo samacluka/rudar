@@ -13,7 +13,8 @@ from app.services.ReportService import rescan_drive
 
 celery_app = Celery(
     'tasks',
-    broker=f'amqp://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}//'
+    broker=f'amqp://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}//',
+    broker_connection_retry_on_startup=True
 )
 
 @after_setup_logger.connect
