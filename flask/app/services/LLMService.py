@@ -153,7 +153,7 @@ def ask_unstructure(client, prompt, report, batch_id):
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
         
-    if answer_message.strip() != not_found_message:
+    if answer_message.strip() == not_found_message:
         answer_message = None
         
     answer = Answer(

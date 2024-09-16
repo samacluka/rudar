@@ -30,7 +30,7 @@ def get_similarities_by_report_and_prompt_ids(prompt_ids: List[int], report_id: 
             AND report_id = %s
             AND prompt_id IN ({placeholders})
         """
-        cursor.execute(query, tuple(report_id, *prompt_ids))
+        cursor.execute(query, (report_id, *prompt_ids))
         rows = cursor.fetchall()
         similarities.extend(Similarity(**{field_map[col]: val for col, val in row.items()}) for row in rows)
         return similarities

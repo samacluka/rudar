@@ -1,6 +1,7 @@
+import logging
+logger = logging.getLogger()
+
 from collections import defaultdict
-from typing import List
-import pandas as pd
 
 from app.models import Report
 from app.services.StorageService import for_each_pdf
@@ -32,7 +33,7 @@ def get_files_in_db(limit, offset):
         return files_in_db
     except Exception as e:
         connection.rollback()
-        logging.error(f"An error occured while getting by report and prompt ids from table similarities: {e}")
+        logging.error(f"An error occured while getting file paths and names from DB: {e}")
         return None
     finally:
         cursor.close()
