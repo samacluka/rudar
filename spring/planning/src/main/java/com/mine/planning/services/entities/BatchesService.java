@@ -49,13 +49,23 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     private TasksService tasksService;
 
     public BatchOverviewResponse getBatchOverview(long batchId, Integer limit, Integer offset){
-        BatchOverviewResponse batchOverviewResponse = getBatchOverviewDetails(batchId, limit, offset);
-        batchOverviewResponse.setTasks( getTasks(batchId) );
+        BatchOverviewResponse batchOverviewResponse = getBatchOverviewDetails(batchId);
+        batchOverviewResponse.setTasks( getTasks(batchId, limit, offset) );
         return batchOverviewResponse;
     }
 
-    private List<Task> getTasks(long batchId){
+    private ListResponse<Task> getTasks(long batchId, Integer limit, Integer offset){
+        Map<String, Object> queryParams = new HashMap<>();
+        limit = limit != null ? limit : 250;
+        offset = offset != null ? offset : 0;
+
         try {
+            String countSQL = """
+                    SELECT COUNT(t.id)
+                    FROM tasks t
+                    WHERE t.deleted_at IS NULL AND t.batch_id = ?
+                    """;
+
             String sql = """
                     SELECT
                     	t.*,
@@ -65,19 +75,21 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     LEFT JOIN reports r ON t.report_id = r.id
                     LEFT JOIN task_statuses ts ON t.task_status_id = ts.id
                     WHERE t.deleted_at IS NULL AND t.batch_id = ?
+                    LIMIT ?
+                    OFFSET ?
                     """;
 
-            return db.query(sql, new TaskRowMapper(), batchId);
+            Integer count = db.queryForObject(countSQL, Integer.class, batchId);
+            List<Task> tasks = db.query(sql, new TaskRowMapper(), batchId, limit, offset);;
+            return new ListResponse<>(tasks, count);
         }  catch (DataAccessException e) {
             LOG.error(e.getMessage());
-            return Collections.emptyList();
+            return new ListResponse<>();
         }
     }
 
-    private BatchOverviewResponse getBatchOverviewDetails(long batchId, Integer limit, Integer offset){
+    private BatchOverviewResponse getBatchOverviewDetails(long batchId){
         Map<String, Object> queryParams = new HashMap<>();
-        queryParams.put("limit", limit != null ? limit : 250);
-        queryParams.put("offset", offset != null ? offset : 0);
         queryParams.put("critical", TaskStatus.CRITICAL_FAILURE);
         queryParams.put("general", TaskStatus.GENERAL_FAILURE);
         queryParams.put("completed", TaskStatus.COMPLETED);

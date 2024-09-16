@@ -228,7 +228,7 @@ export interface BatchOverviewResponse {
     completed: number,
     remaining: number,
     total: number,
-    tasks: Task[]
+    tasks: ListResponse<Task>
 }
 
 export enum TASK_STATUS {

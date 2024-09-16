@@ -15,11 +15,12 @@ import { AgGridModule } from 'ag-grid-angular';
 import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { MatPaginatorModule } from '@angular/material/paginator';
 
 @Component({
   selector: 'app-batches-overview',
   standalone: true,
-  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatStepperModule, AgGridModule],
+  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatStepperModule, AgGridModule, MatPaginatorModule],
   templateUrl: './batches-overview.component.html',
   styleUrl: './batches-overview.component.scss'
 })
@@ -68,13 +69,18 @@ export class BatchesOverviewComponent {
   getOverview() : void {
     this.httpBatchOverviewSubscription = this.httpService.getBatchOverview(this.batchId, this.pageSize, (this.pageIndex * this.pageSize)).subscribe((batchOverview: BatchOverviewResponse) => {
       this.overview = batchOverview;
-      this.gridApi?.applyTransaction({update: this.overview?.tasks});
+      this.gridApi?.applyTransaction({update: this.overview?.tasks?.listData});
 
       let progress = 100 * ((batchOverview.completed + batchOverview.failed) / batchOverview.total);
       this.progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
 
       setTimeout(() => this.overviewLoaded = true);
     });
+  }
+
+  paginate(event){
+    this.pageIndex = event.pageIndex;
+    this.getOverview();
   }
 
   connectLogs(): void {

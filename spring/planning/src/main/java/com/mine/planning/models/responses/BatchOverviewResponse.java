@@ -21,5 +21,5 @@ public class BatchOverviewResponse {
     private Integer total;
 
     @ToString.Exclude
-    private List<Task> tasks;
+    private ListResponse<Task> tasks;
 }
