@@ -74,7 +74,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agTextCellEditor',
           valueSetter: (params) => variableNameValueSetter(params, this),
           cellStyle: (params: CellClassParams) => variableNameCellStyles(params, this.duplicates)
@@ -83,7 +83,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerName: 'Display Name',
           field: 'displayName',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agTextCellEditor'
         },
         {
@@ -91,14 +91,14 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerTooltip: 'This will be used in prompting the LLM to better describe the desired parameter.',
           field: 'shortDescription',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agTextCellEditor',
           flex: 2
         },
         {
           headerName: 'Data Type',
           field: 'dataTypeId',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
             getOptions: () => this.dataTypes,
@@ -115,9 +115,8 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           headerName: 'UOM',
           field: 'uomId',
           editable: (params) => {
-            return params.data.updatable
-            && (params.data.dataTypeId === DATA_TYPE.NUMBER
-            || params.data.dataTypeId === DATA_TYPE.STRING)
+            return (params.data.updatable || params.data.id < 0)
+            && (params.data.dataTypeId === DATA_TYPE.NUMBER || params.data.dataTypeId === DATA_TYPE.STRING)
           },
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {

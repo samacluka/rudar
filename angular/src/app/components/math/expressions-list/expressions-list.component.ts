@@ -147,7 +147,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agTextCellEditor',
           valueSetter: params => variableNameValueSetter(params, this),
           cellStyle: params => variableNameCellStyles(params, this.duplicates)
@@ -156,21 +156,21 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           headerName: 'Display Name',
           field: 'displayName',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Short Description',
           field: 'shortDescription',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agTextCellEditor',
           flex: 2
         },
         {
           headerName: 'Expression',
           field: 'expression',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 3,
@@ -192,7 +192,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
         {
           headerName: 'UOM',
           field: 'uomId',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,

@@ -73,7 +73,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerTooltip: 'This is the text that is used to search the report (ctrl+f).',
           field: 'searchPrompt',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
@@ -83,7 +83,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerTooltip: 'This is the text that is sent to Open AI to answer. This can be rather open ended.',
           field: 'llmPrompt',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
@@ -91,7 +91,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
         {
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
-          editable: (params: EditableCallbackParams) => params.data.updatable,
+          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: AgSelectComponent,
           flex: 2,
           cellEditorParams: {

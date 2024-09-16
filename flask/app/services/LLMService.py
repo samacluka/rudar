@@ -66,6 +66,22 @@ def get_messages(prompt: Prompt, model: str):
     
     return messages
 
+def get_units_entry(parameter: Parameter):
+    if parameter is not None and parameter.uom is not None:
+        siblings = parameter.uom.get_siblings()
+        sibling_names = [sibling.get_unit() for sibling in siblings]
+        self_name = parameter.uom.get_unit()
+        enums = [*sibling_names, self_name, "null"]
+        filtered_enums = [enum for enum in enums if enum is not None and enum != '']
+        if filtered_enums is not None and len(filtered_enums) > 1:
+            return {
+                "type": "string", 
+                "description": f"The unit of measurement for {parameter.variable_name}",
+                "enum": filtered_enums
+            }
+    else:
+        return None
+
 def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
     required = []
     properties = {}
@@ -93,6 +109,10 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
             
             if parameter.data_type_id == DataType.STRING:
                 property_entry["type"] = "string"
+                units_entry = get_units_entry(parameter)
+                if units_entry is not None:
+                    property_entry["enum"] = units_entry["enum"]
+                    units_entry = None
             elif parameter.data_type_id == DataType.DATE:
                 property_entry["type"] = "string"
                 property_entry["description"] += f"\nIn the format YYYY-MM-DD"
@@ -100,20 +120,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                 property_entry["type"] = "boolean"
             elif parameter.data_type_id == DataType.NUMBER:
                 property_entry["type"] = "number"
-                units_entry = {
-                    "type": "string", 
-                    "description": f"The unit of measurement for {parameter.variable_name}"
-                }
-                if parameter.uom is not None:
-                    siblings = parameter.uom.get_siblings()
-                    sibling_names = [sibling.get_unit() for sibling in siblings]
-                    self_name = parameter.uom.get_unit()
-                    enums = [*sibling_names, self_name, "null"]
-                    filtered_enums = [enum for enum in enums if enum is not None and enum != '']
-                    if filtered_enums is not None and len(filtered_enums) > 1:
-                        units_entry["enum"] = filtered_enums
-                else:
-                    logger.info(f"No uom on parameter {parameter.id}")
+                units_entry = get_units_entry(parameter)
         
             properties[parameter.variable_name] = property_entry
             required.append(parameter.variable_name)
