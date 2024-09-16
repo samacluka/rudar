@@ -121,7 +121,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                 properties[f'{parameter.variable_name}_units'] = units_entry
                 required.append(f'{parameter.variable_name}_units')
     
-    logger.info("OPENAI structured response parameters: ", properties)
+    logger.info(f"OPENAI structured response parameters: {properties}")
     result["json_schema"]["schema"]["properties"] = properties
     result["json_schema"]["schema"]["required"] = required
     return result
