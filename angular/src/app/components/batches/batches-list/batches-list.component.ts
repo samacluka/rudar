@@ -32,7 +32,7 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
   stepsLoaded: boolean = false;
 
   totalNumBatches: number;
-  pageSize: number = 50;
+  pageSize: number = 250;
   pageIndex: number = 0;
 
   httpGetBatchListSubscription: Subscription;
@@ -55,7 +55,7 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
     let oldBatches: Batch[] = [];
     this.gridApi?.forEachNode(node => oldBatches.push(node.data as Batch));
     this.gridApi?.setGridOption("loading", true);
-    this.httpGetBatchListSubscription = this.httpService.getBatches(this.pageSize, this.pageIndex)
+    this.httpGetBatchListSubscription = this.httpService.getBatches(this.pageSize, (this.pageIndex * this.pageSize))
       .pipe(finalize(() => this.gridApi?.setGridOption("loading", false)))
       .subscribe((res: ListResponse<Batch>) => {
         this.totalNumBatches = res.totalRows;

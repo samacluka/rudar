@@ -66,7 +66,7 @@ export class BatchesOverviewComponent {
   }
 
   getOverview() : void {
-    this.httpBatchOverviewSubscription = this.httpService.getBatchOverview(this.batchId, this.pageIndex, this.pageIndex).subscribe((batchOverview: BatchOverviewResponse) => {
+    this.httpBatchOverviewSubscription = this.httpService.getBatchOverview(this.batchId, this.pageSize, (this.pageIndex * this.pageSize)).subscribe((batchOverview: BatchOverviewResponse) => {
       this.overview = batchOverview;
       this.gridApi?.applyTransaction({update: this.overview?.tasks});
 

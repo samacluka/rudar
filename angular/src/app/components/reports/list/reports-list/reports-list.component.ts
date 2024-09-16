@@ -97,7 +97,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     let oldReports: Report[] = [];
     this.gridApi?.forEachNode(node => oldReports.push(node.data as Report));
     this.gridApi?.setGridOption("loading", true);
-    this.httpGetReportListSubscription = this.httpService.getReports(this.filterModels, this.sortModels, this.pageIndex, this.pageSize)
+    this.httpGetReportListSubscription = this.httpService.getReports(this.filterModels, this.sortModels, this.pageSize, (this.pageIndex * this.pageSize))
       .pipe(finalize(() => this.gridApi?.setGridOption("loading", false)))
       .subscribe((res: ListResponse<Report>) => {
         this.totalNumReports = res.totalRows;

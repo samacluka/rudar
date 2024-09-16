@@ -131,8 +131,6 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     SELECT COUNT(b.id)
                     FROM batches b
                     WHERE b.deleted_at IS NULL
-                    LIMIT :limit
-                    OFFSET :offset
                     """;
 
             String listDataSQL = """
@@ -147,7 +145,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
 
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
             List<Batch> batches = namedParameterJdbcTemplate.query(listDataSQL, queryParams, new BatchRowMapper());
-            Integer totalCount = namedParameterJdbcTemplate.queryForObject(countSQL, queryParams, Integer.class);
+            Integer totalCount = namedParameterJdbcTemplate.queryForObject(countSQL, new HashMap<>(), Integer.class);
             return new ListResponse<Batch>(batches, totalCount);
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());

@@ -185,7 +185,7 @@ export class HttpService {
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
 
-  public getReports(filterModels: FilterModel, sortModels: AgSortModel[], offset: number, limit: number): Observable<ListResponse<Report>> {
+  public getReports(filterModels: FilterModel, sortModels: AgSortModel[], limit: number, offset: number): Observable<ListResponse<Report>> {
     const url:string = HttpService.prepareURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<ListResponse<Report>>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
