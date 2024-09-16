@@ -17,8 +17,9 @@ public class ParameterRowMapper implements RowMapper<Parameter> {
         expression.setDisplayName(getString(rs, "display_name"));
         expression.setShortDescription(getString(rs, "short_description"));
         expression.setDataTypeId(getLong(rs, "data_type_id"));
-        expression.setUomId(getLong(rs, "uom_id"));
         expression.setPromptId(getLong(rs, "prompt_id"));
+        expression.setUomId(getLong(rs, "uom_id"));
+        expression.setDimensionId(getLong(rs, "dimension_id"));
         expression.setOrderNumber(getInt(rs, "order_number"));
         expression.setUpdatable(getBoolean(rs, "updatable"));
         return expression;

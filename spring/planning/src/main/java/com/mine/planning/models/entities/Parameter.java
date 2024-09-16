@@ -29,11 +29,14 @@ public class Parameter extends BaseModel {
     @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
 
+    @Column(name="prompt_id")
+    private Long promptId;
+
     @Column(name="uom_id")
     private Long uomId;
 
-    @Column(name="prompt_id")
-    private Long promptId;
+    @Column(name="dimension_id")
+    private Long dimensionId;
 
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;

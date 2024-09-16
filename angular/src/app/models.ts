@@ -101,13 +101,6 @@ export interface ReportParameter {
     booleanValue: boolean
 }
 
-export enum DATA_TYPE {
-    STRING = 1,
-    DATE = 2,
-    NUMBER = 3,
-    BOOLEAN = 4
-}
-
 export interface Expression {
     id: number,
     deletedAt: Date,
@@ -127,8 +120,9 @@ export interface Parameter {
     displayName: string,
     shortDescription: string,
     dataTypeId: number,
-    uomId: number,
     promptId: number,
+    uomId: number,
+    dimensionId: number,
     orderNumber: number,
     updatable: boolean
 }
@@ -176,11 +170,6 @@ export interface User {
     role: Role
 }
 
-export enum ROLE {
-    ADMIN = 1,
-    STANDARD = 2
-}
-
 export interface SystemSettings {
     isDiskEnabled: boolean
 }
@@ -214,14 +203,6 @@ export interface Step {
     orderNumber: number
 }
 
-export enum STEP {
-    REPORT_DISSECTION = 1,
-    EMBEDDING_GENERATION = 2,
-    SIMILARITIES_COMPARISON = 3,
-    ANSWERS_EXTRACTION = 4,
-    EXPRESSION_EVALUATION = 5
-}
-
 export interface BatchOverviewResponse {
     batch: Batch,
     failed: number,
@@ -229,6 +210,28 @@ export interface BatchOverviewResponse {
     remaining: number,
     total: number,
     tasks: ListResponse<Task>
+}
+
+// ENUM
+
+export enum DATA_TYPE {
+    STRING = 1,
+    DATE = 2,
+    NUMBER = 3,
+    BOOLEAN = 4
+}
+
+export enum ROLE {
+    ADMIN = 1,
+    STANDARD = 2
+}
+
+export enum STEP {
+    REPORT_DISSECTION = 1,
+    EMBEDDING_GENERATION = 2,
+    SIMILARITIES_COMPARISON = 3,
+    ANSWERS_EXTRACTION = 4,
+    EXPRESSION_EVALUATION = 5
 }
 
 export enum TASK_STATUS {

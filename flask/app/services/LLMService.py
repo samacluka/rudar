@@ -7,7 +7,7 @@ from openai import OpenAI
 import tiktoken
 
 from app import Config
-from app.models import Answer, Prompt, Report, DataType, Parameter, Similarity
+from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM
 from app.services.ReportParametersService import parse_and_save_json
 
 not_found_message = '!IDK!'
@@ -67,20 +67,22 @@ def get_messages(prompt: Prompt, model: str):
     return messages
 
 def get_units_entry(parameter: Parameter):
-    if parameter is not None and parameter.uom is not None:
-        siblings = parameter.uom.get_siblings()
-        sibling_names = [sibling.get_unit() for sibling in siblings]
-        self_name = parameter.uom.get_unit()
-        enums = [*sibling_names, self_name, "null"]
-        filtered_enums = [enum for enum in enums if enum is not None and enum != '']
-        if filtered_enums is not None and len(filtered_enums) > 1:
-            return {
-                "type": "string", 
-                "description": f"The unit of measurement for {parameter.variable_name}",
-                "enum": filtered_enums
-            }
+    if parameter is not None and parameter.uom_id is not None:
+        all_uom = UOM.get_siblings(parameter.uom_id)
+    elif parameter is not None and parameter.dimension_id is not None:
+        all_uom = Dimension.get_uoms(parameter.dimension_id)
     else:
         return None
+    
+    all_names = [uom.get_unit() for uom in all_uom]
+    enums = [*all_names, "null"]
+    filtered_enums = [enum for enum in enums if enum is not None and enum != '']
+    if filtered_enums is not None and len(filtered_enums) > 1:
+        return {
+            "type": "string", 
+            "description": f"The unit of measurement for {parameter.variable_name}",
+            "enum": filtered_enums
+        }
 
 def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
     required = []

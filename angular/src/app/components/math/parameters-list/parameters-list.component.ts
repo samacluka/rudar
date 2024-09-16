@@ -3,8 +3,8 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { DATA_TYPE, DataType, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, CellClassParams, EditableCallbackParams } from 'ag-grid-community';
+import { DATA_TYPE, DataType, Dimension, Parameter, UOM } from '../../../models';
+import { GridOptions, ValueFormatterParams, CellClassParams, EditableCallbackParams, ValueSetterParams, ValueGetterParams } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -53,6 +53,11 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   override httpSave = this.httpService.saveParameters.bind(this.httpService);
   override httpDelete = this.httpService.deleteParameters.bind(this.httpService);
 
+  dimensionsLoaded: boolean = false;
+  dimensions: Dimension[];
+  dimensionsMap: Map<number, Dimension>;
+  httpGetDimensionsSubscription: Subscription;
+
   constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
     super(toastr, dialog);
   }
@@ -60,6 +65,12 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
       duplicityCheck(duplicates, this);
+    });
+
+    this.httpGetDimensionsSubscription = this.httpService.getDimensions().subscribe((dimensions: Dimension[]) => {
+      this.dimensions = dimensions;
+      this.dimensionsMap = new Map( dimensions.map(d => [d.id, d]) );
+      setTimeout(() => this.dimensionsLoaded = true);
     });
   }
 
@@ -112,26 +123,66 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           }
         },
         {
-          headerName: 'UOM',
-          field: 'uomId',
+          headerName: 'UOM / Dimension',
           editable: (params) => {
             return (params.data.updatable || params.data.id < 0)
             && (params.data.dataTypeId === DATA_TYPE.NUMBER || params.data.dataTypeId === DATA_TYPE.STRING)
           },
           cellEditor: AgAutocompleteComponent,
-          cellEditorParams: {
-            getOptions: () => this.uoms,
-            that: this,
-            multiple: false,
-            keyField: 'id',
-            dispField: 'name',
-            groupField: 'dimension.name'
+          cellEditorParams: (params) => {
+            if(params.data.dataTypeId === DATA_TYPE.NUMBER){
+              return {
+                getOptions: () => this.uoms,
+                that: this,
+                multiple: false,
+                keyField: 'id',
+                dispField: 'name',
+                groupField: 'dimension.name'
+              };
+            } else if(params.data.dataTypeId === DATA_TYPE.STRING) {
+              return {
+                getOptions: () => this.dimensions,
+                that: this,
+                multiple: false,
+                keyField: 'id',
+                dispField: 'name'
+              };
+            }
+            return null;
+          },
+          valueGetter: (params: ValueGetterParams) => {
+            if(params.data.dataTypeId === DATA_TYPE.NUMBER){
+              return params.data.uomId;
+            }
+            else if(params.data.dataTypeId === DATA_TYPE.STRING){
+              return params.data.dimensionId;
+            }
+            return null;
+          },
+          valueSetter: (params: ValueSetterParams) => {
+            if(params.data.dataTypeId === DATA_TYPE.NUMBER){
+              params.data.uomId = params.newValue;
+            }
+            else if(params.data.dataTypeId === DATA_TYPE.STRING){
+              params.data.dimensionId = params.newValue;
+            }
+            else {
+              params.data.uomId = null;
+              params.data.dimensionId = null;
+            }
+            return true;
           },
           valueFormatter: (params: ValueFormatterParams) => {
-            if(params.data.dataTypeId === DATA_TYPE.BOOLEAN || params.data.dataTypeId === DATA_TYPE.DATE){
+            if(params.data.dataTypeId === DATA_TYPE.NUMBER){
+              return this.uomMap?.get(params.value) ?? '';
+            }
+            else if(params.data.dataTypeId === DATA_TYPE.STRING){
+              return this.dimensionsMap?.get(params.value)?.name ?? '';
+            }
+            else if(params.data.dataTypeId === DATA_TYPE.DATE || params.data.dataTypeId === DATA_TYPE.BOOLEAN){
               return 'N/A';
             }
-            return this.uomMap?.get(params.value) ?? '';
+            return '';
           },
           flex: 2
         }

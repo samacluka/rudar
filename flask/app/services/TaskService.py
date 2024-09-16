@@ -8,7 +8,6 @@ import pandas as pd
 from app.models import Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
 from app.services import BlocksService, AnswersService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
-from app.services.ParametersService import ParametersService
 from app.services.EvaluationsService import evaluate_expressions
 from app.services.EmbeddingService import generate_embeddings
 from app.utils.dictionary_util import group_by_fk
@@ -111,7 +110,7 @@ class TaskService:
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to answers extraction")
             
-        parameters: List[Parameter] = ParametersService.get_all_parameters_with_uoms()
+        parameters: List[Parameter] = Parameter.getAll()
         parameters_map = group_by_fk(parameters, 'prompt_id')
         
         for prompt in self.prompts:

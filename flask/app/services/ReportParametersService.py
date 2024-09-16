@@ -88,7 +88,8 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
         
         try:
             if parameter.data_type_id == DataType.STRING:
-                report_param.string_value = parsed_json[parameter.variable_name]
+                if parsed_json[parameter.variable_name] != "null":
+                    report_param.string_value = parsed_json[parameter.variable_name]
                 
             elif parameter.data_type_id == DataType.DATE:
                 if parsed_json[parameter.variable_name]:

@@ -1,21 +1,42 @@
-<mat-form-field appearance="fill">
-  <input
-    placeholder="Select options"
-    #inputElement
-    matInput
-    [formControl]="formControl"
-    [matAutocomplete]="auto">
-  <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelect($event)">
-    @for (groupTitle of filteredGroupKeys | async; track groupTitle) {
-      <mat-optgroup [label]="groupTitle">
-        @for (option of groupedOptions[groupTitle]; track option) {
+@if (groupField) {
+  <mat-form-field appearance="fill">
+    <input
+      placeholder="Select options"
+      #inputElement
+      matInput
+      [formControl]="formControl"
+      [matAutocomplete]="auto">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelect($event)">
+      @for (groupTitle of filteredGroupKeys | async; track groupTitle) {
+        <mat-optgroup [label]="groupTitle">
+          @for (option of groupedOptions[groupTitle]; track option) {
+            <!-- removing because its not used anywhere -->
+            <!-- [disabled]="disabledKeys.includes(getDisabledKeyValue(option))" -->
+            <mat-option [value]="getKey(option)">
+              {{ getDisp(option) }}
+            </mat-option>
+          }
+        </mat-optgroup>
+      }
+    </mat-autocomplete>
+  </mat-form-field>
+}
+@else {
+  <mat-form-field appearance="fill">
+    <input
+      placeholder="Select options"
+      #inputElement
+      matInput
+      [formControl]="formControl"
+      [matAutocomplete]="auto">
+    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelect($event)">
+        @for (option of filteredOptions | async; track option) {
           <!-- removing because its not used anywhere -->
           <!-- [disabled]="disabledKeys.includes(getDisabledKeyValue(option))" -->
           <mat-option [value]="getKey(option)">
             {{ getDisp(option) }}
           </mat-option>
         }
-      </mat-optgroup>
-    }
-  </mat-autocomplete>
-</mat-form-field>
+    </mat-autocomplete>
+  </mat-form-field>
+}
