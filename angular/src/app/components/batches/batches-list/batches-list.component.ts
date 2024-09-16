@@ -32,7 +32,7 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
   stepsLoaded: boolean = false;
 
   totalNumBatches: number;
-  pageSize: number = 250;
+  pageSize: number = 50;
   pageIndex: number = 0;
 
   httpGetBatchListSubscription: Subscription;

@@ -6,6 +6,7 @@ import {Observable, tap} from "rxjs";
 import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
+import { Block } from '@angular/compiler';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +33,15 @@ export class HttpService {
     const url: string = HttpService.prepareURL(`/api/batches/run`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Batch>(url, JSON.stringify(request), {headers});
+  }
+
+  /* *** ***************************** *** */
+  /* *** ********* BATCHES ******* *** */
+  /* *** ***************************** *** */
+
+  public getBlocksByReportId(reportId: number): Observable<Block[]> {
+    const url: string = HttpService.prepareURL(`/api/blocks/byReportId`, {reportId});
+    return this.http.get<Block[]>(url);
   }
 
   /* *** ***************************** *** */

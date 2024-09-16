@@ -14,7 +14,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ReportParameterEditComponent } from '../report-parameter-edit/report-parameter-edit.component';
-import {MatTabsModule} from '@angular/material/tabs';
+import {MatTabChangeEvent, MatTabsModule} from '@angular/material/tabs';
+import { Block } from '@angular/compiler';
 
 @Component({
   selector: 'app-report-results',
@@ -26,6 +27,7 @@ import {MatTabsModule} from '@angular/material/tabs';
 export class ReportResultsComponent {
 
   report: Report;
+  blocks: Block[];
   prompts: Prompt[];
   answers: Map<number, Answer>;
   similarities: Map<number, Similarity[]>;
@@ -36,6 +38,7 @@ export class ReportResultsComponent {
 
   private dialogRef: MatDialogRef<any> = null;
 
+  private getBlocksSubscription: Subscription;
   private getReportResultsSubscription: Subscription;
   private getPromptsSubscription: Subscription;
   private getParametersSubscription: Subscription;
@@ -76,6 +79,18 @@ export class ReportResultsComponent {
     this.getUOMSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
       this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
       setTimeout(() => this.uomsLoaded = true);
+    });
+  }
+
+  onTabChange(event: MatTabChangeEvent): void {
+    if (event.index === 1 && !this.blocks) {
+      this.loadBlocks();
+    }
+  }
+
+  loadBlocks(): void {
+    this.getBlocksSubscription = this.httpService.getBlocksByReportId(this.report.id).subscribe((blocks: Block[]) => {
+      this.blocks = blocks;
     });
   }
 

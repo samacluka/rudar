@@ -6,7 +6,7 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-<mat-tab-group>
+<mat-tab-group (selectedTabChange)="onTabChange($event)">
     <mat-tab label="Parameters & Answers">        
         @if (report && prompts?.length > 0) {
             <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
@@ -61,9 +61,9 @@
     </mat-tab>
     <mat-tab label="All Report Content">
         <div class="tab-content">
-            @if (report?.blocks?.length > 0) {
+            @if (blocks?.length > 0) {
                 <ag-grid-angular
-                    [rowData]="report.blocks"
+                    [rowData]="blocks"
                     [gridOptions]="getBlockListGridOptions()"
                     class="ag-theme-quartz"
                     style="height: 400px; width: 85%; margin: 15px auto;"

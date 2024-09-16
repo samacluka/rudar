@@ -35,7 +35,6 @@ public class SimilarityController {
         report.setSimilarities( similaritiesService.getNonDeletedByReportId(reportId) );
         report.setAnswers( answersService.getNonDeletedByReportId(reportId) );
         report.setReportParametersMap( reportParametersService.getNonDeletedByReportId(reportId) );
-        report.setBlocks( blocksService.getNonDeletedByReportId(reportId) );
 
         return new ResponseEntity<>(report, HttpStatus.OK);
     }
