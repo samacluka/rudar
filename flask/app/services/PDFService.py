@@ -516,7 +516,7 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
 
 ### PUBLIC ###
 
-def get_blocks_by_report(report: Report) -> List[Dict[str, str]]:
+def get_blocks_by_report(report: Report):
     pdf_document = get_pdf_document(report.path, report.name)
     logger.info('Removing useless pages')
     page_offset, pdf_document = remove_useless_pages(pdf_document)
@@ -528,6 +528,6 @@ def get_blocks_by_report(report: Report) -> List[Dict[str, str]]:
     all_blocks = extract_text_blocks_with_continuation(pdf_document, page_offset)
     all = all_blocks + all_tables + all_captions
     return [
-        Block(report_id=report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
+        Block(report_id=report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']))
         for block in all
     ]

@@ -1,7 +1,13 @@
 import logging
 import pika
+import time
+import threading
 
 from app import Config
+
+class RootOnlyFilter(logging.Filter):
+    def filter(self, record):
+        return record.name == 'root'
 
 class RabbitMQLogHandler(logging.Handler):
     
@@ -23,6 +29,10 @@ class RabbitMQLogHandler(logging.Handler):
             pika.ConnectionParameters(
                 host=Config.RABBITMQ_HOST,
                 port=Config.RABBITMQ_PORT,
+                heartbeat=Config.RABBITMQ_HEARTBEAT,
+                blocked_connection_timeout=1800,
+                retry_delay=5,
+                connection_attempts=5,
                 credentials=pika.PlainCredentials(
                     username=Config.RABBITMQ_USERNAME,
                     password=Config.RABBITMQ_PASSWORD
@@ -34,26 +44,38 @@ class RabbitMQLogHandler(logging.Handler):
         self.channel.queue_declare(queue='logs_queue', durable=True)
         self.channel.queue_bind(exchange='logs', queue='logs_queue')
         
+        self.addFilter(RootOnlyFilter())
+        
+        self.start_heartbeat_thread()        
         self._initialized = True
+        
+    def start_heartbeat_thread(self):
+        def send_heartbeat():
+            while True:
+                time.sleep(Config.RABBITMQ_HEARTBEAT - 5)
+                try:
+                    self.connection.process_data_events()
+                except Exception as e:
+                    print(f"Error while sending heartbeat: {e}")
+
+        heartbeat_thread = threading.Thread(target=send_heartbeat)
+        heartbeat_thread.daemon = True
+        heartbeat_thread.start()
         
     def emit(self, record):
         try:
-            # Safely format the log message
             log_message = self.format(record)
 
-            # Ensure the log message doesn't recursively trigger logging
             if "RecursionError" in log_message:
                 return
 
             try:
-                # Publish the log message to the 'logs' exchange
                 self.channel.basic_publish(exchange='logs', routing_key='', body=log_message)
             except Exception as e:
                 print(f"[ERROR] Failed to publish RabbitMQ Message: {str(e)}")
                 return                
         
         except Exception as e:
-            # If the log message formatting itself fails, handle it safely
             print(f"[ERROR] Failed to format log message: {str(e)}")
     
     def close_connection(self):

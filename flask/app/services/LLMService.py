@@ -153,7 +153,7 @@ def ask_unstructure(client, prompt, report, batch_id):
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
         
-    if answer_message != not_found_message:
+    if answer_message.strip() != not_found_message:
         answer_message = None
         
     answer = Answer(
@@ -167,7 +167,7 @@ def ask_unstructure(client, prompt, report, batch_id):
     
     return answer.processing_cost
 
-def ask_and_save(prompt: Prompt, report: Report):
+def ask_and_save(batch_id: int, prompt: Prompt, report: Report):
     if prompt.llm_prompt is None or prompt.similarities is None or len(prompt.similarities) <= 0:
         logger.error('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
@@ -176,8 +176,8 @@ def ask_and_save(prompt: Prompt, report: Report):
     
     cost = 0
     if prompt.parameters is not None and len(prompt.parameters) > 0:
-        cost = ask_structured(client, prompt, report)
+        cost = ask_structured(client, prompt, report, batch_id)
     else:
-        cost = ask_unstructure(client, prompt, report)
+        cost = ask_unstructure(client, prompt, report, batch_id)
     
     return cost

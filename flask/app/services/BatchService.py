@@ -41,26 +41,34 @@ class BatchService:
         
         try:
             if must_run_blocks_step:
+                logger.info('=== Report Dissection ===')
                 self.task_service.run_blocks_step(True)
             elif implicit_run_blocks_steps:
+                logger.info('=== Getting Report Dissection From Database ===')
                 self.task_service.run_blocks_step(False)
                 
             implicit_run_embedding_step = (must_run_similarities_step or must_run_answers_step or must_run_evaluations_step) and not self.task_service.all_blocks_have_valid_embeddings()
                 
             if must_run_embedding_step:
+                logger.info('=== Embedding Generation ===')
                 self.task_service.run_embeddings_step()
             elif implicit_run_embedding_step:
+                logger.info('=== Auto-Generating Missing Embeddings ===')
                 self.task_service.run_embeddings_step()
                     
             if must_run_similarities_step:
+                logger.info('=== Similarities Comparison ===')
                 self.task_service.run_similarities_step(True)
             elif implicit_run_similarities_steps:
+                logger.info('=== Getting Similarities From Database ===')
                 self.task_service.run_similarities_step(False)
             
             if must_run_answers_step:
-                self.task_service.run_answers_step()
+                logger.info('=== Answers Extraction ===')
+                self.task_service.run_answers_step(self.batch.id)
                 
             if must_run_evaluations_step:
+                logger.info('=== Expression Evaluation ===')
                 self.task_service.run_evaluations_step()
                 
             self.task_service.set_task_status_id(TaskStatus.COMPLETED)

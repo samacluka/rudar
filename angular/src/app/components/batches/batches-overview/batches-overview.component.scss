@@ -4,10 +4,14 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
+}
 
-    .section-title {
-        color: rgb(108, 101, 101);
-    }
+.section-title {
+    color: rgb(108, 101, 101);
+}
+
+button {
+    margin-left: 4px;
 }
 
 .big-number {

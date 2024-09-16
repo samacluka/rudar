@@ -1,8 +1,23 @@
 <app-toolbar></app-toolbar>
 
 <mat-grid-list cols="4" rowHeight="80px" style="width: 80%; margin: 0 auto;">
-    <mat-grid-tile colspan="4">
+    <mat-grid-tile colspan="2">
         <h2>{{ overview?.batch?.name ?? ('#' + batchId + ' Overview') }}</h2>
+    </mat-grid-tile>
+    <mat-grid-tile colspan="2">
+        <button mat-mini-fab
+            color="primary"
+            (click)="connectLogs()"
+            matTooltip="Establish Log Connection"
+            [disabled]="!!logs$">
+                <mat-icon>featured_play_list</mat-icon>
+        </button>
+        <button mat-mini-fab
+            color="primary"
+            (click)="getOverview()"
+            matTooltip="Resync Data">
+                <mat-icon>sync</mat-icon>
+        </button>
     </mat-grid-tile>
 
     <mat-grid-tile>
@@ -61,7 +76,7 @@
         <mat-grid-tile colspan="4" rowspan="5">
             <div class="section">
                 <h3 class="section-title">Logs</h3>
-                <div class="logs">
+                <div class="logs" #logsContainer>
                     <ul>
                         @for(log of logs; track log) {
                             <li>{{ log }}</li>

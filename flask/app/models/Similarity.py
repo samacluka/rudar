@@ -20,6 +20,9 @@ class Similarity(Base):
         self.prompt_id = prompt_id        
         self.relatedness = relatedness
         
+    def __repr__(self):
+        return f"Similarity(report_id={self.report_id}, block_id={self.block_id}, prompt_id={self.prompt_id}, relatedness={self.relatedness})"
+        
     @classmethod
     def beforeInsertHook(self, connection, insert_instances):
         cursor = connection.cursor()

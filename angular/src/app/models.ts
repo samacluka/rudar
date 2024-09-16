@@ -230,3 +230,12 @@ export interface BatchOverviewResponse {
     total: number,
     tasks: Task[]
 }
+
+export enum TASK_STATUS {
+    QUEUED = 1,
+    EXECUTING = 2,
+    COMPLETED = 3,
+    TERMINATED = 4,
+    CRITICAL_FAILURE = 5,
+    GENERAL_FAILURE = 6
+}

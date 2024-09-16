@@ -140,6 +140,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     FROM batches b
                     WHERE b.deleted_at IS NULL
                     GROUP BY b.id
+                    ORDER BY b.id DESC
                     LIMIT :limit
                     OFFSET :offset
                     """;
@@ -189,7 +190,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     }
 
     private boolean runSelected(Batch batch, List<Report> reportList, List<Long> promptIds){
-        if(batch == null || promptIds == null || promptIds.isEmpty() || reportList == null || reportList.isEmpty()) return true;
+        if(batch == null || reportList == null || reportList.isEmpty()) return true;
         Set<Report> reports = new HashSet<>(reportList);
         List<Task> tasks = new ArrayList<>();
         boolean success = true;

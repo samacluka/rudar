@@ -24,6 +24,9 @@ class Batch(Base):
             self.request_json = request_json
         elif request is not None:
             self.request = request
+        else:
+            self._request = None
+            self._request_json = None
         
     @property
     def request(self):

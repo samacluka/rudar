@@ -88,8 +88,8 @@ export class RunBatchDialogComponent implements OnInit {
   }
 
   requiresPrompts(): boolean {
-    const must_run_similarities_step: boolean = this.startStep?.orderNumber <= STEP.SIMILARITIES_COMPARISON || this.endStep?.orderNumber >= STEP.SIMILARITIES_COMPARISON;
-    const must_run_answers_step: boolean = this.startStep?.orderNumber <= STEP.ANSWERS_EXTRACTION || this.endStep?.orderNumber >= STEP.ANSWERS_EXTRACTION;
+    const must_run_similarities_step: boolean = this.startStep?.orderNumber <= STEP.SIMILARITIES_COMPARISON && this.endStep?.orderNumber >= STEP.SIMILARITIES_COMPARISON;
+    const must_run_answers_step: boolean = this.startStep?.orderNumber <= STEP.ANSWERS_EXTRACTION && this.endStep?.orderNumber >= STEP.ANSWERS_EXTRACTION;
     
     const implicit_run_similarities_steps: boolean = !must_run_similarities_step && must_run_answers_step;
 

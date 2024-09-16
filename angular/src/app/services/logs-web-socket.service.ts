@@ -11,13 +11,12 @@ export class LogsWebSocketService {
 
   private socket$: WebSocketSubject<any>;
 
-  constructor(private authService: AuthService) {
-    this.connect();
-  }
+  constructor(private authService: AuthService) {}
 
-  private connect(): void {
+  connect(): void {
+    if(this.socket$) return;
+
     const jwtToken = this.authService.getToken();
-
     this.socket$ = webSocket({
       url: `ws://${environment.API_HOST}/ws?token=${jwtToken}`,
       deserializer: msg => msg.data,

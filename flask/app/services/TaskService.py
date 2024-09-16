@@ -6,8 +6,9 @@ import time
 import pandas as pd
 
 from app.models import Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
-from app.services import BlocksService, ParametersService, AnswersService
+from app.services import BlocksService, AnswersService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
+from app.services.ParametersService import ParametersService
 from app.services.EvaluationsService import evaluate_expressions
 from app.services.EmbeddingService import generate_embeddings
 from app.utils.dictionary_util import group_by_fk
@@ -48,9 +49,10 @@ class TaskService:
             
         if fresh:
             self.blocks = BlocksService.extract_blocks(self.report)
-            Block.saveAll(self.blocks)
+            Block.soft_delete_blocks_by_report_id(self.report_id)
+            self.blocks = Block.saveAll(self.blocks)
         else:
-            self.blocks = BlocksService.get_blocks_by_report_id(self.report.id)
+            self.blocks = BlocksService.get_blocks_by_report_id(self.report_id)
             
         self.blocks_map = {block.id: block for block in self.blocks}
         
@@ -60,27 +62,30 @@ class TaskService:
         if not self.can_run(Step.EMBEDDING_GENERATION):
             raise ValueError("Missing input(s) to embedding generation")
         
-        blocks = pd.DataFrame(self.blocks)
+        blocksDict = [{'id': block.id, 'report_id': block.report_id, 'text': block.text, 'page_number':block.page_number, 'hash': block.hash, 'embedding': block.embedding} for block in self.blocks]
+        blocksDf = pd.DataFrame(blocksDict)
     
         start_time = time.time()
         
         try:
-            embeddings = generate_embeddings(blocks['text'])
-            blocks['embedding'] = embeddings.tolist()
+            embeddings = generate_embeddings(blocksDf['text'])
+            blocksDf['embedding'] = embeddings.tolist()
         except Exception as e:
             logger.error(f"Failed to generate embeddings: {e}")
+            logger.error(f"Blocks: {blocksDf}")
             return []
         
         minutes, seconds = divmod(time.time() - start_time, 60)
         logger.info(f'Embedding generation for report {self.report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
         
-        blocks = blocks.to_dict('records')
+        blocksDict = blocksDf.to_dict('records')
         self.blocks = [
-            Block(report_id=self.report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
-            for block in blocks 
+            Block(id=block['id'], report_id=block['report_id'], text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
+            for block in blocksDict 
         ]
         
-        Block.saveAll(self.blocks)
+        self.blocks = Block.saveAll(self.blocks)
+        self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
     
@@ -113,14 +118,12 @@ class TaskService:
             prompt.similarities = self.similarities_map.get(prompt.id)
             prompt.parameters = parameters_map.get(prompt.id)
             
-        logger.info('=== Generating Answers ===')
         processing_cost = AnswersService.generate_and_save_answers(batch_id, self.prompts, self.report)
         self.task.processing_cost = processing_cost
         
         self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
         
     def run_evaluations_step(self):
-        logger.info('=== Running Evaluations ===')
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to expression evaluation")
         
@@ -147,19 +150,19 @@ class TaskService:
     def dump_state(self):
         print(f"Task: {self.task}")
         print(f"Report: {self.report}")
-        print(f"Blocks length {len(self.blocks) if self.blocks is not None else []}")
+        print(f"Blocks length: {len(self.blocks) if self.blocks is not None else 0}")
         print(f"Blocks Map == null: {self.blocks_map is None}")
-        print(f"Prompt IDS: {self.prompt_ids}")
-        print(f"Prompts: {self.prompts}")
-        print(f"Similarities: {self.similarities}")
+        print(f"Prompt IDs: {self.prompt_ids}")
+        print(f"Prompts length: {len(self.prompts) if self.prompts is not None else 0}")
+        print(f"Similarities length: {len(self.similarities) if self.similarities is not None else 0}")
         
     def all_blocks_have_valid_embeddings(self):
-        return all(block.embedding is not None for block in self.blocks)
+        return all(block.embedding is not None and len(block.embedding) > 0 for block in self.blocks)
         
     def set_task_status_id(self, task_status_id: int, error_notes: str = None):
         self.task.task_status_id = task_status_id
         if error_notes is not None:
-            self.task.error_notes = error_notes
+            self.task.error_notes = str(error_notes)
         
     def set_tasks_last_completed_step_id(self, step_id: int):
         self.task.last_completed_step_id = step_id

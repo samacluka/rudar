@@ -174,6 +174,9 @@ class Base:
         except Exception as e:
             connection.rollback()
             logger.error(f"An error occured while saving to table {cls.__tablename__}: {e}")
+            logger.error(f"Columns: {columns}")
+            logger.error(f"First insert: {insert_instances[0] if len(insert_instances) > 0 else None}")
+            logger.error(f"First update: {update_instances[0] if len(update_instances) > 0 else None}")
             return []
         finally:
             cursor.close()
