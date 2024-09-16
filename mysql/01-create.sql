@@ -48,6 +48,7 @@ CREATE TABLE IF NOT EXISTS `batches` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(75) NOT NULL,
+  `celery_task_id` varchar(50) DEFAULT NULL,
   `request_json` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`request_json`)),
   `start_step_id` tinyint(3) unsigned NOT NULL,
   `end_step_id` tinyint(3) unsigned NOT NULL,
@@ -190,15 +191,18 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   `display_name` varchar(100) DEFAULT NULL,
   `short_description` varchar(250) DEFAULT NULL,
   `data_type_id` bigint(20) unsigned NOT NULL,
-  `uom_id` bigint(20) unsigned DEFAULT NULL,
   `prompt_id` bigint(20) unsigned DEFAULT NULL,
+  `uom_id` bigint(20) unsigned DEFAULT NULL,
+  `dimension_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `data_type_id` (`data_type_id`) USING BTREE,
   KEY `uom_id` (`uom_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`),
+  KEY `FK_parameter_dimension` (`dimension_id`),
   CONSTRAINT `FK_parameter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
+  CONSTRAINT `FK_parameter_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
   CONSTRAINT `FK_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
   CONSTRAINT `FK_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -229,9 +233,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `path` varchar(300) NOT NULL,
   `name` varchar(100) NOT NULL,
-  `error_notes` varchar(300) DEFAULT NULL,
   `is_ignored` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `report_status_id` int(11) DEFAULT 1,
   PRIMARY KEY (`id`),
   UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -267,19 +269,6 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   CONSTRAINT `FK_report_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
--- Data exporting was unselected.
-
--- Dumping structure for table mine.report_statuses
-CREATE TABLE IF NOT EXISTS `report_statuses` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
-  `deleted_at` timestamp NULL DEFAULT NULL,
-  `name` varchar(50) DEFAULT NULL,
-  `description` varchar(100) DEFAULT NULL,
-  PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Data exporting was unselected.
@@ -403,31 +392,45 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for procedure mine._soft_delete_answers_by_report_and_prompt
+-- Dumping structure for procedure mine._delete_answers_by_report_and_prompt
 DELIMITER //
-CREATE PROCEDURE `_soft_delete_answers_by_report_and_prompt`(
+CREATE PROCEDURE `_delete_answers_by_report_and_prompt`(
 	IN `reportId` BIGINT,
 	IN `promptId` BIGINT
 )
 BEGIN
-	UPDATE answers
-   SET deleted_at = CURRENT_TIMESTAMP
+
+	DELETE FROM answers
    WHERE report_id = reportId
    AND prompt_id = promptId
    AND deleted_at IS NULL;
+   
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._soft_delete_evaluations_by_report_and_expression
+-- Dumping structure for procedure mine._delete_blocks_by_report
 DELIMITER //
-CREATE PROCEDURE `_soft_delete_evaluations_by_report_and_expression`(
+CREATE PROCEDURE `_delete_blocks_by_report`(
+	IN `reportId` BIGINT
+)
+BEGIN
+
+	DELETE FROM blocks
+   WHERE report_id = reportId
+   AND deleted_at IS NULL;
+   
+END//
+DELIMITER ;
+
+-- Dumping structure for procedure mine._delete_evaluations_by_report_and_expression
+DELIMITER //
+CREATE PROCEDURE `_delete_evaluations_by_report_and_expression`(
 	IN `reportId` BIGINT,
 	IN `expressionId` BIGINT
 )
 BEGIN
 	
-	UPDATE evaluations
-   SET deleted_at = CURRENT_TIMESTAMP
+	DELETE FROM evaluations
    WHERE report_id = reportId
    AND expression_id = expressionId
    AND deleted_at IS NULL;
@@ -435,16 +438,15 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._soft_delete_report_parameters_by_report_and_parameter
+-- Dumping structure for procedure mine._delete_report_parameters_by_report_and_parameter
 DELIMITER //
-CREATE PROCEDURE `_soft_delete_report_parameters_by_report_and_parameter`(
+CREATE PROCEDURE `_delete_report_parameters_by_report_and_parameter`(
 	IN `reportId` BIGINT,
 	IN `parameterId` BIGINT
 )
 BEGIN
 
-   UPDATE report_parameters
-   SET deleted_at = CURRENT_TIMESTAMP
+   DELETE FROM report_parameters
    WHERE report_id = reportId
    AND parameter_id = parameterId
    AND deleted_at IS NULL;
@@ -452,41 +454,21 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._soft_delete_similarities_by_report_and_prompt
+-- Dumping structure for procedure mine._delete_similarities_by_report_and_prompt
 DELIMITER //
-CREATE PROCEDURE `_soft_delete_similarities_by_report_and_prompt`(
+CREATE PROCEDURE `_delete_similarities_by_report_and_prompt`(
 	IN `reportId` BIGINT,
 	IN `promptId` BIGINT
 )
 BEGIN
 
-	UPDATE similarities
-   SET deleted_at = CURRENT_TIMESTAMP
+	DELETE FROM similarities
    WHERE report_id = reportId
    AND prompt_id = promptId
    AND deleted_at IS NULL;
 
 END//
 DELIMITER ;
-
--- Dumping structure for trigger mine._before_update_blocks
-SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
-DELIMITER //
-CREATE TRIGGER `_before_update_blocks` BEFORE UPDATE ON `blocks` FOR EACH ROW BEGIN
-	-- cascading soft delete
-   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
-      UPDATE similarities
-      SET deleted_at = CURRENT_TIMESTAMP
-      WHERE block_id = NEW.id AND deleted_at IS NULL;
-      
-   -- Deny updates if corresponding similari
-   ELSEIF EXISTS (SELECT 1 FROM blocks b LEFT JOIN similarities s ON s.block_id = b.id AND s.deleted_at IS NULL WHERE b.id = NEW.id) THEN
-      SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Blocks with corresponding similarities may not be updated';
-   END IF;
-END//
-DELIMITER ;
-SET SQL_MODE=@OLDTMP_SQL_MODE;
 
 -- Dumping structure for trigger mine._before_update_dimensions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
@@ -511,7 +493,7 @@ CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR E
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE expression_id = NEW.id AND deleted_at IS NULL;
    -- deny updates if has children
-   ELSEIF EXISTS (SELECT 1 FROM expressions ex LEFT JOIN evaluations ev ON ev.expression_id = ex.id AND ev.deleted_at IS NULL WHERE ex.id = NEW.id) THEN
+   ELSEIF EXISTS (SELECT 1 FROM expressions ex JOIN evaluations ev ON ev.expression_id = ex.id AND ev.deleted_at IS NULL WHERE ex.id = NEW.id) THEN
       SIGNAL SQLSTATE '45000'
       SET MESSAGE_TEXT = 'Expressions with corresponding evaluations may not be updated';
    END IF;
@@ -529,7 +511,7 @@ CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EAC
 		SET deleted_at = CURRENT_TIMESTAMP
 		WHERE parameter_id = NEW.id AND deleted_at IS NULL;
 	-- deny updates if report parameters e
-	ELSEIF EXISTS (SELECT 1 FROM parameters p LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND a.deleted_at IS NULL WHERE p.id = NEW.id) THEN
+	ELSEIF EXISTS (SELECT 1 FROM parameters p JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.deleted_at IS NULL WHERE p.id = NEW.id) THEN
 		SIGNAL SQLSTATE '45000'
 		SET MESSAGE_TEXT = 'Prompts with corresponding report_parameters may not be updated';
 	END IF;
@@ -560,8 +542,8 @@ CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW 
 	 	AND EXISTS (
 	      SELECT 1
 	      FROM prompts p
-	      LEFT JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
-	      LEFT JOIN similarities s ON s.prompt_id = p.id AND s.deleted_at IS NULL
+	      JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
+	      JOIN similarities s ON s.prompt_id = p.id AND s.deleted_at IS NULL
 	      WHERE p.id = NEW.id
 	   ) THEN
 	      SIGNAL SQLSTATE '45000'
