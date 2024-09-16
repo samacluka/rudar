@@ -13,7 +13,7 @@
                 @for (prompt of prompts; track prompt) {
                     <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
                         <h3 class="prompt-text">
-                            <strong>{{ prompt.orderNumber }}. {{ prompt.llmPrompt ?? '' }}</strong>
+                            <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
                             @if (answers?.get(prompt.id) || (similarities?.size > 0 && similarities?.get(prompt.id))) {
                                 <button mat-icon-button class="float-right" color="warn" aria-label="Delete" title="Delete" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
                                     <mat-icon>delete</mat-icon>

@@ -5,7 +5,7 @@ from typing import List
 import pandas as pd
 
 from app.models import Block, Prompt, Similarity, Report
-from app.services import PromptsService
+from app.services.PromptsService import PromptsService
 from app.services.EmbeddingService import get_top_search_results
 
 from app.utils.db_util import get_db_connection
