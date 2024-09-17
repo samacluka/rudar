@@ -18,7 +18,15 @@ def read_pdf(path: str, name: str):
 def for_each_pdf(method):
     try:
         for root, _, files in os.walk(Config.FILE_STORAGE_LOCATION):
+            if root is None:
+                logger.error("Root directory is None.")
+                continue
+
             for file_name in files:
+                if file_name is None:
+                    logger.error("File name is None.")
+                    continue
+
                 file_path = Path(root) / file_name
                 if is_pdf(file_path):
                     directory_path = str(file_path.parent)  # Convert Path object to string
@@ -28,6 +36,9 @@ def for_each_pdf(method):
 
 def is_pdf(path):
     try:
+        if path is None:
+            raise ValueError("Path is None.")
+
         return not path.is_dir() and (
             mimetypes.guess_type(str(path))[0] == 'application/pdf' or path.suffix.lower() == '.pdf'
         )

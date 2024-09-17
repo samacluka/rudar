@@ -84,7 +84,7 @@ services:
       TOKENIZERS_PARALLELISM: ${TOKENIZERS_PARALLELISM}
       PYTHONUNBUFFERED: ${PYTHONUNBUFFERED}
       NLTK_DIRECTORY: /usr/share/nltk_data
-      PDF_DIRECTORY: /data/pdfs
+      FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
       - nltk_vol:/usr/share/nltk_data
       - pdf_vol:/data/pdfs
@@ -101,7 +101,7 @@ services:
     build:
       context: ./flask
       dockerfile: Dockerfile
-    command: celery -A celery_app flower --port=5555 -basic-auth="${FLOWER_USER}:${FLOWER_PASSWORD}"
+    command: /bin/sh -c "sleep 10 && celery -A celery_app flower --port=5555 -basic-auth=${FLOWER_USER}:${FLOWER_PASSWORD}"
     restart: always
     depends_on:
       - rabbitmqapp
@@ -136,6 +136,7 @@ services:
       RABBITMQ_PORT: ${RABBITMQ_PORT}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      FILE_STORAGE_LOCATION: ${FILE_STORAGE_LOCATION}
     volumes:
       - pdf_vol:/data/pdfs
     networks:
