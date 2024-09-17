@@ -56,16 +56,21 @@ services:
       dockerfile: Dockerfile
     restart: always
     deploy:
-      replicas: 1
       resources:
         limits:
           memory: 3g
         reservations:
           memory: 2g
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
     depends_on:
       - mysqlapp
       - rabbitmqapp
     environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
       ENVIRONMENT: ${ENVIRONMENT}
       SECRET_KEY: ${SECRET_KEY}
       EMBEDDING_MODEL: ${EMBEDDING_MODEL}
@@ -81,7 +86,6 @@ services:
       RABBITMQ_PORT: ${RABBITMQ_PORT}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
-      RABBITMQ_TO_FLASK: ${RABBITMQ_TO_FLASK}
       TOKENIZERS_PARALLELISM: ${TOKENIZERS_PARALLELISM}
       PYTHONUNBUFFERED: ${PYTHONUNBUFFERED}
       NLTK_DIRECTORY: /usr/share/nltk_data
@@ -102,10 +106,8 @@ services:
     build:
       context: ./flask
       dockerfile: Dockerfile
-    command: celery -A celery_app flower --port=5555
+    command: celery -A celery_app flower --port=5555 -basic-auth="${FLOWER_USER}:${FLOWER_PASSWORD}"
     restart: always
-    deploy:
-      replicas: 1
     depends_on:
       - rabbitmqapp
       - celeryapp
@@ -139,7 +141,6 @@ services:
       RABBITMQ_PORT: ${RABBITMQ_PORT}
       RABBITMQ_USERNAME: ${RABBITMQ_USERNAME}
       RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
-      RABBITMQ_TO_FLASK: ${RABBITMQ_TO_FLASK}
     volumes:
       - pdf_vol:/data/pdfs
     networks:
@@ -162,6 +163,7 @@ services:
         max_attempts: 5
     depends_on:
       - springapp
+      - flowerapp
     ports:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"

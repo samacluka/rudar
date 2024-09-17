@@ -58,7 +58,6 @@ def rescan():
     rescan_drive()
 
 if Config.ENVIRONMENT == 'dev':
-    logger = logging.getLogger()
     for key, value in vars(Config).items():
         if not key.startswith('_'):
             print(f"{key} = {value}")
