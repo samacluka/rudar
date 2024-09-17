@@ -14,11 +14,11 @@ import java.util.Map;
 import java.util.Optional;
 
 @Component
-public class JwtHandshakeInterceptor implements HandshakeInterceptor {
+public class WsHandshakeInterceptor implements HandshakeInterceptor {
 
     private final JwtService jwtService;
 
-    public JwtHandshakeInterceptor(JwtService jwtService) {
+    public WsHandshakeInterceptor(JwtService jwtService) {
         this.jwtService = jwtService;
     }
 

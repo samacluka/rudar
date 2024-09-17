@@ -1,6 +1,6 @@
 package com.mine.planning.config;
 
-import com.mine.planning.authentication.JwtHandshakeInterceptor;
+import com.mine.planning.authentication.WsHandshakeInterceptor;
 
 import com.mine.planning.websockets.LogWebSocketHandler;
 import org.springframework.context.annotation.Configuration;
@@ -12,11 +12,11 @@ import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
 
-    private final JwtHandshakeInterceptor jwtHandshakeInterceptor;
+    private final WsHandshakeInterceptor wsHandshakeInterceptor;
     private final LogWebSocketHandler logWebSocketHandler;
 
-    public WebSocketConfig(JwtHandshakeInterceptor jwtHandshakeInterceptor, LogWebSocketHandler logWebSocketHandler) {
-        this.jwtHandshakeInterceptor = jwtHandshakeInterceptor;
+    public WebSocketConfig(WsHandshakeInterceptor wsHandshakeInterceptor, LogWebSocketHandler logWebSocketHandler) {
+        this.wsHandshakeInterceptor = wsHandshakeInterceptor;
         this.logWebSocketHandler = logWebSocketHandler;
     }
 
@@ -24,7 +24,7 @@ public class WebSocketConfig implements WebSocketConfigurer {
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
         registry.addHandler(logWebSocketHandler, "/ws")
                 .setAllowedOrigins("*")
-                .addInterceptors(jwtHandshakeInterceptor);
+                .addInterceptors(wsHandshakeInterceptor);
     }
 }
 
