@@ -27,11 +27,6 @@ services:
       restart_policy:
         condition: on-failure
         max_attempts: 5
-      resources:
-        limits:
-          memory: 2g
-        reservations:
-          memory: 1g
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}

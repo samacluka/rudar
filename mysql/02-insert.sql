@@ -1,9 +1,9 @@
 -- Insert into data_types if table is empty
-INSERT INTO `data_types` (`id`, `name`, `abbreviation`, `description`)
-SELECT 1, 'String', 'STRING', 'Text or loosely typed data' UNION ALL
-SELECT 2, 'Date', 'DATE', 'Date data representing a moment in time' UNION ALL
-SELECT 3, 'Number', 'NUM', 'Numerical value' UNION ALL
-SELECT 4, 'Boolean', 'BOOL', 'Representing something that can be only and exclusively in one of two states. True or False. 1 or 0. Red or Blue.'
+INSERT INTO `data_types` (`id`, `name`)
+SELECT 1, 'String' UNION ALL
+SELECT 2, 'Date' UNION ALL
+SELECT 3, 'Number' UNION ALL
+SELECT 4, 'Boolean'
 WHERE NOT EXISTS (SELECT 1 FROM `data_types`);
 
 -- Insert into dimensions if table is empty
@@ -281,20 +281,20 @@ SELECT 11, 'Are there any detailed tailings deposition plans available?', 'Are t
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);
 
 -- Insert into roles if table is empty
-INSERT INTO `roles` (`id`, `name`) VALUES
+INSERT INTO `roles` (`id`, `name`)
 SELECT 1, 'ADMIN' UNION ALL
 SELECT 2, 'STANDARD'
 WHERE NOT EXISTS (SELECT 1 FROM `roles`);
 
 -- Insert into users if table is empty
-INSERT INTO `users` (`id`, `first_name`, `last_name`, `user_name`, `password_hash`, `role_id`) VALUES
+INSERT INTO `users` (`id`, `first_name`, `last_name`, `user_name`, `password_hash`, `role_id`)
 SELECT 1, 'Luka', 'Samac', 'luka', '$2a$10$kNvIGG8ebAY.S7Iq83rSMusts24oP1H2sZF0qFjcs3BNnhnomCBKK', 1 UNION ALL
 SELECT 2, 'Justin', 'Ballaro', 'justin', '$2a$10$gRowYdwxj2gfKiLgDMY7aeA0mi7SgtplkYC3EjvqvZabBFybkafMS', 1 UNION ALL
 SELECT 3, 'Max', 'Hajdecki', 'max', '$2a$10$k7tYIhVYaEr7PeDNKALJOep.g4EVQPR7z3OHqGwlGi4mlmG6a8oMm', 1
 WHERE NOT EXISTS (SELECT 1 FROM `users`);
 
 -- Insert into steps if table is empty
-INSERT INTO `steps` (`id`, `deleted_at`, `name`, `icon_name`, `order_number`) VALUES
+INSERT INTO `steps` (`id`, `deleted_at`, `name`, `icon_name`, `order_number`)
 SELECT 1, NULL, 'Report Dissection', 'content_cut', 1 UNION ALL
 SELECT 2, NULL, 'Embedding Generation', 'access_time', 2 UNION ALL
 SELECT 3, NULL, 'Similarities Comparison', 'compare_arrows', 3 UNION ALL
@@ -303,7 +303,7 @@ SELECT 5, NULL, 'Expression Evaluation', 'numbers', 5
 WHERE NOT EXISTS (SELECT 1 FROM `steps`);
 
 -- Insert into task_statuses if table is empty
-INSERT INTO `task_statuses` (`id`, `deleted_at`, `name`, `description`) VALUES
+INSERT INTO `task_statuses` (`id`, `deleted_at`, `name`, `description`)
 SELECT 1, NULL, 'Queued', '' UNION ALL
 SELECT 2, NULL, 'Executing', '' UNION ALL
 SELECT 3, NULL, 'Completed', '' UNION ALL

@@ -279,7 +279,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           this.toastr.warning(errorMessage);
           anyErrors = true;
         } else if(!anyErrors && pdf.name === lastName){
-          this.toastr.success(`Your Report(s) are being processed. You may periodically refresh to see their status.`);
+          this.toastr.success(`Your report${pdfs.length > 1 ? "s have been" : " was"} uploaded. You may run batches against ${pdfs.length > 1 ? "them" : "it"}.`);
         }
       });
     }

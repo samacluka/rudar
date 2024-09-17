@@ -1,5 +1,5 @@
 # Base stage
-FROM pytorch/pytorch:2.4.0-cuda11.7-cudnn8-runtime as base
+FROM pytorch/pytorch:2.4.1-cuda11.8-cudnn9-runtime
 
 # Set work directory
 WORKDIR /app
@@ -21,16 +21,6 @@ RUN mkdir -p /usr/share/nltk_data && \
 
 # Data directories as volumes (if needed)
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
-
-# Final image for celery execution
-FROM pytorch/pytorch:2.4.1-cuda12.4-cudnn9-runtime as final
-
-# Set work directory again
-WORKDIR /app
-
-# Copy necessary files from the base image (reduces image size)
-COPY --from=base /app /app
-COPY --from=base /usr/share/nltk_data /usr/share/nltk_data
 
 # Set the command for running celery
 CMD ["celery", "-A", "celery_app", "worker", "--loglevel=info", "--concurrency=1", "--pool=solo"]
