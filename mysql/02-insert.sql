@@ -6,14 +6,6 @@ SELECT 3, 'Number', 'NUM', 'Numerical value' UNION ALL
 SELECT 4, 'Boolean', 'BOOL', 'Representing something that can be only and exclusively in one of two states. True or False. 1 or 0. Red or Blue.'
 WHERE NOT EXISTS (SELECT 1 FROM `data_types`);
 
--- Insert into report_statuses if table is empty
-INSERT INTO `report_statuses` (`id`, `name`, `description`)
-SELECT 1, 'Unprocessed', 'Yet to be processed' UNION ALL
-SELECT 2, 'Processing', 'Processing in progress' UNION ALL
-SELECT 3, 'Processed', 'Processing completed successfully' UNION ALL
-SELECT 4, 'Failed', 'Processing completed with error(s)'
-WHERE NOT EXISTS (SELECT 1 FROM `report_statuses`);
-
 -- Insert into dimensions if table is empty
 INSERT INTO `dimensions` (`id`, `name`, `pint_name`, `from_pint`)
 SELECT 1, 'Dimensionless', '[dimensionless]', 1 UNION ALL
@@ -300,3 +292,22 @@ SELECT 1, 'Luka', 'Samac', 'luka', '$2a$10$kNvIGG8ebAY.S7Iq83rSMusts24oP1H2sZF0q
 SELECT 2, 'Justin', 'Ballaro', 'justin', '$2a$10$gRowYdwxj2gfKiLgDMY7aeA0mi7SgtplkYC3EjvqvZabBFybkafMS', 1 UNION ALL
 SELECT 3, 'Max', 'Hajdecki', 'max', '$2a$10$k7tYIhVYaEr7PeDNKALJOep.g4EVQPR7z3OHqGwlGi4mlmG6a8oMm', 1
 WHERE NOT EXISTS (SELECT 1 FROM `users`);
+
+-- Insert into steps if table is empty
+INSERT INTO `steps` (`id`, `deleted_at`, `name`, `icon_name`, `order_number`) VALUES
+SELECT 1, NULL, 'Report Dissection', 'content_cut', 1 UNION ALL
+SELECT 2, NULL, 'Embedding Generation', 'access_time', 2 UNION ALL
+SELECT 3, NULL, 'Similarities Comparison', 'compare_arrows', 3 UNION ALL
+SELECT 4, NULL, 'Answers Extraction', 'attach_money', 4 UNION ALL
+SELECT 5, NULL, 'Expression Evaluation', 'numbers', 5
+WHERE NOT EXISTS (SELECT 1 FROM `steps`);
+
+-- Insert into task_statuses if table is empty
+INSERT INTO `task_statuses` (`id`, `deleted_at`, `name`, `description`) VALUES
+SELECT 1, NULL, 'Queued', '' UNION ALL
+SELECT 2, NULL, 'Executing', '' UNION ALL
+SELECT 3, NULL, 'Completed', '' UNION ALL
+SELECT 4, NULL, 'Terminated', '' UNION ALL
+SELECT 5, NULL, 'Critical Failure', '' UNION ALL
+SELECT 6, NULL, 'General Failure', ''
+WHERE NOT EXISTS (SELECT 1 FROM `task_statuses`);
