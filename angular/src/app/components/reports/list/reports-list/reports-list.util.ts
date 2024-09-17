@@ -11,7 +11,7 @@ export function buildParameterColumns(parameters: Parameter[], uomMap: Map<numbe
       cellDataType: getCellDataType(parameter.dataTypeId),
       ...getDataTypeSpecificProperties(parameter.dataTypeId),
       editable: true,
-      valueSetter: (params: ValueParserParams) => {
+      valueSetter: (params: ValueSetterParams) => {
         return reportParamsValueSetter(params, parameter);
       },
       tooltipValueGetter: (params) => {
@@ -40,9 +40,9 @@ export function buildExpressionColumns(expressions: Expression[], uomMap: Map<nu
       filter: 'agNumberColumnFilter',
       editable: true,
       valueParser: numberValueParser,
-      tooltipValueGetter: (params) => params.data.evaluations[expression.id]?.errorNotes || params.data.expression || '',
+      tooltipValueGetter: (params) => (params.data.evaluations && params.data.evaluations[expression.id]?.errorNotes) || params.data.expression || '',
       cellStyle: params => {
-        if(!!params.data.evaluations[expression.id]?.errorNotes){
+        if(!!params.data.evaluations && !!params.data.evaluations[expression.id]?.errorNotes){
           return {'border-color': 'red'};
         }
         return {'border-color': ''};
@@ -117,7 +117,7 @@ function getUOMSymbol(id: number, uomMap: Map<number, UOM>): string {
 }
 
 function reportParameterInError(params: any, parameter: Parameter): boolean {
-  return params.data.reportParameters 
+  return !!params.data.reportParameters
     && !!params.data.reportParameters[parameter.id]?.errorNotes;
 }
 
