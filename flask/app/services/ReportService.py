@@ -27,8 +27,8 @@ def get_files_in_db(limit, offset):
         cursor.execute(query, (limit, offset))
         rows = cursor.fetchall()
         
-        for path, name in rows:
-            files_in_db[path].add(name)
+        for row in rows:
+            files_in_db[row['path']].add(row['name'])
         
         return files_in_db
     except Exception as e:
@@ -44,18 +44,18 @@ def rescan_drive():
     offset = 0
     while offset < 1_000_000: # unlikely to have a million files
         files_in_db = get_files_in_db(limit, offset)
-        if len(files_in_db) > 0:
-            break
+        if files_in_db is None:
+            break  # stop if there was an error in retrieving files
+        if len(files_in_db) == 0:
+            break  # stop if no more files are found in the DB
+
         for_each_pdf(lambda path, name: handle_file(path, name, files_in_db))
         offset += limit
 
 def handle_file(path, name, files_in_db):
-    if path in files_in_db:
-        if name not in files_in_db[path]:
-            create_new_report(path, name)
-    else:
+    if name not in files_in_db.get(path, set()):
         create_new_report(path, name)
-        
+
 def create_new_report(path, name):
     report = Report(path=path, name=name, is_ignored=False)
     return Report.save(report)
