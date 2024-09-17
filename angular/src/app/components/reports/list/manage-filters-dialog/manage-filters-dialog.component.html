@@ -1,59 +1,52 @@
-<div class="dialog-container">
-  <div class="header">
-    <h1 mat-dialog-title class="header-title">Manage Filters</h1>
-    <button mat-icon-button [mat-dialog-close]="true" tabindex="-1">
-      <mat-icon>close</mat-icon>
-    </button>
-  </div>
+<h1 mat-dialog-title class="header-title">Manage Filters</h1>
 
-  <div mat-dialog-content class="body">
-    <div class="form-wrapper">
-      <div class="full-width-hint">
-        {{ generateDescription(data.request?.filterModels, data.request?.sortModels) }}
-      </div>
-      <div class="input-button-row">
-        <mat-form-field class="full-width-input">
-          <input type="text" matInput [(ngModel)]="name" name="name" placeholder="Name">
-        </mat-form-field>
-        <button mat-icon-button class="save-button" color="primary" [disabled]="!data.request?.filterModels && !data.request?.sortModels" (click)="save(data.request)">
-          <mat-icon>save</mat-icon>
-        </button>
-      </div>
+<div mat-dialog-content class="body">
+  <div class="form-wrapper">
+    <div class="full-width-hint">
+      {{ generateDescription(data.request?.filterModels, data.request?.sortModels) }}
     </div>
-    
-
-    @if (filters && filters.length > 0) {
-      <mat-list>
-        @for (filter of filters; track filter; let i = $index) {
-            <mat-list-item (click)="applyFilter(filter); $event.stopPropagation()">
-              <span matListItemTitle>{{ filter.name }}</span>
-
-              @if (isValidFilter(filter.request?.filterModels, filter.request?.sortModels)) {
-                <span matListItemLine>{{ generateDescription(filter.request?.filterModels, filter.request?.sortModels) }}</span>
-              }
-              @else {
-                <span matListItemLine>
-                  <i style="color: red;">This filter's parameters are no longer valid. Consider deleting the filter.</i>
-                </span>
-              }
-
-              <div matListItemMeta>
-                <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i); $event.stopPropagation()">
-                  <mat-icon>{{ filter.favourite ? 'star' : 'star_border' }}</mat-icon>
-                </button>
-                <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i); $event.stopPropagation()">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </div>
-            </mat-list-item>
-        }
-      </mat-list>
-    }
-  </div>
-
-  @if (!filters || filters.length === 0) {
-    <div class="footer">
-      <h3 style="margin: auto;">You have no saved filters</h3>
+    <div class="input-button-row">
+      <mat-form-field class="full-width-input">
+        <input type="text" matInput [(ngModel)]="name" name="name" placeholder="Name">
+      </mat-form-field>
+      <button mat-icon-button class="save-button" color="primary" [disabled]="!data.request?.filterModels && !data.request?.sortModels" (click)="save(data.request)">
+        <mat-icon>save</mat-icon>
+      </button>
     </div>
+  </div>
+  
+
+  @if (filters && filters.length > 0) {
+    <mat-list>
+      @for (filter of filters; track filter; let i = $index) {
+          <mat-list-item (click)="applyFilter(filter); $event.stopPropagation()">
+            <span matListItemTitle>{{ filter.name }}</span>
+
+            @if (isValidFilter(filter.request?.filterModels, filter.request?.sortModels)) {
+              <span matListItemLine>{{ generateDescription(filter.request?.filterModels, filter.request?.sortModels) }}</span>
+            }
+            @else {
+              <span matListItemLine>
+                <i style="color: red;">This filter's parameters are no longer valid. Consider deleting the filter.</i>
+              </span>
+            }
+
+            <div matListItemMeta>
+              <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i); $event.stopPropagation()">
+                <mat-icon>{{ filter.favourite ? 'star' : 'star_border' }}</mat-icon>
+              </button>
+              <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i); $event.stopPropagation()">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </mat-list-item>
+      }
+    </mat-list>
   }
 </div>
+
+@if (!filters || filters.length === 0) {
+  <div class="footer">
+    <h3 style="margin: auto;">You have no saved filters</h3>
+  </div>
+}

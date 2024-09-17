@@ -178,8 +178,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     let selectedReports: Report[] = this.selectedListData ?? [];
 
     this.dialogRef = this.dialog.open(RunBatchDialogComponent, {
-      height: "80%",
-      width: "60%",
+      minHeight: "50%",
+      minWidth: "50%",
       data: {
         that: this,
         filterModels: this.filterModels,
@@ -235,14 +235,11 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         `</li>`;
     }, "");
 
-    const message = `${existingReports.length > 1 ? `These reports` : `This report`} already exist in the database. Would you like to reprocess ${existingReports.length > 1 ? `them` : `it`} anyway?`;
+    const message = `${existingReports.length > 1 ? `These reports` : `This report`} already exist in the database. Would you like to reupload ${existingReports.length > 1 ? `them` : `it`} anyway?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
       data: {
-        title: `Reprocess?`,
-        allowCloseWithoutAction: true,
+        title: `Reupload?`,
         message: `${message} <ul>${html}</ul>`,
         confirm: {
           text: `Yes`,

@@ -255,11 +255,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     const message = `Are you sure you would like to delete ${toDelete.length} ${toDelete.length > 1 ? this.itemNamePlural : this.itemNameSingular}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "45%",
       data: {
         title: `Delete?`,
-        allowCloseWithoutAction: true,
         message: message,
         confirm: {
           text: `Confirm`,

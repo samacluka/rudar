@@ -109,11 +109,8 @@ export class ReportResultsComponent {
           flex: 5,
           onCellClicked: (event: CellClickedEvent) => {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-              height: "60%",
-              width: "60%",
               data: {
                 title: `Page: ${event.data.block?.pageNumber} | Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
-                allowCloseWithoutAction: true,
                 message: event.data.block?.text,
                 confirm: false,
                 cancel: false
@@ -149,11 +146,8 @@ export class ReportResultsComponent {
           flex: 5,
           onCellClicked: (event: CellClickedEvent) => {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-              height: "60%",
-              width: "60%",
               data: {
                 title: `Page: ${event.data.pageNumber}`,
-                allowCloseWithoutAction: true,
                 message: event.data.text,
                 confirm: false,
                 cancel: false
@@ -174,11 +168,8 @@ export class ReportResultsComponent {
 
   openDeleteResultsConfirmationDialog(promptId: number){
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
       data: {
         title: `Delete?`,
-        allowCloseWithoutAction: true,
         message: `Are you sure you would like to delete these results?`,
         confirm: {
           text: `Confirm`,

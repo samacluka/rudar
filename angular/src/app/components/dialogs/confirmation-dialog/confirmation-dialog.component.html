@@ -1,14 +1,30 @@
-<div class="header">
-  <h1 mat-dialog-title class="header-title">{{ data.title }}</h1>
-  <button mat-icon-button *ngIf="data.allowCloseWithoutAction" [mat-dialog-close]="true" tabindex="-1"><mat-icon>close</mat-icon></button>
-</div>
+<h2 mat-dialog-title>{{ data.title }}</h2>
   
-<div mat-dialog-content class="body">
+<div mat-dialog-content class="mat-typography">
   <div id="message"></div>
 </div>
-  
-<div mat-dialog-actions class="footer">
-  <button mat-raised-button color="warn" *ngIf="data.cancel" (click)="data.cancel.callback.apply(data.cancel.that, data.cancel.args)">{{ data.cancel.text ?? "Cancel" }}</button>
-  <button mat-raised-button color="primary" *ngIf="data.confirm" (click)="data.confirm.callback.apply(data.confirm.that, data.confirm.args)">{{ data.confirm.text ?? "Confirm" }}</button>
-</div>
+
+<mat-dialog-actions align="end">
+  @if(data.cancel){
+    <button 
+      mat-button 
+      color="warn"
+      (click)="data.cancel.callback.apply(data.cancel.that, data.cancel.args)"
+      mat-dialog-close>
+        {{ data.cancel.text ?? "Cancel" }}
+      </button>
+  }
+
+  @if(data.confirm){
+    <button
+      mat-button
+      color="primary"
+      (click)="data.confirm.callback.apply(data.confirm.that, data.confirm.args)"
+      [mat-dialog-close]="true"
+      cdkFocusInitial
+      >
+        {{ data.confirm.text ?? "Confirm" }}
+      </button>
+  }
+</mat-dialog-actions>
   

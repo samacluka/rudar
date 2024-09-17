@@ -32,6 +32,6 @@
 </mat-dialog-content>
 
 <mat-dialog-actions align="end">
-    <button mat-button [mat-dialog-close]="true">Cancel</button>
+    <button mat-button color="warn" [mat-dialog-close]="true">Cancel</button>
     <button mat-button color="primary" (click)="addNewUser()" [disabled]="!hasAllRequired()">Add</button>
 </mat-dialog-actions>

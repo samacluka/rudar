@@ -25,10 +25,8 @@ export const isDirtyGuard: CanDeactivateFn<CanComponentDeactivate> = (component,
   }
   else {
     const dialogRef = dialog.open(ConfirmationDialogComponent, {
-      height: "55%",
-      width: "35%",
       data: {
-        title: `Delete?`,
+        title: `Unsaved Changes`,
         allowCloseWithoutAction: false,
         message: 'You have unsaved changes. Are you sure you want to leave?',
         confirm: {
