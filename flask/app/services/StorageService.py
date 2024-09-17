@@ -3,7 +3,7 @@ logger = logging.getLogger()
 
 import os
 import mimetypes
-import pathlib
+from pathlib import Path
 import pymupdf
 from app import Config
 
@@ -19,17 +19,18 @@ def for_each_pdf(method):
     try:
         for root, _, files in os.walk(Config.FILE_STORAGE_LOCATION):
             for file_name in files:
-                file_path = pathlib.Path(root) / file_name
+                file_path = Path(root) / file_name
                 if is_pdf(file_path):
-                    directory_path = file_path.parent.absolute().as_posix()  # Get directory path as a string
+                    directory_path = str(file_path.parent)  # Convert Path object to string
                     method(directory_path, file_name)  # Execute the method with directory path and file name
     except Exception as e:
-        logger.error(str(e))
+        logger.error(f"An error occurred during PDF processing: {str(e)}")
 
 def is_pdf(path):
     try:
-        return not os.path.isdir(path) and (
-            mimetypes.guess_type(path)[0] == 'application/pdf' or '.pdf' in os.path.basename(path).lower()
+        return not path.is_dir() and (
+            mimetypes.guess_type(str(path))[0] == 'application/pdf' or path.suffix.lower() == '.pdf'
         )
     except Exception as e:
-        raise RuntimeError(str(e))
+        logger.error(f"An error occurred while checking if file is a PDF: {str(e)}")
+        return False
