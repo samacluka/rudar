@@ -29,8 +29,7 @@ def for_each_pdf(method):
 
                 file_path = Path(root) / file_name
                 if is_pdf(file_path):
-                    directory_path = str(file_path.parent)  # Convert Path object to string
-                    method(directory_path, file_name)  # Execute the method with directory path and file name
+                    method(str(file_path.parent), file_name)  # Execute the method with directory path and file name
     except Exception as e:
         logger.error(f"An error occurred during PDF processing: {str(e)}")
 

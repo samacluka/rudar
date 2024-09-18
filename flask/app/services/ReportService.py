@@ -42,15 +42,20 @@ def get_files_in_db(limit, offset):
 def rescan_drive():
     limit = 5000
     offset = 0
-    while offset < 1_000_000: # unlikely to have a million files
-        files_in_db = get_files_in_db(limit, offset)
-        if files_in_db is None:
-            break  # stop if there was an error in retrieving files
-        if len(files_in_db) == 0:
-            break  # stop if no more files are found in the DB
+    files_in_db = get_files_in_db(limit, offset)
+
+    # If the database is empty, we should scan the drive immediately
+    if files_in_db is None or len(files_in_db) == 0:
+        for_each_pdf(lambda path, name: create_new_report(path, name))
+        return
+
+    while True:
+        if files_in_db is None or len(files_in_db) == 0:
+            break
 
         for_each_pdf(lambda path, name: handle_file(path, name, files_in_db))
         offset += limit
+        files_in_db = get_files_in_db(limit, offset)
 
 def handle_file(path, name, files_in_db):
     if name not in files_in_db.get(path, set()):
