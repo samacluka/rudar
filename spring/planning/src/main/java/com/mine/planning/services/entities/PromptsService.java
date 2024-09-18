@@ -47,6 +47,7 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
                 LEFT JOIN report_parameters rp ON rp.prompt_id = p.id AND rp.deleted_at IS NULL
                 WHERE p.deleted_at IS NULL
                 GROUP BY p.id
+                ORDER BY p.order_number
                 """;
         return db.query(sql, new PromptRowMapper());
     }
