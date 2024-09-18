@@ -42,13 +42,13 @@ celery_app.conf.update(
 @celery_app.task(name='register_batch')
 def register_batch(batch_id=None):
     if batch_id is None:
-        logger = logging.getLogger()
+        logger = logging.getLogger(__name__)
         logger.error("Failed to register batch. Batch ID is null")
 
 @celery_app.task(name='process_report')
 def process_report(batch_id=None, task_id=None):
     if batch_id is None or task_id is None:
-        logger = logging.getLogger()
+        logger = logging.getLogger(__name__)
         logger.error("Failed to run task. Batch ID or Task ID is/are null")
     batch_service = BatchService(batch_id, task_id)
     batch_service.execute()
