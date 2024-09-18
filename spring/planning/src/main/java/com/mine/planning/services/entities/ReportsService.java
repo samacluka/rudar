@@ -2,9 +2,11 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.config.AppProperties;
 import com.mine.planning.mappers.ReportRowMapper;
-import com.mine.planning.models.entities.*;
-import com.mine.planning.models.filters.QueryConditions;
+import com.mine.planning.models.entities.Evaluation;
+import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.entities.ReportParameter;
 import com.mine.planning.models.filters.ListQuery;
+import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
 import com.mine.planning.utils.QueryUtil;
@@ -20,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.sql.*;
+import java.sql.Types;
 import java.util.*;
 import java.util.stream.Collectors;
 

@@ -1,8 +1,8 @@
 package com.mine.planning.utils;
 
 import com.mine.planning.models.filters.AgFilterModel;
-import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.filters.AgSortModel;
+import com.mine.planning.models.filters.QueryConditions;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

@@ -1,7 +1,7 @@
 package com.mine.planning.mappers;
 
-import com.mine.planning.models.entities.Similarity;
 import com.mine.planning.models.entities.Block;
+import com.mine.planning.models.entities.Similarity;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;

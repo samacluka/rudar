@@ -4,8 +4,6 @@ import com.mine.planning.models.entities.Batch;
 import com.mine.planning.models.entities.Task;
 import lombok.*;
 
-import java.util.List;
-
 @Getter
 @Setter
 @ToString

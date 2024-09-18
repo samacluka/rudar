@@ -1,7 +1,6 @@
 package com.mine.planning.config;
 
 import com.mine.planning.authentication.WsHandshakeInterceptor;
-
 import com.mine.planning.websockets.LogWebSocketHandler;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.web.socket.config.annotation.EnableWebSocket;

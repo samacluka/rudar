@@ -2,7 +2,6 @@ package com.mine.planning.services.communication;
 
 import com.mine.planning.config.AppProperties;
 import com.mine.planning.models.entities.Batch;
-import com.mine.planning.models.entities.Report;
 import com.mine.planning.models.entities.Task;
 import com.mine.planning.utils.JSON;
 import org.slf4j.Logger;
@@ -14,10 +13,10 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
-
-import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
-import static com.mine.planning.utils.StringUtil.leftPad;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class RabbitMQSender {

@@ -2,7 +2,9 @@ package com.mine.planning.models.entities.base;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.mine.planning.models.entities.Report;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.Transient;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;

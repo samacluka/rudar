@@ -1,22 +1,20 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.BatchRowMapper;
-import com.mine.planning.mappers.ReportRowMapper;
 import com.mine.planning.mappers.TaskRowMapper;
-import com.mine.planning.models.entities.*;
+import com.mine.planning.models.entities.Batch;
+import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.entities.Task;
+import com.mine.planning.models.entities.TaskStatus;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
-import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.requests.RunBatchRequest;
 import com.mine.planning.models.responses.BatchOverviewResponse;
 import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.repositories.BatchesRepository;
-import com.mine.planning.repositories.TaskStatusRepository;
-import com.mine.planning.repositories.TasksRepository;
 import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
 import com.mine.planning.utils.JSON;
-import com.mine.planning.utils.QueryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,9 +25,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
+import static com.mine.planning.utils.RowMapperUtil.getInt;
 import static com.mine.planning.utils.StringUtil.leftPad;
 import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
-import static com.mine.planning.utils.RowMapperUtil.*;
 
 @Service
 public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
