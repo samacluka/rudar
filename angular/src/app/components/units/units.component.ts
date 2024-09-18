@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
+import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { DimensionsListComponent } from "./dimensions-list/dimensions-list.component";
 import { UomListComponent } from './uom-list/uom-list.component';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Dimension } from '../../../models';
-import { CanComponentDeactivate } from '../../../guards/is-dirty.guard';
+import { Dimension } from '../../models';
+import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 
 @Component({
   selector: 'app-units',

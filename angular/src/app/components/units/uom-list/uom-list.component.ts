@@ -3,16 +3,16 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
 import { GridOptions, ValueGetterParams, ValueSetterParams, ValueFormatterParams } from 'ag-grid-community';
-import { UOM, Dimension } from '../../../../models';
-import { HttpService } from '../../../../services/http.service';
+import { UOM, Dimension } from '../../../models';
+import { HttpService } from '../../../services/http.service';
 import { Observable, Subscription } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
-import { AgSelectComponent } from '../../../partials/ag-select/ag-select.component';
-import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
+import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
+import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { MatIconModule } from '@angular/material/icon';
-import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
+import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 
 @Component({
   selector: 'app-uom-list',

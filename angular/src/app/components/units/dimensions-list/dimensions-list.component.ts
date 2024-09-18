@@ -3,13 +3,13 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Dimension } from '../../../../models';
+import { Dimension } from '../../../models';
 import { GridOptions } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
-import { HttpService } from '../../../../services/http.service';
+import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
-import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
+import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
+import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 
 @Component({
   selector: 'app-dimensions-list',
