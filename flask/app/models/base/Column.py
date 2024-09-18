@@ -1,4 +1,4 @@
 class Column:
-    def __init__(self, db_column_name: str, cls_attribute_name: str = None):
-        self.db_column_name = db_column_name
-        self.cls_attribute_name = cls_attribute_name
+    def __init__(self, field_name: str, aliased_name: str = None):
+        self.field_name = field_name
+        self.aliased_name = aliased_name if aliased_name is not None else field_name

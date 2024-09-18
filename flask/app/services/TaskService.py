@@ -2,15 +2,12 @@ import logging
 logger = logging.getLogger(__name__)
 
 from typing import List
-import time
 
 from app.models import Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
 from app.services import BlocksService, AnswersService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
 from app.services.EvaluationsService import evaluate_expressions
-from app.services.EmbeddingService import generate_embeddings
 from app.utils.dictionary_util import group_by_fk
-from app.utils.crypto_util import sha256
 from app.utils.db_util import get_db_connection
 
 class TaskService:    
@@ -60,21 +57,8 @@ class TaskService:
         if not self.can_run(Step.EMBEDDING_GENERATION):
             raise ValueError("Missing input(s) to embedding generation")
         
-        blocksDf = Block.to_dataframe(self.blocks)
-    
-        start_time = time.time()
-        
-        try:
-            blocksDf['embedding'] = generate_embeddings(blocksDf['text'])
-        except Exception as e:
-            logger.error(f"Failed to generate embeddings: {e}")
-            logger.error(f"Blocks: {blocksDf}")
-            return []
-        
-        minutes, seconds = divmod(time.time() - start_time, 60)
-        logger.info(f'Embedding generation for report {self.report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
-        
-        self.blocks = Block.saveAll( Block.from_dataframe(blocksDf) )
+        blocks = BlocksService.generate_and_add_embeddings(self.blocks)
+        self.blocks = Block.saveAll( blocks )
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)

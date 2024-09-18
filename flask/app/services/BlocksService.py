@@ -2,8 +2,10 @@ import logging
 logger = logging.getLogger(__name__)
 
 from typing import List
+import time
 from app.models import Block, Report
 from app.services.PDFService import get_blocks_by_report
+from app.services.EmbeddingService import generate_embeddings
 from app.utils.db_util import get_db_connection
 
 class BlocksService:
@@ -45,6 +47,22 @@ class BlocksService:
             cursor.close()
             connection.close()
     
+    @staticmethod
+    def generate_and_add_embeddings(blocks: List[Block]) -> List[Block]:
+        blocksDf = Block.to_dataframe(blocks)
+        
+        try:
+            start_time = time.time()
+            blocksDf['embedding'] = generate_embeddings(blocksDf['text'])
+            minutes, seconds = divmod(time.time() - start_time, 60)
+            logger.info(f'Embedding generation took {int(minutes)} minutes and {seconds:.6f} seconds')
+        except Exception as e:
+            logger.error(f"Failed to generate embeddings: {e}")
+            logger.error(f"Blocks: {blocksDf}")
+            return []
+        
+        return Block.from_dataframe(blocksDf)
+
     @staticmethod
     def extract_blocks(report: Report) -> List[Block]:
         logger.info(f'Extracting blocks from {report.name}')

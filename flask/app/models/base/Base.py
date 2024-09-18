@@ -30,14 +30,11 @@ class Base:
             return cls._columns
         
         columns = {}
-        columns['id'] = cls.id.db_column_name
-        columns['deleted_at'] = cls.deleted_at.db_column_name
+        columns['id'] = cls.id.field_name
+        columns['deleted_at'] = cls.deleted_at.field_name
         for attribute_name, attribute_value in vars(cls).items():
             if isinstance(attribute_value, Column):
-                if attribute_value.cls_attribute_name is not None:
-                    columns[attribute_value.cls_attribute_name] = attribute_value.db_column_name
-                else:
-                    columns[attribute_name] = attribute_value.db_column_name
+                columns[attribute_value.aliased_name] = attribute_value.field_name
         cls._columns = columns
         return cls._columns
 
@@ -230,10 +227,10 @@ class Base:
     def from_dict(self, data_dict):
         """Populate the model's fields from a dictionary using mapped column names."""
         columns = self.__class__.get_columns()
-        reverse_columns = {v: k for k, v in columns.items()}  # Reverse mapping: db_column_name -> model attribute
+        field_names = {v: k for k, v in columns.items()}  # Reverse mapping: field_name -> alias
         for key, value in data_dict.items():
-            if key in reverse_columns:  # Check if key is a database column name
-                model_attr = reverse_columns[key]
+            if key in field_names:  # Check if key is a database column name
+                model_attr = field_names[key]
                 setattr(self, model_attr, value)
 
     @classmethod
@@ -251,15 +248,15 @@ class Base:
     #########################
     
     def to_dict(self) -> Dict[str, Any]:
-        columns = self.__class__.get_columns() # Mapping: model attribute -> db_column_name
-        return {attr: getattr(self, attr, None) for attr, db_col in columns.items()}
+        columns = self.__class__.get_columns() # Mapping: model alias -> attr
+        return {field_name: getattr(self, field_name, None) for alias, field_name in columns.items()}
     
     @classmethod
     def from_dict(cls, data_dict: Dict[str, Any]) -> Any:
-        columns = cls.get_columns() # Mapping: model attribute -> db_column_name
+        columns = cls.get_columns() # Mapping: model alias -> attr
         instance = cls()
-        for attr, db_col in columns.items():
-            setattr(instance, attr, data_dict.get(attr, None))
+        for alias, field_name in columns.items():
+            setattr(instance, field_name, data_dict.get(field_name, None))
         return instance
     
     @classmethod

@@ -40,7 +40,7 @@ class Block(Base):
             self._embedding_blob = None
             
     def __repr__(self):
-        return f"Block(report_id={self.report_id}, page_number={self.page_number}, text={self.text}, hash={self.hash})"
+        return f"Block(report_id={self.report_id}, page_number={self.page_number}, text={self.text}, hash={self.hash}, embedding.length={len(self.embedding)})"
 
     @property
     def embedding(self):
