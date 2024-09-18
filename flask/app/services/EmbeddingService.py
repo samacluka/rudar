@@ -7,12 +7,14 @@ import pandas as pd
 import torch
 from app import Config
 
+total_memory = 0
 if torch.cuda.is_available():
     device = torch.device("cuda")
     torch.cuda.empty_cache()
+    gpu_properties = torch.cuda.get_device_properties(device)
+    total_memory = gpu_properties.total_memory  # Total memory in bytes
     print(f"CUDA is available. Using GPU: {torch.cuda.get_device_name(device)}")
-    print(f"CUDA Memory allocated: {torch.cuda.memory_allocated()} bytes")
-    print(f"CUDA Memory cached: {torch.cuda.memory_reserved()} bytes")
+    print(f"Total CUDA Memory: {total_memory / (1024 ** 2):.2f} MB")
 else:
     device = torch.device("cpu")
     print("CUDA is not available. Using CPU.")
@@ -26,11 +28,23 @@ def cleanup():
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
-def generate_embeddings(texts, batch_size = 1, _depth = 0):
+def calculate_batch_size():
+    """Calculate a suitable batch size based on GPU memory."""
+    base_batch_size = 1
+    memory_per_sample = 2 * 1024 * 1024 * 1024  # Approx memory usage per sample in bytes (this is an estimate)
+    max_batch_size = total_memory // memory_per_sample
+    batch_size = max(base_batch_size, min(max_batch_size, 64))  # Max 64 for safety
+    return batch_size
+
+def generate_embeddings(texts, batch_size = None, _depth = 0):
     logger.info(f"Generating embeddings for {len(texts)} texts.")
 
     if _depth > 10:
+        cleanup()
         raise RuntimeError("Maximum recurision depth exceeded. CUDA Embedding is not working as expected.")
+
+    if batch_size is None:
+        batch_size = calculate_batch_size()
 
     if batch_size < 1:
         batch_size = 1
