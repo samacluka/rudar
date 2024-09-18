@@ -35,7 +35,7 @@ class Dimension(Base):
             query = f"SELECT * FROM uoms WHERE dimension_id = %s AND deleted_at IS NULL"
             cursor.execute(query, (id,))
             siblings = cursor.fetchall()
-            return UOM.from_dict_list(siblings)
+            return UOM.from_mysql_dict_list(siblings)
         except Exception as e:
             connection.rollback()
             logger.error(f"An error occured while getting the uoms of dimension_id: {id}: {e}")

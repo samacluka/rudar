@@ -9,8 +9,7 @@ class PromptsService:
         if len(prompts) == 0:
             return []
         
-        for prompt in prompts:
-            prompt.search_embedding = generate_embeddings(prompt.search_prompt).tolist()
-        
-        return Prompt.saveAll(prompts)
+        promptsDf = Prompt.to_dataframe()
+        promptsDf['search_embedding'] = generate_embeddings(promptsDf['search_prompt'])
+        return Prompt.saveAll( Prompt.from_dataframe(promptsDf) )
         

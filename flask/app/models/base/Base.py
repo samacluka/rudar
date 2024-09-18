@@ -1,7 +1,7 @@
 import logging
 logger = logging.getLogger()
 
-from typing import List
+from typing import List, Dict, Any
 import pandas as pd
 from app.utils.db_util import get_db_connection
 from .Column import Column
@@ -245,13 +245,35 @@ class Base:
             instance.from_dict(data_dict)  # Populate the instance
             instances.append(instance)
         return instances
+    
+    #########################
+    ### EMBEDDING HELPERS ###
+    #########################
+    
+    def to_dict(self) -> Dict[str, Any]:
+        columns = self.__class__.get_columns() # Mapping: model attribute -> db_column_name
+        return {attr: getattr(self, attr, None) for attr, db_col in columns.items()}
+    
+    @classmethod
+    def from_dict(cls, data_dict: Dict[str, Any]) -> Any:
+        columns = cls.get_columns() # Mapping: model attribute -> db_column_name
+        instance = cls()
+        for attr, db_col in columns.items():
+            setattr(instance, attr, data_dict.get(attr, None))
+        return instance
+    
+    @classmethod
+    def to_dict_list(cls, instances: List[Any]) -> List[Dict[str, Any]]:
+        return [instance.to_dict() for instance in instances]
+    
+    @classmethod
+    def from_dict_list(cls, data_dicts: List[Dict[str, Any]]) -> List[Any]:
+        return [cls.from_dict(dict) for dict in data_dicts]
 
     @classmethod
-    def from_dataframe(cls, df: pd.DataFrame):
-        """Create a list of model instances from a pandas DataFrame using mapped column names."""
-        instances = []
-        for _, row in df.iterrows():
-            instance = cls()  # Create a new instance of the model (cls refers to the subclass)
-            instance.from_dict(row.to_dict())  # Populate the instance using the from_dict method
-            instances.append(instance)
-        return instances
+    def from_dataframe(cls, df: pd.DataFrame) -> List[Any]:
+        return cls.from_dict_list(df.to_dict('records'))
+    
+    @classmethod
+    def to_dataframe(cls, instances: List) -> pd.DataFrame:
+        return pd.DataFrame(cls.to_dict_list(instances))

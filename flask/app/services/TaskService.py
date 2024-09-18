@@ -3,7 +3,6 @@ logger = logging.getLogger()
 
 from typing import List
 import time
-import pandas as pd
 
 from app.models import Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
 from app.services import BlocksService, AnswersService
@@ -61,14 +60,12 @@ class TaskService:
         if not self.can_run(Step.EMBEDDING_GENERATION):
             raise ValueError("Missing input(s) to embedding generation")
         
-        blocksDict = [{'id': block.id, 'report_id': block.report_id, 'text': block.text, 'page_number':block.page_number, 'hash': block.hash, 'embedding': block.embedding} for block in self.blocks]
-        blocksDf = pd.DataFrame(blocksDict)
+        blocksDf = Block.to_dataframe(self.blocks)
     
         start_time = time.time()
         
         try:
-            embeddings = generate_embeddings(blocksDf['text'])
-            blocksDf['embedding'] = embeddings.tolist()
+            blocksDf['embedding'] = generate_embeddings(blocksDf['text'])
         except Exception as e:
             logger.error(f"Failed to generate embeddings: {e}")
             logger.error(f"Blocks: {blocksDf}")
@@ -77,13 +74,7 @@ class TaskService:
         minutes, seconds = divmod(time.time() - start_time, 60)
         logger.info(f'Embedding generation for report {self.report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
         
-        blocksDict = blocksDf.to_dict('records')
-        self.blocks = [
-            Block(id=block['id'], report_id=block['report_id'], text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
-            for block in blocksDict 
-        ]
-        
-        self.blocks = Block.saveAll(self.blocks)
+        self.blocks = Block.saveAll( Block.from_dataframe(blocksDf) )
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)

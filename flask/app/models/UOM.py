@@ -49,7 +49,7 @@ class UOM(Base):
                         """
             cursor.execute(query, (id,))
             siblings = cursor.fetchall()
-            return UOM.from_dict_list(siblings)
+            return UOM.from_mysql_dict_list(siblings)
         except Exception as e:
             connection.rollback()
             logger.error(f"An error occured while getting the siblings of uom id:{id}: {e}")
