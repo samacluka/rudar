@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from app.models.base import Base, Column
 from app.utils.crypto_util import sha256
 
@@ -24,9 +27,15 @@ class Similarity(Base):
         return f"Similarity(report_id={self.report_id}, block_id={self.block_id}, prompt_id={self.prompt_id}, relatedness={self.relatedness})"
         
     @classmethod
-    def beforeInsertHook(self, connection, insert_instances):
+    def beforeInsertHook(cls, connection, insert_instances):
+        logger.info(f"{__name__} deletion hook called")
         cursor = connection.cursor()
+        seen = set()
+        update_query = f"CALL _delete_similarities_by_report_and_prompt(%s, %s);"
         for instance in insert_instances:
             values = (instance.report_id, instance.prompt_id)
-            update_query = f"CALL _delete_similarities_by_report_and_prompt(%s, %s);"
+            if values in seen and not all(values):
+                logger.info(f"Skipping deletion hook for: {values}")
+                continue
+            seen.add(values)
             cursor.execute(update_query, values)

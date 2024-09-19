@@ -84,23 +84,16 @@ class Block(Base):
     def text(self, value):
         self._text = value
         self.hash = sha256(value)
-        
+
     @classmethod
-    def soft_delete_blocks_by_report_id(cls, report_id: int) -> None:
-        if(report_id is None):
-            return
-        
-        connection = get_db_connection()
-        if connection is None:
-            return
-        
-        try:
-            cursor = connection.cursor()
-            cursor.execute("CALL _delete_blocks_by_report(%s);", (report_id,))
-            connection.commit()
-        except Exception as e:
-            connection.rollback()
-            logger.error(f"An error occured while calling the _soft_delete_blocks_by_report stored procedure with report_id = {report_id}: {e}")
-        finally:
-            cursor.close()
-            connection.close()
+    def beforeInsertHook(cls, connection, insert_instances):
+        logger.info(f"{__name__} deletion hook called")
+        cursor = connection.cursor()
+        seen = set()
+        update_query = f"CALL _delete_blocks_by_report(%s);"
+        for instance in insert_instances:
+            values = (instance.report_id,)
+            if values in seen and not all(values):
+                continue
+            seen.add(values)
+            cursor.execute(update_query, values)

@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from app.models.base import Base, Column
 
 class Answer(Base):
@@ -21,9 +24,15 @@ class Answer(Base):
         self.processing_cost = processing_cost
         
     @classmethod
-    def beforeInsertHook(self, connection, insert_instances):
+    def beforeInsertHook(cls, connection, insert_instances):
+        logger.info(f"{__name__} deletion hook called")
         cursor = connection.cursor()
+        seen = set()
+        update_query = f"CALL _delete_answers_by_report_and_prompt(%s, %s);"
         for instance in insert_instances:
             values = (instance.report_id, instance.prompt_id)
-            update_query = f"CALL _delete_answers_by_report_and_prompt(%s, %s);"
+            if values in seen and not all(values):
+                logger.info(f"Skipping deletion hook for: {values}")
+                continue
+            seen.add(values)
             cursor.execute(update_query, values)

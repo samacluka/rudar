@@ -44,7 +44,6 @@ class TaskService:
             
         if fresh:
             self.blocks = BlocksService.extract_blocks(self.report)
-            Block.soft_delete_blocks_by_report_id(self.report_id)
             self.blocks = Block.saveAll(self.blocks)
         else:
             self.blocks = BlocksService.get_blocks_by_report_id(self.report_id)

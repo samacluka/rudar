@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from app.models.base import Base, Column
 
 class ReportParameter(Base):
@@ -33,10 +36,16 @@ class ReportParameter(Base):
         self.boolean_value = boolean_value
         
     @classmethod
-    def beforeInsertHook(self, connection, insert_instances):
+    def beforeInsertHook(cls, connection, insert_instances):
+        logger.info(f"{__name__} deletion hook called")
         cursor = connection.cursor()
+        seen = set()
+        update_query = f"CALL _delete_report_parameters_by_report_and_parameter(%s, %s);"
         for instance in insert_instances:
             values = (instance.report_id, instance.parameter_id)
-            update_query = f"CALL _delete_report_parameters_by_report_and_parameter(%s, %s);"
+            if values in seen and not all(values):
+                logger.info(f"Skipping deletion hook for: {values}")
+                continue
+            seen.add(values)
             cursor.execute(update_query, values)
         

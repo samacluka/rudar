@@ -64,8 +64,7 @@ class Base:
                 query = f"SELECT {column_names} FROM {cls.__tablename__} WHERE id IN ({placeholders})"
                 cursor.execute(query, tuple(batch))
                 rows = cursor.fetchall()
-                field_map = {v: k for k, v in columns.items()}
-                all_instances.extend(cls(**{field_map[col]: val for col, val in row.items()}) for row in rows)
+                all_instances.extend(cls.from_mysql_dict_list(rows))
 
             return all_instances
         except Exception as e:
@@ -86,7 +85,6 @@ class Base:
             cursor = connection.cursor(dictionary=True)
             columns = cls.get_columns()
             column_names = ', '.join(columns.values())
-            field_map = {v: k for k, v in columns.items()}
             all_instances = []
             
             offset = 0
@@ -100,7 +98,7 @@ class Base:
                 """
                 cursor.execute(query)
                 rows = cursor.fetchall()
-                all_instances.extend(cls(**{field_map[col]: val for col, val in row.items()}) for row in rows)
+                all_instances.extend(cls.from_mysql_dict_list(rows))
                 offset += cls._batch_size
             
             return all_instances
@@ -128,8 +126,18 @@ class Base:
         try:
             cursor = connection.cursor()
             columns = cls.get_columns()
+            
             insert_columns = ', '.join(columns.values())
             placeholders = ', '.join(['%s'] * len(columns))
+            insert_query = f"INSERT INTO {cls.__tablename__} ({insert_columns}) VALUES ({placeholders})"
+
+            update_columns = ', '.join([f"{col} = %s" for col in columns.values()])
+            update_query = f"UPDATE {cls.__tablename__} SET {update_columns} WHERE id = %s"
+
+            if hasattr(cls, 'beforeInsertHook'):
+                all_insert_instances = [inst for inst in all_instances if inst.id is None]
+                if len(all_insert_instances) > 0:
+                    cls.beforeInsertHook(connection, all_insert_instances)
 
             for i in range(0, len(all_instances), cls._batch_size):
                 batch = all_instances[i:i + cls._batch_size]
@@ -146,11 +154,7 @@ class Base:
                         update_instances.append(instance)
 
                 # Execute single INSERT statement for the batch
-                if insert_values:
-                    if hasattr(cls, 'beforeInsertHook'):
-                        cls.beforeInsertHook(connection, insert_instances)
-                        
-                    insert_query = f"INSERT INTO {cls.__tablename__} ({insert_columns}) VALUES ({placeholders})"
+                if insert_values:    
                     cursor.executemany(insert_query, insert_values)
                     
                     idx = 0
@@ -161,9 +165,7 @@ class Base:
 
                 # Execute individual UPDATE statements
                 for instance in update_instances:
-                    column_updates = ', '.join([f"{col} = %s" for col in columns.values()])
                     values = tuple(getattr(instance, field) for field in columns.keys()) + (instance.id,)
-                    update_query = f"UPDATE {cls.__tablename__} SET {column_updates} WHERE id = %s"
                     cursor.execute(update_query, values)
 
                 connection.commit()
@@ -224,7 +226,7 @@ class Base:
     ###################### HELPERS ######################
     ###################### HELPERS ######################
     
-    def from_dict(self, data_dict):
+    def from_mysql_dict(self, data_dict):
         """Populate the model's fields from a dictionary using mapped column names."""
         columns = self.__class__.get_columns()
         field_names = {v: k for k, v in columns.items()}  # Reverse mapping: field_name -> alias
@@ -234,12 +236,12 @@ class Base:
                 setattr(self, model_attr, value)
 
     @classmethod
-    def from_dict_list(cls, dict_list):
+    def from_mysql_dict_list(cls, dict_list):
         """Create a list of model instances from a list of dictionaries using mapped column names."""
         instances = []
         for data_dict in dict_list:
             instance = cls()  # Create a new instance of the model (cls refers to the subclass)
-            instance.from_dict(data_dict)  # Populate the instance
+            instance.from_mysql_dict(data_dict)  # Populate the instance
             instances.append(instance)
         return instances
     
