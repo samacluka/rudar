@@ -19,7 +19,6 @@ public class TaskRowMapper implements RowMapper<Task> {
         task.setReportId(getLong(rs, "report_id"));
         task.setLastCompletedStepId(getLong(rs, "last_completed_step_id"));
         task.setTaskStatusId(getLong(rs, "task_status_id"));
-        task.setCeleryTaskId(getString(rs,"celery_task_id"));
         task.setErrorNotes(getString(rs,"error_notes"));
         task.setProcessingMilliseconds(getInt(rs,"processing_milliseconds"));
         task.setProcessingCost(getDouble(rs,"processing_cost"));

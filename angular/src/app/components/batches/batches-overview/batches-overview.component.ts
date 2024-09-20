@@ -126,23 +126,6 @@ export class BatchesOverviewComponent {
           field: 'properties.task_status_name'
         },
         {
-          headerName: 'Flower ID',
-          field: 'celeryTaskId',
-          tooltipField: 'celeryTaskId',
-          filter: 'agTextColumnFilter',
-          cellStyle: (params: CellClassParams) => {
-            if(params.data.taskStatusId !== TASK_STATUS.QUEUED){
-              return { color: '#416AD3' };
-            }
-            return { color: '' };
-          },
-          onCellClicked: (event: CellClickedEvent) => {
-            if(event.data.taskStatusId !== TASK_STATUS.QUEUED){
-              window.open((environment.FLOWER_ORIGIN ?? '/flower') + `task/${event.data.celeryTaskId}`, '_newtab');
-            }
-          }
-        },
-        {
           headerName: 'Report',
           field: 'properties.report_name',
           tooltipField: 'properties.report_name',
@@ -161,7 +144,7 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Last Completed Step',
-          field: 'properties.last_completed_step_id',
+          field: 'lastCompletedStepId',
           valueFormatter: (params: ValueFormatterParams) => {
             const step = this.stepsMap?.get(params.value);
             if(!step) return '';

@@ -14,7 +14,6 @@ public class BatchRowMapper implements RowMapper<Batch> {
         Batch batch = new Batch();
         batch.setId(getLong(rs,"id"));
         batch.setName(getString(rs,"name"));
-        batch.setCeleryTaskId(getString(rs,"celery_task_id"));
         batch.setStartStepId(getInt(rs,"start_step_id"));
         batch.setEndStepId(getInt(rs,"end_step_id"));
 

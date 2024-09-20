@@ -177,7 +177,6 @@ export interface SystemSettings {
 export interface Batch {
     id: number,
     name: string,
-    celeryTaskId: string,
     requestJson: string,
     startStepId: number,
     endStepId: number
@@ -189,10 +188,9 @@ export interface Task {
     reportId: number, 
     lastCompletedStepId: number, 
     taskStatusId: number, 
-    celeryTaskId: string, 
-    errorNotes: string
-    processingMilliseconds: number
-    processingCost: number
+    errorNotes: string,
+    processingMilliseconds: number,
+    processingCost: number,
     properties: Map<string, any>
 }
 

@@ -97,18 +97,6 @@ services:
       retries: 3
       start_period: 10s
 
-  flowerapp:
-    build:
-      context: ./flask
-      dockerfile: Dockerfile
-    command: /bin/sh -c "sleep 10 && celery -A celery_app flower --port=5555 -basic-auth=${FLOWER_USER}:${FLOWER_PASSWORD}"
-    restart: always
-    depends_on:
-      - rabbitmqapp
-      - celeryapp
-    networks:
-      - mine-network
-
   springapp:
     build:
       context: ./spring

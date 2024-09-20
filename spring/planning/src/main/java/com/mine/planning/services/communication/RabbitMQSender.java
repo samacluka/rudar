@@ -18,6 +18,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import static com.mine.planning.utils.StringUtil.leftPad;
+import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
+
 @Service
 public class RabbitMQSender {
 
@@ -41,15 +44,14 @@ public class RabbitMQSender {
             return;
         }
 
+        UUID celeryTaskId = UUID.fromString(String.format("Batch#%s&Report#%s", leftPad(batch.getId()), leftPad(task.getReportId())));
+
         Map<String, Object> headers = new HashMap<>();
         headers.put("lang", "py");
         headers.put("task", "process_report");
-        headers.put("id", task.getCeleryTaskId());
-        headers.put("root_id", batch.getCeleryTaskId());
-        headers.put("parent_id", batch.getCeleryTaskId());
+        headers.put("id", celeryTaskId);
 
         MessageProperties messageProperties = new MessageProperties();
-        messageProperties.setCorrelationId(task.getCeleryTaskId());
         messageProperties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
         messageProperties.setContentEncoding("utf-8");
         messageProperties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
@@ -59,39 +61,6 @@ public class RabbitMQSender {
         Map<String, Object> kwargs = new HashMap<>();
         kwargs.put("batch_id", batch.getId());
         kwargs.put("task_id", task.getId());
-
-        Map<String, Object> messageBody = new HashMap<>();
-        messageBody.put("args", new Object[0]);
-        messageBody.put("kwargs", kwargs);
-
-        String messageBodyJson = JSON.stringify(messageBody);
-        if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
-        Message message = new Message(messageBodyJson.getBytes(), messageProperties);
-
-        rabbitTemplate.convertAndSend("celery", message);
-    }
-
-    public void registerBatch(Batch batch) {
-        if (batch == null) {
-            LOG.error("NOT SENDING TASK. Missing inputs.");
-            return;
-        }
-
-        Map<String, Object> headers = new HashMap<>();
-        headers.put("lang", "py");
-        headers.put("task", "register_batch");
-        headers.put("id", batch.getCeleryTaskId());
-
-        MessageProperties messageProperties = new MessageProperties();
-        messageProperties.setCorrelationId(batch.getCeleryTaskId());
-        messageProperties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
-        messageProperties.setContentEncoding("utf-8");
-        messageProperties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
-        messageProperties.setPriority(9);
-        messageProperties.setHeaders(headers);
-
-        Map<String, Object> kwargs = new HashMap<>();
-        kwargs.put("batch_id", batch.getId());
 
         Map<String, Object> messageBody = new HashMap<>();
         messageBody.put("args", new Object[0]);

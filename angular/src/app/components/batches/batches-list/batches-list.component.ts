@@ -85,15 +85,6 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
           onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/batches', event.data.id])
         },
         {
-          headerName: 'Flower ID',
-          field: 'celeryTaskId',
-          filter: 'agTextColumnFilter',
-          cellStyle: (_) => { return { color: '#416AD3' } },
-          onCellClicked: (event: CellClickedEvent) => {
-            window.open((environment.FLOWER_ORIGIN ?? '/flower') + '/task', '_newtab');
-          }
-        },
-        {
           headerName: 'Start Step',
           field: 'startStepId',
           valueFormatter: (params: ValueFormatterParams) => {

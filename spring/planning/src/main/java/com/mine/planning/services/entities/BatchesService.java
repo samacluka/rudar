@@ -178,41 +178,29 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         batch.setRequestJson(JSON.stringify(runBatchRequest));
         batch = save(batch);
 
-        String name = removeWhiteSpace(runBatchRequest.getName());
-        name = name.substring(0, Math.min(43, name.length()));
-        batch.setCeleryTaskId(String.format("B%s-%s", leftPad(batch.getId()), name));
-        batch = save(batch);
-
-        rabbitMQSender.registerBatch(batch);
-
         boolean success = false;
         if(runBatchRequest.getReportIds() != null && !runBatchRequest.getReportIds().isEmpty()){
-            success = runSelected(batch, reports, runBatchRequest.getPromptIds());
+            success = runSelected(batch, reports);
         }
         else if(runBatchRequest.getListQuery() != null){
-            success = runFiltered(batch, runBatchRequest.getListQuery(), runBatchRequest.getPromptIds());
+            success = runFiltered(batch, runBatchRequest.getListQuery());
         }
 
         if(success) return batch;
         else return null;
     }
 
-    private boolean runSelected(Batch batch, List<Report> reportList, List<Long> promptIds){
+    private boolean runSelected(Batch batch, List<Report> reportList){
         if(batch == null || reportList == null || reportList.isEmpty()) return true;
         Set<Report> reports = new HashSet<>(reportList);
         List<Task> tasks = new ArrayList<>();
         boolean success = true;
         for(Report report : reports){
             try {
-                String name = removeWhiteSpace(report.getName());
-                name = name.substring(0, Math.min(35, name.length()));
-                String celeryTaskId = String.format("B%s-R%s-%s", leftPad(batch.getId()), leftPad(report.getId()), name);
-
                 Task task = new Task();
                 task.setBatchId(batch.getId());
                 task.setReportId(report.getId());
                 task.setTaskStatusId(TaskStatus.QUEUED);
-                task.setCeleryTaskId(celeryTaskId);
                 tasks.add(task);
             }
             catch(Exception e){
@@ -234,7 +222,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         return success;
     }
 
-    private boolean runFiltered(Batch batch, ListQuery listQuery, List<Long> promptIds){
+    private boolean runFiltered(Batch batch, ListQuery listQuery){
         int limit = 50;
         int offset = 0;
 
@@ -245,7 +233,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             listQuery.setOffset(offset);
 
             reports = reportsService.getJustReport(listQuery);
-            success = success && runSelected(batch, reports, promptIds);
+            success = success && runSelected(batch, reports);
 
             offset += limit;
         } while(!reports.isEmpty() && success);

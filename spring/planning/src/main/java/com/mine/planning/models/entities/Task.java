@@ -33,9 +33,6 @@ public class Task extends BTRModel {
     @Column(name="task_status_id", nullable=false)
     private Long taskStatusId;
 
-    @Column(name="celery_task_id")
-    private String celeryTaskId;
-
     @Column(name="error_notes")
     private String errorNotes;
 
