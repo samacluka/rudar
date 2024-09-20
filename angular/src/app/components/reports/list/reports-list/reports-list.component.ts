@@ -182,8 +182,9 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
       minWidth: "50%",
       data: {
         that: this,
-        filterModels: this.filterModels,
-        sortModels: this.sortModels,
+        numFiltered: this.totalNumReports,
+        anyFiltered: !!this.totalNumReports,
+        numSelected: selectedReports.length,
         anySelected: !!selectedReports.length,
         parameters: this.parameters,
         listQuery: {
@@ -218,7 +219,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
       this.httpUploadReportSubscription = this.httpService.checkIfPDFExists(pdfNames).subscribe((reports: Report[]) => {
         const intersection = reports.filter(report => pdfNames.includes(report?.name));
         if(intersection.length > 0){
-          this.openReprocessReportsConfirmationDialog(intersection, pdfs);
+          this.openReUploadConfirmationDialog(intersection, pdfs);
         }
         else {
           this.sendPDFs(pdfs);
@@ -227,7 +228,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     }
   }
 
-  openReprocessReportsConfirmationDialog(existingReports: Report[], pdfs: File[]){
+  openReUploadConfirmationDialog(existingReports: Report[], pdfs: File[]){
     let html: string = existingReports.reduce((acc: string, report: Report) => {
       return acc +
         `<li>` +

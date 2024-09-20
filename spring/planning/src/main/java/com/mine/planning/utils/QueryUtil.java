@@ -79,6 +79,8 @@ public class QueryUtil {
                 "numberValue", "number_value",
                 "booleanValue", "boolean_value",
                 "id", "id",
+                "path", "path",
+                "name", "name",
                 "reportStatusId", "report_status_id",
                 "isIgnored", "is_ignored"
         );

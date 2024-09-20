@@ -11,8 +11,8 @@
         <mat-grid-tile rowspan="2">
             <mat-label>Batch Type</mat-label>
             <mat-radio-group [(ngModel)]="batchStyle" class="d-flex-column">
-                <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected</mat-radio-button>
-                <mat-radio-button [value]="STYLE_FILTERED">Filtered</mat-radio-button>
+                <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected ({{ data.numSelected ?? 0 }})</mat-radio-button>
+                <mat-radio-button [value]="STYLE_FILTERED" [disabled]="!data.anyFiltered">Filtered ({{ data.numFiltered ?? 0 }})</mat-radio-button>
             </mat-radio-group>
         </mat-grid-tile>
         <mat-grid-tile rowspan="2">
@@ -81,5 +81,5 @@
     
 <div mat-dialog-actions align="end">
     <button mat-button color="warn" [mat-dialog-close]="true">Cancel</button>
-    <button mat-button color="primary" [disabled]="!canProceed()" (click)="runBatch()">Run</button>
+    <button mat-button color="primary" [disabled]="!canProceed()" (click)="runBatch()">Run {{ batchStyle == STYLE_SELECTED ? '('+data.numSelected+')' : (batchStyle == STYLE_FILTERED ? '('+data.numFiltered+')' : '') }}</button>
 </div>

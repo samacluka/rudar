@@ -50,7 +50,6 @@ export class RunBatchDialogComponent implements OnInit {
 
   constructor(private httpService: HttpService, private toastr: ToastrService, private router: Router, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
     this.parametersMap = new Map( data.parameters?.map(p => [p.id, p]) );
-    this.batchStyle = !data.anySelected ? this.STYLE_FILTERED : null;
   }
 
   ngOnInit(): void {
