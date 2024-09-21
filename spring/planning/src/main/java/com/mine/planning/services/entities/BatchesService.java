@@ -46,6 +46,31 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     @Autowired
     private TasksService tasksService;
 
+    public boolean cancelBatch(long batchId){
+        int cnt = 0;
+        try {
+            cnt += db.update("UPDATE batches SET cancelled_at = CURRENT_TIMESTAMP WHERE id = ?", batchId);
+            cnt += db.update("UPDATE tasks SET cancelled_at = CURRENT_TIMESTAMP WHERE batch_id = ? AND task_status_id IN (?, ?)", batchId, TaskStatus.QUEUED, TaskStatus.EXECUTING);
+        } catch(DataAccessException e){
+            LOG.error(e.getMessage());
+        }
+        return cnt >= 1;
+    }
+
+    public boolean cancelTasks(List<Long> taskIds){
+        int cnt = 0;
+        try {
+            Map<String, Object> queryParams = new HashMap<>();
+            queryParams.put("taskIds", taskIds);
+            queryParams.put("taskStatusIds", Arrays.asList(TaskStatus.QUEUED, TaskStatus.EXECUTING));
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            cnt += namedParameterJdbcTemplate.update("UPDATE tasks SET cancelled_at = CURRENT_TIMESTAMP WHERE id IN (:taskIds) AND task_status_id IN (:taskStatusIds)", queryParams);
+        } catch(DataAccessException e){
+            LOG.error(e.getMessage());
+        }
+        return cnt >= 0;
+    }
+
     public BatchOverviewResponse getBatchOverview(long batchId, Integer limit, Integer offset){
         BatchOverviewResponse batchOverviewResponse = getBatchOverviewDetails(batchId);
         batchOverviewResponse.setTasks( getTasks(batchId, limit, offset) );
@@ -90,6 +115,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         Map<String, Object> queryParams = new HashMap<>();
         queryParams.put("critical", TaskStatus.CRITICAL_FAILURE);
         queryParams.put("general", TaskStatus.GENERAL_FAILURE);
+        queryParams.put("cancelled", TaskStatus.CANCELLED);
         queryParams.put("completed", TaskStatus.COMPLETED);
         queryParams.put("queued", TaskStatus.QUEUED);
         queryParams.put("executing", TaskStatus.EXECUTING);
@@ -100,12 +126,14 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     SELECT
                         b.*,
                     	COUNT(DISTINCT tf.id) AS failed,
+                    	COUNT(DISTINCT tcn.id) AS cancelled,
                     	COUNT(DISTINCT tc.id) AS completed,
                     	COUNT(DISTINCT tr.id) AS remaining,
                     	COUNT(DISTINCT t.id) AS total
                     FROM batches b
                     LEFT JOIN tasks t ON t.batch_id = b.id AND t.deleted_at IS NULL
                     LEFT JOIN tasks tf ON tf.batch_id = b.id AND tf.deleted_at IS NULL AND tf.task_status_id IN (:critical, :general)
+                    LEFT JOIN tasks tcn ON tcn.batch_id = b.id AND tcn.deleted_at IS NULL AND tcn.task_status_id = :cancelled
                     LEFT JOIN tasks tc ON tc.batch_id = b.id AND tc.deleted_at IS NULL AND tc.task_status_id = :completed
                     LEFT JOIN tasks tr ON tr.batch_id = b.id AND tr.deleted_at IS NULL AND tr.task_status_id IN (:queued, :executing)
                     WHERE b.id = :batchId
@@ -116,6 +144,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             return namedParameterJdbcTemplate.queryForObject(sql, queryParams, (rs, rowNum) -> {
                 BatchOverviewResponse batchOverviewResponse = new BatchOverviewResponse();
                 batchOverviewResponse.setFailed(getInt(rs, "failed"));
+                batchOverviewResponse.setCancelled(getInt(rs, "cancelled"));
                 batchOverviewResponse.setCompleted(getInt(rs, "completed"));
                 batchOverviewResponse.setRemaining(getInt(rs, "remaining"));
                 batchOverviewResponse.setTotal(getInt(rs, "total"));

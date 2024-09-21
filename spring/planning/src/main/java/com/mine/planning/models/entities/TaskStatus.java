@@ -22,7 +22,7 @@ public class TaskStatus extends BaseModel {
     public final static Long QUEUED = 1L;
     public final static Long EXECUTING = 2L;
     public final static Long COMPLETED = 3L;
-    public final static Long TERMINATED = 4L;
+    public final static Long CANCELLED = 4L;
     public final static Long CRITICAL_FAILURE = 5L;
     public final static Long GENERAL_FAILURE = 6L;
 

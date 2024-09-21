@@ -14,6 +14,7 @@ public class BatchOverviewResponse {
     private Batch batch;
 
     private Integer failed;
+    private Integer cancelled;
     private Integer completed;
     private Integer remaining;
     private Integer total;

@@ -9,6 +9,8 @@ import com.mine.planning.services.entities.BatchesService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/batches")
 public class BatchController extends BaseController<Batch> {
@@ -37,4 +39,17 @@ public class BatchController extends BaseController<Batch> {
         return ResponseEntity.ok(batch);
     }
 
+    @PostMapping("/cancel")
+    public ResponseEntity<Boolean> cancelBatch(@RequestBody Long batchId) {
+        if(batchId == null) return ResponseEntity.badRequest().build();
+        Boolean success = batchesService.cancelBatch(batchId);
+        return ResponseEntity.ok(success);
+    }
+
+    @PostMapping("/cancel/tasks")
+    public ResponseEntity<Boolean> cancelTasks(@RequestBody List<Long> taskIds) {
+        if(taskIds == null || taskIds.isEmpty()) return ResponseEntity.badRequest().build();
+        Boolean success = batchesService.cancelTasks(taskIds);
+        return ResponseEntity.ok(success);
+    }
 }

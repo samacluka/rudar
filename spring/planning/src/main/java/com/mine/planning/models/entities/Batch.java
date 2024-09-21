@@ -8,6 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.*;
 
+import java.time.LocalDateTime;
+
 @Getter
 @Setter
 @ToString
@@ -18,6 +20,9 @@ import lombok.*;
 @Entity
 @Table(name="batches")
 public class Batch extends BaseModel {
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
 
     @Column(name="name", nullable=false)
     private String name;

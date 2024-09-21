@@ -8,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 
 @Getter
@@ -20,6 +21,9 @@ import java.util.Map;
 @Entity
 @Table(name="tasks")
 public class Task extends BTRModel {
+
+    @Column(name = "cancelled_at")
+    private LocalDateTime cancelledAt;
 
     @Column(name="batch_id", nullable=false)
     private Long batchId;

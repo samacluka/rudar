@@ -307,7 +307,7 @@ INSERT INTO `task_statuses` (`id`, `deleted_at`, `name`, `description`)
 SELECT 1, NULL, 'Queued', '' UNION ALL
 SELECT 2, NULL, 'Executing', '' UNION ALL
 SELECT 3, NULL, 'Completed', '' UNION ALL
-SELECT 4, NULL, 'Terminated', '' UNION ALL
+SELECT 4, NULL, 'Cancelled', '' UNION ALL
 SELECT 5, NULL, 'Critical Failure', '' UNION ALL
 SELECT 6, NULL, 'General Failure', ''
 WHERE NOT EXISTS (SELECT 1 FROM `task_statuses`);

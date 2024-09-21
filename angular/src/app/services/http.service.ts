@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse} from "../models";
+import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 import { Block } from '@angular/compiler';
@@ -33,6 +33,19 @@ export class HttpService {
     const url: string = HttpService.prepareURL(`/api/batches/run`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Batch>(url, JSON.stringify(request), {headers});
+  }
+
+  public cancelBatch(batchId: number): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/batches/cancel`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<boolean>(url, JSON.stringify(batchId), {headers});
+  }
+
+  public cancelTasks(tasks: Task[]): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/batches/cancel/tasks`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    const taskIds: number[] = tasks?.map(t => t.id) ?? [];
+    return this.http.post<boolean>(url, JSON.stringify(taskIds), {headers});
   }
 
   /* *** ***************************** *** */

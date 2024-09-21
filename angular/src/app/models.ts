@@ -204,6 +204,7 @@ export interface Step {
 export interface BatchOverviewResponse {
     batch: Batch,
     failed: number,
+    cancelled: number,
     completed: number,
     remaining: number,
     total: number,
@@ -236,7 +237,7 @@ export enum TASK_STATUS {
     QUEUED = 1,
     EXECUTING = 2,
     COMPLETED = 3,
-    TERMINATED = 4,
+    CANCELLED = 4,
     CRITICAL_FAILURE = 5,
     GENERAL_FAILURE = 6
 }

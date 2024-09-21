@@ -1,7 +1,6 @@
 import { Component, ElementRef, ViewChild } from '@angular/core';
 import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
 import { MatGridListModule } from '@angular/material/grid-list';
-import { environment } from "../../../../environments/environment";
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpService } from '../../../services/http.service';
@@ -10,12 +9,15 @@ import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models'
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatStepperModule } from '@angular/material/stepper';
-import { GridOptions, ValueFormatterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { ToastrService } from 'ngx-toastr';
+import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-batches-overview',
@@ -43,12 +45,17 @@ export class BatchesOverviewComponent {
   pageIndex: number = 0;
 
   gridApi: GridApi;
+  
+  anySelected: boolean;
+  dialogRef: MatDialogRef<any> = null;
 
   wsLogsSubscription: Subscription;
   httpBatchOverviewSubscription: Subscription;
+  httpCancelBatchSubscription: Subscription;
+  httpCancelTasksSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private router: Router, private logsService: LogsWebSocketService){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog){}
 
   ngAfterViewChecked() {
     if (this.autoScroll) {
@@ -71,7 +78,7 @@ export class BatchesOverviewComponent {
       this.overview = batchOverview;
       this.gridApi?.applyTransaction({update: this.overview?.tasks?.listData});
 
-      let progress = 100 * ((batchOverview.completed + batchOverview.failed) / batchOverview.total);
+      let progress = 100 * ((batchOverview.cancelled + batchOverview.completed + batchOverview.failed) / batchOverview.total);
       this.progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
 
       setTimeout(() => this.overviewLoaded = true);
@@ -81,6 +88,51 @@ export class BatchesOverviewComponent {
   paginate(event){
     this.pageIndex = event.pageIndex;
     this.getOverview();
+  }
+
+  openCancelConfirmationDialog(wholeBatch: boolean = false): void {
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: `Cancel?`,
+        message: `Are you sure you would like to cancel ${wholeBatch ? 'this batch' : 'these tasks'}?`,
+        confirm: {
+          text: `Yes, cancel`,
+          callback: () => {
+            if(wholeBatch){
+              this.cancelBatch();
+            }
+            else {
+              this.cancelTasks();
+            }
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `No, abort`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  cancelBatch(): void {
+    this.httpCancelBatchSubscription = this.httpService.cancelBatch(this.batchId).subscribe((success: Boolean) => {
+      if(success) this.toastr.success('Successfully cancelled batch');
+      else this.toastr.error('There was a problem while cancelling the batch');
+    });
+  }
+
+  cancelTasks(): void {
+    const selected: Task[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Task);
+    this.httpCancelTasksSubscription = this.httpService.cancelTasks(selected).subscribe((success: Boolean) => {
+      if(success) this.toastr.success('Successfully cancelled tasks');
+      else this.toastr.error('There was a problem while cancelling the tasks');
+    });
   }
 
   connectLogs(): void {
@@ -119,7 +171,11 @@ export class BatchesOverviewComponent {
           headerName: 'ID',
           field: 'id',
           filter: 'agNumberColumnFilter',
-          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
+          headerCheckboxSelection: true,
+          checkboxSelection: (params) => {
+            return params.data.task_status_id == TASK_STATUS.QUEUED || params.data.task_status_id == TASK_STATUS.EXECUTING;
+          },
         },
         {
           headerName: 'Status',
@@ -176,11 +232,13 @@ export class BatchesOverviewComponent {
         }
       ],
       defaultColDef: { flex: 1 },
-        getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-        onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-        tooltipShowDelay: 0,
-        tooltipHideDelay: 3000,
-        tooltipMouseTrack: true
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
+      rowSelection: "multiple",
+      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
+      tooltipShowDelay: 0,
+      tooltipHideDelay: 3000,
+      tooltipMouseTrack: true
     } as GridOptions;
   }
 

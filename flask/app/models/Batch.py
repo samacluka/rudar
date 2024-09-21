@@ -4,6 +4,7 @@ from app.models.base import Base, Column
 class Batch(Base):
     __tablename__ = 'batches'
 
+    cancelled_at = Column('cancelled_at')
     name = Column('name')
     start_step_id = Column('start_step_id')
     end_step_id = Column('end_step_id')
@@ -14,8 +15,9 @@ class Batch(Base):
     start_step = None
     end_step = None
     
-    def __init__(self, id=None, deleted_at=None, name=None, start_step_id=None, end_step_id=None, request_json=None, request=None):
+    def __init__(self, id=None, deleted_at=None, cancelled_at=None, name=None, start_step_id=None, end_step_id=None, request_json=None, request=None):
         super().__init__(id, deleted_at)
+        self.cancelled_at = cancelled_at
         self.name = name
         self.start_step_id = start_step_id
         self.end_step_id = end_step_id

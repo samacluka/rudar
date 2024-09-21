@@ -17,13 +17,20 @@ class BatchService:
         self.task_service = TaskService(task_id, prompt_ids)
             
     def execute(self):
+        if self.batch.cancelled_at is not None:
+            logger.info(f"Batch {self.batch.name} was cancelled. Aborting execution.")
+            return
+        elif self.task_service.task.cancelled_at is not None:
+            logger.info(f"Task for report {self.task_service.report.name} was canclled. Aborting execution.")
+            return
+
         start_time_ms = time.time_ns() / 1_000_000
         
         self.orchestrate()
         
         execution_time_ms = (time.time_ns() / 1_000_000) - start_time_ms
         minutes, seconds = divmod(execution_time_ms / 1000, 60)
-        report = self.task_service.get_report()
+        report = self.task_service.report
         logger.info(f'Report processing for report {report.id} {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
         
         self.task_service.set_execution_time(execution_time_ms)
@@ -39,33 +46,46 @@ class BatchService:
         implicit_run_similarities_steps = not must_run_similarities_step and must_run_answers_step
         implicit_run_blocks_steps = not must_run_blocks_step and (must_run_embedding_step or must_run_similarities_step or implicit_run_similarities_steps)
         
+        task_cancelled = False
         try:
             if must_run_blocks_step:
                 logger.info('=== Report Dissection ===')
-                self.task_service.run_blocks_step(True)
+                task_cancelled = self.task_service.run_blocks_step(True)
             elif implicit_run_blocks_steps:
                 logger.info('=== Getting Report Dissection From Database ===')
-                self.task_service.run_blocks_step(False)
+                task_cancelled = self.task_service.run_blocks_step(False)
+            
+            if task_cancelled:
+                return
                 
             implicit_run_embedding_step = (must_run_similarities_step or must_run_answers_step or must_run_evaluations_step) and not self.task_service.all_blocks_have_valid_embeddings()
                 
             if must_run_embedding_step:
                 logger.info('=== Embedding Generation ===')
-                self.task_service.run_embeddings_step()
+                task_cancelled = self.task_service.run_embeddings_step()
             elif implicit_run_embedding_step:
                 logger.info('=== Auto-Generating Missing Embeddings ===')
-                self.task_service.run_embeddings_step()
+                task_cancelled = self.task_service.run_embeddings_step()
+
+            if task_cancelled:
+                return
                     
             if must_run_similarities_step:
                 logger.info('=== Similarities Comparison ===')
-                self.task_service.run_similarities_step(True)
+                task_cancelled = self.task_service.run_similarities_step(True)
             elif implicit_run_similarities_steps:
                 logger.info('=== Getting Similarities From Database ===')
-                self.task_service.run_similarities_step(False)
+                task_cancelled = self.task_service.run_similarities_step(False)
+            
+            if task_cancelled:
+                return
             
             if must_run_answers_step:
                 logger.info('=== Answers Extraction ===')
-                self.task_service.run_answers_step(self.batch.id)
+                task_cancelled = self.task_service.run_answers_step(self.batch.id)
+
+            if task_cancelled:
+                return
                 
             if must_run_evaluations_step:
                 logger.info('=== Expression Evaluation ===')

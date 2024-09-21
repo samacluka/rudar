@@ -15,6 +15,7 @@ public class TaskRowMapper implements RowMapper<Task> {
     public Task mapRow(ResultSet rs, int rowNum) throws SQLException {
         Task task = new Task();
         task.setId(getLong(rs,"id"));
+        task.setCancelledAt(getLocalDateTime(rs,"cancelled_at"));
         task.setBatchId(getLong(rs, "batch_id"));
         task.setReportId(getLong(rs, "report_id"));
         task.setLastCompletedStepId(getLong(rs, "last_completed_step_id"));

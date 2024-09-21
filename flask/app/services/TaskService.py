@@ -51,6 +51,7 @@ class TaskService:
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
+        return self.is_task_cancelled()
         
     def run_embeddings_step(self):
         if not self.can_run(Step.EMBEDDING_GENERATION):
@@ -61,6 +62,7 @@ class TaskService:
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
+        return self.is_task_cancelled()
     
     def run_similarities_step(self, fresh: bool = True):
         if not self.can_run(Step.SIMILARITIES_COMPARISON):
@@ -78,6 +80,7 @@ class TaskService:
         self.similarities_map = group_by_fk(self.similarities, 'prompt_id')
         
         self.set_tasks_last_completed_step_id(Step.SIMILARITIES_COMPARISON)
+        return self.is_task_cancelled()
         
         
     def run_answers_step(self, batch_id):
@@ -95,6 +98,7 @@ class TaskService:
         self.task.processing_cost = processing_cost
         
         self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
+        return self.is_task_cancelled()
         
     def run_evaluations_step(self):
         if not self.can_run(Step.ANSWERS_EXTRACTION):
@@ -131,7 +135,11 @@ class TaskService:
         
     def all_blocks_have_valid_embeddings(self):
         return all(block.embedding is not None and len(block.embedding) > 0 for block in self.blocks)
-        
+    
+    def is_task_cancelled(self):
+        task, _ = self.load_task_and_report(self.task_id)
+        return task.cancelled_at is not None
+
     def set_task_status_id(self, task_status_id: int, error_notes: str = None):
         self.task.task_status_id = task_status_id
         if error_notes is not None:
@@ -145,9 +153,6 @@ class TaskService:
         
     def save_task(self):
         Task.save(self.task)
-        
-    def get_report(self) -> Report:
-        return self.report
         
     @staticmethod
     def load_task_and_report(task_id):
