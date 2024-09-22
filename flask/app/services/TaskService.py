@@ -3,7 +3,7 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 
-from app.models import Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
+from app.models import Batch, Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
 from app.services import BlocksService, AnswersService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
 from app.services.EvaluationsService import evaluate_expressions
@@ -12,11 +12,15 @@ from app.utils.db_util import get_db_connection
 
 class TaskService:    
     
-    def __init__(self, task_id: int, prompt_ids: List = None):
+    def __init__(self, batch: Batch, task_id: int, prompt_ids: List = None):
         self.blocks = None
         self.blocks_map = None
         self.similarities = None
         self.similarities_map = None
+
+        self.batch = batch
+        if self.batch is None:
+            raise ValueError(f"Failed to construct task service. Batch ID is null.")
         
         self.task, self.report = TaskService.load_task_and_report(task_id)
         if self.task is None or self.report is None:
@@ -24,9 +28,10 @@ class TaskService:
         else:
             self.task_id = self.task.id
             self.report_id = self.report.id
-            
-        self.set_task_status_id(TaskStatus.EXECUTING)
-        self.save_task()
+        
+        if self.task.task_status_id == TaskStatus.QUEUED:
+            self.set_task_status_id(TaskStatus.EXECUTING)
+            self.save_task()
         
         self.prompt_ids = prompt_ids
         if prompt_ids is None or len(prompt_ids) == 0:
@@ -51,7 +56,7 @@ class TaskService:
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
-        return self.is_task_cancelled()
+        return self.is_task_cancelled(Step.REPORT_DISSECTION)
         
     def run_embeddings_step(self):
         if not self.can_run(Step.EMBEDDING_GENERATION):
@@ -62,7 +67,7 @@ class TaskService:
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
-        return self.is_task_cancelled()
+        return self.is_task_cancelled(Step.EMBEDDING_GENERATION)
     
     def run_similarities_step(self, fresh: bool = True):
         if not self.can_run(Step.SIMILARITIES_COMPARISON):
@@ -80,7 +85,7 @@ class TaskService:
         self.similarities_map = group_by_fk(self.similarities, 'prompt_id')
         
         self.set_tasks_last_completed_step_id(Step.SIMILARITIES_COMPARISON)
-        return self.is_task_cancelled()
+        return self.is_task_cancelled(Step.SIMILARITIES_COMPARISON)
         
         
     def run_answers_step(self, batch_id):
@@ -98,10 +103,10 @@ class TaskService:
         self.task.processing_cost = processing_cost
         
         self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
-        return self.is_task_cancelled()
+        return self.is_task_cancelled(Step.ANSWERS_EXTRACTION)
         
     def run_evaluations_step(self):
-        if not self.can_run(Step.ANSWERS_EXTRACTION):
+        if not self.can_run(Step.EXPRESSION_EVALUATION):
             raise ValueError("Missing input(s) to expression evaluation")
         
         evaluate_expressions(self.report.id)
@@ -136,9 +141,13 @@ class TaskService:
     def all_blocks_have_valid_embeddings(self):
         return all(block.embedding is not None and len(block.embedding) > 0 for block in self.blocks)
     
-    def is_task_cancelled(self):
+    def is_task_cancelled(self, last_completed_step_id):
         task, _ = self.load_task_and_report(self.task_id)
-        return task.cancelled_at is not None
+        if task.cancelled_at is not None:
+            self.task.task_status_id = TaskStatus.COMPLETED if self.batch.end_step_id == last_completed_step_id else task.task_status_id
+            self.task.cancelled_at = task.cancelled_at
+            return True
+        return False
 
     def set_task_status_id(self, task_status_id: int, error_notes: str = None):
         self.task.task_status_id = task_status_id

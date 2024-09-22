@@ -47,14 +47,14 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     private TasksService tasksService;
 
     public boolean cancelBatch(long batchId){
-        int cnt = 0;
         try {
-            cnt += db.update("UPDATE batches SET cancelled_at = CURRENT_TIMESTAMP WHERE id = ?", batchId);
-            cnt += db.update("UPDATE tasks SET cancelled_at = CURRENT_TIMESTAMP WHERE batch_id = ? AND task_status_id IN (?, ?)", batchId, TaskStatus.QUEUED, TaskStatus.EXECUTING);
+            db.update("UPDATE batches SET cancelled_at = CURRENT_TIMESTAMP WHERE id = ? AND cancelled_at IS NULL", batchId);
+            db.update("UPDATE tasks SET cancelled_at = CURRENT_TIMESTAMP, task_status_id = ? WHERE batch_id = ? AND cancelled_at IS NULL AND task_status_id IN (?, ?)", TaskStatus.CANCELLED, batchId, TaskStatus.QUEUED, TaskStatus.EXECUTING);
+            return true;
         } catch(DataAccessException e){
             LOG.error(e.getMessage());
+            return false;
         }
-        return cnt >= 1;
     }
 
     public boolean cancelTasks(List<Long> taskIds){
@@ -62,9 +62,10 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         try {
             Map<String, Object> queryParams = new HashMap<>();
             queryParams.put("taskIds", taskIds);
+            queryParams.put("cancelled", TaskStatus.CANCELLED);
             queryParams.put("taskStatusIds", Arrays.asList(TaskStatus.QUEUED, TaskStatus.EXECUTING));
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-            cnt += namedParameterJdbcTemplate.update("UPDATE tasks SET cancelled_at = CURRENT_TIMESTAMP WHERE id IN (:taskIds) AND task_status_id IN (:taskStatusIds)", queryParams);
+            cnt += namedParameterJdbcTemplate.update("UPDATE tasks SET cancelled_at = CURRENT_TIMESTAMP, task_status_id = :cancelled WHERE id IN (:taskIds) AND cancelled_at IS NULL AND task_status_id IN (:taskStatusIds)", queryParams);
         } catch(DataAccessException e){
             LOG.error(e.getMessage());
         }

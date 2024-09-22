@@ -44,7 +44,7 @@ public class RabbitMQSender {
             return;
         }
 
-        UUID celeryTaskId = UUID.fromString(String.format("Batch#%s&Report#%s", leftPad(batch.getId()), leftPad(task.getReportId())));
+        String celeryTaskId = String.format("Batch#%s_Report#%s", leftPad(batch.getId()), leftPad(task.getReportId()));
 
         Map<String, Object> headers = new HashMap<>();
         headers.put("lang", "py");

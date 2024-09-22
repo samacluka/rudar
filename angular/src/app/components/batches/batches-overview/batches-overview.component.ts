@@ -124,6 +124,7 @@ export class BatchesOverviewComponent {
     this.httpCancelBatchSubscription = this.httpService.cancelBatch(this.batchId).subscribe((success: Boolean) => {
       if(success) this.toastr.success('Successfully cancelled batch');
       else this.toastr.error('There was a problem while cancelling the batch');
+      this.getOverview();
     });
   }
 
@@ -132,6 +133,7 @@ export class BatchesOverviewComponent {
     this.httpCancelTasksSubscription = this.httpService.cancelTasks(selected).subscribe((success: Boolean) => {
       if(success) this.toastr.success('Successfully cancelled tasks');
       else this.toastr.error('There was a problem while cancelling the tasks');
+      this.getOverview();
     });
   }
 
@@ -174,7 +176,7 @@ export class BatchesOverviewComponent {
           valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
           headerCheckboxSelection: true,
           checkboxSelection: (params) => {
-            return params.data.task_status_id == TASK_STATUS.QUEUED || params.data.task_status_id == TASK_STATUS.EXECUTING;
+            return params.data.taskStatusId == TASK_STATUS.QUEUED || params.data.taskStatusId == TASK_STATUS.EXECUTING;
           },
         },
         {

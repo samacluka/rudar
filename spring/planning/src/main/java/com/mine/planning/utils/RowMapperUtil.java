@@ -7,7 +7,6 @@ import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RowMapperUtil {
@@ -29,11 +28,7 @@ public class RowMapperUtil {
     }
 
     public static LocalDateTime getLocalDateTime(ResultSet rs, String field) throws SQLException {
-        Date date = getDate(rs, field);
-        if(date == null) return null;
-        return date.toInstant()
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
+        return rs.getObject(field) != null ? rs.getObject(field, LocalDateTime.class) : null;
     }
 
     public static Date getDate(ResultSet rs, String field) throws SQLException {

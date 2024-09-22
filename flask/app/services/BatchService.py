@@ -14,7 +14,7 @@ class BatchService:
             raise ValueError(f"Failed to find batch by id: {batch_id}")
         
         prompt_ids = self.batch.request['promptIds'] if 'promptIds' in self.batch.request else None
-        self.task_service = TaskService(task_id, prompt_ids)
+        self.task_service = TaskService(self.batch, task_id, prompt_ids)
             
     def execute(self):
         if self.batch.cancelled_at is not None:
