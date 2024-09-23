@@ -73,14 +73,10 @@ public class QueryUtil {
 
     private static void initializeColumnNames() {
         columnNames = Map.of(
-                "value", "value",
                 "stringValue", "string_value",
                 "dateValue", "date_value",
                 "numberValue", "number_value",
                 "booleanValue", "boolean_value",
-                "id", "id",
-                "path", "path",
-                "name", "name",
                 "reportStatusId", "report_status_id",
                 "isIgnored", "is_ignored"
         );
@@ -345,7 +341,7 @@ public class QueryUtil {
     private static String getColumnName(String key) {
         String[] split = key.split(Pattern.quote("."));
         return switch (split.length) {
-            case 1 -> columnNames.get(split[0]);
+            case 1 -> columnNames.getOrDefault(split[0], split[0]);
             case 3 -> columnNames.get(split[2]);
             default -> throw new IllegalStateException("Unparsable Column Name");
         };

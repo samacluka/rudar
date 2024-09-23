@@ -33,6 +33,9 @@ public class Report extends BaseModel {
     @Column(name="is_ignored", nullable=false)
     private Boolean isIgnored;
 
+    @Column(name="notes", length=1000)
+    private String notes;
+
     @Transient
     @ToString.Exclude
     @JsonIgnoreProperties({"report", "similarities"})

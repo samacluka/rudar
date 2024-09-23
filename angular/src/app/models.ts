@@ -28,6 +28,7 @@ export interface Report {
     id: number,
     name: string,
     isIgnored: boolean,
+    notes: string,
 
     blocks: Block[],
     similarities: Similarity[],

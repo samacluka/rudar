@@ -195,21 +195,21 @@ public class ReportsService {
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (path, name, is_ignored) VALUES (?, ?, ?)";
-        String updateSql = "UPDATE reports SET is_ignored = ? WHERE id = ?";
+        String insertSql = "INSERT INTO reports (path, name, is_ignored, notes) VALUES (?, ?, ?, ?)";
+        String updateSql = "UPDATE reports SET is_ignored = ?, notes = ? WHERE id = ?";
 
         Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
-                db.update(insertSql, report.getPath(), report.getName(), report.getIsIgnored());
+                db.update(insertSql, report.getPath(), report.getName(), report.getIsIgnored(), report.getNotes());
                 // Retrieve the generated id and set it to the prompt object if needed
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
             }
             else {
                 boolean ignore = report.getIsIgnored() == null ? Boolean.FALSE : report.getIsIgnored();
-                db.update(updateSql, ignore, report.getId());
+                db.update(updateSql, ignore, report.getNotes(), report.getId());
             }
 
             if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
@@ -280,7 +280,7 @@ public class ReportsService {
         return report;
     }
 
-    public boolean deleteById(long id, boolean hard) {
+    public void deleteById(long id, boolean hard) {
         String sql;
         if(hard){
             sql = "DELETE FROM reports WHERE id = :id";
@@ -292,7 +292,6 @@ public class ReportsService {
         params.put("id", id);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
-        return Boolean.TRUE;
     }
 
 }

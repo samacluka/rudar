@@ -16,6 +16,7 @@ public class ReportRowMapper implements RowMapper<Report> {
         report.setPath(getString(rs,"path"));
         report.setName(getString(rs,"name"));
         report.setIsIgnored(getBoolean(rs,"is_ignored"));
+        report.setNotes(getString(rs,"notes"));
 
         return report;
     }

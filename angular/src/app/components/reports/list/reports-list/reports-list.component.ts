@@ -143,6 +143,16 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               filter: 'agNumberColumnFilter', 
               filterParams: booleanFilter,
               width: 120
+            },
+            {
+              headerName: 'Notes',
+              field: 'notes',
+              filter: 'agTextColumnFilter',
+              cellDataType: 'text',
+              editable: true,
+              cellEditor: 'agLargeTextCellEditor',
+              cellEditorPopup: true,
+              width: 400
             }
           ]
         },
