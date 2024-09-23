@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Constant, Expression, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams, ValueGetterParams } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -192,6 +192,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
         {
           headerName: 'UOM',
           field: 'uomId',
+          filter: 'agTextColumnFilter',
           editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
@@ -201,6 +202,9 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
             keyField: 'id',
             dispField: 'name',
             groupField: 'dimension.name'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return this.uomMap?.get(params.data.uomId) ?? '';
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';

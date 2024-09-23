@@ -109,6 +109,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
         {
           headerName: 'Data Type',
           field: 'dataTypeId',
+          filter: 'agTextColumnFilter',
           editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
@@ -118,12 +119,22 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
             keyField: 'id',
             dispField: 'name'
           },
+          filterValueGetter: (params: ValueGetterParams) => {
+            switch(params.data.dataTypeId){
+              case DATA_TYPE.STRING: return "String";
+              case DATA_TYPE.DATE: return "Date";
+              case DATA_TYPE.NUMBER: return "Number";
+              case DATA_TYPE.BOOLEAN: return "Boolean";
+              default: return null;
+            }
+          },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.dataTypeMap?.get(params.value) ?? '';
           }
         },
         {
           headerName: 'UOM / Dimension',
+          filter: 'agTextColumnFilter',
           editable: (params) => {
             return (params.data.updatable || params.data.id < 0)
             && (params.data.dataTypeId === DATA_TYPE.NUMBER || params.data.dataTypeId === DATA_TYPE.STRING)
@@ -147,6 +158,15 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
                 keyField: 'id',
                 dispField: 'name'
               };
+            }
+            return null;
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            if(params.data.dataTypeId === DATA_TYPE.NUMBER){
+              return this.uomMap?.get(params.data.uomId) ?? '';
+            }
+            else if(params.data.dataTypeId === DATA_TYPE.STRING){
+              return this.dimensionsMap?.get(params.data.dimensionId)?.name ?? '';
             }
             return null;
           },

@@ -91,6 +91,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
         {
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
+          filter: 'agTextColumnFilter',
           editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
           cellEditor: AgSelectComponent,
           flex: 2,
@@ -109,6 +110,9 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
             multiple: true,
             keyField: 'id',
             dispField: 'displayName'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return params.data.parameterIds?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');
           },
           valueGetter: (params: ValueGetterParams) => {
             return params.data.parameterIds;

@@ -72,6 +72,7 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
         },
         {
           headerName: 'UOM Dimension',
+          filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: AgSelectComponent,
           cellEditorParams: {
@@ -79,6 +80,9 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
             that: this,
             multiple: false,
             dispField: 'name'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return params.data.dimension?.name;
           },
           valueGetter: (params: ValueGetterParams) => {
             return params.data.dimension;

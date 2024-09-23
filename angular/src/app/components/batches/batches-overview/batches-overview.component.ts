@@ -9,7 +9,7 @@ import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models'
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatStepperModule } from '@angular/material/stepper';
-import { GridOptions, ValueFormatterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
 import { CommonModule } from '@angular/common';
@@ -181,12 +181,14 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Status',
-          field: 'properties.task_status_name'
+          field: 'properties.task_status_name',
+          filter: 'agTextColumnFilter'
         },
         {
           headerName: 'Report',
           field: 'properties.report_name',
           tooltipField: 'properties.report_name',
+          filter: 'agTextColumnFilter',
           cellStyle: (params: CellClassParams) => {
             if(!!params.data.reportId){
               return { color: '#416AD3' };
@@ -203,6 +205,11 @@ export class BatchesOverviewComponent {
         {
           headerName: 'Last Completed Step',
           field: 'lastCompletedStepId',
+          filter: 'agTextColumnFilter',
+          filterValueGetter: (params: ValueGetterParams) => {
+            const step = this.stepsMap?.get(params.data.lastCompletedStepId);
+            return `${step?.orderNumber}. ${step?.name}`;
+          },
           valueFormatter: (params: ValueFormatterParams) => {
             const step = this.stepsMap?.get(params.value);
             if(!step) return '';
@@ -212,25 +219,28 @@ export class BatchesOverviewComponent {
         {
           headerName: 'Error Notes',
           field: 'errorNotes',
-          tooltipField: 'errorNotes'
+          tooltipField: 'errorNotes',
+          filter: 'agTextColumnFilter'
         },
         {
           headerName: 'Processing Time (mm:ss:ms)',
           field: 'processingMilliseconds',
           align: 'right',
+          filter: 'agNumberColumnFilter',
           valueFormatter: (params: ValueFormatterParams) => {
             if(!params.value) return '';
             const totalSeconds = Math.floor(params.value / 1000);
             const minutes = Math.floor(totalSeconds / 60).toFixed(0).padStart(2, '0');
             const seconds = (totalSeconds % 60).toFixed(0).padStart(2, '0');
             const millis = (params.value % 1000).toFixed(0).padStart(3, '0');
-            return `${minutes}:${seconds}:${millis}`;
+            return `${minutes}:${seconds}:${millis} | (${params.value})`;
           }
         },
         {
           headerName: 'Processing Cost (USD)',
           field: 'processingCost',
-          align: 'right'
+          align: 'right',
+          filter: 'agNumberColumnFilter'
         }
       ],
       defaultColDef: { flex: 1 },

@@ -5,7 +5,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridOptions, ValueFormatterParams, CellClickedEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClickedEvent, ValueGetterParams } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatPaginatorModule } from '@angular/material/paginator';
@@ -87,6 +87,11 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
         {
           headerName: 'Start Step',
           field: 'startStepId',
+          filter: 'agTextColumnFilter',
+          filterValueGetter: (params: ValueGetterParams) => {
+            const step = this.stepsMap?.get(params.data.startStepId);
+            return `${step?.orderNumber}. ${step?.name}`;
+          },
           valueFormatter: (params: ValueFormatterParams) => {
             const step = this.stepsMap?.get(params.value);
             return `${step?.orderNumber}. ${step?.name}`;
@@ -95,6 +100,11 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
         {
           headerName: 'End Step',
           field: 'endStepId',
+          filter: 'agTextColumnFilter',
+          filterValueGetter: (params: ValueGetterParams) => {
+            const step = this.stepsMap?.get(params.data.endStepId);
+            return `${step?.orderNumber}. ${step?.name}`;
+          },
           valueFormatter: (params: ValueFormatterParams) => {
             const step = this.stepsMap?.get(params.value);
             return `${step?.orderNumber}. ${step?.name}`;
