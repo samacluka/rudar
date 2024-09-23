@@ -63,9 +63,6 @@ class ExpressionsUtil:
 
         # Utility
         'hypot': math.hypot,
-        'isfinite': math.isfinite,
-        'isnan': math.isnan,
-        'isinf': math.isinf,
         'nextafter': math.nextafter,
     }
 

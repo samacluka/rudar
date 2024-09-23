@@ -138,9 +138,7 @@ functions.set('Special Functions', [
     {name: "floor(x)", description: "Floor of x (largest integer less than or equal to x)"},
     {name: "trunc(x)", description: "Truncates x to the integer part"},
     {name: "fmod(x, y)", description: "Remainder of x / y as per floating-point arithmetic"},
-    {name: "remainder(x, y)", description: "IEEE 754-style remainder of x / y"},
-    {name: "copysign(x, y)", description: "Returns x with the sign of y"},
-    {name: "modf(x)", description: "Returns the fractional and integer parts of x as a tuple"}
+    {name: "remainder(x, y)", description: "IEEE 754-style remainder of x / y"}
 ]);
 
 functions.set('Absolute Value and Sign Manipulation', [
@@ -150,8 +148,5 @@ functions.set('Absolute Value and Sign Manipulation', [
 
 functions.set('Utility Functions', [
     {name: "hypot(x, y)", description: "Euclidean distance, sqrt(x^2 + y^2)"},
-    {name: "isfinite(x)", description: "Returns True if x is neither infinity nor NaN"},
-    {name: "isnan(x)", description: "Returns True if x is NaN (not a number)"},
-    {name: "isinf(x)", description: "Returns True if x is positive or negative infinity"},
     {name: "nextafter(x, y)", description: "Return the next floating-point value after x towards y"}
 ]);
