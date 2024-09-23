@@ -9,9 +9,9 @@
             [anySelected]="anySelected"
             [isGridDirty]="isGridDirty"
             [isAddHidden]="true"
+            [isDuplicateHidden]="true"
             (onSave)="saveDirty()"
             (onDelete)="openDeleteConfirmationDialog()"
-            (onAdd)="addNewRow()"
         ></app-editable-list-buttons>
         @if(systemSettings?.isDiskEnabled) {
             <div class="csv-upload-container">

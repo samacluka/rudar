@@ -54,12 +54,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
     return {
       columnDefs: [
         {
-          headerName: 'Order',
-          field: 'orderNumber',
-          headerCheckboxSelection: true,
-          checkboxSelection: true,
-          rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          ...this.getDefaultOrderNumberColDef()
         },
         {
           headerName: 'Name',

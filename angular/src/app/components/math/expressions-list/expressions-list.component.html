@@ -5,11 +5,14 @@
     <mat-grid-tile>
         <app-editable-list-buttons
             [anySelected]="anySelected"
+            [numSelected]="numSelected"
+            [selectedListData]="selectedListData"
             [isGridDirty]="isGridDirty"
             [isSaveDisabled]="hasDuplicates || hasInvalidExpressions"
             (onSave)="saveDirty()"
             (onDelete)="openDeleteConfirmationDialog()"
             (onAdd)="addNewRow()"
+            (onDuplicate)="duplicateRow($event)"
         ></app-editable-list-buttons>
     </mat-grid-tile>
     <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates || hasInvalidExpressions">

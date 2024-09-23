@@ -7,10 +7,13 @@
     <mat-grid-tile>
         <app-editable-list-buttons
             [anySelected]="anySelected"
+            [numSelected]="numSelected"
+            [selectedListData]="selectedListData"
             [isGridDirty]="isGridDirty"
             (onSave)="saveDirty()"
             (onDelete)="openDeleteConfirmationDialog()"
             (onAdd)="addNewRow()"
+            (onDuplicate)="duplicateRow($event)"
         ></app-editable-list-buttons>
     </mat-grid-tile>
 </mat-grid-list>
