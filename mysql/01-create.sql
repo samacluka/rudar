@@ -235,8 +235,10 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `path` varchar(300) NOT NULL,
   `name` varchar(100) NOT NULL,
   `is_ignored` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `notes` varchar(1000) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE
+  UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE,
+  KEY `report_notes` (`notes`(100)) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Data exporting was unselected.
@@ -323,7 +325,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `canclled_at` timestamp NULL DEFAULT NULL,
+  `cancelled_at` timestamp NULL DEFAULT NULL,
   `batch_id` bigint(20) unsigned NOT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `last_completed_step_id` tinyint(3) unsigned DEFAULT NULL,
