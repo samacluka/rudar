@@ -48,7 +48,7 @@ class BlocksService:
             connection.close()
     
     @staticmethod
-    def generate_and_add_embeddings(blocks: List[Block]) -> List[Block]:
+    def generate_and_add_embeddings(report: Report, blocks: List[Block]) -> List[Block]:
         blocksDf = Block.to_dataframe(blocks)
         
         try:
@@ -59,6 +59,8 @@ class BlocksService:
         except Exception as e:
             logger.error(f"Failed to generate embeddings: {e}")
             logger.error(f"Blocks: {blocksDf}")
+            report.add_error_note(f"Failed to generate embeddings: {e}")
+            report.save()
             return []
         
         return Block.from_dataframe(blocksDf)

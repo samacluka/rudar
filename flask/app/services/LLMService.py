@@ -135,7 +135,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
     result["json_schema"]["schema"]["required"] = required
     return result
 
-def ask_structured(client, prompt, report, batch_id):
+def ask_structured(client, prompt: Prompt, report: Report, batch_id: int):
     model=Config.LLM_STRUCTURED_OUTPUT_MODEL
     temperature = 0
     messages = get_messages(prompt, model)
@@ -145,12 +145,14 @@ def ask_structured(client, prompt, report, batch_id):
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
+        report.add_error_note(f"Failed to get OpenAI response: {e}")
+        report.save()
 
     processing_cost = get_cost(response.usage.total_tokens, model)
     parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, processing_cost)
     return processing_cost
     
-def ask_unstructure(client, prompt, report, batch_id):
+def ask_unstructure(client, prompt: Prompt, report: Report, batch_id: int):
     model = Config.LLM_STANDARD_MODEL
     temperature = 0.5
     messages = get_messages(prompt, model)
@@ -161,6 +163,8 @@ def ask_unstructure(client, prompt, report, batch_id):
         answer_message = response.choices[0].message.content
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
+        report.add_error_note(f"Failed to get OpenAI response: {e}")
+        report.save()
         
     if answer_message.strip() == not_found_message:
         answer_message = None

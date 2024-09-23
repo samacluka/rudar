@@ -34,7 +34,7 @@ class BatchService:
         logger.info(f'Report processing for report {report.id} {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
         
         self.task_service.set_execution_time(execution_time_ms)
-        self.task_service.save_task()
+        self.task_service.task.save()
         
     def orchestrate(self):
         must_run_blocks_step            = self.batch.start_step_id <= Step.REPORT_DISSECTION        and self.batch.end_step_id >= Step.REPORT_DISSECTION
@@ -93,6 +93,7 @@ class BatchService:
                 
             self.task_service.set_task_status_id(TaskStatus.COMPLETED)
         except Exception as e:
+            self.task_service.add_and_save_report_error(str(e))
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
             self.task_service.dump_state()
         

@@ -31,7 +31,7 @@ class TaskService:
         
         if self.task.task_status_id == TaskStatus.QUEUED:
             self.set_task_status_id(TaskStatus.EXECUTING)
-            self.save_task()
+            self.task.save()
         
         self.prompt_ids = prompt_ids
         if prompt_ids is None or len(prompt_ids) == 0:
@@ -62,7 +62,7 @@ class TaskService:
         if not self.can_run(Step.EMBEDDING_GENERATION):
             raise ValueError("Missing input(s) to embedding generation")
         
-        blocks = BlocksService.generate_and_add_embeddings(self.blocks)
+        blocks = BlocksService.generate_and_add_embeddings(self.report, self.blocks)
         self.blocks = Block.saveAll( blocks )
         self.blocks_map = {block.id: block for block in self.blocks}
         
@@ -160,8 +160,9 @@ class TaskService:
     def set_execution_time(self, millis):
         self.task.processing_milliseconds = millis
         
-    def save_task(self):
-        Task.save(self.task)
+    def add_and_save_report_error(self, note: str):
+        self.report.add_error_note(note)
+        self.report.save()
         
     @staticmethod
     def load_task_and_report(task_id):

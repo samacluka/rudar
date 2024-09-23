@@ -1,7 +1,7 @@
 from typing import Dict
 import re
 import math
-from app.models import Evaluation, Expression
+from app.models import Evaluation, Expression, Report
 from collections import deque
 
 class ExpressionsUtil:
@@ -70,7 +70,7 @@ class ExpressionsUtil:
     }
 
     @staticmethod
-    def evaluate_expressions(variables: Dict[str, float], expressions: Dict[str, Expression]):
+    def evaluate_expressions(variables: Dict[str, float], expressions: Dict[str, Expression], report: Report):
         evaluated = []
 
         for variable_name, expression in expressions.items():
@@ -80,6 +80,8 @@ class ExpressionsUtil:
                 result = ExpressionsUtil.evaluate(variables, expression.expression)
             except Exception as e:
                 evaluation.error_notes = str(e)
+                report.add_error_note(str(e))
+                report.save()
 
             variables[variable_name] = result
             

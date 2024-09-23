@@ -84,6 +84,8 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             report_param.processing_cost = processing_cost
         except Exception as e:
             logger.error(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
+            report.add_error_note(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
+            report.save()
             continue
         
         try:
@@ -116,8 +118,14 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
         except Exception as e:
             logger.error(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
             error_notes = str(e)
+        
+        if error_notes is not None:
+            report.add_note_index(f"ERROR:{parameter.variable_name}")
+            report.add_note(error_notes)
+            report.save()
             
-        report_param.error_notes = error_notes
+            report_param.error_notes = error_notes
+            
         report_parameters.append(report_param)
     
     return report_parameters
