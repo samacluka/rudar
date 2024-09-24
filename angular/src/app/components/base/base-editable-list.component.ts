@@ -73,9 +73,9 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       let listData: T[] = [];
       this.gridApi.forEachNode((node: IRowNode, index: number) => {
         if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
+          this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: index+1} as T);
           node.setDataValue('orderNumber', index+1);
           this.listDataOrderMap.set(node.data.id, index);
-          this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: index+1} as T);
         }
         listData.push({...node.data} as T);
       });
