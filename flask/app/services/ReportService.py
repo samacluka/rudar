@@ -40,7 +40,7 @@ def get_files_in_db(limit, offset):
         connection.close()
 
 def rescan_drive():
-    limit = 5000
+    limit = 10_000 # This code will not work properly if there are more than <limit> files
     offset = 0
     files_in_db = get_files_in_db(limit, offset)
 
