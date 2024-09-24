@@ -68,28 +68,35 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     this.listDataOrderMap = new Map( this.listData.map((ld: T, i: number) => [ld.id, i]) );
   }
 
-  reIndexListDataOrderMap(): void {
+  reIndexListDataOrderMap(): T[] {
     if(this.hasOrderNumber){
-      this.gridApi.forEachNode(node => {
+      let listData: T[] = [];
+      this.gridApi.forEachNode((node: IRowNode, index: number) => {
         if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
-          const original: T = {...node.data} as T;
-          node.data["orderNumber"] = node.rowIndex + 1;
-          this.listDataOrderMap.set(node.data.id, node.rowIndex);
-          this.setRowAsDirty(original, {...node.data});
+          node.setDataValue('orderNumber', index+1);
+          this.listDataOrderMap.set(node.data.id, index);
+          this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: index+1} as T);
         }
+        listData.push({...node.data} as T);
       });
+      this.listData = listData;
+      if(this.syncListDataCallback) this.syncListDataCallback(listData);
+      return listData;
     }
+    return this.listData;
   }
 
   syncListData(): T[] {
     let listData: T[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode, i: number) => {
-      const row = {...rowNode.data} as T;
-      if(this.hasOrderNumber) row['orderNumber'] = i+1;
+    this.gridApi.forEachNode((node: IRowNode, index: number) => {
+      const row = {...node.data} as T;
+      if(this.hasOrderNumber) {
+        node.setDataValue('orderNumber', index+1);
+        row['orderNumber'] = index+1;
+      }
       listData.push(row);
     });
     this.listData = listData;
-    this.initListDataOrderMap();
     if(this.syncListDataCallback) this.syncListDataCallback(listData);
     return listData;
   }
@@ -109,13 +116,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   getDefaultOrderNumberColDef(): ColDef {
     return {
       headerName: 'Order',
+      field: 'orderNumber',
       headerCheckboxSelection: true,
       checkboxSelection: true,
       rowDrag: true,
-      filter: 'agNumberColumnFilter',
-      valueGetter: (params: ValueGetterParams) => {
-        return params.node.rowIndex + 1;
-      }
+      filter: 'agNumberColumnFilter'
     };
   }
 
