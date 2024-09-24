@@ -211,6 +211,10 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
     } as GridOptions;
   }
 
+  override postInsertDuplicateRowCallback(newRow: Parameter, index: number): void {
+    duplicityCheck([newRow.variableName], this);
+  }
+
   override ngOnDestroy(): void {
     super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();

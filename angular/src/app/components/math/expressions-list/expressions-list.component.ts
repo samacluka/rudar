@@ -225,6 +225,10 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     this.checkExpressionValidity([newRow], index);
   }
 
+  override postInsertDuplicateRowCallback(newRow: Expression, index: number): void {
+    duplicityCheck([newRow.variableName], this);
+  }
+
   override httpDeleteCallback(): void {
     this.checkExpressionValidity();
   }

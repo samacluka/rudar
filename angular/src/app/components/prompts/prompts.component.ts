@@ -125,6 +125,11 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
     } as GridOptions;
   }
 
+  override preInsertDuplicateRowCallback(newRow: Prompt, index: number): Prompt {
+    newRow.parameterIds = [];
+    return newRow;
+  }
+
   override ngOnDestroy(): void {
     super.ngOnDestroy();
     if(this.httpParametersSubscription) this.httpParametersSubscription.unsubscribe();

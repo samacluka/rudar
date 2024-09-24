@@ -41,6 +41,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   syncListDataCallback?(allListData?: T[]): void;
   applyGridTransactionCallback?(transaction: any, result: any): void;
   addNewRowCallback?(newRow: T, index: number): void;
+  preInsertDuplicateRowCallback?(newRow: T, index: number): T;
+  postInsertDuplicateRowCallback?(newRow: T, index: number): void;
   onRowDragEndCallback?(params: RowDragEndEvent): void;
   httpGetCallback?(retrievedListData?: T[]): void;
   httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
@@ -217,9 +219,12 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     let newRow = { ...node.data } as T;
     newRow.id = --this.newId;
     const index = node.rowIndex + 1;
+    if(this.preInsertDuplicateRowCallback){
+      newRow = this.preInsertDuplicateRowCallback(newRow, index);
+    }
     this.applyGridTransaction({ add: [newRow], addIndex: index });
     this.reIndexListDataOrderMap();
-    if(this.addNewRowCallback) this.addNewRowCallback(newRow, index);
+    if(this.postInsertDuplicateRowCallback) this.postInsertDuplicateRowCallback(newRow, index);
   }
 
   saveDirty() {

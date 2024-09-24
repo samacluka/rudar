@@ -125,6 +125,10 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
     } as GridOptions;
   }
 
+  override postInsertDuplicateRowCallback(newRow: Constant, index: number): void {
+    duplicityCheck([newRow.variableName], this);
+  }
+
   override ngOnDestroy(): void {
     super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
