@@ -26,9 +26,8 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
         String sql = """
                 SELECT
                     ex.*,
-                    COUNT(ev.id)=0 AS updatable
+                    NOT EXISTS (SELECT 1 FROM evaluations e WHERE e.expression_id = ex.id) AS updatable
                 FROM expressions ex
-                LEFT JOIN evaluations ev ON ev.expression_id = ex.id AND ex.deleted_at IS NULL
                 WHERE ex.deleted_at IS NULL
                 GROUP BY ex.id
                 """;

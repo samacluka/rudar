@@ -26,9 +26,8 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
         String sql = """
                 SELECT
                     p.*,
-                    COUNT(rp.id)=0 AS updatable
+                    NOT EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.parameter_id = p.id) AS updatable
                 FROM parameters p
-                LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.deleted_at IS NULL
                 WHERE p.deleted_at IS NULL
                 GROUP BY p.id
                 """;

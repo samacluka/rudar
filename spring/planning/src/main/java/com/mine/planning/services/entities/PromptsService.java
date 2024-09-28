@@ -38,13 +38,12 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         String sql = """
                 SELECT
                     p.*,
-                    (COUNT(a.id)=0 AND COUNT(s.id)=0 AND COUNT(rp.id)=0) AS updatable,
-                    GROUP_CONCAT(DISTINCT pa.id ORDER BY pa.id ASC SEPARATOR ',') AS parameter_ids
+                    GROUP_CONCAT(DISTINCT pa.id ORDER BY pa.id ASC SEPARATOR ',') AS parameter_ids,
+                    NOT (EXISTS (SELECT 1 FROM similarities s WHERE s.prompt_id = p.id)
+                    OR EXISTS (SELECT 1 FROM answers a WHERE a.prompt_id = p.id)
+                    OR EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.prompt_id = p.id)) AS updatable
                 FROM prompts p
-                LEFT JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
-                LEFT JOIN similarities s ON s.prompt_id = p.id AND a.deleted_at IS NULL
                 LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.deleted_at IS NULL
-                LEFT JOIN report_parameters rp ON rp.prompt_id = p.id AND rp.deleted_at IS NULL
                 WHERE p.deleted_at IS NULL
                 GROUP BY p.id
                 ORDER BY p.order_number
