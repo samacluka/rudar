@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 from typing import List
 
 from app.models import Batch, Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
-from app.services import BlocksService, AnswersService
+from app.services import BlocksService, AnswersService, PromptsService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
 from app.services.EvaluationsService import evaluate_expressions
 from app.utils.dictionary_util import group_by_fk
@@ -33,12 +33,8 @@ class TaskService:
             self.set_task_status_id(TaskStatus.EXECUTING)
             self.task.save()
         
-        self.prompt_ids = prompt_ids
-        if prompt_ids is None or len(prompt_ids) == 0:
-            self.prompts = Prompt.getAll()
-        else:
-            self.prompts = Prompt.getByIds(prompt_ids)
-        
+        self.prompts = PromptsService.get_prompts_with_unverified_outputs(prompt_ids)
+        self.prompt_ids = [prompt.id for prompt in self.prompts]
         if self.prompts is None:
             raise ValueError("Failed to get prompts: " + prompt_ids)
             
