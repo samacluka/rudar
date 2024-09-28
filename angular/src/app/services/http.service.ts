@@ -16,6 +16,16 @@ export class HttpService {
   constructor(private http: HttpClient, private staticService: StaticService) { }
 
   /* *** ***************************** *** */
+  /* *** ********* ANSWERS ******* *** */
+  /* *** ***************************** *** */
+
+  public verifyAnswer(id: number): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/answers/toggleVerified`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
+  }
+
+  /* *** ***************************** *** */
   /* *** ********* BATCHES ******* *** */
   /* *** ***************************** *** */
 
@@ -49,7 +59,7 @@ export class HttpService {
   }
 
   /* *** ***************************** *** */
-  /* *** ********* BATCHES ******* *** */
+  /* *** ********* BLOCKS ******* *** */
   /* *** ***************************** *** */
 
   public getBlocksByReportId(reportId: number): Observable<Block[]> {
@@ -243,6 +253,12 @@ export class HttpService {
   /* *** ******************************** *** */
   /* *** ******* REPORT PARAMETERS ****** *** */
   /* *** ******************************** *** */
+
+  public verifyReportParameter(id: number): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/reportParameters/toggleVerified`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
+  }
 
   public saveReportParameter(reportParameters: ReportParameter[]): Observable<ReportParameter[]> {
     const url: string = HttpService.prepareURL(`/api/reportParameters`);

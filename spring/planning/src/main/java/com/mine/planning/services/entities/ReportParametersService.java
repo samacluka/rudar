@@ -30,4 +30,8 @@ public class ReportParametersService extends BTRServiceImpl<ReportParameter, Rep
         return super.save(reportParameters);
     }
 
+    public Boolean toggleVerified(long id) {
+        return db.update("UPDATE report_parameters SET verified = NOT verified WHERE id = ?", id) > 0;
+    }
+
 }

@@ -24,8 +24,14 @@ public class ReportParameter extends BTRModel {
     @Column(name="parameter_id", nullable=false)
     private Long parameterId;
 
+    @Column(name="prompt_id", nullable=false)
+    private Long promptId;
+
     @Column(name="error_notes", length=300)
     private String errorNotes;
+
+    @Column(name="verified")
+    private Boolean verified;
 
     @Column(name="date_value")
     private Date dateValue;

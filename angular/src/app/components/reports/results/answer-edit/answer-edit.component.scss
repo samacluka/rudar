@@ -1,0 +1,19 @@
+.answer-row {
+    display: flex;
+    width: 95%; /* Ensure this row takes up the full width */
+    align-items: center; /* Vertically center the input and button */
+}
+
+.answer {
+    flex: 1;
+    margin-right: 1rem;
+    font-style: italic;
+}
+
+.verify-button:not(.verified) {
+    color: rgba(63, 81, 181, 0.5);
+}
+
+button {
+    margin-bottom: 1rem;
+}

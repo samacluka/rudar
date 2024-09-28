@@ -4,7 +4,7 @@ export interface Answer {
     id: number,
     promptId: number,
     answer: string,
-    prompt: Prompt
+    verified: boolean
 }
 
 export interface Block {
@@ -95,7 +95,9 @@ export interface ReportParameter {
     id: number,
     reportId: number,
     parameterId: number,
+    promptId: number,
     errorNotes: string,
+    verified: boolean,
     dateValue: Date,
     stringValue: string,
     numberValue: number,

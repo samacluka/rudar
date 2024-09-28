@@ -32,6 +32,10 @@
             </mat-form-field>
         }
         
+        <button mat-icon-button class="verify-button" [class.verified]="reportParameter.verified" color="primary" [disabled]="!reportParameter.id" (click)="toggleVerified()" tabindex="-1">
+            <mat-icon>verified</mat-icon>
+        </button>
+
         <button mat-icon-button class="save-button" color="primary" (click)="save()" tabindex="-1">
             <mat-icon>save</mat-icon>
         </button>

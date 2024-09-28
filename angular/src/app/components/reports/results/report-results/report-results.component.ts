@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
-import { Answer, Parameter, Prompt, Report, ReportParameter, Similarity, UOM } from "../../../../models";
+import { Answer, Parameter, Prompt, Report, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -14,13 +14,14 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ReportParameterEditComponent } from '../report-parameter-edit/report-parameter-edit.component';
+import { AnswerEditComponent } from '../answer-edit/answer-edit.component';
 import {MatTabChangeEvent, MatTabsModule} from '@angular/material/tabs';
 import { Block } from '@angular/compiler';
 
 @Component({
   selector: 'app-report-results',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, ReportParameterEditComponent, MatTabsModule],
+  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, ReportParameterEditComponent, AnswerEditComponent],
   templateUrl: './report-results.component.html',
   styleUrl: './report-results.component.scss'
 })
@@ -160,10 +161,6 @@ export class ReportResultsComponent {
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       singleClickEdit: true
     } as GridOptions;
-  }
-
-  getReportParameter(parameterId: number): ReportParameter {
-    return this.report?.reportParameters?.[parameterId] ?? null;
   }
 
   openDeleteResultsConfirmationDialog(promptId: number){

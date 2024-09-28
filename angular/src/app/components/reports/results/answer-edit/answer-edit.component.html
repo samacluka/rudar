@@ -1,0 +1,16 @@
+@if (!answer?.answer) {
+    <h5 class="answer">Could not find an answer</h5>
+}
+@else {
+    <div class="answer-row">
+        <h4 class="answer">{{ answer.answer }}</h4>
+
+        <button mat-icon-button class="verify-button" [class.verified]="answer.verified" color="primary" [disabled]="!answer.id" (click)="toggleVerified()" tabindex="-1">
+            <mat-icon>verified</mat-icon>
+        </button>
+
+        <!-- <button mat-icon-button class="save-button" color="primary" (click)="save()" tabindex="-1">
+            <mat-icon>save</mat-icon>
+        </button> -->
+    </div>
+}

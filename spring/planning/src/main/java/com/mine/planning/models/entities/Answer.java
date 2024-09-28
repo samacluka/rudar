@@ -25,4 +25,7 @@ public class Answer extends BTRModel {
     @Column(name="answer")
     private String answer;
 
+    @Column(name="verified")
+    private Boolean verified;
+
 }
