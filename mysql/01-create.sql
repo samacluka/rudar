@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
+  `verified` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
@@ -249,12 +250,13 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `batch_id` bigint(20) unsigned NOT NULL,
+  `batch_id` bigint(20) unsigned DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `parameter_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
   `error_notes` varchar(300) DEFAULT NULL,
+  `verified` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `date_value` timestamp NULL DEFAULT NULL,
   `string_value` varchar(250) DEFAULT NULL,
   `number_value` decimal(50,20) DEFAULT NULL,
@@ -495,10 +497,6 @@ CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR E
       UPDATE evaluations
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE expression_id = NEW.id AND deleted_at IS NULL;
-   -- deny updates if has children
-   ELSEIF EXISTS (SELECT 1 FROM expressions ex JOIN evaluations ev ON ev.expression_id = ex.id AND ev.deleted_at IS NULL WHERE ex.id = NEW.id) THEN
-      SIGNAL SQLSTATE '45000'
-      SET MESSAGE_TEXT = 'Expressions with corresponding evaluations may not be updated';
    END IF;
 END//
 DELIMITER ;
@@ -513,10 +511,6 @@ CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EAC
 		UPDATE report_parameters
 		SET deleted_at = CURRENT_TIMESTAMP
 		WHERE parameter_id = NEW.id AND deleted_at IS NULL;
-	-- deny updates if report parameters e
-	ELSEIF EXISTS (SELECT 1 FROM parameters p JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.deleted_at IS NULL WHERE p.id = NEW.id) THEN
-		SIGNAL SQLSTATE '45000'
-		SET MESSAGE_TEXT = 'Parameters with corresponding report_parameters may not be updated';
 	END IF;
 END//
 DELIMITER ;
@@ -539,18 +533,6 @@ CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW 
       UPDATE parameters
       SET prompt_id = NULL
       WHERE prompt_id = NEW.id;
-
-	-- deny updates if has non-deleted children 
-   ELSEIF (NEW.search_prompt <> OLD.search_prompt OR NEW.search_embedding <> OLD.search_embedding OR NEW.llm_prompt <> OLD.llm_prompt)
-	 	AND EXISTS (
-	      SELECT 1
-	      FROM prompts p
-	      JOIN answers a ON a.prompt_id = p.id AND a.deleted_at IS NULL
-	      JOIN similarities s ON s.prompt_id = p.id AND s.deleted_at IS NULL
-	      WHERE p.id = NEW.id
-	   ) THEN
-	      SIGNAL SQLSTATE '45000'
-	      SET MESSAGE_TEXT = 'Prompts with corresponding answers or similarities may not be updated';
    END IF;
 END//
 DELIMITER ;
