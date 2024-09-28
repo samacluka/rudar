@@ -26,6 +26,7 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   override itemNamePlural: string = 'constants';
   override itemNameSingular: string = 'constant';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = false;
   override listData: Constant[] = [];
 
   @Input() uoms: UOM[];

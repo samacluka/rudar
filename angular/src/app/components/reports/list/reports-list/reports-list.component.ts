@@ -34,8 +34,9 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   override itemNamePlural: string = 'reports';
   override itemNameSingular: string = 'report';
-  override listData: Report[];
   override hasOrderNumber: boolean = false;
+  override hasUpdateable: boolean = false;
+  override listData: Report[];
 
   override httpSave = this.httpService.saveReports.bind(this.httpService); 
   override httpDelete = this.httpService.deleteReports.bind(this.httpService);

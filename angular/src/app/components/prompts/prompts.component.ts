@@ -26,6 +26,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
   override itemNameSingular: string = 'prompt';
   override itemNamePlural: string = 'prompts';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = true;
   override listData: Prompt[];
   
   public parameters: Parameter[];
@@ -68,7 +69,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerTooltip: 'This is the text that is used to search the report (ctrl+f).',
           field: 'searchPrompt',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
+          editable: true,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
@@ -78,7 +79,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerTooltip: 'This is the text that is sent to Open AI to answer. This can be rather open ended.',
           field: 'llmPrompt',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
+          editable: true,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
           flex: 2
@@ -87,7 +88,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
           filter: 'agTextColumnFilter',
-          editable: (params: EditableCallbackParams) => params.data.updatable || params.data.id < 0,
+          editable: true,
           cellEditor: AgSelectComponent,
           flex: 2,
           cellEditorParams: {
@@ -121,7 +122,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           }
         }
       ],
-      ...this.getDefaultGridParameters()
+      ...this.getDefaultGridParameters() 
     } as GridOptions;
   }
 

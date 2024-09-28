@@ -23,9 +23,10 @@ import { environment } from "../../../../environments/environment";
 })
 export class BatchesListComponent extends BaseEditableListComponent<Batch> implements OnInit  {
 
-  itemNameSingular: string = 'batch';
-  itemNamePlural: string = 'batches';
-  hasOrderNumber: boolean = false;
+  override itemNameSingular: string = 'batch';
+  override itemNamePlural: string = 'batches';
+  override hasOrderNumber: boolean = false;
+  override hasUpdateable: boolean = false;
   listData: Batch[];
 
   stepsMap: Map<number, Step>

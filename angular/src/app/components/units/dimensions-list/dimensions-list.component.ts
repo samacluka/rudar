@@ -23,6 +23,7 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
   override itemNameSingular: string = 'dimension';
   override itemNamePlural: string = 'dimensions';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = false;
   override listData: Dimension[];
 
   @Output() dimensionsChange: EventEmitter<Dimension[]> = new EventEmitter<Dimension[]>();

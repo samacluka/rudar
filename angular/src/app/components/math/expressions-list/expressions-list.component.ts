@@ -28,6 +28,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   override itemNamePlural: string = 'expressions';
   override itemNameSingular: string = 'expression';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = true;
   override listData: Expression[] = [];
 
   @Input() uoms: UOM[];

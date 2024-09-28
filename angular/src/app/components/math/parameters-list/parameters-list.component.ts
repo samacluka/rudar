@@ -27,6 +27,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   override itemNamePlural: string = 'parameters';
   override itemNameSingular: string = 'parameter';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = true;
   override listData: Parameter[] = [];
 
   @Input() uoms: UOM[];

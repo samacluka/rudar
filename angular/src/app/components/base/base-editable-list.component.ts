@@ -3,7 +3,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, ValueGetterParams } from 'ag-grid-community';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -20,6 +20,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   abstract itemNameSingular: string;
   abstract itemNamePlural: string;
   abstract hasOrderNumber: boolean;
+  abstract hasUpdateable: boolean;
   
   abstract listData: T[];
   private listDataOrderMap: Map<number, number>;
@@ -140,6 +141,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         rowDragMultiRow: true,
         rowSelection: "multiple",
         suppressRowClickSelection: true,
+        undoRedoCellEditing: true,
+        undoRedoCellEditingLimit: 10,
         singleClickEdit: true,
         tooltipShowDelay: 0,
         tooltipHideDelay: 3000,
@@ -147,6 +150,33 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         onRowDragEnd: (params: RowDragEndEvent) => {
           this.reIndexListDataOrderMap();
           if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
+        },
+        onCellEditingStarted: (event: CellEditingStartedEvent) => {
+          if(this.hasUpdateable && !event.data.updatable && !this.dirtyRows.has(event.data.id)) {
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+              data: {
+                title: `Edit?`,
+                message: `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you re-generate all outputs. Do you wish to continue editing?`,
+                confirm: {
+                  text: `Yes, edit`,
+                  callback: () => {
+                    this.dialogRef.close();
+                  },
+                  that: this,
+                  args: []
+                },
+                cancel: {
+                  text: `No, go back`,
+                  callback: () => {
+                    this.gridApi.stopEditing(true);
+                    this.dialogRef.close();
+                  },
+                  that: this,
+                  args: []
+                }
+              }
+            });
+          }
         },
         onCellValueChanged: (event: CellValueChangedEvent) => {
             if(event.newValue === event.oldValue){

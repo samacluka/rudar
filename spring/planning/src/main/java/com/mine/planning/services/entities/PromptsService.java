@@ -57,8 +57,6 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
      */
     @Override
     public List<Prompt> save(List<Prompt> prompts){
-        List<Prompt> oldPrompts = this.findByIdIn(prompts.stream().map(Prompt::getId).filter(Objects::nonNull).toList());
-
         // banking on consistent indexes
         // save parameters in map by index
         Map<Integer, List<Long>> promptParameterIdsMap = new HashMap<>();
@@ -79,7 +77,7 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         this.updatePromptParameters(prompts);
 
         // if the search prompt was modified NULLIFY the search embedding (will be regenerated in python)
-        nullIfyNecessarySearchEmbeddings(prompts, oldPrompts);
+        nullIfyNecessarySearchEmbeddings(prompts);
 
         return prompts;
     }
@@ -111,27 +109,13 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         }
     }
 
-    private void nullIfyNecessarySearchEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
+    private void nullIfyNecessarySearchEmbeddings(List<Prompt> prompts){
         Map<String, Object> params = new HashMap<>();
-        List<Long> ids = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
+        List<Long> ids = prompts.stream().map(Prompt::getId).toList();
         if(ids.isEmpty()) return;
         params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update("UPDATE prompts SET search_embedding = NULL WHERE id IN (:ids)", params);
-    }
-
-    private List<Long> calculatePromptIdsThatNeedEmbeddingUpdate(List<Prompt> newPrompts, List<Prompt> _oldPrompts){
-        Map<Long, Prompt> oldPrompts = _oldPrompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
-        List<Long> idsForNewEmbedding = new ArrayList<>();
-        for(Prompt newPrompt : newPrompts){
-            Prompt oldPrompt = oldPrompts.get(newPrompt.getId());
-            if(oldPrompt == null || !Objects.equals(oldPrompt.getSearchPrompt(), newPrompt.getSearchPrompt())){
-                if(newPrompt.getSearchPrompt() != null && !newPrompt.getSearchPrompt().isBlank()) {
-                    idsForNewEmbedding.add(newPrompt.getId());
-                }
-            }
-        }
-        return idsForNewEmbedding;
     }
 }
 
