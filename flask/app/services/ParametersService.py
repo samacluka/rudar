@@ -8,7 +8,7 @@ from app.utils.db_util import get_db_connection
 class ParametersService:
 
     @staticmethod
-    def get_parameters_by_prompt_id(prompt_ids):
+    def get_unverified_parameters_by_prompt_id(report_id, prompt_ids):
         if prompt_ids is None or len(prompt_ids) == 0:
             return []
 
@@ -20,12 +20,17 @@ class ParametersService:
             placeholders = ', '.join(['%s'] * len(prompt_ids))
             sql = f"""
                 SELECT p.*
-                FROM parameters p 
-                WHERE p.prompt_id IN ({placeholders})
+                FROM parameters p
+                LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.report_id = %s
+                WHERE p.deleted_at IS NULL
+                AND (rp.id IS NULL OR rp.verified = 0)
+                AND p.prompt_id IN ({placeholders})
             """
 
+            params = [report_id, *prompt_ids]
+            
             cursor = connection.cursor(dictionary=True)
-            cursor.execute(sql, prompt_ids)
+            cursor.execute(sql, params)
             results = cursor.fetchall()
 
             return Parameter.from_mysql_dict_list(results)

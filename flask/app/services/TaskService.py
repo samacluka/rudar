@@ -91,10 +91,11 @@ class TaskService:
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to answers extraction")
         
-        prompts = [prompt for prompt in self.prompts if not prompt.has_verified]
+        # filter out prompts with any verified answers OR all verified report_parameters
+        prompts = [prompt for prompt in self.prompts if not prompt.all_verified]
         prompt_ids = [prompt.id for prompt in prompts]
         
-        parameters: List[Parameter] = ParametersService.get_parameters_by_prompt_id(prompt_ids)
+        parameters: List[Parameter] = ParametersService.get_unverified_parameters_by_prompt_id(self.report.id, prompt_ids)
         parameters_map = group_by_fk(parameters, 'prompt_id')
         
         for prompt in prompts:

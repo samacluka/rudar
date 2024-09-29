@@ -18,16 +18,44 @@ class PromptsService:
             sql = """
                 SELECT 
                     p.*,
-                    NOT (
-                        EXISTS (SELECT 1 FROM answers a WHERE a.prompt_id = p.id AND a.report_id = %s AND a.deleted_at IS NULL AND a.verified = 1)
-                        OR 
-                        EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.prompt_id = p.id AND rp.report_id = %s AND rp.deleted_at IS NULL AND rp.verified = 1)
-                    ) AS has_verified
+                    IF(
+                        EXISTS (
+                            SELECT 1 
+                            FROM answers a 
+                            WHERE a.prompt_id = p.id 
+                            AND a.report_id = 17 
+                            AND a.deleted_at IS NULL 
+                            AND a.verified = 1
+                        ),
+                        1,
+                        IF(
+                            EXISTS (
+                                SELECT 1 
+                                FROM report_parameters rp 
+                                WHERE rp.prompt_id = p.id 
+                                AND rp.report_id = 17 
+                                AND rp.deleted_at IS NULL
+                            ),
+                            IF(
+                                NOT EXISTS (
+                                    SELECT 1 
+                                    FROM report_parameters rp 
+                                    WHERE rp.prompt_id = p.id 
+                                    AND rp.report_id = 17 
+                                    AND rp.deleted_at IS NULL 
+                                    AND rp.verified != 1
+                                ), 
+                                1, 
+                                0
+                            ),
+                            0
+                        )
+                    ) AS all_verified
                 FROM prompts p 
-                WHERE p.deleted_at IS NULL 
+                WHERE p.deleted_at IS NULL
             """
 
-            params = [report_id] * 2
+            params = [report_id] * 3
 
             if prompt_ids:
                 placeholders = ', '.join(['%s'] * len(prompt_ids))
@@ -39,9 +67,9 @@ class PromptsService:
             results = cursor.fetchall()
 
             prompts = Prompt.from_mysql_dict_list(results)
-            verified = {prompt['id']: prompt['has_verified'] for prompt in results}
+            verified = {prompt['id']: prompt['all_verified'] for prompt in results}
             for prompt in prompts:
-                prompt.has_verified = verified.get(prompt.id, False)
+                prompt.all_verified = verified.get(prompt.id, False)
                 
             return prompts
         except Exception as e:
