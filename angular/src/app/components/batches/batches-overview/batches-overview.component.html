@@ -16,7 +16,7 @@
             color="primary"
             (click)="connectLogs()"
             matTooltip="Establish Log Connection"
-            [disabled]="!!logs$">
+            [disabled]="logsTimeout || !!logs$">
                 <mat-icon>featured_play_list</mat-icon>
         </button>
         <button mat-mini-fab

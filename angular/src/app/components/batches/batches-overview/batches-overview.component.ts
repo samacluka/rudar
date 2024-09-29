@@ -37,6 +37,7 @@ export class BatchesOverviewComponent {
   @ViewChild('logsContainer') private logsContainer?: ElementRef;
   autoScroll: boolean = true;
   logs$: Observable<string[]>;
+  logsTimeout: boolean = false;
 
   stepsMap: Map<number, Step>;
   stepsLoaded: boolean = false;
@@ -55,7 +56,10 @@ export class BatchesOverviewComponent {
   httpCancelTasksSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog){
+    this.logsTimeout = true;
+    setTimeout(() => this.logsTimeout = false, 10 * 1000);
+  }
 
   ngAfterViewChecked() {
     if (this.autoScroll) {

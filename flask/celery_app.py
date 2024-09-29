@@ -21,7 +21,7 @@ celery_app = Celery(
 def setup_celery_logging(logger, *args, **kwargs):
     log_handler = RabbitMQLogHandler()
     log_handler.setLevel(logging.DEBUG if Config.ENVIRONMENT == 'dev' else logging.INFO)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+    formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
     log_handler.setFormatter(formatter)
     logger.addHandler(log_handler)
     print("RabbitMQLogHandler attached to Celery logger")

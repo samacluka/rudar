@@ -5,9 +5,9 @@ import threading
 
 from app import Config
 
-class RootOnlyFilter(logging.Filter):
+class LogFilter(logging.Filter):
     def filter(self, record):
-        return record.name == 'root'
+        return record.name.startswith('app')
 
 class RabbitMQLogHandler(logging.Handler):
     
@@ -44,7 +44,7 @@ class RabbitMQLogHandler(logging.Handler):
         self.channel.queue_declare(queue='logs_queue', durable=True)
         self.channel.queue_bind(exchange='logs', queue='logs_queue')
         
-        self.addFilter(RootOnlyFilter())
+        self.addFilter(LogFilter())
         
         self.start_heartbeat_thread()        
         self._initialized = True
