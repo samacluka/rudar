@@ -95,6 +95,22 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         }
     }
 
+    public boolean deletePromptOutputs(List<Long> promptIds){
+        if(promptIds == null || promptIds.isEmpty()) return false;
+        Map<String, Object> params = new HashMap<>();
+        params.put("ids", promptIds);
+        try {
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            namedParameterJdbcTemplate.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            return true;
+        } catch(DataAccessException e) {
+            LOG.error(e.getMessage());
+            return false;
+        }
+    }
+
     @Transactional
     private void updatePromptParameters(List<Prompt> prompts) {
         for(Prompt prompt : prompts){

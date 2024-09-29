@@ -34,4 +34,11 @@ public class PromptController extends BaseController<Prompt> {
         return ResponseEntity.ok(success);
     }
 
+    @DeleteMapping("/outputs")
+    public ResponseEntity<Boolean> deleteOutputs(@RequestBody List<Long> promptIds) {
+        if(promptIds == null || promptIds.isEmpty()) return ResponseEntity.badRequest().build();
+        Boolean success = promptsService.deletePromptOutputs(promptIds);
+        return ResponseEntity.ok(success);
+    }
+
 }

@@ -5,6 +5,13 @@
         <h2>List of Standard Prompts</h2>
     </mat-grid-tile>
     <mat-grid-tile>
+        <button mat-mini-fab
+            color="warn"
+            (click)="openDeleteOutputsConfirmationDialog()"
+            matTooltip="Purge all outputs"
+            [disabled]="!anySelected">
+                <mat-icon>delete_sweep</mat-icon>
+        </button>
         <app-editable-list-buttons
             [anySelected]="anySelected"
             [numSelected]="numSelected"

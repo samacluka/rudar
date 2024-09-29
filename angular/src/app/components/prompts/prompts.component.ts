@@ -13,11 +13,14 @@ import { CommonModule } from '@angular/common';
 import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../base/base-editable-list.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
   selector: 'app-prompts',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, EditableListButtonsComponent],
+  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
   templateUrl: './prompts.component.html',
   styleUrl: './prompts.component.scss'
 })
@@ -37,6 +40,8 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
   override httpGet = this.httpService.getPromptList.bind(this.httpService); 
   override httpSave = this.httpService.savePrompts.bind(this.httpService); 
   override httpDelete = this.httpService.deletePrompts.bind(this.httpService);
+
+  private httpDeleteOutputsSubscription: Subscription;
 
   constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
     super(toastr, dialog);
@@ -126,6 +131,46 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
     } as GridOptions;
   }
 
+  openDeleteOutputsConfirmationDialog(): void {
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: `Purge?`,
+        message: `Are you sure you want to purge all outputs for the following prompts? <ul>${ this.selectedListData.reduce((acc, p) => acc+=`<li>${p.name}</li>`, "") }</ul>`,
+        confirm: {
+          text: `Yes, purge`,
+          callback: () => {
+            const promptIds: number[] = this.selectedListData.map(p => p.id);
+            this.httpDeleteOutputsSubscription = this.httpService.deletePromptOutputs(promptIds).subscribe((success: boolean) => {
+              if(success){
+                this.gridApi.forEachNode(node => {
+                  if(promptIds.includes(node.data.id)){
+                    node.data.updatable = true;
+                  }
+                });
+
+                this.toastr.success(`Successfully purged outputs`);
+              }
+              else {
+                this.toastr.success(`Failed to purge outputs`);
+              }
+            });
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `No, go back`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
   override preInsertDuplicateRowCallback(newRow: Prompt, index: number): Prompt {
     newRow.parameterIds = [];
     return newRow;
@@ -133,6 +178,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
+    if(this.httpDeleteOutputsSubscription) this.httpDeleteOutputsSubscription.unsubscribe();
     if(this.httpParametersSubscription) this.httpParametersSubscription.unsubscribe();
   }
 }

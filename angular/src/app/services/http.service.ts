@@ -210,9 +210,14 @@ export class HttpService {
     return this.http.delete<void>(url, {body: promptIds});
   }
 
-  public deletePromptOutputsByReport(reportId: number, promptId: number): Observable<void> {
+  public deletePromptOutputsByReport(reportId: number, promptId: number): Observable<boolean> {
     const url: string = HttpService.prepareURL(`/api/prompts/outputsByReport`);
-    return this.http.delete<void>(url, {body: { reportId, promptId }});
+    return this.http.delete<boolean>(url, {body: { reportId, promptId }});
+  }
+
+  public deletePromptOutputs(promptIds: number[]): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/prompts/outputs`);
+    return this.http.delete<boolean>(url, {body: promptIds});
   }
 
   /* *** ********************** *** */

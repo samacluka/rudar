@@ -172,16 +172,22 @@ export class ReportResultsComponent {
         confirm: {
           text: `Confirm`,
           callback: () => {
-            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deletePromptOutputsByReport(this.report.id, promptId).subscribe(() => {
-              this.similarities.delete(promptId);
-              this.answers.delete(promptId);
-              if(this.parameters?.get(promptId)?.length > 0) {
-                for(let parameter of this.parameters?.get(promptId)) {
-                  this.report.reportParameters.delete(parameter.id);
+            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deletePromptOutputsByReport(this.report.id, promptId).subscribe((success: boolean) => {
+              if(success){
+                this.similarities.delete(promptId);
+                this.answers.delete(promptId);
+                if(this.parameters?.get(promptId)?.length > 0) {
+                  for(let parameter of this.parameters?.get(promptId)) {
+                    this.report.reportParameters.delete(parameter.id);
+                  }
                 }
+                
+                this.toastr.success(`Successfully deleted prompt outputs for report ${this.report.name}.`);
+              }
+              else {
+                this.toastr.error(`Failed to delete prompt outputs for report ${this.report.name}.`);
               }
               this.dialogRef.close();
-              this.toastr.success(`Successfully deleted prompt outputs for report ${this.report.name}.`, 'Success');
             });
           },
           that: this,
