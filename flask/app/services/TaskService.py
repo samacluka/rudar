@@ -35,7 +35,7 @@ class TaskService:
             self.set_task_status_id(TaskStatus.EXECUTING)
             self.task.save()
         
-        self.prompts = PromptsService.get_prompts_with_unverified_outputs(self.report.id, prompt_ids)
+        self.prompts = PromptsService.get_prompts_with_verified_flags(self.report.id, prompt_ids)
         if self.prompts is None:
             raise ValueError("Failed to get prompts: " + prompt_ids)
         else:
@@ -90,15 +90,18 @@ class TaskService:
     def run_answers_step(self, batch_id):
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to answers extraction")
-            
-        parameters: List[Parameter] = ParametersService.get_parameters_by_prompt_id(self.prompt_ids)
+        
+        prompts = [prompt for prompt in self.prompts if not prompt.has_verified]
+        prompt_ids = [prompt.id for prompt in prompts]
+        
+        parameters: List[Parameter] = ParametersService.get_parameters_by_prompt_id(prompt_ids)
         parameters_map = group_by_fk(parameters, 'prompt_id')
         
-        for prompt in self.prompts:
+        for prompt in prompts:
             prompt.similarities = self.similarities_map.get(prompt.id)
             prompt.parameters = parameters_map.get(prompt.id)
             
-        processing_cost = AnswersService.generate_and_save_answers(batch_id, self.prompts, self.report)
+        processing_cost = AnswersService.generate_and_save_answers(batch_id, prompts, self.report)
         self.task.processing_cost = processing_cost
         
         self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
