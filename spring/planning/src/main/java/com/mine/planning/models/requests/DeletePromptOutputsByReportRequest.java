@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class DeleteSimilaritiesAndAnswersRequest {
-    private Long answerId;
-    private List<Long> similarityIds;
+public class DeletePromptOutputsByReportRequest {
+    private Long reportId;
+    private Long promptId;
 }

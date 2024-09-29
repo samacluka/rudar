@@ -1,4 +1,4 @@
-@if (!answer?.answer) {
+@if (!answer || !answer?.answer) {
     <h5 class="answer">Could not find an answer</h5>
 }
 @else {

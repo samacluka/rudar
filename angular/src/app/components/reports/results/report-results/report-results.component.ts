@@ -17,11 +17,12 @@ import { ReportParameterEditComponent } from '../report-parameter-edit/report-pa
 import { AnswerEditComponent } from '../answer-edit/answer-edit.component';
 import {MatTabChangeEvent, MatTabsModule} from '@angular/material/tabs';
 import { Block } from '@angular/compiler';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-report-results',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, ReportParameterEditComponent, AnswerEditComponent],
+  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, ReportParameterEditComponent, AnswerEditComponent],
   templateUrl: './report-results.component.html',
   styleUrl: './report-results.component.scss'
 })
@@ -167,17 +168,20 @@ export class ReportResultsComponent {
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
       data: {
         title: `Delete?`,
-        message: `Are you sure you would like to delete these results?`,
+        message: `Are you sure you would like to delete these outputs?`,
         confirm: {
           text: `Confirm`,
           callback: () => {
-            let similarities: Similarity[] = this.similarities?.get(promptId) as Similarity[];
-            let answer: Answer = this.answers?.get(promptId) as Answer;
-            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deleteSimilaritiesAndAnswers(similarities, answer).subscribe(() => {
+            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deletePromptOutputsByReport(this.report.id, promptId).subscribe(() => {
               this.similarities.delete(promptId);
               this.answers.delete(promptId);
+              if(this.parameters?.get(promptId)?.length > 0) {
+                for(let parameter of this.parameters?.get(promptId)) {
+                  this.report.reportParameters.delete(parameter.id);
+                }
+              }
               this.dialogRef.close();
-              this.toastr.success(`Successfully removed results.`, 'Success');
+              this.toastr.success(`Successfully deleted prompt outputs for report ${this.report.name}.`, 'Success');
             });
           },
           that: this,
@@ -196,6 +200,7 @@ export class ReportResultsComponent {
   }
 
   ngDestroy(): void {
+    if(this.getBlocksSubscription) this.getBlocksSubscription.unsubscribe();
     if(this.getReportResultsSubscription) this.getReportResultsSubscription.unsubscribe();
     if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();

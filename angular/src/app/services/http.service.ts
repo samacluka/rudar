@@ -204,6 +204,11 @@ export class HttpService {
     return this.http.delete<void>(url, {body: promptIds});
   }
 
+  public deletePromptOutputsByReport(reportId: number, promptId: number): Observable<void> {
+    const url: string = HttpService.prepareURL(`/api/prompts/outputsByReport`);
+    return this.http.delete<void>(url, {body: { reportId, promptId }});
+  }
+
   /* *** ********************** *** */
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
@@ -273,13 +278,6 @@ export class HttpService {
   public getReportResults(report_id: number): Observable<Report> {
     const url:string = HttpService.prepareURL(`/api/similarities`, { report_id });
     return this.http.get<Report>(url);
-  }
-
-  public deleteSimilaritiesAndAnswers(similarities: Similarity[], answer: Answer): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/similarities`);
-    const similarityIds: number[] = similarities.map(s => s.id);
-    const answerId: number = answer ? answer.id : null;
-    return this.http.delete<void>(url, {body: { similarityIds, answerId }});
   }
 
   /* *** *************************** *** */

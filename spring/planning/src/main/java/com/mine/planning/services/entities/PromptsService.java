@@ -8,6 +8,7 @@ import com.mine.planning.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -80,6 +81,18 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         nullIfyNecessarySearchEmbeddings(prompts);
 
         return prompts;
+    }
+
+    public boolean deletePromptOutputsByReport(long reportId, long promptId){
+        try {
+            db.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            return true;
+        } catch(DataAccessException e) {
+            LOG.error(e.getMessage());
+            return false;
+        }
     }
 
     @Transactional
