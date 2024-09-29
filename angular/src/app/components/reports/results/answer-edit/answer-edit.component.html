@@ -1,16 +1,30 @@
-@if (!answer || !answer?.answer) {
-    <h5 class="answer">Could not find an answer</h5>
-}
-@else {
-    <div class="answer-row">
-        <h4 class="answer">{{ answer.answer }}</h4>
+<div class="answer-row">
+    @if(editting && answer){
+        <mat-form-field class="answer-input">
+            <mat-label>Answer...</mat-label>
+            <textarea
+                matInput
+                [(ngModel)]="answer.answer"
+                placeholder="Answer..."
+                rows="8"
+            ></textarea>
+        </mat-form-field>        
 
-        <button mat-icon-button class="verify-button" [class.verified]="answer.verified" color="primary" [disabled]="!answer.id" (click)="toggleVerified()" tabindex="-1">
-            <mat-icon>verified</mat-icon>
+        <button mat-icon-button color="primary" matTooltip="Close" (click)="editting = false" tabindex="-1">
+            <mat-icon>close</mat-icon>
         </button>
 
-        <!-- <button mat-icon-button class="save-button" color="primary" (click)="save()" tabindex="-1">
+        <button mat-icon-button class="save-button" color="primary" matTooltip="Save" (click)="save()" tabindex="-1">
             <mat-icon>save</mat-icon>
-        </button> -->
-    </div>
-}
+        </button>
+    }
+    @else {
+        <h4 class="answer" (click)="editting = true">{{ answer?.answer ?? 'Could not find an answer' }}</h4>
+
+        @if(answer?.answer){
+            <button mat-icon-button class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" [class.verified]="answer.verified" color="primary" [disabled]="!answer.id" (click)="toggleVerified()" tabindex="-1">
+                <mat-icon>verified</mat-icon>
+            </button>
+        }
+    }
+</div>

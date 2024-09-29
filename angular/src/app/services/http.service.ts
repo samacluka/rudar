@@ -25,6 +25,12 @@ export class HttpService {
     return this.http.post<boolean>(url, JSON.stringify(id), {headers});
   }
 
+  public saveAnswer(answer: Answer): Observable<Answer> {
+    const url: string = HttpService.prepareURL(`/api/answers`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.put<Answer>(url, JSON.stringify(answer), {headers});
+  }
+
   /* *** ***************************** *** */
   /* *** ********* BATCHES ******* *** */
   /* *** ***************************** *** */

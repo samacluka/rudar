@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `batch_id` bigint(20) unsigned NOT NULL,
+  `batch_id` bigint(20) unsigned NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,

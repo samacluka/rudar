@@ -33,6 +33,8 @@
                         }
                         @else {
                             <app-answer-edit
+                                [report]="report"
+                                [prompt]="prompt"
                                 [answer]="answers.get(prompt.id)"
                             ></app-answer-edit>
                         }

@@ -2,6 +2,7 @@ import { FilterModel } from 'ag-grid-community';
 
 export interface Answer {
     id: number,
+    reportId: number,
     promptId: number,
     answer: string,
     verified: boolean
