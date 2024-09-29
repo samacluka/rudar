@@ -1,0 +1,274 @@
+import { Component, ElementRef, ViewChild } from '@angular/core';
+import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
+import { MatGridListModule } from '@angular/material/grid-list';
+import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { HttpService } from '../../../services/http.service';
+import { Observable, scan, Subscription } from 'rxjs';
+import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode } from 'ag-grid-community';
+import { AgGridModule } from 'ag-grid-angular';
+import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
+import { CommonModule } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { ToastrService } from 'ngx-toastr';
+import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
+
+@Component({
+  selector: 'app-batches-overview',
+  standalone: true,
+  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, AgGridModule, MatPaginatorModule],
+  templateUrl: './batches-overview.component.html',
+  styleUrl: './batches-overview.component.scss'
+})
+export class BatchesOverviewComponent {
+
+  batchId: number;
+
+  overview: BatchOverviewResponse;
+  progress: number;
+  overviewLoaded: boolean = false;
+  
+  @ViewChild('logsContainer') private logsContainer?: ElementRef;
+  autoScroll: boolean = true;
+  logs$: Observable<string[]>;
+  logsTimeout: boolean = false;
+
+  stepsMap: Map<number, Step>;
+  stepsLoaded: boolean = false;
+
+  pageSize: number = 250;
+  pageIndex: number = 0;
+
+  gridApi: GridApi;
+  
+  anySelected: boolean;
+  dialogRef: MatDialogRef<any> = null;
+
+  wsLogsSubscription: Subscription;
+  httpBatchOverviewSubscription: Subscription;
+  httpCancelBatchSubscription: Subscription;
+  httpCancelTasksSubscription: Subscription;
+  httpGetStepsSubscription: Subscription;
+
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog){
+    this.logsTimeout = true;
+    setTimeout(() => this.logsTimeout = false, 10 * 1000);
+  }
+
+  ngAfterViewChecked() {
+    if (this.autoScroll) {
+      this.scrollToBottom();
+    }
+  }
+
+  ngOnInit(): void {
+    this.batchId = new Number(this.route.snapshot.params['id']).valueOf();
+    this.getOverview();
+
+    this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
+      this.stepsMap = new Map( steps.map(s => [s.id, s]) );
+      setTimeout(() => this.stepsLoaded = true);
+    });
+  }
+
+  getOverview() : void {
+    this.httpBatchOverviewSubscription = this.httpService.getBatchOverview(this.batchId, this.pageSize, (this.pageIndex * this.pageSize)).subscribe((batchOverview: BatchOverviewResponse) => {
+      this.overview = batchOverview;
+      this.gridApi?.applyTransaction({update: this.overview?.tasks?.listData});
+
+      let progress = 100 * ((batchOverview.cancelled + batchOverview.completed + batchOverview.failed) / batchOverview.total);
+      this.progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
+
+      setTimeout(() => this.overviewLoaded = true);
+    });
+  }
+
+  paginate(event){
+    this.pageIndex = event.pageIndex;
+    this.getOverview();
+  }
+
+  openCancelConfirmationDialog(wholeBatch: boolean = false): void {
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: `Cancel?`,
+        message: `Are you sure you would like to cancel ${wholeBatch ? 'this batch' : 'these tasks'}?`,
+        confirm: {
+          text: `Yes, cancel`,
+          callback: () => {
+            if(wholeBatch){
+              this.cancelBatch();
+            }
+            else {
+              this.cancelTasks();
+            }
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `No, abort`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  cancelBatch(): void {
+    this.httpCancelBatchSubscription = this.httpService.cancelBatch(this.batchId).subscribe((success: Boolean) => {
+      if(success) this.toastr.success('Successfully cancelled batch');
+      else this.toastr.error('There was a problem while cancelling the batch');
+      this.getOverview();
+    });
+  }
+
+  cancelTasks(): void {
+    const selected: Task[] = this.gridApi.getSelectedNodes().map((node: IRowNode) => node.data as Task);
+    this.httpCancelTasksSubscription = this.httpService.cancelTasks(selected).subscribe((success: Boolean) => {
+      if(success) this.toastr.success('Successfully cancelled tasks');
+      else this.toastr.error('There was a problem while cancelling the tasks');
+      this.getOverview();
+    });
+  }
+
+  connectLogs(): void {
+    this.logsService.connect();
+    this.logs$ = this.logsService.getLogs().pipe(
+      scan((acc: string[], log: string) => {
+        if(acc.length > 1000) acc.unshift();
+        acc.push(log);
+        this.setAutoscroll();
+        return acc;
+      }, [])
+    );
+  }
+
+  private scrollToBottom(): void {
+    if(!this.logsContainer) return;
+    this.logsContainer.nativeElement.scrollTop = this.logsContainer.nativeElement.scrollHeight;
+  }
+
+  private setAutoscroll(): void {
+    if(!this.logsContainer) {
+      this.autoScroll = false;
+      return;
+    }
+
+    const threshold = 100; // px
+    const position = this.logsContainer.nativeElement.scrollTop + this.logsContainer.nativeElement.offsetHeight;
+    const height = this.logsContainer.nativeElement.scrollHeight;
+    this.autoScroll = position >= height - threshold;
+  }
+
+  getGridOptions(): GridOptions {
+    return {
+      columnDefs: [
+        {
+          headerName: 'ID',
+          field: 'id',
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
+          headerCheckboxSelection: true,
+          checkboxSelection: (params) => {
+            return params.data.taskStatusId == TASK_STATUS.QUEUED || params.data.taskStatusId == TASK_STATUS.EXECUTING;
+          },
+        },
+        {
+          headerName: 'Status',
+          headerTooltip: 'Status',
+          field: 'properties.task_status_name',
+          filter: 'agTextColumnFilter'
+        },
+        {
+          headerName: 'Report',
+          headerTooltip: 'Report',
+          field: 'properties.report_name',
+          tooltipField: 'properties.report_name',
+          filter: 'agTextColumnFilter',
+          cellStyle: (params: CellClassParams) => {
+            if(!!params.data.reportId){
+              return { color: '#416AD3' };
+            }
+            return { color: '' };
+          },
+          onCellClicked: (event: CellClickedEvent) => {
+            console.log(event);
+            if(!!event.data.reportId){
+              this.router.navigate(['/reports', event.data.reportId]);
+            }
+          }
+        },
+        {
+          headerName: 'Last Completed Step',
+          headerTooltip: 'Last Completed Step',
+          field: 'lastCompletedStepId',
+          filter: 'agTextColumnFilter',
+          filterValueGetter: (params: ValueGetterParams) => {
+            const step = this.stepsMap?.get(params.data.lastCompletedStepId);
+            return `${step?.orderNumber}. ${step?.name}`;
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            const step = this.stepsMap?.get(params.value);
+            if(!step) return '';
+            return `${step?.orderNumber}. ${step?.name}`;
+          }
+        },
+        {
+          headerName: 'Error Notes',
+          headerTooltip: 'Error Notes',
+          field: 'errorNotes',
+          tooltipField: 'errorNotes',
+          filter: 'agTextColumnFilter'
+        },
+        {
+          headerName: 'Processing Time (mm:ss:ms) | (ms)',
+          headerTooltip: 'Processing Time (mm:ss:ms) | (ms)',
+          field: 'processingMilliseconds',
+          align: 'right',
+          filter: 'agNumberColumnFilter',
+          valueFormatter: (params: ValueFormatterParams) => {
+            if(!params.value) return '';
+            const totalSeconds = Math.floor(params.value / 1000);
+            const minutes = Math.floor(totalSeconds / 60).toFixed(0).padStart(2, '0');
+            const seconds = (totalSeconds % 60).toFixed(0).padStart(2, '0');
+            const millis = (params.value % 1000).toFixed(0).padStart(3, '0');
+            return `${minutes}:${seconds}:${millis} | (${params.value})`;
+          }
+        },
+        {
+          headerName: 'Processing Cost (USD)',
+          headerTooltip: 'Processing Cost (USD)',
+          field: 'processingCost',
+          align: 'right',
+          filter: 'agNumberColumnFilter'
+        }
+      ],
+      defaultColDef: { flex: 1 },
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
+      rowSelection: "multiple",
+      onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
+      tooltipShowDelay: 0,
+      tooltipHideDelay: 3000,
+      tooltipMouseTrack: true
+    } as GridOptions;
+  }
+
+  ngOnDestroy(): void {
+    this.logsService.close();
+    if(this.wsLogsSubscription) this.wsLogsSubscription.unsubscribe();
+    if(this.httpBatchOverviewSubscription) this.httpBatchOverviewSubscription.unsubscribe();
+    if(this.httpGetStepsSubscription) this.httpGetStepsSubscription.unsubscribe();
+  }
+
+}

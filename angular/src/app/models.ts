@@ -2,10 +2,10 @@ import { FilterModel } from 'ag-grid-community';
 
 export interface Answer {
     id: number,
+    reportId: number,
     promptId: number,
-    promptText: string,
     answer: string,
-    prompt: Prompt
+    verified: boolean
 }
 
 export interface Block {
@@ -17,19 +17,20 @@ export interface Block {
 
 export interface Prompt {
     id: number,
+    name: string,
     searchPrompt: string,
     llmPrompt: string,
     orderNumber: number,
-    parameterIds: number[]
+    parameterIds: number[],
+    updatable: boolean
 }
 
 export interface Report {
     id: number,
     name: string,
-    reportStatusId: number,
-    notes: string,
     isIgnored: boolean,
-    reportStatus: ReportStatus,
+    notes: string,
+
     blocks: Block[],
     similarities: Similarity[],
     answers: Answer[],
@@ -37,35 +38,20 @@ export interface Report {
     evaluations: Map<number, Evaluation>
 }
 
-export interface ReportStatus {
-    id: number,
-    name: string,
-    description: string
-}
-
-export enum REPORT_STATUS {
-    UNPROCESSED = 1,
-    PROCESSING = 2,
-    PROCESSED = 3,
-    FAILURE = 4
-}
-
 export interface Similarity {
     id: number,
     reportId: number,
     blockId: number,
     promptId: number,
-    promptText: string,
-    hash: string,
     relatedness: number,
     report: Report,
     block: Block,
     prompt: Prompt,
 }
 
-export interface ReportListResponse {
-    reports: Report[],
-    totalNumReports: number
+export interface ListResponse<T> {
+    listData: T[],
+    totalRows: number
 }
 
 export interface Dimension {
@@ -86,35 +72,23 @@ export interface UOM {
 }
 
 export interface MathData {
-    functions: MathFunction[],
     dataTypes: DataType[],
     constants: Constant[],
     parameters: Parameter[],
     expressions: Expression[]
 }
 
-export interface MathFunction {
-    name: string,
-    numArgs: number
-}
-
 export interface DataType {
     id: number,
-    name: string,
-    abbreviation: string,
-    description: string
+    name: string
 }
 
 export interface Evaluation {
     id: number,
     reportId: number,
     expressionId: number,
-    variableName: string,
-    displayName: String,
-    expression: String,
     value: number,
-    uomId: number,
-    notes: String,
+    errorNotes: String,
     orderNumber: number
 }
 
@@ -122,22 +96,13 @@ export interface ReportParameter {
     id: number,
     reportId: number,
     parameterId: number,
-    dataTypeId: number,
-    uomId: number,
-    variableName: string,
-    displayName: string,
-    notes: string,
+    promptId: number,
+    errorNotes: string,
+    verified: boolean,
     dateValue: Date,
     stringValue: string,
     numberValue: number,
     booleanValue: boolean
-}
-
-export enum DATA_TYPE {
-    STRING = 1,
-    DATE = 2,
-    NUMBER = 3,
-    BOOLEAN = 4
 }
 
 export interface Expression {
@@ -148,7 +113,8 @@ export interface Expression {
     shortDescription: string,
     expression: string,
     uomId: number,
-    orderNumber: number
+    orderNumber: number,
+    updatable: boolean
 }
 
 export interface Parameter {
@@ -158,9 +124,11 @@ export interface Parameter {
     displayName: string,
     shortDescription: string,
     dataTypeId: number,
-    uomId: number,
     promptId: number,
-    orderNumber: number
+    uomId: number,
+    dimensionId: number,
+    orderNumber: number,
+    updatable: boolean
 }
 
 export interface Constant {
@@ -191,4 +159,89 @@ export interface Filter {
     request: ListQuery;
     hash: string;
     favourite: boolean;
+}
+
+export interface Role {
+    id: number,
+    name: string
+}
+
+export interface User {
+    id: number,
+    firstName: String,
+    lastName: String,
+    userName: String,
+    role: Role
+}
+
+export interface SystemSettings {
+    isDiskEnabled: boolean
+}
+
+export interface Batch {
+    id: number,
+    name: string,
+    requestJson: string,
+    startStepId: number,
+    endStepId: number
+}
+
+export interface Task {
+    id: number,
+    batchId: number, 
+    reportId: number, 
+    lastCompletedStepId: number, 
+    taskStatusId: number, 
+    errorNotes: string,
+    processingMilliseconds: number,
+    processingCost: number,
+    properties: Map<string, any>
+}
+
+export interface Step {
+    id: number,
+    name: string,
+    iconName: string,
+    orderNumber: number
+}
+
+export interface BatchOverviewResponse {
+    batch: Batch,
+    failed: number,
+    cancelled: number,
+    completed: number,
+    remaining: number,
+    total: number,
+    tasks: ListResponse<Task>
+}
+
+// ENUM
+
+export enum DATA_TYPE {
+    STRING = 1,
+    DATE = 2,
+    NUMBER = 3,
+    BOOLEAN = 4
+}
+
+export enum ROLE {
+    ADMIN = 1,
+    STANDARD = 2
+}
+
+export enum STEP {
+    REPORT_DISSECTION = 1,
+    EMBEDDING_GENERATION = 2,
+    SIMILARITIES_COMPARISON = 3,
+    ANSWERS_EXTRACTION = 4,
+    EXPRESSION_EVALUATION = 5
+}
+
+export enum TASK_STATUS {
+    QUEUED = 1,
+    EXECUTING = 2,
+    COMPLETED = 3,
+    CANCELLED = 4,
+    CRITICAL_FAILURE = 5,
+    GENERAL_FAILURE = 6
 }

@@ -3,7 +3,7 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent } from 'ag-grid-community';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -20,11 +20,13 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   abstract itemNameSingular: string;
   abstract itemNamePlural: string;
   abstract hasOrderNumber: boolean;
+  abstract hasUpdateable: boolean;
   
   abstract listData: T[];
   private listDataOrderMap: Map<number, number>;
   selectedListData: T[] = [];
   anySelected: boolean = false;
+  numSelected: number;
 
   gridApi: GridApi;
   isGridDirty: boolean = false;
@@ -40,6 +42,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   syncListDataCallback?(allListData?: T[]): void;
   applyGridTransactionCallback?(transaction: any, result: any): void;
   addNewRowCallback?(newRow: T, index: number): void;
+  preInsertDuplicateRowCallback?(newRow: T, index: number): T;
+  postInsertDuplicateRowCallback?(newRow: T, index: number): void;
   onRowDragEndCallback?(params: RowDragEndEvent): void;
   httpGetCallback?(retrievedListData?: T[]): void;
   httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
@@ -67,15 +71,35 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     this.listDataOrderMap = new Map( this.listData.map((ld: T, i: number) => [ld.id, i]) );
   }
 
+  reIndexListDataOrderMap(): T[] {
+    if(this.hasOrderNumber){
+      let listData: T[] = [];
+      this.gridApi.forEachNode((node: IRowNode, index: number) => {
+        if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
+          this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: index+1} as T);
+          node.setDataValue('orderNumber', index+1);
+          this.listDataOrderMap.set(node.data.id, index);
+        }
+        listData.push({...node.data} as T);
+      });
+      this.listData = listData;
+      if(this.syncListDataCallback) this.syncListDataCallback(listData);
+      return listData;
+    }
+    return this.listData;
+  }
+
   syncListData(): T[] {
     let listData: T[] = [];
-    this.gridApi.forEachNode((rowNode: IRowNode, i: number) => {
-      const row = {...rowNode.data} as T;
-      if(this.hasOrderNumber) row['orderNumber'] = i+1;
+    this.gridApi.forEachNode((node: IRowNode, index: number) => {
+      const row = {...node.data} as T;
+      if(this.hasOrderNumber) {
+        node.setDataValue('orderNumber', index+1);
+        row['orderNumber'] = index+1;
+      }
       listData.push(row);
     });
     this.listData = listData;
-    this.initListDataOrderMap();
     if(this.syncListDataCallback) this.syncListDataCallback(listData);
     return listData;
   }
@@ -110,26 +134,49 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
         onSelectionChanged: (_) => {
           this.selectedListData = this.gridApi.getSelectedRows();
-          this.anySelected = this.selectedListData?.length !== 0
+          this.anySelected = this.selectedListData?.length !== 0;
+          this.numSelected = this.selectedListData?.length ?? 0;
         },
         rowDragManaged: true,
         rowDragMultiRow: true,
         rowSelection: "multiple",
         suppressRowClickSelection: true,
+        undoRedoCellEditing: true,
+        undoRedoCellEditingLimit: 10,
         singleClickEdit: true,
         tooltipShowDelay: 0,
         tooltipHideDelay: 3000,
         tooltipMouseTrack: true,
         onRowDragEnd: (params: RowDragEndEvent) => {
-          if(this.hasOrderNumber){
-            this.gridApi.forEachNode(node => {
-              if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
-                this.listDataOrderMap.set(node.data.id, node.rowIndex);
-                this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: node.rowIndex + 1} as T);
+          this.reIndexListDataOrderMap();
+          if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
+        },
+        onCellEditingStarted: (event: CellEditingStartedEvent) => {
+          if(this.hasUpdateable && !event.data.updatable && !this.dirtyRows.has(event.data.id)) {
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+              data: {
+                title: `Edit?`,
+                message: `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you re-generate all outputs. Do you wish to continue editing?`,
+                confirm: {
+                  text: `Yes, edit`,
+                  callback: () => {
+                    this.dialogRef.close();
+                  },
+                  that: this,
+                  args: []
+                },
+                cancel: {
+                  text: `No, go back`,
+                  callback: () => {
+                    this.gridApi.stopEditing(true);
+                    this.dialogRef.close();
+                  },
+                  that: this,
+                  args: []
+                }
               }
             });
           }
-          if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
         },
         onCellValueChanged: (event: CellValueChangedEvent) => {
             if(event.newValue === event.oldValue){
@@ -196,6 +243,20 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     if(this.addNewRowCallback) this.addNewRowCallback(newRow, index);
   }
 
+  duplicateRow(id: number){
+    if(!id) return;
+    let node: IRowNode = this.gridApi.getRowNode(`${id}`);
+    let newRow = { ...node.data } as T;
+    newRow.id = --this.newId;
+    const index = node.rowIndex + 1;
+    if(this.preInsertDuplicateRowCallback){
+      newRow = this.preInsertDuplicateRowCallback(newRow, index);
+    }
+    this.applyGridTransaction({ add: [newRow], addIndex: index });
+    this.reIndexListDataOrderMap();
+    if(this.postInsertDuplicateRowCallback) this.postInsertDuplicateRowCallback(newRow, index);
+  }
+
   saveDirty() {
     if(!this.httpSave) return;
     if(!this.isGridDirty) return;
@@ -203,7 +264,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     let toBeSaved: T[] = [];
     this.gridApi.forEachNode((node, i) => {
         let item = {...node.data} as T
-        if(this.hasOrderNumber) item['orderNumber'] = i+1;
         if(this.dirtyRows.has(node.data.id)){
             toBeSaved.push(item);
         }
@@ -255,11 +315,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     const message = `Are you sure you would like to delete ${toDelete.length} ${toDelete.length > 1 ? this.itemNamePlural : this.itemNameSingular}?`;
 
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "45%",
       data: {
         title: `Delete?`,
-        allowCloseWithoutAction: true,
         message: message,
         confirm: {
           text: `Confirm`,
@@ -305,7 +362,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       if(this.httpDeleteCallback) this.httpDeleteCallback(deleted);
   }
 
-  ngOnDelete(): void {
+  ngOnDestroy(): void {
     if(this.httpGetSubscription) this.httpGetSubscription.unsubscribe()
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe()
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe()

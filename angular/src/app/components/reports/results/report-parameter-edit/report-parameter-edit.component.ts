@@ -6,18 +6,19 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import {MatDatepickerModule} from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { DATA_TYPE, ReportParameter, Report, Parameter } from '../../../../models';
+import { DATA_TYPE, ReportParameter, Report, Parameter, UOM, Prompt } from '../../../../models';
 import {provideNativeDateAdapter} from '@angular/material/core';
 import { MatSelectModule } from '@angular/material/select';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-report-parameter-edit',
   standalone: true,
   providers: [provideNativeDateAdapter()],
-  imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule],
+  imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule],
   templateUrl: './report-parameter-edit.component.html',
   styleUrl: './report-parameter-edit.component.scss'
 })
@@ -25,6 +26,8 @@ export class ReportParameterEditComponent {
 
   @Input() report: Report;
   @Input() parameter: Parameter;
+  @Input() prompt: Prompt;
+  @Input() uom: UOM;
 
   private _reportParameter: ReportParameter;
   @Input()
@@ -40,10 +43,8 @@ export class ReportParameterEditComponent {
         id: null,
         reportId: this.report?.id,
         parameterId: this.parameter?.id,
-        dataTypeId: this.parameter?.dataTypeId,
-        uomId: this.parameter?.uomId,
-        variableName: this.parameter?.variableName,
-        displayName: this.parameter?.displayName,
+        promptId: this.prompt?.id,
+        verified: true,
         dateValue: null,
         stringValue: null,
         numberValue: null,
@@ -85,6 +86,7 @@ export class ReportParameterEditComponent {
     }
   }
 
+  private httpVerifyReportParameterSubscription: Subscription;
   private httpSaveReportParameterSubscription: Subscription;
 
   constructor(private httpService: HttpService, private toastr: ToastrService){}
@@ -94,19 +96,39 @@ export class ReportParameterEditComponent {
   public isNumberType = () => this.parameter.dataTypeId === DATA_TYPE.NUMBER;
   public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
 
+  getUOMSymbol(): string {
+    if(this.uom) {
+      return this.uom.symbol ? ` (${this.uom.symbol})` : '';
+    }
+    return '';
+  }
+
+  toggleVerified(){
+    this.reportParameter.verified = !this.reportParameter.verified;
+    this.httpVerifyReportParameterSubscription = this.httpService.verifyReportParameter(this.reportParameter.id).subscribe((success: boolean) => {
+      if(success){
+        this.toastr.success(`Successfully ${this.reportParameter.verified ? 'verified' : 'unverified'} ${this.parameter.displayName ?? ''}`, 'Success');
+      }
+      else {
+        this.toastr.error(`Failed to ${this.reportParameter.verified ? 'verified' : 'unverified'} ${this.parameter.displayName ?? ''}`, 'Error');
+      }
+    });
+  }
+
   save(){
     this.httpSaveReportParameterSubscription = this.httpService.saveReportParameter([this.reportParameter]).subscribe((reportParameters: ReportParameter[]) => {
       if(reportParameters.length){
         this.reportParameter = reportParameters[0];
-        this.toastr.success(`Successfully saved ${this.reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Success');
+        this.toastr.success(`Successfully saved ${this.parameter.displayName ?? ''}`, 'Success');
       }
       else {
-        this.toastr.error(`Failed to save ${this.reportParameter.displayName ?? this.parameter.displayName ?? ''}`, 'Error');
+        this.toastr.error(`Failed to save ${this.parameter.displayName ?? ''}`, 'Error');
       }
     });
   }
 
   ngOnDestroy(): void {
+    if(this.httpVerifyReportParameterSubscription) this.httpVerifyReportParameterSubscription.unsubscribe();
     if(this.httpSaveReportParameterSubscription) this.httpSaveReportParameterSubscription.unsubscribe();
   }
 

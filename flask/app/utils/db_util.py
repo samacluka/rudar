@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 import mysql.connector
 from mysql.connector import Error
 from app import Config
@@ -13,7 +16,7 @@ def get_db_connection():
         )
         return connection
     except Error as e:
-        print(f"Error while connecting to MySQL: {e}")
+        logger.error(f"Error while connecting to MySQL: {e}")
         return None
 
 def pack(data):
@@ -30,7 +33,7 @@ def unpack(blob):
             unpacked_data = struct.unpack(format_string, blob)
             return list(unpacked_data)
         except struct.error as e:
-            print(f"Error unpacking blob data: {e}")
+            logger.error(f"Error unpacking blob data: {e}")
             return []
     else:
         return []

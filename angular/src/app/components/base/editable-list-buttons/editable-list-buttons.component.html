@@ -25,4 +25,13 @@
         [class.hide-button]="isAddHidden">
             <mat-icon>add</mat-icon>
     </button>
+
+    <button mat-mini-fab
+        color="primary"
+        (click)="onDuplicate.emit(selectedListData[0]?.id)"
+        matTooltip="Duplicate"
+        [disabled]="isDuplicateDisabled || numSelected != 1"
+        [class.hide-button]="isDuplicateHidden">
+            <mat-icon>content_copy</mat-icon>
+    </button>
 </div>

@@ -1,0 +1,24 @@
+<h2 mat-dialog-title>Delete User</h2>
+
+<mat-dialog-content>
+    <mat-form-field appearance="fill">
+        <input
+        placeholder="Find user by name"
+        #inputElement
+        matInput
+        [formControl]="formControl"
+        [matAutocomplete]="auto">
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onSelect($event)">
+        @for (user of filteredUsers | async; track user) {
+            <mat-option [value]="user">
+                {{ getFullName(user) }}
+            </mat-option>
+        }
+        </mat-autocomplete>
+    </mat-form-field>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+    <button mat-button color="primary" [mat-dialog-close]="true">Cancel</button>
+    <button mat-button color="warn" (click)="deleteSelectedUser()" [disabled]="!selectedUser" cdkFocusInitial>Delete</button>
+</mat-dialog-actions>

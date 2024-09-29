@@ -2,11 +2,12 @@ package com.mine.planning.services.entities;
 
 import com.mine.planning.config.AppProperties;
 import com.mine.planning.mappers.ReportRowMapper;
-import com.mine.planning.models.entities.*;
-import com.mine.planning.models.filters.QueryConditions;
+import com.mine.planning.models.entities.Evaluation;
+import com.mine.planning.models.entities.Report;
+import com.mine.planning.models.entities.ReportParameter;
 import com.mine.planning.models.filters.ListQuery;
-import com.mine.planning.models.responses.ReportListResponse;
-import com.mine.planning.services.communication.RabbitMQSender;
+import com.mine.planning.models.filters.QueryConditions;
+import com.mine.planning.models.responses.ListResponse;
 import com.mine.planning.services.storage.interfaces.FileStorageService;
 import com.mine.planning.utils.QueryUtil;
 import org.slf4j.Logger;
@@ -21,7 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.sql.*;
+import java.sql.Types;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -37,9 +38,6 @@ public class ReportsService {
     private AppProperties appProperties;
 
     @Autowired
-    private AnswersService answersService;
-
-    @Autowired
     private BlockService blockService;
 
     @Autowired
@@ -49,23 +47,13 @@ public class ReportsService {
     private ReportParametersService reportParametersService;
 
     @Autowired
-    private SimilaritiesService similaritiesService;
-
-    @Autowired
-    private RabbitMQSender rabbitMQSender;
-
-    @Autowired
     private FileStorageService fileStorageService;
 
     public Report getById(long id) {
         String sql = """
-                SELECT
-                    r.*,
-                    rs.name AS report_status_name,
-                    rs.description AS report_status_description
+                SELECT *
                 FROM reports r
-                LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
-                WHERE r.id = ?
+                WHERE id = ?
                 """;
 
         try {
@@ -113,7 +101,7 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public List<Long> getReportIds(ListQuery listQuery){
+    public List<Report> getJustReport(ListQuery listQuery){
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
@@ -122,9 +110,8 @@ public class ReportsService {
 
         try {
             String reportListSQL = String.format("""
-                    SELECT r.id
+                    SELECT r.*
                     FROM reports r
-                    LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
                     WHERE r.deleted_at IS NULL %s
@@ -135,14 +122,14 @@ public class ReportsService {
                     """, queryConditions.getWhereClause(), queryConditions.getOrderBy());
 
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-            return namedParameterJdbcTemplate.queryForList(reportListSQL, queryParams, Long.class);
+            return namedParameterJdbcTemplate.query(reportListSQL, queryParams, new ReportRowMapper());
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
             return Collections.emptyList();
         }
     }
 
-    public ReportListResponse getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
+    public ListResponse<Report> getReportList(ListQuery listQuery, Boolean includeReportParameters, Boolean includeEvaluations) {
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
@@ -153,19 +140,14 @@ public class ReportsService {
             String countSQL = String.format("""
                     SELECT COUNT(DISTINCT r.id)
                     FROM reports r
-                    LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
                     WHERE r.deleted_at IS NULL %s
                     """, queryConditions.getWhereClause());
 
             String reportListSQL = String.format("""
-                    SELECT
-                        r.*,
-                        rs.name AS report_status_name,
-                        rs.description AS report_status_description
+                    SELECT r.*
                     FROM reports r
-                    LEFT JOIN report_statuses rs ON rs.id = r.report_status_id
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
                     WHERE r.deleted_at IS NULL %s
@@ -204,30 +186,30 @@ public class ReportsService {
                 }
             }
 
-            return new ReportListResponse(reports, totalCount);
+            return new ListResponse<Report>(reports, totalCount);
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
-            return new ReportListResponse(Collections.emptyList(), 0); // Return empty list and count 0 on exception
+            return new ListResponse<Report>(Collections.emptyList(), 0); // Return empty list and count 0 on exception
         }
     }
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (path, name, report_status_id, notes, is_ignored, processing_milliseconds, processing_cost) VALUES (?, ?, ?, ?, ?, ?, ?)";
-        String updateSql = "UPDATE reports SET report_status_id = ?, notes = ?, is_ignored = ?, processing_milliseconds = ?, processing_cost = ? WHERE id = ?";
+        String insertSql = "INSERT INTO reports (path, name, is_ignored, notes) VALUES (?, ?, ?, ?)";
+        String updateSql = "UPDATE reports SET is_ignored = ?, notes = ? WHERE id = ?";
 
         Long generatedId = null;
         List<Report> savedReports = new ArrayList<>();
         for (Report report : reports) {
             if (report.getId() == null) {
-                db.update(insertSql, report.getPath(), report.getName(), report.getReportStatusId(), report.getNotes(), report.getIsIgnored(), report.getProcessingMilliseconds(), report.getProcessingCost());
+                db.update(insertSql, report.getPath(), report.getName(), report.getIsIgnored(), report.getNotes());
                 // Retrieve the generated id and set it to the prompt object if needed
                 generatedId = db.queryForObject("SELECT LAST_INSERT_ID()", Long.class);
                 report.setId(generatedId);
             }
             else {
                 boolean ignore = report.getIsIgnored() == null ? Boolean.FALSE : report.getIsIgnored();
-                db.update(updateSql, report.getReportStatusId(), report.getNotes(), ignore, report.getProcessingMilliseconds(), report.getProcessingCost(), report.getId());
+                db.update(updateSql, ignore, report.getNotes(), report.getId());
             }
 
             if (report.getReportParameters() != null && !report.getReportParameters().isEmpty()) {
@@ -253,38 +235,20 @@ public class ReportsService {
         return savedReports;
     }
 
-    public Report createNewReport(String directoryPath, String name, Boolean directToProcessing){
-        Report report = getByPathAndName(directoryPath, name);
-
-        boolean deleted = Boolean.TRUE;
-        if(report == null) {
-            report = new Report();
-            report.setPath(directoryPath);
-            report.setName(name);
-        }
-        else {
-            deleted = deleteById(report.getId(), Boolean.TRUE);
-            if(deleted) report.setId(null);
-            report.setProcessingMilliseconds(null);
-            report.setNotes(null);
-        }
-
-        Long status = directToProcessing ? ReportStatus.PROCESSING : ReportStatus.UNPROCESSED;
-        report.setReportStatusId(status);
+    public void createNewReport(String directoryPath, String name){
+        Report report = new Report();
+        report.setPath(directoryPath);
+        report.setName(name);
         report.setIsIgnored(Boolean.FALSE);
-
-        if(deleted){
-            return save(Collections.singletonList(report)).getFirst();
-        }
-        return report;
+        save(Collections.singletonList(report));
     }
 
     public String processUploadedPDF(MultipartFile pdf){
         String message = null;
 
         Report existingReport = getByPathAndName(appProperties.getFileStorageLocation(), pdf.getOriginalFilename());
-        if(existingReport != null && ReportStatus.PROCESSING.equals(existingReport.getReportStatusId())){
-            message = pdf.getOriginalFilename() + " is already queued to be processed";
+        if(existingReport != null){
+            message = pdf.getOriginalFilename() + " already exists";
         }
         else {
             try {
@@ -293,7 +257,7 @@ public class ReportsService {
                     message = "Failed to save report";
                 }
                 else {
-                    processPDF(directoryPath, pdf.getOriginalFilename());
+                    createNewReport(directoryPath, pdf.getOriginalFilename());
                 }
             } catch (IOException e) {
                 LOG.error(e.getMessage());
@@ -303,28 +267,6 @@ public class ReportsService {
 
         if(message != null) LOG.info(message);
         return message;
-    }
-
-    public void processAllPDFs() {
-        fileStorageService.forEachPDF((directoryPath, fileName) -> {
-            Report existingReport = getByPathAndName(directoryPath, fileName);
-            if(existingReport != null) {
-                LOG.info(fileName + " already exists in status " + existingReport.getReportStatusId());
-                return;
-            }
-
-            processPDF(directoryPath, fileName);
-        });
-    }
-
-    private void processPDF(String directoryPath, String fileName){
-        Report report = createNewReport(directoryPath, fileName, Boolean.TRUE);
-        if(report == null) {
-            LOG.error("Failed to create new report.");
-            return;
-        }
-
-        rabbitMQSender.processReport(report.getId());
     }
 
     public Report downloadPDF(Long id){
@@ -338,21 +280,7 @@ public class ReportsService {
         return report;
     }
 
-    public boolean deleteById(long id, boolean hard) {
-        answersService.deleteByReportId(id, hard);
-        similaritiesService.deleteByReportId(id, hard);
-        reportParametersService.deleteByReportId(id, hard);
-        evaluationsService.deleteByReportId(id, hard);
-
-        // hard deletion is only used when processing reports
-        // therefore we actually want to (soft) delete when we
-        // get a request from the frontend for deletion
-        if("dev".equals(appProperties.getActiveProfile()) && hard) {
-            return Boolean.FALSE;
-        }
-
-        blockService.deleteByReportId(id, hard);
-
+    public void deleteById(long id, boolean hard) {
         String sql;
         if(hard){
             sql = "DELETE FROM reports WHERE id = :id";
@@ -364,37 +292,6 @@ public class ReportsService {
         params.put("id", id);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
         namedParameterJdbcTemplate.update(sql, params);
-        return Boolean.TRUE;
     }
 
-    /* ******************************************************************************* */
-    /* *************** MUST GO HERE TO AVOID CIRCULAR DEPENDENCIES ******************* */
-    /* ******************************************************************************* */
-
-    public List<Report> evaluate(List<Report> reports){
-        if(reports == null || reports.isEmpty()) return reports;
-        for(Report report : reports){
-            List<Evaluation> evaluations = evaluationsService.evaluateExpressions(report.getId());
-            report.setEvaluationsMap(evaluations);
-        }
-        return reports;
-    }
-
-    public void evaluateAll(ListQuery listQuery){
-        int limit = 50;
-        int offset = 0;
-
-        List<Long> reportIds;
-        do {
-            listQuery.setLimit(limit);
-            listQuery.setOffset(offset);
-
-            reportIds = getReportIds(listQuery);
-            for(Long id : reportIds){
-                rabbitMQSender.queueEvaluation(id);
-            }
-
-            offset += limit;
-        } while(!reportIds.isEmpty());
-    }
 }

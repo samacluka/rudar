@@ -2,7 +2,6 @@ package com.mine.planning.repositories;
 
 import com.mine.planning.models.entities.Filter;
 import com.mine.planning.repositories.base.BaseRepository;
-
 import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

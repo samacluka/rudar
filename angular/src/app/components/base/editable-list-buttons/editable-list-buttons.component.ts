@@ -14,18 +14,23 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 export class EditableListButtonsComponent {
 
   @Input() anySelected: boolean;
+  @Input() numSelected: number;
+  @Input() selectedListData: any[];
   @Input() isGridDirty: boolean;
 
   @Input() isDeleteDisabled: boolean = false;
   @Input() isAddDisabled: boolean = false;
+  @Input() isDuplicateDisabled: boolean = false;
   @Input() isSaveDisabled: boolean = false;
 
   @Input() isDeleteHidden: boolean = false;
   @Input() isAddHidden: boolean = false;
+  @Input() isDuplicateHidden: boolean = false;
   @Input() isSaveHidden: boolean = false;
 
   @Output() onDelete: EventEmitter<void> = new EventEmitter<void>();
   @Output() onAdd: EventEmitter<void> = new EventEmitter<void>();
+  @Output() onDuplicate: EventEmitter<any> = new EventEmitter<any>();
   @Output() onSave: EventEmitter<void> = new EventEmitter<void>();
 
   constructor() {}

@@ -5,20 +5,42 @@ class Report(Base):
 
     path = Column('path')
     name = Column('name')
-    report_status_id = Column('report_status_id')
-    notes = Column('notes')
     is_ignored = Column('is_ignored')
-    processing_milliseconds = Column('processing_milliseconds')
-    processing_cost = Column('processing_cost')
-
-    status = None
+    notes = Column('notes')
     
-    def __init__(self, id=None, deleted_at=None, path=None, name=None, report_status_id=None, notes=None, is_ignored=None, processing_milliseconds=None, processing_cost=None):
+    def __init__(self, id=None, deleted_at=None, path=None, name=None, is_ignored=None, notes=None):
         super().__init__(id, deleted_at)
         self.path = path
         self.name = name
-        self.report_status_id = report_status_id
-        self.notes = notes
         self.is_ignored = is_ignored
-        self.processing_milliseconds = processing_milliseconds
-        self.processing_cost = processing_cost
+        self.notes = notes
+        
+    def __repr__(self):
+        return f"Report(path={self.path}, name={self.name}, is_ignored={self.is_ignored})"
+    
+    def add_note(self, note: str):
+        loc = self.notes.find(note) if self.notes is not None else -1
+        if loc == -1:
+            self.notes = f"{self.notes}\n- {note}" if self.notes is not None else f"{note}"
+    
+    def add_note_index(self, index: str):
+        lines = self.notes.splitlines() if self.notes is not None else []
+        if len(lines) == 0:
+            lines.append("")
+        
+        index_str = lines[0]
+        loc = index_str.find(index)
+        
+        if loc == -1:
+            if index_str:
+                index_str = f"{index_str}, {index}"
+            else:
+                index_str = index
+        
+        lines[0] = index_str
+        self.notes = "\n".join(lines)
+
+    
+    def add_error_note(self, note: str):
+        self.add_note_index("ERROR")
+        self.add_note(note)

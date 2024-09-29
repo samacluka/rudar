@@ -26,6 +26,7 @@ export class AgAutocompleteComponent implements ICellEditorAngularComp, AfterVie
     filteredGroupKeys: Observable<string[]>;
 
     allOptions: any[] = [];
+    filteredOptions: Observable<any[]>;
     dispMap: Map<any, any>;
     keyMap: Map<any, any>;
 
@@ -35,19 +36,7 @@ export class AgAutocompleteComponent implements ICellEditorAngularComp, AfterVie
 
     formControl = new FormControl('');
 
-    constructor() {
-        this.filteredGroupKeys = this.formControl.valueChanges.pipe(
-            startWith(null),
-            switchMap(searchKey => {
-                if (!this.allOptions.length) {
-                    return of([]);
-                }
-                const opts = searchKey ? this._filter(searchKey) : this.allOptions.slice();
-                this.groupedOptions = StaticService.groupBy(opts, this.groupField);
-                return of(Object.keys(this.groupedOptions))
-                })
-            );
-    }
+    constructor() {}
 
     /* ********************************************* */
 
@@ -89,6 +78,30 @@ export class AgAutocompleteComponent implements ICellEditorAngularComp, AfterVie
             this.formControl.setValue(this.dispMap.get(this.selectedOption));
         } else {
             this.formControl.setValue('');
+        }
+
+        if(!this.filteredGroupKeys && !this.filteredOptions){
+            if(this.groupField){
+                this.filteredGroupKeys = this.formControl.valueChanges.pipe(
+                    startWith(null),
+                    switchMap(searchKey => {
+                        if (!this.allOptions.length) return of([]);
+                        const opts = searchKey ? this._filter(searchKey) : this.allOptions.slice();
+                        this.groupedOptions = StaticService.groupBy(opts, this.groupField);
+                        return of(Object.keys(this.groupedOptions));
+                    })
+                );
+            }
+            else {
+                this.filteredOptions = this.formControl.valueChanges.pipe(
+                    startWith(null),
+                    switchMap(searchKey => {
+                        if (!this.allOptions.length) return of([]);
+                        const opts = searchKey ? this._filter(searchKey) : this.allOptions.slice();
+                        return of(opts);
+                    })
+                );
+            }
         }
     }
 

@@ -2,13 +2,15 @@ import { inject } from '@angular/core';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { catchError, Observable, throwError } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
 
 export const httpErrorsInterceptor: HttpInterceptorFn = (req, next) => {
   const toastr = inject(ToastrService);
+  const router = inject(Router);
   return next(req).pipe(
     catchError((err: any, _: Observable<any>) => {
+      
       let msg: string = "";
-
       switch(err?.status){
         case 100: msg = `<h3>100 Continue</h3>`; break;
         case 101: msg = `<h3>101 Switching Protocols</h3>`; break;
@@ -91,6 +93,11 @@ export const httpErrorsInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       toastr.error(msg, title, { enableHtml: true });
+
+      if(err.status == 401){
+        return router.navigate(['/login']);
+      }
+
       return throwError(() => err);
     })
   );

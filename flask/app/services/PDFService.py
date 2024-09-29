@@ -1,19 +1,18 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from typing import List, Dict
 import re
 import io
-import time
 import pymupdf
-import pandas as pd
 from collections import Counter
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 import nltk
 from nltk.corpus import stopwords
 
-from app import Config
 from app.models import Report, Block
 from app.services.StorageService import read_pdf
-from app.services.EmbeddingService import generate_embeddings
 from app.utils.crypto_util import sha256
 
 ### GLOBALS ###
@@ -52,8 +51,8 @@ def redact_bbox_from_page(page, bbox):
         page.add_redact_annot(rect, fill=(0, 0, 0))
         page.apply_redactions()
     except Exception as e:
-        print(f'Error details: {e}')
-        print(f'Could not redact table on page {page.number}')
+        logger.error(f'Error details: {e}')
+        logger.error(f'Could not redact table on page {page.number}')
     return page
 
 def replace_page_in_pdf(pdf_document, page_number, new_page):
@@ -335,7 +334,7 @@ def remove_headers_and_footers(pdf_document, page_offset):
             rect = get_page_body_rect(page, header_height, footer_height)
             page.set_cropbox(rect)
         except ValueError:
-            print(f'page {page_offset + page_num} not cropped')
+            logger.error(f'page {page_offset + page_num} not cropped')
         
     return pdf_document
 
@@ -515,46 +514,20 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
 
     return all_blocks
 
-### EMBEDDING ###
-
-def add_embeddings(blocks):    
-    embeddings = generate_embeddings(blocks['text'])
-    blocks['embedding'] = embeddings.tolist()
-    return blocks
-
 ### PUBLIC ###
 
-def get_blocks_from_pdf(path: str, name: str) -> List[Dict[str, str]]:
-    pdf_document = get_pdf_document(path, name)
-    print('Removing useless pages')
+def get_blocks_by_report(report: Report):
+    pdf_document = get_pdf_document(report.path, report.name)
+    logger.info('Removing useless pages')
     page_offset, pdf_document = remove_useless_pages(pdf_document)
-    print('removing headers and footers')
+    logger.info('removing headers and footers')
     pdf_document = remove_headers_and_footers(pdf_document, page_offset)
-    print('Extracting tables and figures')
+    logger.info('Extracting tables and figures')
     all_tables, all_captions, pdf_document = remove_tables_and_image_captions(pdf_document, page_offset)
-    print('Extracting blocks')
+    logger.info('Extracting blocks')
     all_blocks = extract_text_blocks_with_continuation(pdf_document, page_offset)
-    return all_blocks + all_tables + all_captions
-
-def get_blocks_with_embeddings(report: Report) -> List[Block]:
-    blocks = get_blocks_from_pdf(report.path, report.name)
-    print(f'Found {len(blocks)} blocks')
-    print('Building block dataframe')
-    blocks = pd.DataFrame(blocks)
-    
-    start_time = time.time()
-    
-    try:
-        blocks = add_embeddings(blocks)
-    except Exception as e:
-        print(f"Failed to generate embeddings: {e}")
-        return []
-    
-    minutes, seconds = divmod(time.time() - start_time, 60)
-    print(f'Embedding generation for report {report.name} took {int(minutes)} minutes and {seconds:.6f} seconds')
-    
-    blocks = blocks.to_dict('records')
+    all = all_blocks + all_tables + all_captions
     return [
-        Block(report_id=report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']), embedding=block['embedding'])
-        for block in blocks 
+        Block(report_id=report.id, text=block['text'], page_number=block['page_number'], hash=sha256(block['text']))
+        for block in all
     ]

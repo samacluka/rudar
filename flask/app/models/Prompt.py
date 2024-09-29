@@ -5,6 +5,7 @@ from app.utils.db_util import pack, unpack, is_packed
 class Prompt(Base):
     __tablename__ = 'prompts'
 
+    name = Column('name')
     search_prompt = Column('search_prompt')
     _search_embedding = None
     _search_embedding_blob = Column('search_embedding', 'search_embedding_blob')
@@ -14,8 +15,9 @@ class Prompt(Base):
     similarities = []
     parameters = []
     
-    def __init__(self, id=None, deleted_at=None, search_prompt=None, search_embedding=None, search_embedding_blob=None, llm_prompt=None, order_number=None):
+    def __init__(self, id=None, deleted_at=None, name=None, search_prompt=None, search_embedding=None, search_embedding_blob=None, llm_prompt=None, order_number=None):
         super().__init__(id, deleted_at)
+        self.name = name
         self.search_prompt = search_prompt
         self.search_embedding = search_embedding
         self.llm_prompt = llm_prompt
@@ -25,6 +27,12 @@ class Prompt(Base):
             self.search_embedding = search_embedding
         elif search_embedding_blob is not None:
             self.search_embedding_blob = search_embedding_blob
+        else:
+            self._search_embedding = None
+            self._search_embedding_blob = None
+            
+    def __repr__(self):
+        return f"Prompt(name={self.name}, search_prompt={self.search_prompt}, llm_prompt={self.llm_prompt}, order_number={self.order_number}, search_embedding.length={len(self.search_embedding)})"
     
     @property
     def search_embedding(self):

@@ -2,11 +2,11 @@ package com.mine.planning.repositories.base;
 
 import com.mine.planning.models.entities.base.BaseModel;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.repository.NoRepositoryBean;
 import org.springframework.lang.NonNull;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,9 +15,8 @@ import java.util.Optional;
 @NoRepositoryBean
 public interface BaseRepository<T extends BaseModel> extends JpaRepository<T, Long> {
 
-    List<T> findAllByDeletedAtIsNull();
-
     Optional<List<T>> findByIdIn(List<Long> ids);
+    List<T> findByDeletedAtIsNull();
 
     // Method to set deleted_at field to NOW() for a single entity
     @Transactional

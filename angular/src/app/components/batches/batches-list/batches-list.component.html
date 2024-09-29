@@ -1,0 +1,28 @@
+<app-toolbar></app-toolbar>
+
+<mat-grid-list cols="2" rowHeight="50px">
+    <mat-grid-tile>
+        <h2>Batches</h2>
+    </mat-grid-tile>
+    <mat-grid-tile>
+        <mat-paginator
+            [length]="totalNumBatches"
+            [pageSize]="pageSize"
+            [pageIndex]="pageIndex"
+            [showFirstLastButtons]="true"
+            [hidePageSize]="true"
+            (page)="paginate($event)"
+            class="paginator"
+        ></mat-paginator>
+    </mat-grid-tile>
+</mat-grid-list>
+    
+@if (stepsLoaded) {
+    <!-- 80px= toolbar size | 50px=header size | 10px=margin below grid -->
+    <ag-grid-angular
+        [rowData]="listData"
+        [gridOptions]="getGridOptions()"
+        class="ag-theme-quartz"
+        style="height: calc(100% - 80px - 50px - 16px); width: 85%; margin: 0 auto 10px;"
+    />
+}

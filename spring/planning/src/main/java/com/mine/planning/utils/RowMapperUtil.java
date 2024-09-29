@@ -3,12 +3,10 @@ package com.mine.planning.utils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RowMapperUtil {
@@ -27,6 +25,10 @@ public class RowMapperUtil {
 
     public static String getString(ResultSet rs, String field) throws SQLException {
         return rs.getObject(field) != null ? rs.getString(field) : null;
+    }
+
+    public static LocalDateTime getLocalDateTime(ResultSet rs, String field) throws SQLException {
+        return rs.getObject(field) != null ? rs.getObject(field, LocalDateTime.class) : null;
     }
 
     public static Date getDate(ResultSet rs, String field) throws SQLException {

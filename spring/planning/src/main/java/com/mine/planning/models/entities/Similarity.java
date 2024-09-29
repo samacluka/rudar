@@ -3,8 +3,10 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BTRModel;
-import com.mine.planning.utils.CryptoUtil;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.*;
 
 @Getter
@@ -24,12 +26,6 @@ public class Similarity extends BTRModel {
     @Column(name="prompt_id", nullable=false)
     private Long promptId;
 
-    @Column(name="prompt_text")
-    private String promptText;
-
-    @Column(name="hash", length=64)
-    private String hash;
-
     @Column(name="relatedness", precision=16)
     private Double relatedness;
 
@@ -43,9 +39,4 @@ public class Similarity extends BTRModel {
     @JsonIgnoreProperties({"parameters", "answers"})
     private Prompt prompt;
 
-    public void setPromptText(String promptText){
-        this.promptText = promptText;
-        if(promptText == null) this.hash = null;
-        else this.hash = CryptoUtil.SHA256(this.promptText);
-    }
 }

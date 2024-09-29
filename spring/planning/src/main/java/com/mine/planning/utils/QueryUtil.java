@@ -1,9 +1,8 @@
 package com.mine.planning.utils;
 
-import com.mine.planning.models.entities.ReportStatus;
 import com.mine.planning.models.filters.AgFilterModel;
-import com.mine.planning.models.filters.QueryConditions;
 import com.mine.planning.models.filters.AgSortModel;
+import com.mine.planning.models.filters.QueryConditions;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -54,40 +53,30 @@ public class QueryUtil {
     private final static String FILTER_TYPE_STARTS_WITH = "startsWith";
     private final static String FILTER_TYPE_ENDS_WITH = "endsWith";
 
-    private final static String CUSTOM_FILTER_TYPE_UNPROCESSED = "unprocessed";
-    private final static String CUSTOM_FILTER_TYPE_PROCESSING = "processing";
-    private final static String CUSTOM_FILTER_TYPE_PROCESSED = "processed";
-    private final static String CUSTOM_FILTER_TYPE_FAILURE = "failure";
-
     private static Map<String, String> tableAliases;
     private static Map<String, String> columnNames;
     private static Map<String, String> fkNames;
-    private static Map<String, Object> customFilterParameters;
 
     static {
         initializeTableAliases();
         initializeColumnNames();
         initializeFkNames();
-        initializeCustomFilterParameters();
     }
 
     private static void initializeTableAliases() {
         tableAliases = Map.of(
                 "reports", "r",
                 "evaluations", "e",
-                "reportParameters", "rp",
-                "reportStatus", "rs"
+                "reportParameters", "rp"
         );
     }
 
     private static void initializeColumnNames() {
         columnNames = Map.of(
-                "value", "value",
                 "stringValue", "string_value",
                 "dateValue", "date_value",
                 "numberValue", "number_value",
                 "booleanValue", "boolean_value",
-                "id", "id",
                 "reportStatusId", "report_status_id",
                 "isIgnored", "is_ignored"
         );
@@ -97,15 +86,6 @@ public class QueryUtil {
         fkNames = Map.of(
                 "e", "expression_id",
                 "rp", "parameter_id"
-        );
-    }
-
-    private static void initializeCustomFilterParameters() {
-        customFilterParameters = Map.of(
-                "unprocessed", ReportStatus.UNPROCESSED,
-                "processing", ReportStatus.PROCESSING,
-                "processed", ReportStatus.PROCESSED,
-                "failure", ReportStatus.FAILED
         );
     }
 
@@ -257,17 +237,6 @@ public class QueryUtil {
                     .append(parameterNameTo);
             queryParams.put(parameterName, filter.getFilter());
             queryParams.put(parameterNameTo, filter.getFilterTo());
-        } else if (CUSTOM_FILTER_TYPE_UNPROCESSED.equals(filter.getType())
-            || CUSTOM_FILTER_TYPE_PROCESSING.equals(filter.getType())
-            || CUSTOM_FILTER_TYPE_PROCESSED.equals(filter.getType())
-            || CUSTOM_FILTER_TYPE_FAILURE.equals(filter.getType())) {
-            whereClause.append(tableAlias)
-                    .append(OP_DELIMITER)
-                    .append(columnName)
-                    .append(OP_EQUAL)
-                    .append(OP_PARAM_START)
-                    .append(parameterName);
-            queryParams.put(parameterName, customFilterParameters.get(filter.getType()));
         } else {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)
@@ -372,7 +341,7 @@ public class QueryUtil {
     private static String getColumnName(String key) {
         String[] split = key.split(Pattern.quote("."));
         return switch (split.length) {
-            case 1 -> columnNames.get(split[0]);
+            case 1 -> columnNames.getOrDefault(split[0], split[0]);
             case 3 -> columnNames.get(split[2]);
             default -> throw new IllegalStateException("Unparsable Column Name");
         };

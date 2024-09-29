@@ -13,6 +13,9 @@ public class AppProperties {
     @Value("#{'${spring.profiles.active}'.trim()}")
     private String activeProfile;
 
+    @Value("#{'${spring.auth.secretkey}'.trim()}")
+    private String secretKey;
+
     @Value("#{'${spring.application.name}'.trim()}")
     private String appName;
 
@@ -30,11 +33,5 @@ public class AppProperties {
 
     @Value("#{'${spring.rabbitmq.password}'.trim()}")
     private String rabbitMQPassword;
-
-    @Value("#{'${spring.rabbitmq.to.flask}'.trim()}")
-    private String rabbitMQToFlask;
-
-    @Value("#{'${spring.rabbitmq.to.spring}'.trim()}")
-    private String rabbitMQToSpring;
 
 }

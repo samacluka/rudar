@@ -1,0 +1,38 @@
+<div class="login-background">
+    <h1 class="logo">Mission Control</h1>
+    <mat-card>
+        <mat-card-content>
+            <form>
+                <mat-form-field>
+                    <mat-label>Username</mat-label>
+                    <input type="text" matInput [formControl]="usernameFormControl" placeholder="Username">
+                    @if (usernameFormControl.hasError('required')) {
+                        <mat-error>Username is <strong>required</strong></mat-error>
+                    }
+                </mat-form-field>
+
+                <mat-form-field>
+                    <mat-label>Password</mat-label>
+                    <input type="{{ passwordVisible ? 'text' : 'password' }}" matInput [formControl]="passwordFormControl" placeholder="Password">
+
+                    <button type="button" mat-icon-button matSuffix matTooltip="{{ passwordVisible ? 'hide' : 'show' }}" matTooltipPosition="above" class="{{ passwordVisible ? '' : 'greyed' }}" (click)="passwordVisible = !passwordVisible" tabindex="-1">
+                        <mat-icon>remove_red_eye</mat-icon>
+                    </button>
+
+                    @if (passwordFormControl.hasError('required')) {
+                        <mat-error>Password is <strong>required</strong></mat-error>
+                    }
+                </mat-form-field>
+
+
+                @if (loggingIn) {
+                    <mat-spinner diameter="25"></mat-spinner>
+                }
+                @else {
+                    <button type="submit" mat-raised-button (click)="login()" [disabled]="loginDisabled()">Login</button>
+                }
+            </form>
+
+        </mat-card-content>
+    </mat-card>
+</div>

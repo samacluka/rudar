@@ -1,0 +1,85 @@
+<h1 mat-dialog-title class="header-title">Run New Batch</h1>
+    
+<div mat-dialog-content class="body">
+    <mat-grid-list cols="2" rowHeight="45px">
+        <mat-grid-tile rowspan="2">
+            <mat-form-field style="width: 95%">
+                <mat-label>Batch Name</mat-label>
+                <input matInput type="text" [(ngModel)]="batchName">
+            </mat-form-field>
+        </mat-grid-tile>
+        <mat-grid-tile rowspan="2">
+            <mat-label>Batch Type</mat-label>
+            <mat-radio-group [(ngModel)]="batchStyle" class="d-flex-column">
+                <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected ({{ data.numSelected ?? 0 }})</mat-radio-button>
+                <mat-radio-button [value]="STYLE_FILTERED" [disabled]="!data.anyFiltered">Filtered ({{ data.numFiltered ?? 0 }})</mat-radio-button>
+            </mat-radio-group>
+        </mat-grid-tile>
+        <mat-grid-tile rowspan="2">
+            <mat-form-field style="width: 95%">
+                <mat-label>Start Step</mat-label>
+                <mat-select [(ngModel)]="startStep" name="startStep">
+                    @for(step of steps; track step){
+                        <mat-option [value]="step" [disabled]="(endStep && step.orderNumber > endStep.orderNumber) || !allResourcesAvailable(step)">
+                            {{ step.orderNumber }}. {{ step.name }}
+                            @if(step.iconName){
+                                <mat-icon>{{ step.iconName }}</mat-icon>
+                            }
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>   
+        </mat-grid-tile>
+        <mat-grid-tile rowspan="2">
+            <mat-form-field style="width: 95%">
+                <mat-label>End Step</mat-label>
+                <mat-select [(ngModel)]="endStep" name="endStep">
+                    @for(step of steps; track step){
+                        <mat-option [value]="step" [disabled]="(startStep && step.orderNumber < startStep.orderNumber) || !allResourcesAvailable(step)">
+                            {{ step.orderNumber }}. {{ step.name }}
+                            @if(step.iconName){
+                                <mat-icon>{{ step.iconName }}</mat-icon>
+                            }
+                        </mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>   
+        </mat-grid-tile>
+        
+        <mat-grid-tile colspan="2">
+            @if(takesALongTime() && costsMoney()){
+                <span>This operation may <strong>take a long time</strong> and will <strong>cost money</strong></span>
+            }
+            @else if(takesALongTime()){
+                <span>This operation may <strong>take a long time</strong></span>
+            }
+            @else if(costsMoney()){
+                <span>This operation will <strong>costs money</strong></span>
+            }
+        </mat-grid-tile>
+
+        @if(requiresPrompts()){
+            <mat-grid-tile colspan="2" rowspan="5">
+                @if(prompts?.length > 0){
+                    <ag-grid-angular
+                        [rowData]="prompts"
+                        [gridOptions]="getGridOptions()"
+                        class="ag-theme-quartz"
+                        style="height: 100%; width: 95%;"
+                    />
+                }
+                @else {
+                    <div class="no-prompts-container">
+                        <mat-icon>star_outline</mat-icon>
+                        <span>No Prompts</span>
+                    </div>
+                }
+            </mat-grid-tile>
+        }
+    </mat-grid-list>
+</div>
+    
+<div mat-dialog-actions align="end">
+    <button mat-button color="warn" [mat-dialog-close]="true">Cancel</button>
+    <button mat-button color="primary" [disabled]="!canProceed()" (click)="runBatch()">Run {{ batchStyle == STYLE_SELECTED ? '('+data.numSelected+')' : (batchStyle == STYLE_FILTERED ? '('+data.numFiltered+')' : '') }}</button>
+</div>

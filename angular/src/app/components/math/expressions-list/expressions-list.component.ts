@@ -4,13 +4,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Constant, Expression, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams, ValueGetterParams } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
-import { TestExpressionsDialogComponent } from './test-expressions-dialog/test-expressions-dialog.component';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
@@ -29,6 +28,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   override itemNamePlural: string = 'expressions';
   override itemNameSingular: string = 'expression';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = true;
   override listData: Expression[] = [];
 
   @Input() uoms: UOM[];
@@ -193,6 +193,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
         {
           headerName: 'UOM',
           field: 'uomId',
+          filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
@@ -202,6 +203,9 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
             keyField: 'id',
             dispField: 'name',
             groupField: 'dimension.name'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return this.uomMap?.get(params.data.uomId) ?? '';
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';
@@ -222,26 +226,16 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     this.checkExpressionValidity([newRow], index);
   }
 
+  override postInsertDuplicateRowCallback(newRow: Expression, index: number): void {
+    duplicityCheck([newRow.variableName], this);
+  }
+
   override httpDeleteCallback(): void {
     this.checkExpressionValidity();
   }
 
-  openTestExpressionsDialog(){
-    this.syncListData();
-    this.dialogRef = this.dialog.open(TestExpressionsDialogComponent, {
-      height: "80%",
-      width: "80%",
-      data: {
-        that: this,
-        constants: this.constants,
-        parameters: this.parameters,
-        expressions: this.expressions,
-        uomMap: this.uomMap
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();

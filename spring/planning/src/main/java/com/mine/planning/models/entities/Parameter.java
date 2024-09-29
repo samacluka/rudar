@@ -3,7 +3,9 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 
 @Getter
@@ -29,13 +31,18 @@ public class Parameter extends BaseModel {
     @Column(name="data_type_id", nullable=false)
     private Long dataTypeId;
 
-    @Column(name="uom_id")
-    private Long uomId;
-
     @Column(name="prompt_id")
     private Long promptId;
 
+    @Column(name="uom_id")
+    private Long uomId;
+
+    @Column(name="dimension_id")
+    private Long dimensionId;
+
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
+
+    private transient Boolean updatable;
 
 }
