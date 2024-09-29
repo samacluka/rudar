@@ -24,7 +24,7 @@ class Evaluation(Base):
         
     @classmethod
     def beforeInsertHook(cls, connection, insert_instances):
-        logger.info(f"{__name__} deletion hook called")
+        logger.info(f"Deleting old evaluations by report and expression")
         cursor = connection.cursor()
         seen = set()
         update_query = f"CALL _delete_evaluations_by_report_and_expression(%s, %s);"

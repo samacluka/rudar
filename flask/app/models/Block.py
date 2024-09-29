@@ -87,7 +87,7 @@ class Block(Base):
 
     @classmethod
     def beforeInsertHook(cls, connection, insert_instances):
-        logger.info(f"{__name__} deletion hook called")
+        logger.info(f"Deleting old blocks by report")
         cursor = connection.cursor()
         seen = set()
         update_query = f"CALL _delete_blocks_by_report(%s);"

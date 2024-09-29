@@ -28,7 +28,7 @@ class Similarity(Base):
         
     @classmethod
     def beforeInsertHook(cls, connection, insert_instances):
-        logger.info(f"{__name__} deletion hook called")
+        logger.info(f"Deleting old similarities by report and prompt")
         cursor = connection.cursor()
         seen = set()
         update_query = f"CALL _delete_similarities_by_report_and_prompt(%s, %s);"

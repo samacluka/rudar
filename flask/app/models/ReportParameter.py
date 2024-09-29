@@ -37,7 +37,7 @@ class ReportParameter(Base):
         
     @classmethod
     def beforeInsertHook(cls, connection, insert_instances):
-        logger.info(f"{__name__} deletion hook called")
+        logger.info(f"Deleting old report parameters by report and parameter")
         cursor = connection.cursor()
         seen = set()
         update_query = f"CALL _delete_report_parameters_by_report_and_parameter(%s, %s);"
