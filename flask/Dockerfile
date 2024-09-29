@@ -1,17 +1,26 @@
-FROM python:3.11-slim
+# Base stage
+FROM pytorch/pytorch:2.4.1-cuda11.8-cudnn9-runtime
 
+# Set work directory
 WORKDIR /app
 
+# Copy only requirements to leverage Docker layer caching
 COPY requirements.txt .
 
+# Install dependencies with no cache for a cleaner image
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy the rest of the application files
 COPY app/ app/
-COPY app.py .
+COPY celery_app.py .
 
-RUN mkdir -p /usr/share/nltk_data && python -m nltk.downloader -d /usr/share/nltk_data stopwords
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0')"
+# Pre-load NLTK data and SentenceTransformer model to avoid downloading every time
+RUN mkdir -p /usr/share/nltk_data && \
+    python -m nltk.downloader -d /usr/share/nltk_data stopwords && \
+    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0')"
 
+# Data directories as volumes (if needed)
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
 
-CMD ["python", "app.py"]
+# Set the command for running celery
+CMD ["celery", "-A", "celery_app", "worker", "--loglevel=info", "--concurrency=1", "--pool=solo"]

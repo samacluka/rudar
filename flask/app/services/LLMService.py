@@ -1,10 +1,13 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from typing import List, Dict, Any
 
 from openai import OpenAI
 import tiktoken
 
 from app import Config
-from app.models import Answer, Prompt, Report, DataType, Parameter, Similarity
+from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM
 from app.services.ReportParametersService import parse_and_save_json
 
 not_found_message = '!IDK!'
@@ -63,6 +66,25 @@ def get_messages(prompt: Prompt, model: str):
     
     return messages
 
+def get_units_entry(parameter: Parameter):
+    if parameter is not None and parameter.uom_id is not None:
+        all_uom = UOM.get_siblings(parameter.uom_id)
+        parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
+    elif parameter is not None and parameter.dimension_id is not None:
+        all_uom = Dimension.get_uoms(parameter.dimension_id)
+    else:
+        return None
+    
+    all_names = [uom.get_unit() for uom in all_uom if uom is not None]
+    enums = [*all_names, "null"]
+    filtered_enums = [enum for enum in enums if enum is not None and enum != '']
+    if filtered_enums is not None and len(filtered_enums) > 1:
+        return {
+            "type": "string", 
+            "description": f"The unit of measurement for {parameter.variable_name}",
+            "enum": filtered_enums
+        }
+
 def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
     required = []
     properties = {}
@@ -90,6 +112,10 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
             
             if parameter.data_type_id == DataType.STRING:
                 property_entry["type"] = "string"
+                units_entry = get_units_entry(parameter)
+                if units_entry is not None:
+                    property_entry["enum"] = units_entry["enum"]
+                    units_entry = None
             elif parameter.data_type_id == DataType.DATE:
                 property_entry["type"] = "string"
                 property_entry["description"] += f"\nIn the format YYYY-MM-DD"
@@ -97,20 +123,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                 property_entry["type"] = "boolean"
             elif parameter.data_type_id == DataType.NUMBER:
                 property_entry["type"] = "number"
-                units_entry = {
-                    "type": "string", 
-                    "description": f"The unit of measurement for {parameter.variable_name}"
-                }
-                if parameter.uom is not None:
-                    siblings = parameter.uom.get_siblings()
-                    sibling_names = [sibling.get_unit() for sibling in siblings]
-                    self_name = parameter.uom.get_unit()
-                    enums = [*sibling_names, self_name, "null"]
-                    filtered_enums = [enum for enum in enums if enum is not None and enum != '']
-                    if filtered_enums is not None and len(filtered_enums) > 1:
-                        units_entry["enum"] = filtered_enums
-                else:
-                    print(f"No uom on parameter {parameter.id}")
+                units_entry = get_units_entry(parameter)
         
             properties[parameter.variable_name] = property_entry
             required.append(parameter.variable_name)
@@ -118,12 +131,12 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
                 properties[f'{parameter.variable_name}_units'] = units_entry
                 required.append(f'{parameter.variable_name}_units')
     
-    print("response parameters: ", properties)
+    logger.info(f"OPENAI structured response parameters: {properties}")
     result["json_schema"]["schema"]["properties"] = properties
     result["json_schema"]["schema"]["required"] = required
     return result
 
-def ask_structured(client, prompt, report):
+def ask_structured(client, prompt: Prompt, report: Report, batch_id: int):
     model=Config.LLM_STRUCTURED_OUTPUT_MODEL
     temperature = 0
     messages = get_messages(prompt, model)
@@ -132,12 +145,15 @@ def ask_structured(client, prompt, report):
     try:
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
     except Exception as e:
-        print(f"Failed to get OpenAI response: {e}")
+        logger.error(f"Failed to get OpenAI response: {e}")
+        report.add_error_note(f"Failed to get OpenAI response: {e}")
+        report.save()
 
-    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report)    
-    return get_cost(response.usage.total_tokens, model)
+    processing_cost = get_cost(response.usage.total_tokens, model)
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, processing_cost)
+    return processing_cost
     
-def ask_unstructure(client, prompt, report):
+def ask_unstructure(client, prompt: Prompt, report: Report, batch_id: int):
     model = Config.LLM_STANDARD_MODEL
     temperature = 0.5
     messages = get_messages(prompt, model)
@@ -147,30 +163,35 @@ def ask_unstructure(client, prompt, report):
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature)
         answer_message = response.choices[0].message.content
     except Exception as e:
-        print(f"Failed to get OpenAI response: {e}")
+        logger.error(f"Failed to get OpenAI response: {e}")
+        report.add_error_note(f"Failed to get OpenAI response: {e}")
+        report.save()
         
-    if answer_message != not_found_message:
-        answer = Answer(
-            report_id=report.id,
-            prompt_id=prompt.id,
-            prompt_text=prompt.llm_prompt,
-            answer=answer_message
-        )
-        answer.save()
+    if answer_message.strip() == not_found_message:
+        answer_message = None
+        
+    answer = Answer(
+        batch_id=batch_id,
+        report_id=report.id,
+        prompt_id=prompt.id,
+        answer=answer_message,
+        processing_cost=get_cost(response.usage.total_tokens, model)
+    )
+    answer.save()
     
-    return get_cost(response.usage.total_tokens, model)
+    return answer.processing_cost
 
-def ask_and_save(prompt: Prompt, report: Report):
+def ask_and_save(batch_id: int, prompt: Prompt, report: Report):
     if prompt.llm_prompt is None or prompt.similarities is None or len(prompt.similarities) <= 0:
-        print('Invalid LLM prompt. Will NOT proceed to LLM.')
+        logger.error('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
     
     client = OpenAI(api_key=Config.OPENAI_API_KEY)
     
     cost = 0
     if prompt.parameters is not None and len(prompt.parameters) > 0:
-        cost = ask_structured(client, prompt, report)
+        cost = ask_structured(client, prompt, report, batch_id)
     else:
-        cost = ask_unstructure(client, prompt, report)
+        cost = ask_unstructure(client, prompt, report, batch_id)
     
     return cost

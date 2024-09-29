@@ -8,6 +8,7 @@
 **/.jpb
 **/logs/
 **/ssl/
+**/.venv/
 
 # Compiled output
 **/dist/

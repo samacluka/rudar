@@ -1,17 +1,30 @@
 package com.mine.planning.services.communication;
 
 import com.mine.planning.config.AppProperties;
-import com.mine.planning.models.messages.RabbitMessage;
-import com.mine.planning.models.requests.RunPromptMessage;
+import com.mine.planning.models.entities.Batch;
+import com.mine.planning.models.entities.Task;
 import com.mine.planning.utils.JSON;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.core.Message;
+import org.springframework.amqp.core.MessageDeliveryMode;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import static com.mine.planning.utils.StringUtil.leftPad;
+import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
 
 @Service
 public class RabbitMQSender {
+
+    private static final Logger LOG = LoggerFactory.getLogger(RabbitMQSender.class);
 
     @Autowired
     RabbitTemplate rabbitTemplate;
@@ -19,49 +32,71 @@ public class RabbitMQSender {
     @Autowired
     AppProperties appProperties;
 
-    public void processReport(Long reportId){
-        if(reportId == null) return;
-        RabbitMessage rabbitMessage = new RabbitMessage();
-        rabbitMessage.setType(RabbitMessage.ToFlaskTypes.PROCESS_REPORT);
-        rabbitMessage.setPayload(reportId);
-        sendToFlask(JSON.stringify(rabbitMessage));
+    public void processReport(Batch batch, List<Task> tasks) {
+        for(Task task : tasks){
+            processReport(batch, task);
+        }
     }
 
-    public void generatePromptEmbeddings(List<Long> promptIds){
-        if(promptIds == null || promptIds.isEmpty()) return;
-        RabbitMessage rabbitMessage = new RabbitMessage();
-        rabbitMessage.setType(RabbitMessage.ToFlaskTypes.GENERATE_PROMPT_EMBEDDINGS);
-        rabbitMessage.setPayload(promptIds);
-        sendToFlask(JSON.stringify(rabbitMessage));
+    public void processReport(Batch batch, Task task) {
+        if (batch == null || task == null) {
+            LOG.error("NOT SENDING TASK. Missing inputs.");
+            return;
+        }
+
+        String celeryTaskId = String.format("Batch#%s_Report#%s", leftPad(batch.getId()), leftPad(task.getReportId()));
+
+        Map<String, Object> headers = new HashMap<>();
+        headers.put("lang", "py");
+        headers.put("task", "process_report");
+        headers.put("id", celeryTaskId);
+
+        MessageProperties messageProperties = new MessageProperties();
+        messageProperties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
+        messageProperties.setContentEncoding("utf-8");
+        messageProperties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
+        messageProperties.setPriority(1);
+        messageProperties.setHeaders(headers);
+
+        Map<String, Object> kwargs = new HashMap<>();
+        kwargs.put("batch_id", batch.getId());
+        kwargs.put("task_id", task.getId());
+
+        Map<String, Object> messageBody = new HashMap<>();
+        messageBody.put("args", new Object[0]);
+        messageBody.put("kwargs", kwargs);
+
+        String messageBodyJson = JSON.stringify(messageBody);
+        if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
+        Message message = new Message(messageBodyJson.getBytes(), messageProperties);
+
+        rabbitTemplate.convertAndSend("celery", message);
     }
 
-    public void queueRunPrompt(List<Long> promptIds, Long reportId){
-        if(promptIds == null || promptIds.isEmpty() || reportId == null) return;
+    public void rescanDrive() {
+        String id = UUID.randomUUID().toString();
 
-        RunPromptMessage runPromptMessage = new RunPromptMessage();
-        runPromptMessage.setPromptIds(promptIds);
-        runPromptMessage.setReportId(reportId);
+        Map<String, Object> headers = new HashMap<>();
+        headers.put("lang", "py");
+        headers.put("task", "rescan_drive");
+        headers.put("id", id);
 
-        RabbitMessage rabbitMessage = new RabbitMessage();
-        rabbitMessage.setType(RabbitMessage.ToFlaskTypes.RUN_PROMPT_AGAINST_REPORT);
-        rabbitMessage.setPayload(runPromptMessage);
+        MessageProperties messageProperties = new MessageProperties();
+        messageProperties.setCorrelationId(id);
+        messageProperties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
+        messageProperties.setContentEncoding("utf-8");
+        messageProperties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
+        messageProperties.setPriority(10);
+        messageProperties.setHeaders(headers);
 
-        sendToFlask(JSON.stringify(rabbitMessage));
-    }
+        Map<String, Object> messageBody = new HashMap<>();
+        messageBody.put("args", new Object[0]);
+        messageBody.put("kwargs", new HashMap<>());
 
-    public void queueEvaluation(Long reportId){
-        if(reportId == null) return;
-        RabbitMessage rabbitMessage = new RabbitMessage();
-        rabbitMessage.setType(RabbitMessage.ToSpringTypes.EVALUATE);
-        rabbitMessage.setPayload(reportId);
-        sendToSpring(JSON.stringify(rabbitMessage));
-    }
+        String messageBodyJson = JSON.stringify(messageBody);
+        if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
+        Message message = new Message(messageBodyJson.getBytes(), messageProperties);
 
-    private void sendToFlask(String message) {
-        rabbitTemplate.convertAndSend(appProperties.getRabbitMQToFlask(), message);
-    }
-
-    private void sendToSpring(String message) {
-        rabbitTemplate.convertAndSend(appProperties.getRabbitMQToSpring(), message);
+        rabbitTemplate.convertAndSend("celery", message);
     }
 }

@@ -23,32 +23,18 @@ import java.util.stream.Collectors;
 @Table(name="reports", uniqueConstraints=@UniqueConstraint(columnNames={"path", "name"}))
 public class Report extends BaseModel {
 
+    @JsonIgnore
     @Column(name="path", nullable=false, unique=true, updatable=false, length=300)
     private String path;
 
     @Column(name="name", nullable=false, unique=true, updatable=false, length=100)
     private String name;
 
-    @Column(name="report_status_id", nullable=false)
-    private Long reportStatusId;
-
-    @Column(name="notes")
-    private String notes;
-
     @Column(name="is_ignored", nullable=false)
     private Boolean isIgnored;
 
-    @JsonIgnore
-    @Column(name="processing_milliseconds")
-    private Integer processingMilliseconds;
-
-    @JsonIgnore
-    @Column(name="processing_cost")
-    private Double processingCost;
-
-    @Transient
-    @ToString.Exclude
-    private ReportStatus reportStatus;
+    @Column(name="notes", length=1000)
+    private String notes;
 
     @Transient
     @ToString.Exclude

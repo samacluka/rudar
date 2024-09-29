@@ -1,15 +1,43 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from typing import List
-from app.models import Parameter, UOM
+from app.models import Parameter
+from app.utils.db_util import get_db_connection
 
 class ParametersService:
-    
+
     @staticmethod
-    def get_all_parameters_with_uoms() -> List[Parameter]:
-        parameters: List[Parameter] = Parameter.getAll()
-        uom_ids = [parameter.uom_id for parameter in parameters]
-        uoms: List[UOM] = UOM.getByIds(uom_ids)
-        uom_map = {uom.id: uom for uom in uoms}
-        for parameter in parameters:
-            parameter.uom = uom_map.get(parameter.uom_id, None)
-        return parameters
+    def get_unverified_parameters_by_prompt_id(report_id, prompt_ids):
+        if prompt_ids is None or len(prompt_ids) == 0:
+            return []
+
+        connection = get_db_connection()
+        if connection is None:
+            return []
+        
+        try:
+            placeholders = ', '.join(['%s'] * len(prompt_ids))
+            sql = f"""
+                SELECT p.*
+                FROM parameters p
+                LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.report_id = %s
+                WHERE p.deleted_at IS NULL
+                AND (rp.id IS NULL OR rp.verified = 0)
+                AND p.prompt_id IN ({placeholders})
+            """
+
+            params = [report_id, *prompt_ids]
+            
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(sql, params)
+            results = cursor.fetchall()
+
+            return Parameter.from_mysql_dict_list(results)
+        except Exception as e:
+            logger.error(f"Error fetching prompts with unverified derivatives: {e}")
+            return []
+        finally:
+            cursor.close()
+            connection.close()
         

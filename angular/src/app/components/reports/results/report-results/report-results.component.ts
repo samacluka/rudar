@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
-import { Answer, Parameter, Prompt, Report, ReportParameter, Similarity } from "../../../../models";
+import { Answer, Parameter, Prompt, Report, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -14,27 +14,37 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ReportParameterEditComponent } from '../report-parameter-edit/report-parameter-edit.component';
+import { AnswerEditComponent } from '../answer-edit/answer-edit.component';
+import {MatTabChangeEvent, MatTabsModule} from '@angular/material/tabs';
+import { Block } from '@angular/compiler';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-report-results',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, ReportParameterEditComponent],
+  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, ReportParameterEditComponent, AnswerEditComponent],
   templateUrl: './report-results.component.html',
   styleUrl: './report-results.component.scss'
 })
 export class ReportResultsComponent {
 
   report: Report;
-  similarities: Map<number, Similarity[]>;
-  answers: Map<number, Answer>;
+  blocks: Block[];
   prompts: Prompt[];
+  answers: Map<number, Answer>;
+  similarities: Map<number, Similarity[]>;
   parameters: Map<number, Parameter[]>;
+  uomMap: Map<number, UOM>;
+
+  uomsLoaded: boolean = false;
 
   private dialogRef: MatDialogRef<any> = null;
 
+  private getBlocksSubscription: Subscription;
   private getReportResultsSubscription: Subscription;
-  private getParametersSubscription: Subscription;
   private getPromptsSubscription: Subscription;
+  private getParametersSubscription: Subscription;
+  private getUOMSubscription: Subscription;
   private deleteSimilaritiesAndAnswersSubscription: Subscription;
 
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog){}
@@ -67,6 +77,23 @@ export class ReportResultsComponent {
     this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
       this.prompts = prompts;
     });
+
+    this.getUOMSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
+      this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
+      setTimeout(() => this.uomsLoaded = true);
+    });
+  }
+
+  onTabChange(event: MatTabChangeEvent): void {
+    if (event.index === 1 && !this.blocks) {
+      this.loadBlocks();
+    }
+  }
+
+  loadBlocks(): void {
+    this.getBlocksSubscription = this.httpService.getBlocksByReportId(this.report.id).subscribe((blocks: Block[]) => {
+      this.blocks = blocks;
+    });
   }
 
   getGridOptions(): GridOptions {
@@ -84,11 +111,8 @@ export class ReportResultsComponent {
           flex: 5,
           onCellClicked: (event: CellClickedEvent) => {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-              height: "60%",
-              width: "60%",
               data: {
-                title: `Page: ${event.data.block?.pageNum} | Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
-                allowCloseWithoutAction: true,
+                title: `Page: ${event.data.block?.pageNumber} | Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
                 message: event.data.block?.text,
                 confirm: false,
                 cancel: false
@@ -109,28 +133,61 @@ export class ReportResultsComponent {
     } as GridOptions;
   }
 
-  getReportParameter(parameterId: number): ReportParameter {
-    return this.report?.reportParameters?.[parameterId] ?? null;
+  getBlockListGridOptions(): GridOptions {
+    return {
+      columnDefs: [
+        {
+          headerName: 'Page Number',
+          field: 'pageNumber',
+          filter: 'agNumberColumnFilter'
+        },
+        {
+          headerName: 'Text',
+          field: 'text',
+          filter: 'agTextColumnFilter',
+          flex: 5,
+          onCellClicked: (event: CellClickedEvent) => {
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+              data: {
+                title: `Page: ${event.data.pageNumber}`,
+                message: event.data.text,
+                confirm: false,
+                cancel: false
+              }
+            });
+          }
+        }
+      ],
+      defaultColDef: { flex: 1 },
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      singleClickEdit: true
+    } as GridOptions;
   }
 
   openDeleteResultsConfirmationDialog(promptId: number){
     this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      height: "60%",
-      width: "40%",
       data: {
         title: `Delete?`,
-        allowCloseWithoutAction: true,
-        message: `Are you sure you would like to delete these results?`,
+        message: `Are you sure you would like to delete these outputs?`,
         confirm: {
           text: `Confirm`,
           callback: () => {
-            let similarities: Similarity[] = this.similarities?.get(promptId) as Similarity[];
-            let answer: Answer = this.answers?.get(promptId) as Answer;
-            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deleteSimilaritiesAndAnswers(similarities, answer).subscribe(() => {
-              this.similarities.delete(promptId);
-              this.answers.delete(promptId);
+            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deletePromptOutputsByReport(this.report.id, promptId).subscribe((success: boolean) => {
+              if(success){
+                this.similarities.delete(promptId);
+                this.answers.delete(promptId);
+                if(this.parameters?.get(promptId)?.length > 0) {
+                  for(let parameter of this.parameters?.get(promptId)) {
+                    this.report.reportParameters.delete(parameter.id);
+                  }
+                }
+                
+                this.toastr.success(`Successfully deleted prompt outputs for report ${this.report.name}.`);
+              }
+              else {
+                this.toastr.error(`Failed to delete prompt outputs for report ${this.report.name}.`);
+              }
               this.dialogRef.close();
-              this.toastr.success(`Successfully removed results.`, 'Success');
             });
           },
           that: this,
@@ -149,9 +206,11 @@ export class ReportResultsComponent {
   }
 
   ngDestroy(): void {
+    if(this.getBlocksSubscription) this.getBlocksSubscription.unsubscribe();
     if(this.getReportResultsSubscription) this.getReportResultsSubscription.unsubscribe();
     if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
+    if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
     if(this.deleteSimilaritiesAndAnswersSubscription) this.deleteSimilaritiesAndAnswersSubscription.unsubscribe();
   }
 

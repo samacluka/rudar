@@ -1,6 +1,11 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from typing import List
+import time
 from app.models import Block, Report
-from app.services.PDFService import get_blocks_with_embeddings
+from app.services.PDFService import get_blocks_by_report
+from app.services.EmbeddingService import generate_embeddings
 from app.utils.db_util import get_db_connection
 
 class BlocksService:
@@ -36,21 +41,32 @@ class BlocksService:
             return all_instances
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting all from table {Block.__tablename__}: {e}")
+            logger.error(f"An error occured while getting all from table {Block.__tablename__}: {e}")
             return []
         finally:
             cursor.close()
             connection.close()
     
     @staticmethod
-    def extract_and_save_blocks(report: Report) -> List[Block]:
-        blocks = BlocksService.get_blocks_by_report_id(report.id)
-        if blocks is None or len(blocks) > 0:
-            print(f'Found {len(blocks)} blocks in database skipping PDF processing')
-            return blocks
+    def generate_and_add_embeddings(report: Report, blocks: List[Block]) -> List[Block]:
+        blocksDf = Block.to_dataframe(blocks)
         
-        print('Extracting blocks')
-        blocks = get_blocks_with_embeddings(report)
-        blocks = Block.saveAll(blocks)
-        return blocks
+        try:
+            start_time = time.time()
+            blocksDf['embedding'] = generate_embeddings(blocksDf['text'])
+            minutes, seconds = divmod(time.time() - start_time, 60)
+            logger.info(f'Embedding generation took {int(minutes)} minutes and {seconds:.6f} seconds')
+        except Exception as e:
+            logger.error(f"Failed to generate embeddings: {e}")
+            logger.error(f"Blocks: {blocksDf}")
+            report.add_error_note(f"Failed to generate embeddings: {e}")
+            report.save()
+            return []
+        
+        return Block.from_dataframe(blocksDf)
+
+    @staticmethod
+    def extract_blocks(report: Report) -> List[Block]:
+        logger.info(f'Extracting blocks from {report.name}')
+        return get_blocks_by_report(report)
         

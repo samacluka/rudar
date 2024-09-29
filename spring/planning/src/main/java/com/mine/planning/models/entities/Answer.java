@@ -3,7 +3,9 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BTRModel;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 
 @Getter
@@ -20,10 +22,10 @@ public class Answer extends BTRModel {
     @Column(name="prompt_id", nullable=false)
     private Long promptId;
 
-    @Column(name="prompt_text", nullable=false)
-    private String promptText;
-
     @Column(name="answer")
     private String answer;
+
+    @Column(name="verified")
+    private Boolean verified;
 
 }

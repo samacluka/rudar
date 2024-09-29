@@ -1,124 +1,65 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { UOM } from '../models';
-
-interface Cache {
-  flushExpired: () => void;
-  get: (key: string) => any;
-  set: (key: string, value: any, expiry: number) => void;
-  remove: (key: string) => void;
-}
+import { Step, SystemSettings, UOM } from '../models';
+import { LsService } from './ls.service';
 
 @Injectable({
   providedIn: 'root'
 })
 export class StaticService {
 
-  constructor() { }
-
-  /* *** *************** *** */
-  /* *** *** LSCACHE *** *** */
-  /* *** *************** *** */
-
-  private static lscache: Cache = {
-    flushExpired: () => {
-      Object.keys(localStorage).forEach(key => {
-          if (key.endsWith("-expiry")) {
-              const expiryDateString = localStorage.getItem(key);
-              if (expiryDateString) {
-                  const expiryDate = new Date(expiryDateString);
-                  if (expiryDate.getTime() < Date.now()) {
-                      localStorage.removeItem(key);
-                      
-                      const associatedKey = key.replace("-expiry", "");
-                      localStorage.removeItem(associatedKey);
-                  }
-              }
-          }
-      });
-    },
-
-    get: (key: string) => {
-      return JSON.parse(localStorage.getItem(key));
-    },
-
-    set: (key: string, value: any, expiry: number = null) => {
-      localStorage.setItem(key, JSON.stringify(value));
-      if(expiry){
-        const now = new Date();
-        const futureDate = new Date(now.getTime() + expiry * 60000);
-        localStorage.setItem(`${key}-expiry`, JSON.stringify(futureDate));
-      }
-    },
-
-    remove: (key: string) => {
-      localStorage.removeItem(key);
-      localStorage.removeItem(`${key}-expiry`);
-    }
-
-  };
-
-  /* *** **************** *** */
-  /* *** LSCACHE WRAPPERS *** */
-  /* *** **************** *** */
-
-  private static defaultExpiryMinutes: number = 12 * 60; // 12 hrs
-
-  private static prepareLsCacheKey(key:any){
-    StaticService.lscache.flushExpired();
-
-    switch(typeof key){
-      case 'object': return StaticService.unsecureHash(key);
-      case 'number': return `${key}`;
-      default: return key;
-    }
-  }
-
-  private static lsKeyExists(key:any){
-    return (null !== StaticService.lscache.get(key));
-  }
+  constructor(private lsService: LsService) { }
 
   /* *** ********************** *** */
   /* *** SYNC + GET/SET HELPERS *** */
   /* *** ********************** *** */
 
-  // set the values in both storage mechanisms
-  private static lsSetAndSync(key:string, value:any, behaviourSubject:BehaviorSubject<any> = null){
-    if(behaviourSubject != null) behaviourSubject.next(value);
-    key = StaticService.prepareLsCacheKey(key);
-    return StaticService.lscache.set(key, value, this.defaultExpiryMinutes);
+  private lsSetAndSync(key: string, value:any){
+    return this.lsService.set(key, value);
   }
 
-  private static lsGetAndSync(key:string){
+  private lsGetAndSync(key: string){
     let retVal:any = null;
 
-    key = StaticService.prepareLsCacheKey(key);
-    if(StaticService.lsKeyExists(key)){
-      retVal = StaticService.lscache.get(key);
+    if(this.lsService.exists(key)){
+      retVal = this.lsService.get(key);
     }
 
     return retVal;
   }
 
-  private static lsUnsetAndSync(key:string, behaviourSubject:BehaviorSubject<any> = null){
-    key = StaticService.prepareLsCacheKey(key);
-    if(StaticService.lsKeyExists(key)){
-      StaticService.lscache.remove(key);
+  private lsUnsetAndSync(key: string){
+    if(this.lsService.exists(key)){
+      this.lsService.remove(key);
     }
-
-    if(behaviourSubject != null) behaviourSubject.next(null);
   }
 
   /* *** ***************** *** */
   /* *** GLOBALS VARIABLES *** */
   /* *** ***************** *** */
+
+  // Steps
+  private _Steps = new BehaviorSubject<Step[]>([]);
+  public Steps = this._Steps.asObservable(); // observable (subscribable) object exposed externally
+  public setSteps(steps: Step[]){ this.lsSetAndSync('steps', steps); }
+  public getSteps(){ return this.lsGetAndSync('steps'); }
+  public unsetSteps(){ return this.lsUnsetAndSync('steps'); }
+  public triggerSteps(){ this._Steps.next(this.getSteps()); }
+
+  // System Settings
+  private _SystemSettings = new BehaviorSubject<SystemSettings>({} as SystemSettings);
+  public SystemSettings = this._SystemSettings.asObservable(); // observable (subscribable) object exposed externally
+  public setSystemSettings(SystemSettings:SystemSettings){ this.lsSetAndSync('SystemSettings', SystemSettings); }
+  public getSystemSettings(){ return this.lsGetAndSync('SystemSettings'); }
+  public unsetSystemSettings(){ return this.lsUnsetAndSync('SystemSettings'); }
+  public triggerSystemSettings(){ this._SystemSettings.next(this.getSystemSettings()); }
   
   // UOM
   private _UOM = new BehaviorSubject<Array<UOM>>([]);
   public UOM = this._UOM.asObservable(); // observable (subscribable) object exposed externally
-  public setUOM(UOM:Array<UOM>){ StaticService.lsSetAndSync('UOM', UOM, this._UOM); }
-  public getUOM(){ return StaticService.lsGetAndSync('UOM'); }
-  public unsetUOM(){ return StaticService.lsUnsetAndSync('UOM', this._UOM); }
+  public setUOM(UOM:Array<UOM>){ this.lsSetAndSync('UOM', UOM); }
+  public getUOM(){ return this.lsGetAndSync('UOM'); }
+  public unsetUOM(){ return this.lsUnsetAndSync('UOM'); }
   public triggerUOM(){ this._UOM.next(this.getUOM()); }
 
   /* *** ******************** *** */

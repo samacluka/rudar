@@ -7,7 +7,10 @@ import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.utils.CryptoUtil;
 import com.mine.planning.utils.JSON;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.*;
 
 @Getter

@@ -1,5 +1,8 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from app.models.base import Base, Column
-from app.utils.db_util import is_packed, pack, unpack
+from app.utils.db_util import is_packed, pack, unpack, get_db_connection
 from app.utils.crypto_util import sha256
 
 class Block(Base):
@@ -24,11 +27,20 @@ class Block(Base):
             self.text = text
         elif hash is not None:
             self.hash = hash
+        else:
+            self._text = None
+            self.hash = None
         
         if embedding is not None:
             self.embedding = embedding
         elif embedding_blob is not None:
             self.embedding_blob = embedding_blob
+        else:
+            self._embedding = None
+            self._embedding_blob = None
+            
+    def __repr__(self):
+        return f"Block(report_id={self.report_id}, page_number={self.page_number}, text={self.text}, hash={self.hash}, embedding.length={len(self.embedding)})"
 
     @property
     def embedding(self):
@@ -72,3 +84,16 @@ class Block(Base):
     def text(self, value):
         self._text = value
         self.hash = sha256(value)
+
+    @classmethod
+    def beforeInsertHook(cls, connection, insert_instances):
+        logger.info(f"Deleting old blocks by report")
+        cursor = connection.cursor()
+        seen = set()
+        update_query = f"CALL _delete_blocks_by_report(%s);"
+        for instance in insert_instances:
+            values = (instance.report_id,)
+            if values in seen and not all(values):
+                continue
+            seen.add(values)
+            cursor.execute(update_query, values)

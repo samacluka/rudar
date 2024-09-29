@@ -1,18 +1,10 @@
 -- Insert into data_types if table is empty
-INSERT INTO `data_types` (`id`, `name`, `abbreviation`, `description`)
-SELECT 1, 'String', 'STRING', 'Text or loosely typed data' UNION ALL
-SELECT 2, 'Date', 'DATE', 'Date data representing a moment in time' UNION ALL
-SELECT 3, 'Number', 'NUM', 'Numerical value' UNION ALL
-SELECT 4, 'Boolean', 'BOOL', 'Representing something that can be only and exclusively in one of two states. True or False. 1 or 0. Red or Blue.'
+INSERT INTO `data_types` (`id`, `name`)
+SELECT 1, 'String' UNION ALL
+SELECT 2, 'Date' UNION ALL
+SELECT 3, 'Number' UNION ALL
+SELECT 4, 'Boolean'
 WHERE NOT EXISTS (SELECT 1 FROM `data_types`);
-
--- Insert into report_statuses if table is empty
-INSERT INTO `report_statuses` (`id`, `name`, `description`)
-SELECT 1, 'Unprocessed', 'Yet to be processed' UNION ALL
-SELECT 2, 'Processing', 'Processing in progress' UNION ALL
-SELECT 3, 'Processed', 'Processing completed successfully' UNION ALL
-SELECT 4, 'Failed', 'Processing completed with error(s)'
-WHERE NOT EXISTS (SELECT 1 FROM `report_statuses`);
 
 -- Insert into dimensions if table is empty
 INSERT INTO `dimensions` (`id`, `name`, `pint_name`, `from_pint`)
@@ -221,10 +213,6 @@ SELECT 'Poundal', 'poundal', 'pdl', 'pdl', 1, 13 UNION ALL
 SELECT 'Peck', 'peck', 'pk', 'pk', 1, 7 UNION ALL
 SELECT 'Rod', 'rod', 'rd', 'rd', 1, 2 UNION ALL
 SELECT 'Pica', 'pica', 'pica', 'pica', 1, 2 UNION ALL
-SELECT 'Planck Length', 'planck_length', 'planck length', 'planck_length', 1, 2 UNION ALL
-SELECT 'Planck Mass', 'planck_mass', 'planck mass', 'planck_mass', 1, 4 UNION ALL
-SELECT 'Planck Temperature', 'planck_temperature', 'planck temperature', 'planck_temperature', 1, 5 UNION ALL
-SELECT 'Planck Time', 'planck_time', 'planck time', 'planck_time', 1, 3 UNION ALL
 SELECT 'Quadrillion Btu', 'quadrillion_Btu', 'quad', 'quad', 1, 19 UNION ALL
 SELECT 'Quarter', 'quarter', 'quarter', 'quarter', 1, 4 UNION ALL
 SELECT 'Refrigeration Ton', 'refrigeration_ton', 'refrigeration ton', 'refrigeration_ton', 1, 15 UNION ALL
@@ -278,16 +266,48 @@ SELECT 2, 'e', 'Eulers number', 2.71828182845904523536, 1, 2
 WHERE NOT EXISTS (SELECT 1 FROM `constants`);
 
 -- Insert into prompts if table is empty
-INSERT INTO `prompts` (`id`, `search_prompt`, `llm_prompt`, `order_number`)
-SELECT 1, 'What are the ore tonnes and ounces that are measured and indicated?', 'What are the ore tonnes and ounces that are measured and indicated?', 6 UNION ALL
-SELECT 2, 'What is the expected or actual start date of mining?', 'What is the expected or actual start date of mining?', 1 UNION ALL
-SELECT 3, 'What is the expected or actual life of the mine?', 'What is the expected or actual life of the mine?', 2 UNION ALL
-SELECT 4, 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 4 UNION ALL
-SELECT 5, 'What processing methods are used and is the deposit open to gravity separation?', 'What processing methods are used and is the deposit open to gravity separation?', 5 UNION ALL
-SELECT 6, 'What is the expected or actual recovery of gold?', 'What is the expected or actual recovery of gold?', 3 UNION ALL
-SELECT 7, 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 7 UNION ALL
-SELECT 8, 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 8 UNION ALL
-SELECT 9, 'What is the mining history of the area in which mining is planned or occurring?', 'What is the mining history of the area in which mining is planned or occurring?', 9 UNION ALL
-SELECT 10, 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
-SELECT 11, 'Are there any detailed tailings deposition plans available?', 'Are there any detailed tailings deposition plans available?', 11
+INSERT INTO `prompts` (`id`, `name`, `search_prompt`, `llm_prompt`, `order_number`)
+SELECT 1, 'Measured and Inidicated', 'What are the ore tonnes and ounces that are measured and indicated?', 'What are the ore tonnes and ounces that are measured and indicated?', 6 UNION ALL
+SELECT 2, 'Start date', 'What is the expected or actual start date of mining?', 'What is the expected or actual start date of mining?', 1 UNION ALL
+SELECT 3, 'Life of mine', 'What is the expected or actual life of the mine?', 'What is the expected or actual life of the mine?', 2 UNION ALL
+SELECT 4, 'Mineral Inventory', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 4 UNION ALL
+SELECT 5, 'Processing methods', 'What processing methods are used and is the deposit open to gravity separation?', 'What processing methods are used and is the deposit open to gravity separation?', 5 UNION ALL
+SELECT 6, 'Gold Recovery', 'What is the expected or actual recovery of gold?', 'What is the expected or actual recovery of gold?', 3 UNION ALL
+SELECT 7, 'Type of tailings', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 7 UNION ALL
+SELECT 8, 'Tailings dam type', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 8 UNION ALL
+SELECT 9, 'History', 'What is the mining history of the area in which mining is planned or occurring?', 'What is the mining history of the area in which mining is planned or occurring?', 9 UNION ALL
+SELECT 10, 'poly-metallic', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
+SELECT 11, 'Tailings plans', 'Are there any detailed tailings deposition plans available?', 'Are there any detailed tailings deposition plans available?', 11
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);
+
+-- Insert into roles if table is empty
+INSERT INTO `roles` (`id`, `name`)
+SELECT 1, 'ADMIN' UNION ALL
+SELECT 2, 'STANDARD'
+WHERE NOT EXISTS (SELECT 1 FROM `roles`);
+
+-- Insert into users if table is empty
+INSERT INTO `users` (`id`, `first_name`, `last_name`, `user_name`, `password_hash`, `role_id`)
+SELECT 1, 'Luka', 'Samac', 'luka', '$2a$10$kNvIGG8ebAY.S7Iq83rSMusts24oP1H2sZF0qFjcs3BNnhnomCBKK', 1 UNION ALL
+SELECT 2, 'Justin', 'Ballaro', 'justin', '$2a$10$gRowYdwxj2gfKiLgDMY7aeA0mi7SgtplkYC3EjvqvZabBFybkafMS', 1 UNION ALL
+SELECT 3, 'Max', 'Hajdecki', 'max', '$2a$10$k7tYIhVYaEr7PeDNKALJOep.g4EVQPR7z3OHqGwlGi4mlmG6a8oMm', 1
+WHERE NOT EXISTS (SELECT 1 FROM `users`);
+
+-- Insert into steps if table is empty
+INSERT INTO `steps` (`id`, `deleted_at`, `name`, `icon_name`, `order_number`)
+SELECT 1, NULL, 'Report Dissection', 'content_cut', 1 UNION ALL
+SELECT 2, NULL, 'Embedding Generation', 'access_time', 2 UNION ALL
+SELECT 3, NULL, 'Similarities Comparison', 'compare_arrows', 3 UNION ALL
+SELECT 4, NULL, 'Answers Extraction', 'attach_money', 4 UNION ALL
+SELECT 5, NULL, 'Expression Evaluation', 'numbers', 5
+WHERE NOT EXISTS (SELECT 1 FROM `steps`);
+
+-- Insert into task_statuses if table is empty
+INSERT INTO `task_statuses` (`id`, `deleted_at`, `name`, `description`)
+SELECT 1, NULL, 'Queued', '' UNION ALL
+SELECT 2, NULL, 'Executing', '' UNION ALL
+SELECT 3, NULL, 'Completed', '' UNION ALL
+SELECT 4, NULL, 'Cancelled', '' UNION ALL
+SELECT 5, NULL, 'Critical Failure', '' UNION ALL
+SELECT 6, NULL, 'General Failure', ''
+WHERE NOT EXISTS (SELECT 1 FROM `task_statuses`);

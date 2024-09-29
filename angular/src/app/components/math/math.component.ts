@@ -6,9 +6,10 @@ import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { Constant, Expression, MathData, Parameter, UOM, DataType, MathFunction } from '../../models';
+import { Constant, Expression, MathData, Parameter, UOM, DataType } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
+import { functions, MathFunction } from './math.util';
 
 @Component({
   selector: 'app-math',
@@ -21,7 +22,7 @@ export class MathComponent {
 
   uoms: UOM[];
 
-  functions: MathFunction[];
+  functions: Map<string, MathFunction[]> = functions;
   dataTypes: DataType[];
   constants: Constant[];
   parameters: Parameter[];
@@ -53,7 +54,6 @@ export class MathComponent {
     });
 
     this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
-      this.functions = data?.functions ?? [];
       this.dataTypes = data?.dataTypes ?? [];
       this.constants = data?.constants ?? [];
       this.parameters = data?.parameters ?? [];
@@ -64,8 +64,16 @@ export class MathComponent {
   }
 
   getLink(func: MathFunction){
-    const args: string = "double-".repeat(func.numArgs);
-    return `https://docs.oracle.com/javase/8/docs/api/java/lang/Math.html#${func.name}-${args}`;
+    const id: string = func.name.replace(/\(.*\)/, '');
+    return `https://docs.python.org/3/library/math.html#math.${id}`;
+  }
+
+  getTotalFunctionCount(): number {
+    let sum: number = 0;
+    for(let functions of this.functions.values()){
+      sum += functions.length;
+    }
+    return sum;
   }
 
   onConstantsChange(constants: Constant[]){

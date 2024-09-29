@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from typing import List
 from app.models.base import Base, Column
 from app.utils.db_util import get_db_connection
@@ -28,8 +31,9 @@ class UOM(Base):
     def get_unit(self) -> str:
         return self.pint_name or self.name or self.symbol or self.pint_symbol or None
         
-    def get_siblings(self) -> List:
-        if self.id is None:
+    @classmethod
+    def get_siblings(cls, id) -> List:
+        if id is None:
             return []
         
         connection = get_db_connection()
@@ -38,13 +42,17 @@ class UOM(Base):
 
         try:
             cursor = connection.cursor(dictionary=True)
-            query = f"SELECT * FROM uoms WHERE dimension_id = %s AND id != %s AND deleted_at IS NULL"
-            cursor.execute(query, (self.dimension_id, self.id))
+            query = f"""SELECT * 
+                        FROM uoms 
+                        WHERE dimension_id = (SELECT dimension_id FROM uoms WHERE id = %s)
+                        AND deleted_at IS NULL
+                        """
+            cursor.execute(query, (id,))
             siblings = cursor.fetchall()
-            return UOM.from_dict_list(siblings)
+            return UOM.from_mysql_dict_list(siblings)
         except Exception as e:
             connection.rollback()
-            print(f"An error occured while getting the siblings of uom id:{self.id}: {e}")
+            logger.error(f"An error occured while getting the siblings of uom id:{id}: {e}")
             return []
         finally:
             cursor.close()

@@ -2,30 +2,34 @@ import { Component, OnInit } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { Parameter, Prompt } from '../../models';
 import { MatDialog } from '@angular/material/dialog';
-import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams, EditableCallbackParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { HttpService } from '../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
-import { CommonModule, SlicePipe } from '@angular/common';
+import { CommonModule } from '@angular/common';
 import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../base/base-editable-list.component';
+import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
   selector: 'app-prompts',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, EditableListButtonsComponent],
+  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
   templateUrl: './prompts.component.html',
   styleUrl: './prompts.component.scss'
 })
 export class PromptsComponent extends BaseEditableListComponent<Prompt> implements OnInit {
 
-  override itemNameSingular: string = 'unit';
-  override itemNamePlural: string = 'units';
+  override itemNameSingular: string = 'prompt';
+  override itemNamePlural: string = 'prompts';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = true;
   override listData: Prompt[];
   
   public parameters: Parameter[];
@@ -36,6 +40,8 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
   override httpGet = this.httpService.getPromptList.bind(this.httpService); 
   override httpSave = this.httpService.savePrompts.bind(this.httpService); 
   override httpDelete = this.httpService.deletePrompts.bind(this.httpService);
+
+  private httpDeleteOutputsSubscription: Subscription;
 
   constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
     super(toastr, dialog);
@@ -54,12 +60,14 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
     return {
       columnDefs: [
         {
-          headerName: 'Order',
-          field: 'orderNumber',
-          headerCheckboxSelection: true,
-          checkboxSelection: true,
-          rowDrag: true,
-          filter: 'agNumberColumnFilter'
+          ...this.getDefaultOrderNumberColDef()
+        },
+        {
+          headerName: 'Name',
+          field: 'name',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: 'agTextCellEditor'
         },
         {
           headerName: 'Search Prompt',
@@ -84,6 +92,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
         {
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
+          filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: AgSelectComponent,
           flex: 2,
@@ -103,6 +112,9 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
             keyField: 'id',
             dispField: 'displayName'
           },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return params.data.parameterIds?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');
+          },
           valueGetter: (params: ValueGetterParams) => {
             return params.data.parameterIds;
           },
@@ -115,11 +127,58 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           }
         }
       ],
-      ...this.getDefaultGridParameters()
+      ...this.getDefaultGridParameters() 
     } as GridOptions;
   }
 
-  ngOnDestroy(): void {
+  openDeleteOutputsConfirmationDialog(): void {
+    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      data: {
+        title: `Purge?`,
+        message: `Are you sure you want to purge all outputs for the following prompts? <ul>${ this.selectedListData.reduce((acc, p) => acc+=`<li>${p.name}</li>`, "") }</ul>`,
+        confirm: {
+          text: `Yes, purge`,
+          callback: () => {
+            const promptIds: number[] = this.selectedListData.map(p => p.id);
+            this.httpDeleteOutputsSubscription = this.httpService.deletePromptOutputs(promptIds).subscribe((success: boolean) => {
+              if(success){
+                this.gridApi.forEachNode(node => {
+                  if(promptIds.includes(node.data.id)){
+                    node.data.updatable = true;
+                  }
+                });
+
+                this.toastr.success(`Successfully purged outputs`);
+              }
+              else {
+                this.toastr.success(`Failed to purge outputs`);
+              }
+            });
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        },
+        cancel: {
+          text: `No, go back`,
+          callback: () => {
+            this.dialogRef.close();
+          },
+          that: this,
+          args: []
+        }
+      }
+    });
+  }
+
+  override preInsertDuplicateRowCallback(newRow: Prompt, index: number): Prompt {
+    newRow.parameterIds = [];
+    return newRow;
+  }
+
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
+    if(this.httpDeleteOutputsSubscription) this.httpDeleteOutputsSubscription.unsubscribe();
     if(this.httpParametersSubscription) this.httpParametersSubscription.unsubscribe();
   }
 }

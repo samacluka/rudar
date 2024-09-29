@@ -26,26 +26,17 @@
   <mat-expansion-panel style="width: 85%; margin: 3% auto;">
     <mat-expansion-panel-header>
       <mat-panel-title>
-        Available Functions ({{ functions.length }})
+        Available Functions ({{ getTotalFunctionCount() }})
       </mat-panel-title>
     </mat-expansion-panel-header>
-
     <mat-nav-list>
-        @for (function of functions; track function) {
-            <a mat-list-item [href]="getLink(function)" target="_blank">
-              @if (function.numArgs === 0) {
-                x = <strong>{{function.name}}</strong>()
-              }
-              @if (function.numArgs === 1) {
-                y = <strong>{{function.name}}</strong>(x)
-              }
-              @if(function.numArgs === 2){
-                z = <strong>{{function.name}}</strong>(x, y)
-              }
-              @if(function.numArgs === 3){
-                a = <strong>{{function.name}}</strong>(x, y, z)
-              }
-            </a>
+        @for (group of functions.keys(); track group) {
+          <h2 class="function-group-title">{{ group }}</h2>
+          @for (func of functions.get(group); track func) {
+              <a mat-list-item [href]="getLink(func)" target="_blank">
+                {{ func.name }} - {{ func.description }}
+              </a>
+          }
         }
     </mat-nav-list>
   </mat-expansion-panel>

@@ -3,7 +3,9 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BTRModel;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 
 import java.util.Date;
@@ -22,20 +24,14 @@ public class ReportParameter extends BTRModel {
     @Column(name="parameter_id", nullable=false)
     private Long parameterId;
 
-    @Column(name="data_type_id", nullable=false)
-    private Long dataTypeId;
+    @Column(name="prompt_id", nullable=false)
+    private Long promptId;
 
-    @Column(name="uom_id")
-    private Long uomId;
+    @Column(name="error_notes", length=300)
+    private String errorNotes;
 
-    @Column(name="variable_name", length=75)
-    private String variableName;
-
-    @Column(name="display_name", length=100)
-    private String displayName;
-
-    @Column(name="notes", length=300)
-    private String notes;
+    @Column(name="verified")
+    private Boolean verified;
 
     @Column(name="date_value")
     private Date dateValue;
@@ -48,5 +44,8 @@ public class ReportParameter extends BTRModel {
 
     @Column(name="boolean_value")
     private Boolean booleanValue;
+
+    @ToString.Exclude
+    private transient Parameter parameter;
 
 }

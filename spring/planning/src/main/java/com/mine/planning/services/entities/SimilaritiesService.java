@@ -11,7 +11,8 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
 
 @Service
 public class SimilaritiesService extends BTRServiceImpl<Similarity, SimilaritiesRepository> {
@@ -30,11 +31,9 @@ public class SimilaritiesService extends BTRServiceImpl<Similarity, Similarities
                 b.text AS block_text,
                 b.hash AS block_hash
             FROM similarities s
-            LEFT JOIN blocks b ON s.block_id = b.id
+            LEFT JOIN blocks b ON s.block_id = b.id AND b.deleted_at IS NULL
             LEFT JOIN prompts p ON s.prompt_id = p.id
-            WHERE s.deleted_at IS NULL
-              AND b.deleted_at IS NULL
-              AND b.report_id = ?
+            WHERE s.deleted_at IS NULL AND b.report_id = ?
             ORDER BY p.order_number, s.relatedness DESC
         """;
 

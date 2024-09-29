@@ -2,7 +2,7 @@ package com.mine.planning.controllers;
 
 import com.mine.planning.controllers.base.BaseController;
 import com.mine.planning.models.entities.Filter;
-import com.mine.planning.services.entities.*;
+import com.mine.planning.services.entities.FiltersService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, ValueFormatterParams, CellClassParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams, ValueGetterParams } from 'ag-grid-community';
 import { Constant, UOM } from '../../../models';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
@@ -26,6 +26,7 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   override itemNamePlural: string = 'constants';
   override itemNameSingular: string = 'constant';
   override hasOrderNumber: boolean = true;
+  override hasUpdateable: boolean = false;
   override listData: Constant[] = [];
 
   @Input() uoms: UOM[];
@@ -101,6 +102,7 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
         {
           headerName: 'UOM',
           field: 'uomId',
+          filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
@@ -110,6 +112,9 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
             keyField: 'id',
             dispField: 'name',
             groupField: 'dimension.name'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return this.uomMap?.get(params.data.uomId) ?? '';
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';
@@ -121,7 +126,12 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
     } as GridOptions;
   }
 
-  ngOnDestroy(): void {
+  override postInsertDuplicateRowCallback(newRow: Constant, index: number): void {
+    duplicityCheck([newRow.variableName], this);
+  }
+
+  override ngOnDestroy(): void {
+    super.ngOnDestroy();
     if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
   }
 

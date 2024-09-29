@@ -1,7 +1,7 @@
 package com.mine.planning.mappers;
 
-import com.mine.planning.models.entities.Similarity;
 import com.mine.planning.models.entities.Block;
+import com.mine.planning.models.entities.Similarity;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.sql.ResultSet;
@@ -17,8 +17,6 @@ public class SimilarityRowMapper implements RowMapper<Similarity> {
         similarity.setReportId(getLong(rs, "report_id"));
         similarity.setBlockId(getLong(rs, "block_id"));
         similarity.setPromptId(getLong(rs, "prompt_id"));
-        similarity.setPromptText(getString(rs, "prompt_text"));
-        similarity.setHash(getString(rs, "hash"));
         similarity.setRelatedness(getDouble(rs, "relatedness"));
 
         try {

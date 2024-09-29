@@ -1,17 +1,18 @@
 package com.mine.planning.services.entities;
 
-import com.mine.planning.models.entities.Parameter;
+import com.mine.planning.mappers.PromptRowMapper;
 import com.mine.planning.models.entities.Prompt;
-import com.mine.planning.models.filters.ListQuery;
 import com.mine.planning.repositories.PromptsRepository;
 import com.mine.planning.services.communication.RabbitMQSender;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.function.Function;
@@ -34,38 +35,33 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     @Autowired
     private ParametersService parametersService;
 
-    public List<Prompt> findAllOrderedAndNotDeleted() {
-        List<Prompt> prompts = this.repository.findAllByDeletedAtIsNullOrderByOrderNumberAsc();
-        Map<Long, Prompt> promptsMap = prompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
-        List<Parameter> parameters = parametersService.findAllWhereNotDeleted();
-        for(Parameter parameter : parameters){
-            if(parameter.getPromptId() == null || !promptsMap.containsKey(parameter.getPromptId())) {
-                continue;
-            }
-            else if(promptsMap.get(parameter.getPromptId()).getParameterIds() == null) {
-                promptsMap.get(parameter.getPromptId()).setParameterIds(new ArrayList<>());
-            }
-            promptsMap.get(parameter.getPromptId()).getParameterIds().add(parameter.getId());
-        }
-        return new ArrayList<>(promptsMap.values());
+    public List<Prompt> findAllNotDeletedWithParameterIds() {
+        String sql = """
+                SELECT
+                    p.*,
+                    GROUP_CONCAT(DISTINCT pa.id ORDER BY pa.id ASC SEPARATOR ',') AS parameter_ids,
+                    NOT (EXISTS (SELECT 1 FROM similarities s WHERE s.prompt_id = p.id)
+                    OR EXISTS (SELECT 1 FROM answers a WHERE a.prompt_id = p.id)
+                    OR EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.prompt_id = p.id)) AS updatable
+                FROM prompts p
+                LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.deleted_at IS NULL
+                WHERE p.deleted_at IS NULL
+                GROUP BY p.id
+                ORDER BY p.order_number
+                """;
+        return db.query(sql, new PromptRowMapper());
     }
 
-    /**
-     *
+    /*
      * This method is important for saving prompt-parameter relationships
      * especially with newly created prompts
-     *
-     * @param prompts
-     * @return
      */
     @Override
     public List<Prompt> save(List<Prompt> prompts){
-
         // banking on consistent indexes
         // save parameters in map by index
         Map<Integer, List<Long>> promptParameterIdsMap = new HashMap<>();
         for(int i = 0; i < prompts.size(); i++){
-            if(prompts.get(i) == null) continue;
             promptParameterIdsMap.put(i, prompts.get(i).getParameterIds());
         }
 
@@ -81,7 +77,38 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         // save parameterIds
         this.updatePromptParameters(prompts);
 
+        // if the search prompt was modified NULLIFY the search embedding (will be regenerated in python)
+        nullIfyNecessarySearchEmbeddings(prompts);
+
         return prompts;
+    }
+
+    public boolean deletePromptOutputsByReport(long reportId, long promptId){
+        try {
+            db.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            return true;
+        } catch(DataAccessException e) {
+            LOG.error(e.getMessage());
+            return false;
+        }
+    }
+
+    public boolean deletePromptOutputs(List<Long> promptIds){
+        if(promptIds == null || promptIds.isEmpty()) return false;
+        Map<String, Object> params = new HashMap<>();
+        params.put("ids", promptIds);
+        try {
+            NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+            namedParameterJdbcTemplate.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            return true;
+        } catch(DataAccessException e) {
+            LOG.error(e.getMessage());
+            return false;
+        }
     }
 
     @Transactional
@@ -111,63 +138,13 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         }
     }
 
-    public boolean run(List<Long> promptIds, List<Long> reportIds){
-        if(promptIds == null || promptIds.isEmpty() || reportIds == null || reportIds.isEmpty()) return false;
-        Set<Long> rids = new HashSet<>(reportIds);
-        promptIds = new ArrayList<>(new HashSet<>(promptIds));
-        for(Long rid : rids){
-            rabbitMQSender.queueRunPrompt(promptIds, rid);
-        }
-        return true;
-    }
-
-    public void runAll(List<Long> promptIds, ListQuery listQuery){
-        int limit = 50;
-        int offset = 0;
-
-        List<Long> reportIds;
-        boolean success;
-        do {
-            listQuery.setLimit(limit);
-            listQuery.setOffset(offset);
-
-            reportIds = reportsService.getReportIds(listQuery);
-            success = run(promptIds, reportIds);
-
-            offset += limit;
-        } while(!reportIds.isEmpty() && success);
-    }
-
-    @Override
-    public void deleteById(Long id, boolean hard){
-        deleteById(Collections.singletonList(id), hard);
-    }
-
-    @Override
-    public void deleteById(List<Long> ids, boolean hard) {
-        if(hard) {
-            parametersService.deleteById(ids, true);
-        }
-        super.deleteById(ids, hard);
-    }
-
-    private List<Long> calculatePromptIdsThatNeedEmbeddingUpdate(List<Prompt> newPrompts, List<Prompt> _oldPrompts){
-        Map<Long, Prompt> oldPrompts = _oldPrompts.stream().collect(Collectors.toMap(Prompt::getId, Function.identity()));
-        List<Long> idsForNewEmbedding = new ArrayList<>();
-        for(Prompt newPrompt : newPrompts){
-            Prompt oldPrompt = oldPrompts.get(newPrompt.getId());
-            if(oldPrompt == null || !Objects.equals(oldPrompt.getSearchPrompt(), newPrompt.getSearchPrompt())){
-                if(newPrompt.getSearchPrompt() != null && !newPrompt.getSearchPrompt().isBlank()) {
-                    idsForNewEmbedding.add(newPrompt.getId());
-                }
-            }
-        }
-        return idsForNewEmbedding;
-    }
-
-    public void generatePromptEmbeddings(List<Prompt> newPrompts, List<Prompt> oldPrompts){
-        List<Long> idsForNewEmbedding = calculatePromptIdsThatNeedEmbeddingUpdate(newPrompts, oldPrompts);
-        rabbitMQSender.generatePromptEmbeddings(idsForNewEmbedding);
+    private void nullIfyNecessarySearchEmbeddings(List<Prompt> prompts){
+        Map<String, Object> params = new HashMap<>();
+        List<Long> ids = prompts.stream().map(Prompt::getId).toList();
+        if(ids.isEmpty()) return;
+        params.put("ids", ids);
+        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
+        namedParameterJdbcTemplate.update("UPDATE prompts SET search_embedding = NULL WHERE id IN (:ids)", params);
     }
 }
 

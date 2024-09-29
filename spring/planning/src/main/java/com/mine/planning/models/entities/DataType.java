@@ -3,7 +3,9 @@ package com.mine.planning.models.entities;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 
 @Getter
@@ -24,11 +26,5 @@ public class DataType extends BaseModel {
 
     @Column(name="name", length=250)
     private String name;
-
-    @Column(name="abbreviation", length=50)
-    private String abbreviation;
-
-    @Column(name="description")
-    private String description;
 
 }
