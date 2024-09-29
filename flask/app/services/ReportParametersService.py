@@ -104,7 +104,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                 report_param.number_value = parsed_json[parameter.variable_name]
                 if parsed_json[f"{parameter.variable_name}_units"] == "null":
                     error_notes = "The AI could not find the correct units"
-                else:
+                elif parameter.uom is not None:
                     try:
                         report_param.number_value = converter(
                             value       = parsed_json[parameter.variable_name], 

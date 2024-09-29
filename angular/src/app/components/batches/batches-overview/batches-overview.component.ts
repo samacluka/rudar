@@ -8,7 +8,6 @@ import { Observable, scan, Subscription } from 'rxjs';
 import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatStepperModule } from '@angular/material/stepper';
 import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
@@ -18,11 +17,12 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { ToastrService } from 'ngx-toastr';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-batches-overview',
   standalone: true,
-  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatStepperModule, AgGridModule, MatPaginatorModule],
+  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, AgGridModule, MatPaginatorModule],
   templateUrl: './batches-overview.component.html',
   styleUrl: './batches-overview.component.scss'
 })

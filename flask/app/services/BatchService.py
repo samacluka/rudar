@@ -13,8 +13,11 @@ class BatchService:
         if self.batch is None:
             raise ValueError(f"Failed to find batch by id: {batch_id}")
         
-        prompt_ids = self.batch.request['promptIds'] if 'promptIds' in self.batch.request else None
-        self.task_service = TaskService(self.batch, task_id, prompt_ids)
+        try:
+            prompt_ids = self.batch.request['promptIds'] if 'promptIds' in self.batch.request else None
+            self.task_service = TaskService(self.batch, task_id, prompt_ids)
+        except Exception as e:
+            logger.error(f"Failed to initialize task service for task ID: {task_id}: {e}")
             
     def execute(self):
         if self.batch.cancelled_at is not None:
@@ -58,7 +61,7 @@ class BatchService:
             if task_cancelled:
                 return
                 
-            implicit_run_embedding_step = (must_run_similarities_step or must_run_answers_step or must_run_evaluations_step) and not self.task_service.all_blocks_have_valid_embeddings()
+            implicit_run_embedding_step = must_run_similarities_step and not self.task_service.all_blocks_have_valid_embeddings()
                 
             if must_run_embedding_step:
                 logger.info('=== Embedding Generation ===')

@@ -9,7 +9,7 @@ from app.utils.db_util import get_db_connection
 class PromptsService:
 
     @staticmethod
-    def get_prompts_with_unverified_outputs(report_id: int, prompt_ids: List[int]=None) -> List[Prompt]:
+    def get_prompts_with_unverified_outputs(report_id, prompt_ids=None):
         connection = get_db_connection()
         if connection is None:
             return []

@@ -68,6 +68,9 @@ class ExpressionsUtil:
 
     @staticmethod
     def evaluate_expressions(variables: Dict[str, float], expressions: Dict[str, Expression], report: Report):
+        if expressions is None or len(expressions) == 0:
+            return []
+
         evaluated = []
 
         for variable_name, expression in expressions.items():

@@ -69,12 +69,13 @@ def get_messages(prompt: Prompt, model: str):
 def get_units_entry(parameter: Parameter):
     if parameter is not None and parameter.uom_id is not None:
         all_uom = UOM.get_siblings(parameter.uom_id)
+        parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
     elif parameter is not None and parameter.dimension_id is not None:
         all_uom = Dimension.get_uoms(parameter.dimension_id)
     else:
         return None
     
-    all_names = [uom.get_unit() for uom in all_uom]
+    all_names = [uom.get_unit() for uom in all_uom if uom is not None]
     enums = [*all_names, "null"]
     filtered_enums = [enum for enum in enums if enum is not None and enum != '']
     if filtered_enums is not None and len(filtered_enums) > 1:

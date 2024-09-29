@@ -19,10 +19,27 @@ class Report(Base):
         return f"Report(path={self.path}, name={self.name}, is_ignored={self.is_ignored})"
     
     def add_note(self, note: str):
-        self.notes = f"{self.notes}\n{note}" if self.notes is not None else f"{note}"
+        loc = self.notes.find(note) if self.notes is not None else -1
+        if loc == -1:
+            self.notes = f"{self.notes}\n- {note}" if self.notes is not None else f"{note}"
     
     def add_note_index(self, index: str):
-        self.notes = f"{index}, {self.notes}" if self.notes is not None else f"{index}"
+        lines = self.notes.splitlines() if self.notes is not None else []
+        if len(lines) == 0:
+            lines.append("")
+        
+        index_str = lines[0]
+        loc = index_str.find(index)
+        
+        if loc == -1:
+            if index_str:
+                index_str = f"{index_str}, {index}"
+            else:
+                index_str = index
+        
+        lines[0] = index_str
+        self.notes = "\n".join(lines)
+
     
     def add_error_note(self, note: str):
         self.add_note_index("ERROR")

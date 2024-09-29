@@ -3,8 +3,10 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 
-from app.models import Batch, Block, Report, Prompt, Similarity, Parameter, Task, TaskStatus, Step
-from app.services import BlocksService, AnswersService, PromptsService
+from app.models import Batch, Block, Report, Similarity, Parameter, Task, TaskStatus, Step
+from app.services import BlocksService, AnswersService
+from app.services.ParametersService import ParametersService
+from app.services.PromptsService import PromptsService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
 from app.services.EvaluationsService import evaluate_expressions
 from app.utils.dictionary_util import group_by_fk
@@ -33,10 +35,11 @@ class TaskService:
             self.set_task_status_id(TaskStatus.EXECUTING)
             self.task.save()
         
-        self.prompts = PromptsService.get_prompts_with_unverified_outputs(prompt_ids)
-        self.prompt_ids = [prompt.id for prompt in self.prompts]
+        self.prompts = PromptsService.get_prompts_with_unverified_outputs(self.report.id, prompt_ids)
         if self.prompts is None:
             raise ValueError("Failed to get prompts: " + prompt_ids)
+        else:
+            self.prompt_ids = [prompt.id for prompt in self.prompts]
             
             
     def run_blocks_step(self, fresh: bool = True):
@@ -88,7 +91,7 @@ class TaskService:
         if not self.can_run(Step.ANSWERS_EXTRACTION):
             raise ValueError("Missing input(s) to answers extraction")
             
-        parameters: List[Parameter] = Parameter.getAll()
+        parameters: List[Parameter] = ParametersService.get_parameters_by_prompt_id(self.prompt_ids)
         parameters_map = group_by_fk(parameters, 'prompt_id')
         
         for prompt in self.prompts:
@@ -105,7 +108,7 @@ class TaskService:
         if not self.can_run(Step.EXPRESSION_EVALUATION):
             raise ValueError("Missing input(s) to expression evaluation")
         
-        evaluate_expressions(self.report.id)
+        evaluate_expressions(self.report)
         
         self.set_tasks_last_completed_step_id(Step.EXPRESSION_EVALUATION)
         
@@ -135,6 +138,8 @@ class TaskService:
         print(f"Similarities length: {len(self.similarities) if self.similarities is not None else 0}")
         
     def all_blocks_have_valid_embeddings(self):
+        if self.blocks is None:
+            raise True
         return all(block.embedding is not None and len(block.embedding) > 0 for block in self.blocks)
     
     def is_task_cancelled(self, last_completed_step_id):
