@@ -185,11 +185,13 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Status',
+          headerTooltip: 'Status',
           field: 'properties.task_status_name',
           filter: 'agTextColumnFilter'
         },
         {
           headerName: 'Report',
+          headerTooltip: 'Report',
           field: 'properties.report_name',
           tooltipField: 'properties.report_name',
           filter: 'agTextColumnFilter',
@@ -208,6 +210,7 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Last Completed Step',
+          headerTooltip: 'Last Completed Step',
           field: 'lastCompletedStepId',
           filter: 'agTextColumnFilter',
           filterValueGetter: (params: ValueGetterParams) => {
@@ -222,12 +225,14 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Error Notes',
+          headerTooltip: 'Error Notes',
           field: 'errorNotes',
           tooltipField: 'errorNotes',
           filter: 'agTextColumnFilter'
         },
         {
-          headerName: 'Processing Time (mm:ss:ms)',
+          headerName: 'Processing Time (mm:ss:ms) | (ms)',
+          headerTooltip: 'Processing Time (mm:ss:ms) | (ms)',
           field: 'processingMilliseconds',
           align: 'right',
           filter: 'agNumberColumnFilter',
@@ -242,6 +247,7 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Processing Cost (USD)',
+          headerTooltip: 'Processing Cost (USD)',
           field: 'processingCost',
           align: 'right',
           filter: 'agNumberColumnFilter'
