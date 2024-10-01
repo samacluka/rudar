@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import {MatExpansionModule} from '@angular/material/expansion';
 import {MatListModule} from '@angular/material/list';
@@ -20,7 +20,9 @@ import { functions, MathFunction } from './math.util';
 })
 export class MathComponent {
 
-  uoms: UOM[];
+  @ViewChild(ConstantsListComponent) constantsListComponent!: ConstantsListComponent;
+  @ViewChild(ParametersListComponent) parametersListComponent!: ParametersListComponent;
+  @ViewChild(ExpressionsListComponent) expressionsListComponent!: ExpressionsListComponent;
 
   functions: Map<string, MathFunction[]> = functions;
   dataTypes: DataType[];
@@ -28,6 +30,7 @@ export class MathComponent {
   parameters: Parameter[];
   expressions: Expression[];
 
+  uoms: UOM[];
   uomMap: Map<number, string>;
   dataTypeMap: Map<number, string>;
 
@@ -109,6 +112,12 @@ export class MathComponent {
       }
       return true;
     })]);
+  }
+
+  canDeactivate(): boolean {
+    return this.constantsListComponent.canDeactivate()
+          && this.parametersListComponent.canDeactivate()
+          && this.expressionsListComponent.canDeactivate();
   }
 
   ngOnDestroy(): void {
