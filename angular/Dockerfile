@@ -27,9 +27,7 @@ COPY --from=build /app/dist/mining/browser /usr/share/nginx/html
 # Copy custom Nginx configuration if you have one
 COPY nginx.conf /etc/nginx/nginx.conf
 
-# Copy SSL certificates and keys
-# COPY ssl/nginx.crt /etc/nginx/ssl/nginx.crt
-# COPY ssl/nginx.key /etc/nginx/ssl/nginx.key
+VOLUME ["/etc/nginx/ssl"]
 
 # Expose ports 80 and 443
 EXPOSE 80 443
