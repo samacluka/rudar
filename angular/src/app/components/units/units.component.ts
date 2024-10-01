@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { DimensionsListComponent } from "./dimensions-list/dimensions-list.component";
 import { UomListComponent } from './uom-list/uom-list.component';
@@ -15,6 +15,9 @@ import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 })
 export class UnitsComponent implements CanComponentDeactivate {
 
+  @ViewChild(DimensionsListComponent) dimensionsListComponent!: DimensionsListComponent;
+  @ViewChild(UomListComponent) uomListComponent!: UomListComponent;
+
   dimensionsLoaded: boolean = false;
   private _dimensions = new BehaviorSubject<Dimension[]>([]);
   dimensions: Observable<Dimension[]> = this._dimensions.asObservable();
@@ -24,9 +27,7 @@ export class UnitsComponent implements CanComponentDeactivate {
     this.dimensionsLoaded = true;
   }
 
-  dimensionsListDirty: boolean = false;
-  uomListDirty: boolean = false;
   canDeactivate(): boolean {
-    return !this.uomListDirty && !this.dimensionsListDirty;
+    return this.dimensionsListComponent.canDeactivate() && this.uomListComponent.canDeactivate();
   }
 }
