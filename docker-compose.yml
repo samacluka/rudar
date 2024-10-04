@@ -1,25 +1,4 @@
 services:
-  mysqlapp:
-    build:
-      context: ./mysql
-      dockerfile: Dockerfile
-    restart: on-failure
-    deploy:
-      restart_policy:
-        condition: on-failure
-        max_attempts: 5
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    volumes:
-      - db_vol:/var/lib/mysql
-    ports:
-      - "${MYSQL_PORT}:3306"
-    networks:
-      - mine-network
-
   rabbitmqapp:
     image: rabbitmq:3.13.7
     restart: on-failure
@@ -156,8 +135,6 @@ services:
       - mine-network
 
 volumes:
-  db_vol:
-    driver: local
   rabbitmq_vol:
     driver: local
   nltk_vol:

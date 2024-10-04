@@ -6,7 +6,7 @@ load_dotenv(verbose=True)
 import logging
 from celery import Celery
 from celery.signals import after_setup_logger
-from kombu import Queue
+from kombu import Queue, Exchange
 from app import Config, RabbitMQLogHandler
 from app.services import BatchService
 from app.services.ReportService import rescan_drive
@@ -28,7 +28,7 @@ def setup_celery_logging(logger, *args, **kwargs):
 
 celery_app.conf.update(
     task_queues=[
-        Queue('celery', routing_key='celery', queue_arguments={'x-max-priority': 10})
+        Queue('celery', Exchange('celery', delivery_mode=2), routing_key='celery', durable=True, queue_arguments={'x-max-priority': 10})
     ],
     task_serializer='json',
     accept_content=['json'],
