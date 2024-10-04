@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `batch_id` bigint(20) unsigned NULL DEFAULT NULL,
+  `batch_id` bigint(20) unsigned DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
@@ -408,7 +408,8 @@ BEGIN
 	DELETE FROM answers
    WHERE report_id = reportId
    AND prompt_id = promptId
-   AND deleted_at IS NULL;
+   AND deleted_at IS NULL
+	AND verified = 0;
    
 END//
 DELIMITER ;
@@ -454,7 +455,8 @@ BEGIN
    DELETE FROM report_parameters
    WHERE report_id = reportId
    AND parameter_id = parameterId
-   AND deleted_at IS NULL;
+   AND deleted_at IS NULL
+	AND verified = 0;
 
 END//
 DELIMITER ;
