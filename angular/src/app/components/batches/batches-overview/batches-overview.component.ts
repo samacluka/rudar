@@ -1,4 +1,4 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, ViewChild, NgZone } from '@angular/core';
 import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatCardModule } from '@angular/material/card';
@@ -55,7 +55,7 @@ export class BatchesOverviewComponent {
   httpCancelTasksSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private zone: NgZone){}
 
   ngAfterViewChecked() {
     if (this.autoScroll) {
@@ -142,7 +142,7 @@ export class BatchesOverviewComponent {
     this.logs$ = this.logsService.getLogs().pipe(
       scan((acc: string[], log: string) => {
         if(acc.length > 1000) acc.unshift();
-        acc.push(log);
+        this.zone.run(() => acc.push(log));
         this.setAutoscroll();
         return acc;
       }, [])
