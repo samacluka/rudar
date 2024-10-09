@@ -64,6 +64,11 @@ button {
     color: white;
     margin-bottom: 10px;
     border-radius: 10px;
+
+    li.query {
+        list-style-type: none;
+        margin-top: 10px;
+    }
 }
 
 .paginator {

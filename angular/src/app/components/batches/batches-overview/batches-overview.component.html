@@ -94,6 +94,11 @@
                         @for(log of logs; track log) {
                             <li>{{ log }}</li>
                         }
+                        @if(progress < 100){
+                            <li class="query">
+                                <mat-progress-bar mode="query" color="warn" style="width: 10%"></mat-progress-bar>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
