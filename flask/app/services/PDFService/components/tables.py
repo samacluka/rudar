@@ -370,7 +370,7 @@ def get_table_imgs(path, page_num):
     
     return table_imgs, table_bboxes
 
-def per_cell_ocr_to_dataframe(img):
+def per_cell_ocr_to_dataframe(img, df):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     structure_model = TableTransformerForObjectDetection.from_pretrained("microsoft/table-structure-recognition-v1.1-all")
     structure_model.to(device)
@@ -393,11 +393,19 @@ def per_cell_ocr_to_dataframe(img):
     cells = outputs_to_objects(outputs, img.size, structure_id2label)
     
     cell_coordinates = get_cell_coordinates_by_row(cells)
+    cell_coordinates = cell_coordinates if cell_coordinates is not None else []
     spanning_cells = [cell for cell in cells if cell["label"] == "table spanning cell"]
     
-    data = apply_ocr(cell_coordinates, img, spanning_cells)
-    rows = list(data.values())
-    return pd.DataFrame(rows)
+    num_rows = len(cell_coordinates)
+    num_cols = cell_coordinates[0]['cell_count'] if num_rows else 0
+    num_cells = num_rows * num_cols
+    
+    if num_cells > df.size:
+        data = apply_ocr(cell_coordinates, img, spanning_cells)
+        rows = list(data.values())
+        return pd.DataFrame(rows)
+    
+    return df
 
 
 def img_to_bytes(img):
@@ -440,23 +448,12 @@ def df_to_csv(df):
     df.to_csv(csv_buffer, index=False, header=False)
     return csv_buffer.getvalue()
 
-def compare_dfs(df1, df2):
-    tc1 = df1.size
-    tc2 = df2.size
-    nnc1 = df1.notna().sum().sum()
-    nnc2 = df2.notna().sum().sum()
-    if tc1 > tc2 and nnc1 > nnc2:
-        return df1
-    else:
-        return df2
-
 def get_table_csvs(path, page_num):
     imgs, bboxes = get_table_imgs(path, page_num)
     csvs = []
     for img in imgs:
         table_df = img_to_df(img)
-        per_cell_df = per_cell_ocr_to_dataframe(img)
-        df = compare_dfs(table_df, per_cell_df)
-        csvs.append(df_to_csv(df))
+        table_df = per_cell_ocr_to_dataframe(img, table_df)
+        csvs.append(df_to_csv(table_df))
     return csvs, bboxes
     
