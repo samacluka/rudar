@@ -35,8 +35,13 @@
             </mat-form-field>
         }
         
-        <button mat-icon-button class="verify-button" [matTooltip]="reportParameter.verified ? 'Unverify' : 'Verify'" [class.verified]="reportParameter.verified" color="primary" [disabled]="!reportParameter.id" (click)="toggleVerified()" tabindex="-1">
-            <mat-icon>verified</mat-icon>
+        <button mat-icon-button class="verify-button" [matTooltip]="reportParameter.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!reportParameter.id" (click)="toggleVerified()" tabindex="-1">
+            @if(reportParameter.verified){
+                <mat-icon>verified</mat-icon>
+            }
+            @else {
+                <mat-icon>remove_circle_outline</mat-icon>
+            }
         </button>
 
         <button mat-icon-button class="save-button" matTooltip="Save" color="primary" (click)="save()" tabindex="-1">

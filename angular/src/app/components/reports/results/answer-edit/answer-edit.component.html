@@ -22,8 +22,13 @@
         <h4 class="answer" (click)="editting = true">{{ answer?.answer ?? 'Could not find an answer' }}</h4>
 
         @if(answer?.answer){
-            <button mat-icon-button class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" [class.verified]="answer.verified" color="primary" [disabled]="!answer.id" (click)="toggleVerified()" tabindex="-1">
-                <mat-icon>verified</mat-icon>
+            <button mat-icon-button class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!answer.id" (click)="toggleVerified()" tabindex="-1">
+                @if(answer.verified){
+                    <mat-icon>verified</mat-icon>
+                }
+                @else {
+                    <mat-icon>remove_circle_outline</mat-icon>
+                }
             </button>
         }
     }
