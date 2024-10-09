@@ -4,21 +4,23 @@
             <mat-form-field class="full-width-input">
                 <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
                 <input type="text" matInput [(ngModel)]="value" [placeholder]="parameter.displayName">
+                <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
         @if (isDateType()) {
             <mat-form-field class="full-width-input">
-                <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
-                <input matInput [matDatepicker]="picker" [value]="value"]>
-                <mat-hint>MM/DD/YYYY</mat-hint>
+                <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }} <small>(MM/DD/YYYY)</small></mat-label>
+                <input matInput [matDatepicker]="picker" [value]="value" placeholder="MM/DD/YYYY">
                 <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                 <mat-datepicker #picker></mat-datepicker>
+                <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
         @if (isNumberType()) {
             <mat-form-field class="full-width-input">
                 <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
                 <input type="number" matInput [(ngModel)]="value" [placeholder]="parameter.displayName">
+                <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
         @if (isBooleanType()) {
@@ -29,6 +31,7 @@
                     <mat-option [value]="1">True</mat-option>
                     <mat-option [value]="0">False</mat-option>
                 </mat-select>
+                <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
         
