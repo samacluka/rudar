@@ -2,6 +2,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 import time
+import traceback
 
 from app.models import Batch, Step, TaskStatus
 from app.services.TaskService import TaskService
@@ -99,4 +100,6 @@ class BatchService:
             self.task_service.add_and_save_report_error(str(e))
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
             self.task_service.dump_state()
+            logger.error(str(e))
+            print(traceback.format_exc())
         

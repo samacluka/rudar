@@ -2,7 +2,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 from app.models.base import Base, Column
-from app.utils.db_util import is_packed, pack, unpack, get_db_connection
+from app.utils.db_util import is_packed, pack, unpack
 from app.utils.crypto_util import sha256
 
 class Block(Base):
