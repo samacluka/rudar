@@ -10,7 +10,7 @@
         @if (isDateType()) {
             <mat-form-field class="full-width-input">
                 <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }} <small>(MM/DD/YYYY)</small></mat-label>
-                <input matInput [matDatepicker]="picker" [value]="value" placeholder="MM/DD/YYYY">
+                <input matInput [matDatepicker]="picker" [(ngModel)]="value" placeholder="MM/DD/YYYY">
                 <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                 <mat-datepicker #picker></mat-datepicker>
                 <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
@@ -26,10 +26,10 @@
         @if (isBooleanType()) {
             <mat-form-field class="full-width-input">
                 <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
-                <mat-select>
+                <mat-select [(value)]="value">
                     <mat-option [value]="null">Neither</mat-option>
-                    <mat-option [value]="1">True</mat-option>
-                    <mat-option [value]="0">False</mat-option>
+                    <mat-option [value]="true">True</mat-option>
+                    <mat-option [value]="false">False</mat-option>
                 </mat-select>
                 <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
