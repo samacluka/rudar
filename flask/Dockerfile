@@ -15,7 +15,8 @@ COPY app/ app/
 COPY celery_app.py .
 
 # Pre-load NLTK data and SentenceTransformer model to avoid downloading every time
-RUN apt install tesseract-ocr && \
+RUN apt-get update && \
+    apt-get install -y tesseract-ocr && \
     mkdir -p /usr/share/nltk_data && \
     python -m nltk.downloader -d /usr/share/nltk_data stopwords && \
     python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0')" && \

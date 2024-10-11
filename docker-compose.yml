@@ -40,7 +40,6 @@ services:
               count: all
               capabilities: [gpu]
     depends_on:
-      - mysqlapp
       - rabbitmqapp
     environment:
       NVIDIA_VISIBLE_DEVICES: all
@@ -87,7 +86,6 @@ services:
         condition: on-failure
         max_attempts: 5
     depends_on:
-      - mysqlapp
       - rabbitmqapp
     environment:
       ENVIRONMENT: ${ENVIRONMENT}
