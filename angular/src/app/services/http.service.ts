@@ -437,7 +437,7 @@ export class HttpService {
     if(typeof query === "object") query = HttpService.objectToQueryString(query);
     url = url.replace(/\/null/g, "").replace(/[?|\/]*$/g,"") + ((typeof query !== "undefined") ? `?${query}` : '');
     if(url.indexOf("undefined") != -1) throw new Error("Undefined route param");
-    return "http://" + environment.API_HOST + url;
+    return window.location.protocol + "//" + environment.API_HOST + url;
   }
 
   private static objectToQueryString(obj: Record<string, any>): string {
