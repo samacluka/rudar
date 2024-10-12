@@ -35,7 +35,7 @@ class ParametersService:
 
             return Parameter.from_mysql_dict_list(results)
         except Exception as e:
-            logger.error(f"Error fetching prompts with unverified derivatives: {e}")
+            logger.error(f"Error fetching unverified parameters by prompt id: {e}")
             return []
         finally:
             cursor.close()

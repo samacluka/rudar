@@ -23,7 +23,7 @@ class PromptsService:
                             SELECT 1 
                             FROM answers a 
                             WHERE a.prompt_id = p.id 
-                            AND a.report_id = 17 
+                            AND a.report_id = %s 
                             AND a.deleted_at IS NULL 
                             AND a.verified = 1
                         ),
@@ -33,7 +33,7 @@ class PromptsService:
                                 SELECT 1 
                                 FROM report_parameters rp 
                                 WHERE rp.prompt_id = p.id 
-                                AND rp.report_id = 17 
+                                AND rp.report_id = %s 
                                 AND rp.deleted_at IS NULL
                             ),
                             IF(
@@ -41,7 +41,7 @@ class PromptsService:
                                     SELECT 1 
                                     FROM report_parameters rp 
                                     WHERE rp.prompt_id = p.id 
-                                    AND rp.report_id = 17 
+                                    AND rp.report_id = %s 
                                     AND rp.deleted_at IS NULL 
                                     AND rp.verified != 1
                                 ), 

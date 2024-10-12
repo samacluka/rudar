@@ -15,7 +15,13 @@
     padding: 0;
     margin: 0;
 
-    background: rgba(31,55,79);
+    background: repeating-linear-gradient(
+        325deg,
+        black,
+        black 150px,
+        #FCDC2A 150px,
+        #FCDC2A 300px
+    );
 }
 
 mat-card {
@@ -29,7 +35,7 @@ mat-card {
     text-align: center;
     margin-bottom: 40px;
     color: #fff;
-    text-shadow: 4px 3px 0px #7A7A7A;
+    text-shadow: 3px 3px 0px #7A7A7A;
     text-decoration: none;
     font-optical-sizing: auto;
     font-weight: 700;

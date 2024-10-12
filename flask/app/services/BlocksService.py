@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 from typing import List
 import time
 from app.models import Block, Report
-from app.services.PDFService import get_blocks_by_report
+from app.services.PDFService.PDFService import get_blocks_by_report
 from app.services.EmbeddingService import generate_embeddings
 from app.utils.db_util import get_db_connection
 

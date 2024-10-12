@@ -1,25 +1,4 @@
 services:
-  mysqlapp:
-    build:
-      context: ./mysql
-      dockerfile: Dockerfile
-    restart: on-failure
-    deploy:
-      restart_policy:
-        condition: on-failure
-        max_attempts: 5
-    environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-    volumes:
-      - db_vol:/var/lib/mysql
-    ports:
-      - "${MYSQL_PORT}:3306"
-    networks:
-      - mine-network
-
   rabbitmqapp:
     image: rabbitmq:3.13.7
     restart: on-failure
@@ -44,6 +23,11 @@ services:
       timeout: 10s
       retries: 5
       start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   celeryapp:
     build:
@@ -61,7 +45,6 @@ services:
               count: all
               capabilities: [gpu]
     depends_on:
-      - mysqlapp
       - rabbitmqapp
     environment:
       NVIDIA_VISIBLE_DEVICES: all
@@ -96,6 +79,11 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   springapp:
     build:
@@ -108,7 +96,6 @@ services:
         condition: on-failure
         max_attempts: 5
     depends_on:
-      - mysqlapp
       - rabbitmqapp
     environment:
       ENVIRONMENT: ${ENVIRONMENT}
@@ -135,6 +122,11 @@ services:
       timeout: 10s
       retries: 3
       start_period: 10s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   angularapp:
     build:
@@ -147,21 +139,22 @@ services:
         max_attempts: 5
     depends_on:
       - springapp
-      - flowerapp
     ports:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"
+    volumes:
+      - ssl_vol:/etc/nginx/ssl
     networks:
       - mine-network
 
 volumes:
-  db_vol:
-    driver: local
   rabbitmq_vol:
     driver: local
   nltk_vol:
     driver: local
   pdf_vol:
+    driver: local
+  ssl_vol:
     driver: local
 
 networks:

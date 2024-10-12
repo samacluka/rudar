@@ -152,7 +152,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
           if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
         },
         onCellEditingStarted: (event: CellEditingStartedEvent) => {
-          if(this.hasUpdateable && !event.data.updatable && !this.dirtyRows.has(event.data.id)) {
+          if(this.hasUpdateable && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id)) {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
               data: {
                 title: `Edit?`,
