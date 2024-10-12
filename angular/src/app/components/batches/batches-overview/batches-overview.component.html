@@ -16,7 +16,7 @@
             color="primary"
             (click)="connectLogs()"
             matTooltip="Establish Log Connection"
-            [disabled]="logsTimeout || !!logs$">
+            [disabled]="!!logs$">
                 <mat-icon>featured_play_list</mat-icon>
         </button>
         <button mat-mini-fab
@@ -93,6 +93,11 @@
                     <ul>
                         @for(log of logs; track log) {
                             <li>{{ log }}</li>
+                        }
+                        @if(progress < 100){
+                            <li class="query">
+                                <mat-progress-bar mode="query" color="warn" style="width: 10%"></mat-progress-bar>
+                            </li>
                         }
                     </ul>
                 </div>

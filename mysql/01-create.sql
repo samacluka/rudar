@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
-  `batch_id` bigint(20) unsigned NULL DEFAULT NULL,
+  `batch_id` bigint(20) unsigned DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
   `answer` text CHARACTER SET utf8 COLLATE utf8_unicode_ci DEFAULT NULL,
@@ -205,8 +205,7 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   CONSTRAINT `FK_parameter_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
   CONSTRAINT `FK_parameter_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
   CONSTRAINT `FK_parameter_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
-  CONSTRAINT `FK_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
-  CONSTRAINT `CC_parameter_uom_dimension` CHECK (`data_type_id` = 1 and `uom_id` is null or `data_type_id` = 3 and `dimension_id` is null or `uom_id` is null and `dimension_id` is null)
+  CONSTRAINT `FK_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Data exporting was unselected.
@@ -408,7 +407,8 @@ BEGIN
 	DELETE FROM answers
    WHERE report_id = reportId
    AND prompt_id = promptId
-   AND deleted_at IS NULL;
+   AND deleted_at IS NULL
+	AND verified = 0;
    
 END//
 DELIMITER ;
@@ -454,7 +454,8 @@ BEGIN
    DELETE FROM report_parameters
    WHERE report_id = reportId
    AND parameter_id = parameterId
-   AND deleted_at IS NULL;
+   AND deleted_at IS NULL
+	AND verified = 0;
 
 END//
 DELIMITER ;
@@ -474,6 +475,29 @@ BEGIN
 
 END//
 DELIMITER ;
+
+-- Dumping structure for trigger mine._before_insert_parameters
+SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
+DELIMITER //
+CREATE TRIGGER `_before_insert_parameters`
+BEFORE INSERT ON `parameters`
+FOR EACH ROW
+BEGIN
+    -- Check that if data_type_id is 1, then uom_id must be NULL
+    IF NEW.data_type_id = 1 AND NEW.uom_id IS NOT NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'uom_id must be NULL when data_type is a string';
+    END IF;
+
+    -- Check that if data_type_id is 3, then dimension_id must be NULL
+    IF NEW.data_type_id = 3 AND NEW.dimension_id IS NOT NULL THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'dimension_id must be NULL when data_type is a number';
+    END IF;
+    
+END//
+DELIMITER ;
+SET SQL_MODE=@OLDTMP_SQL_MODE;
 
 -- Dumping structure for trigger mine._before_update_dimensions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
@@ -505,7 +529,19 @@ SET SQL_MODE=@OLDTMP_SQL_MODE;
 -- Dumping structure for trigger mine._before_update_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
-CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN   
+CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN
+	-- Check that if data_type_id is 1, then uom_id must be NULL
+	IF NEW.data_type_id = 1 AND NEW.uom_id IS NOT NULL THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'uom_id must be NULL when data_type is a string';
+	END IF;
+	
+	-- Check that if data_type_id is 3, then dimension_id must be NULL
+	IF NEW.data_type_id = 3 AND NEW.dimension_id IS NOT NULL THEN
+		SIGNAL SQLSTATE '45000'
+		SET MESSAGE_TEXT = 'dimension_id must be NULL when data_type is a number';
+	END IF;
+
     -- cascading soft deletes
 	IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
 		UPDATE report_parameters

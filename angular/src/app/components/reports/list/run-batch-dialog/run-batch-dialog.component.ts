@@ -130,12 +130,16 @@ export class RunBatchDialogComponent implements OnInit {
         },
         {
           headerName: 'Parameters',
+          filter: 'agTextColumnFilter',
           flex: 2,
           valueGetter: (params: ValueGetterParams) => {
             return params.data.parameterIds;
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return params.value?.map(id => this.parametersMap?.get(id)?.displayName ?? '')?.join(', ');
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return params.data.parameterIds?.map(id => this.parametersMap?.get(id)?.displayName ?? '')?.join(', ');
           }
         }
       ],

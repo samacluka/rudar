@@ -2,6 +2,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 import time
+import traceback
 
 from app.models import Batch, Step, TaskStatus
 from app.services.TaskService import TaskService
@@ -25,6 +26,9 @@ class BatchService:
             return
         elif self.task_service.task.cancelled_at is not None:
             logger.info(f"Task for report {self.task_service.report.name} was canclled. Aborting execution.")
+            return
+        elif self.task_service.task.task_status_id not in [TaskStatus.QUEUED, TaskStatus.EXECUTING]:
+            logger.info(f"Task for report {self.task_service.report.name} was already completed. Aborting execution.")
             return
 
         start_time_ms = time.time_ns() / 1_000_000
@@ -99,4 +103,6 @@ class BatchService:
             self.task_service.add_and_save_report_error(str(e))
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
             self.task_service.dump_state()
+            logger.error(str(e))
+            print(traceback.format_exc())
         

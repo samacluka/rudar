@@ -2,12 +2,10 @@
 
 <app-dimensions-list
     (dimensionsChange)="onDimensionsChange($event)"
-    (onGridDirtyChange)="dimensionsListDirty = $event"
 ></app-dimensions-list>
 
 @if (dimensionsLoaded) {
     <app-uom-list
         [dimension$]="dimensions"
-        (onGridDirtyChange)="uomListDirty = $event"
     ></app-uom-list>
 }

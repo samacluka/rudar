@@ -86,8 +86,8 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     public boolean deletePromptOutputsByReport(long reportId, long promptId){
         try {
             db.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
-            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
-            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
+            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL AND verified = 0", reportId, promptId);
+            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL AND verified = 0", reportId, promptId);
             return true;
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
@@ -102,8 +102,8 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         try {
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
             namedParameterJdbcTemplate.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
-            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
-            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
+            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL AND verified = 0", params);
+            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL AND verified = 0", params);
             return true;
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
