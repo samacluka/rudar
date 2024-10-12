@@ -15,13 +15,8 @@
     padding: 0;
     margin: 0;
 
-    background: repeating-linear-gradient(
-        325deg,
-        black,
-        black 150px,
-        #FCDC2A 150px,
-        #FCDC2A 300px
-    );
+    background: rgb(249,206,52);
+    background: linear-gradient(90deg, rgba(249,206,52,1) 0%, rgba(238,42,123,1) 50%, rgba(98,40,215,1) 100%);
 }
 
 mat-card {

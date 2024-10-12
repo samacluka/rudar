@@ -47,8 +47,6 @@ export class RemoveUserDialogComponent implements OnInit {
     this.httpGetAllUsersSubscription = this.httpService.getAllUsers().subscribe((users: User[]) => {
       this.allUsers = users;
       this.formControl.setValue('');
-      console.log(this.allUsers);
-      console.log(this.filteredUsers);
     });
   }
 

@@ -198,7 +198,6 @@ export class BatchesOverviewComponent {
             return { color: '' };
           },
           onCellClicked: (event: CellClickedEvent) => {
-            console.log(event);
             if(!!event.data.reportId){
               this.router.navigate(['/reports', event.data.reportId]);
             }

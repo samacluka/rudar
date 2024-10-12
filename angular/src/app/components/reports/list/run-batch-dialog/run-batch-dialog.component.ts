@@ -171,7 +171,7 @@ export class RunBatchDialogComponent implements OnInit {
       this.data.that.saveDirty();
       runBatchRequest['listQuery'] = this.data.listQuery;
     } else {
-      console.log(`The impossible happened! - Batch style besides selected or filtered was selected.`);
+      console.error(`The impossible happened! - Batch style besides selected or filtered was selected.`);
       return;
     }
 

@@ -38,14 +38,14 @@ public class AuthController {
     private PasswordEncoder passwordEncoder;
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> authenticate(@RequestBody AuthRequest request) throws Exception {
+    public ResponseEntity<AuthResponse> authenticate(@RequestBody AuthRequest request) {
         try {
             authManager.authenticate(
                     new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
             );
 
             final User user = usersRepository.findByUserNameAndDeletedAtIsNull(request.getUsername()).orElseThrow(() -> new IllegalStateException("User authenticated, but subsequently not found"));
-            final String token = jwtService.generateToken(request.getUsername());
+            final String token = jwtService.generateToken(user.getUserName());
             final Date tokenExpiryDate = jwtService.getExpiry(token);
             final long millisecondsToExpiry = Math.abs((new Date().getTime()) - (tokenExpiryDate != null ? tokenExpiryDate.getTime() : 0));
             return ResponseEntity.ok(new AuthResponse(user, token, millisecondsToExpiry));
