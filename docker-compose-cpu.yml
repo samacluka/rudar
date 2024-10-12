@@ -139,7 +139,7 @@ services:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"
     volumes:
-      - ssl_vol:/etc/nginx/ssl
+      - /app/ssl:/etc/nginx/ssl
     networks:
       - mine-network
 
@@ -149,8 +149,6 @@ volumes:
   nltk_vol:
     driver: local
   pdf_vol:
-    driver: local
-  ssl_vol:
     driver: local
 
 networks:
