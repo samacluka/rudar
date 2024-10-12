@@ -27,6 +27,9 @@ class BatchService:
         elif self.task_service.task.cancelled_at is not None:
             logger.info(f"Task for report {self.task_service.report.name} was canclled. Aborting execution.")
             return
+        elif self.task_service.task.task_status_id not in [TaskStatus.QUEUED, TaskStatus.EXECUTING]:
+            logger.info(f"Task for report {self.task_service.report.name} was already completed. Aborting execution.")
+            return
 
         start_time_ms = time.time_ns() / 1_000_000
         
