@@ -31,9 +31,10 @@ public class Block extends BTRModel {
     @Column(name="hash")
     private String hash;
 
-    @Transient
     @JsonIgnore
-    private double[] embedding;
+    private transient double[] embedding;
+
+    private transient Boolean hasEmbedding;
 
     public void setText(String text){
         this.text = text;

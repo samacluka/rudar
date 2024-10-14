@@ -7,7 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
 import { Answer, Parameter, Prompt, Report, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, GetRowIdParams, CellClickedEvent } from 'ag-grid-community';
+import { GridOptions, GetRowIdParams, CellClickedEvent, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -155,6 +155,21 @@ export class ReportResultsComponent {
                 cancel: false
               }
             });
+          }
+        },
+        {
+          headerName: 'Has Embedding',
+          filter: 'agStringColumnFilter',
+          valueGetter: (params: ValueGetterParams) => {
+            return params.data.hasEmbedding;
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            if(params.value === null || params.value === undefined) return '';
+            return params.value ? 'Yes' : 'No'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            if(params.data.hasEmbedding === null || params.data.hasEmbedding === undefined) return '';
+            return params.data.hasEmbedding ? 'Yes' : 'No'
           }
         }
       ],

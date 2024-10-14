@@ -12,7 +12,8 @@ export interface Block {
     id: number,
     pageNumber: number,
     text: string,
-    hash: string
+    hash: string,
+    hasEmbedding: boolean
 }
 
 export interface Prompt {
