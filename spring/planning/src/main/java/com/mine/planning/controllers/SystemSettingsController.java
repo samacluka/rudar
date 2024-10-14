@@ -18,7 +18,7 @@ public class SystemSettingsController {
     @GetMapping
     public ResponseEntity<SystemSettings> getSystemSettings() {
         SystemSettings systemSettings = new SystemSettings();
-        systemSettings.setIsDiskEnabled(appProperties.getFileStorageLocation() != null);
+        systemSettings.setIsDiskEnabled(appProperties.getFileStorageLocation() != null && !appProperties.getFileStorageLocation().isBlank());
         return ResponseEntity.ok(systemSettings);
     }
 }
