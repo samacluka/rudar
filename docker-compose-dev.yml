@@ -21,7 +21,7 @@ services:
       - mine-network
 
   rabbitmqapp:
-    image: rabbitmq:3.13.7
+    image: rabbitmq:3.13.7-management
     restart: on-failure
     deploy:
       restart_policy:
