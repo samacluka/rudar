@@ -10,6 +10,7 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
       RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
     volumes:
       - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
@@ -145,7 +146,7 @@ services:
     volumes:
       - /home/luka/data/ssl:/etc/nginx/ssl
       - /home/luka/data/logs/nginx:/var/log/nginx
-      - /home/luka/data/static:/usr/share/nginx/html
+      - /home/luka/data/static/root:/usr/share/nginx/html/root
     networks:
       - mine-network
 
