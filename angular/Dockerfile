@@ -22,12 +22,12 @@ RUN npm run build.prod
 FROM nginx:alpine
 
 # Copy the built Angular files from the previous stage
-COPY --from=build /app/dist/mining/browser /usr/share/nginx/html
+COPY --from=build /app/dist/mining/browser /usr/share/nginx/html/mc
 
 # Copy custom Nginx configuration if you have one
 COPY nginx.conf /etc/nginx/nginx.conf
 
-VOLUME ["/etc/nginx/ssl"]
+VOLUME ["/etc/nginx/ssl", "/var/log/nginx", "/usr/share/nginx/html"]
 
 # Expose ports 80 and 443
 EXPOSE 80 443
