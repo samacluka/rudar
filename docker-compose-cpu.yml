@@ -1,6 +1,6 @@
 services:
   rabbitmqapp:
-    image: rabbitmq:3.13.7
+    image: rabbitmq:3.13.7-management
     restart: on-failure
     deploy:
       restart_policy:
@@ -10,6 +10,7 @@ services:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
       RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
     volumes:
       - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
@@ -139,7 +140,9 @@ services:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"
     volumes:
-      - /home/luka/ssl:/etc/nginx/ssl
+      - /home/luka/data/ssl:/etc/nginx/ssl
+      - /home/luka/data/logs/nginx:/var/log/nginx
+      - /home/luka/data/static/root:/usr/share/nginx/html/root
     networks:
       - mine-network
 
