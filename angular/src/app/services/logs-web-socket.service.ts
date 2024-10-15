@@ -16,9 +16,11 @@ export class LogsWebSocketService {
   connect(): void {
     if(this.socket$) return;
 
+    const secure: boolean = window.location.protocol === "https:";
+
     const jwtToken = this.authService.getToken();
     this.socket$ = webSocket({
-      url: `ws://${environment.API_HOST}/ws?token=${jwtToken}`,
+      url: `ws${secure ? 's' : ''}://${environment.API_HOST}/ws?token=${jwtToken}`,
       deserializer: msg => msg.data,
     });
   }
