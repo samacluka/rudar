@@ -139,7 +139,9 @@ services:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"
     volumes:
-      - /home/luka/ssl:/etc/nginx/ssl
+      - /home/luka/data/ssl:/etc/nginx/ssl
+      - /home/luka/data/logs/nginx:/var/log/nginx
+      - /home/luka/data/static:/usr/share/nginx/html
     networks:
       - mine-network
 
