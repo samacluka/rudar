@@ -10,9 +10,10 @@ RUN mvn clean package
 FROM openjdk:21-jdk-slim
 
 RUN apt-get update && \
-    apt-get upgrade && \
-    apt-get install -y tini curl && \
-    apt-get clean
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends tini curl && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
