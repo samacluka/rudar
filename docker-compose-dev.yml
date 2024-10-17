@@ -91,7 +91,7 @@ services:
     networks:
       - mine-network
     healthcheck:
-      test: ["CMD-SHELL", "celery -A app.celery_app inspect ping -d celery@%h || exit 1"]
+      test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
