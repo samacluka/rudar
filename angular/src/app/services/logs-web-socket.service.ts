@@ -20,7 +20,7 @@ export class LogsWebSocketService {
 
     const jwtToken = this.authService.getToken();
     this.socket$ = webSocket({
-      url: `ws${secure ? 's' : ''}://${environment.API_HOST}/ws?token=${jwtToken}`,
+      url: `ws${secure ? 's' : ''}://${environment.API_HOST}/ws/?token=${jwtToken}`,
       deserializer: msg => msg.data,
     });
   }
