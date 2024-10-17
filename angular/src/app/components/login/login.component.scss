@@ -1,3 +1,8 @@
+$stripe-size: 200px;
+$color1: rgb(219, 188, 34);
+$color2: #313131;
+$duration: 2s;
+
 .login-background {
     display: flex;
     flex-direction: column;
@@ -10,13 +15,37 @@
     right: 0;
     bottom: 0;
     z-index: 1;
-    width: 100vw;
-    height: 100vh;
+    width: 100%;
+    height: 100%;
     padding: 0;
     margin: 0;
+    overflow: hidden;
 
-    background: rgb(249,206,52);
-    background: linear-gradient(90deg, rgba(249,206,52,1) 0%, rgba(238,42,123,1) 50%, rgba(98,40,215,1) 100%);
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: calc(100% + #{$stripe-size});
+        height: 100%;
+        background: repeating-linear-gradient(
+            45deg,
+            $color2 25%,
+            $color2 50%,
+            $color1 50%,
+            $color1 75%
+        );
+        background-size: $stripe-size $stripe-size;
+        animation: stripeTransform $duration linear infinite;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background: radial-gradient(ellipse at center, rgba(#1b2735, 0) 35%, #090a0f 100%);
+    }
 }
 
 mat-card {
@@ -24,18 +53,26 @@ mat-card {
     @media (max-width: 700px) { & { width: 90%; } }
     margin: 0 auto;
     z-index: 2;
+    border: 2px solid $color2;
 }
 
 .logo {
-    text-align: center;
     margin-bottom: 40px;
     color: #fff;
-    text-shadow: 3px 3px 0px #7A7A7A;
     text-decoration: none;
+    text-align: center;
+    line-height: normal;
     font-optical-sizing: auto;
-    font-weight: 700;
+    font-weight: bold;
     font-style: normal;
-    font-size: 75px;
+    font-size: 6rem;
+    font-weight: 900;
+    z-index: 2;
+    text-shadow: 
+    -2px -2px 0 $color2,  
+     2px -2px 0 $color2,
+    -2px  2px 0 $color2,
+     2px  2px 0 $color2;
 }
 
 form {
@@ -58,4 +95,24 @@ mat-spinner {
 
 button[type="submit"] {
     float: right;
+}
+
+@keyframes stripeTransform {
+    0% {
+        transform: translateX(0);
+    }
+
+    100% {
+        transform: translateX($stripe-size * -1);
+    }
+}
+
+@keyframes stripeBackgroundPosition {
+    0% {
+        background-position: 0 0;
+    }
+
+    100% {
+        background-position: $stripe-size * -1 0;
+    }
 }
