@@ -152,22 +152,6 @@ export class HttpService {
     return this.http.get<MathData>(url);
   }
 
-  public saveMathData(mathData: MathData): Observable<MathData> {
-    const url: string = HttpService.prepareURL(`/api/mathData`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<MathData>(url, JSON.stringify(mathData), {headers});
-  }
-
-  public deleteMathData(mathData: MathData): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/mathData`);
-    const body = {
-      constantIds: mathData.constants?.map(c => c.id) ?? [],
-      parameterIds: mathData.parameters?.map(p => p.id) ?? [],
-      expressionIds: mathData.expressions?.map(e => e.id) ?? []
-    };
-    return this.http.delete<void>(url, {body});
-  }
-
   /* *** **************************** *** */
   /* *** ********* PARAMETERS ******* *** */
   /* *** **************************** *** */
