@@ -190,6 +190,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     let selectedReports: Report[] = this.selectedListData ?? [];
 
     this.dialogRef = this.dialog.open(RunBatchDialogComponent, {
+      height: "500px",
+      width: "500px",
       minHeight: "50%",
       minWidth: "50%",
       data: {
@@ -343,8 +345,10 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   openManageFiltersDialog(): void {
     this.dialogRef = this.dialog.open(ManageFiltersDialogComponent, {
-      height: "60%",
-      width: "45%",
+      height: "500px",
+      width: "500px",
+      minHeight: "60%",
+      minWidth: "40%",
       data: {
         that: this,
         request: {
