@@ -56,6 +56,8 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
 
   hasInvalidExpressions: boolean = false;
   expressionValidityMap: Map<number, boolean>;
+  expressionValidityMapIsBuilt: boolean;
+
   duplicatesSubscription: Subscription;
   availableVariableNamesSubscription: Subscription;
 
@@ -115,6 +117,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
       });
   
       this.expressionValidityMap = newMap;
+      this.expressionValidityMapIsBuilt = true;
       this.gridApi?.refreshCells({ force: true, columns: ['expression']}); // necessary for cell styles
       this.cdr.detectChanges(); // necessary for hasInvalidExpressions
     }, 100);

@@ -1,4 +1,4 @@
-<mat-grid-list [cols]="gridListCols" rowHeight="50px">
+<mat-grid-list cols="2" rowHeight="50px">
     <mat-grid-tile>
         <h2>Expressions</h2>
     </mat-grid-tile>
@@ -23,7 +23,7 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-@if (expressionValidityMap?.size > 0 || expressions?.length == 0) {
+@if (expressionValidityMapIsBuilt) {
     <ag-grid-angular
         [rowData]="expressions"
         [gridOptions]="getGridOptions()"
