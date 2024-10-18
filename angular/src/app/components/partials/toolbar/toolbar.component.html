@@ -1,5 +1,5 @@
 <mat-toolbar class="toolbar">
-    <button class="logo" mat-button [routerLink]="['/reports']">Mission Control</button>
+    <span class="logo">Mission Control</span>
 
     <span class="spacer"></span>
 
@@ -11,8 +11,8 @@
     <button mat-button [routerLink]="['/units']">Units</button>
 
     
-    <button mat-button [matMenuTriggerFor]="menu">User</button>
-    <mat-menu #menu="matMenu">
+    <button mat-button [matMenuTriggerFor]="userMenu">User</button>
+    <mat-menu #userMenu="matMenu">
         <button mat-menu-item [disabled]="true">{{ getUserFullName() }}</button>
         <mat-divider></mat-divider>
         @if(isAdmin()){
