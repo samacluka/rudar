@@ -64,6 +64,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   override httpSave = this.httpService.saveExpressions.bind(this.httpService);
   override httpDelete = this.httpService.deleteExpressions.bind(this.httpService);
 
+  // DO NOT REMOVE: cdr here is necessary for math.util.ts
   constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
     super(toastr, dialog, breakpointObserver);
   }

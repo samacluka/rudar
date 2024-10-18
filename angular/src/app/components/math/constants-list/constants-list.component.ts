@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -52,7 +52,8 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   override httpSave = this.httpService.saveConstants.bind(this.httpService);
   override httpDelete = this.httpService.deleteConstants.bind(this.httpService);
 
-  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+  // DO NOT REMOVE: cdr here is necessary for math.util.ts
+  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
     super(toastr, dialog, breakpointObserver);
   }
 
