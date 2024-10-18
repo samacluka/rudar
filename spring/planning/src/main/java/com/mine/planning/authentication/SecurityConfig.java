@@ -29,7 +29,7 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/ws/**").permitAll() // Permit all access to /api/auth + all websocket routes - websocket security handled seperately
+                .requestMatchers("/api/auth/**", "/ws/**", "/actuator/health").permitAll() // Permit all access to /api/auth + all websocket routes - websocket security handled seperately
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exception -> exception
