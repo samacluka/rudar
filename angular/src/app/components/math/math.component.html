@@ -1,54 +1,56 @@
-<app-toolbar></app-toolbar>
+<app-toolbar>
 
-@if (uomMapBuilt) {
-  <app-constants-list
-      [(constants)]="constants"
-      (constantsChange)="onConstantsChange($event)"
-      [uoms]="uoms"
-      [uomMap]="uomMap"
-      [duplicate$]="duplicates"
-  ></app-constants-list>
-
-  @if (dataTypeMapBuilt) {
-    <app-parameters-list
-        [(parameters)]="parameters"
-        (parametersChange)="onParametersChange($event)"
+  @if (uomMapBuilt) {
+    <app-constants-list
+        [(constants)]="constants"
+        (constantsChange)="onConstantsChange($event)"
         [uoms]="uoms"
         [uomMap]="uomMap"
-        [dataTypes]="dataTypes"
-        [dataTypeMap]="dataTypeMap"
         [duplicate$]="duplicates"
-    ></app-parameters-list>
+    ></app-constants-list>
+
+    @if (dataTypeMapBuilt) {
+      <app-parameters-list
+          [(parameters)]="parameters"
+          (parametersChange)="onParametersChange($event)"
+          [uoms]="uoms"
+          [uomMap]="uomMap"
+          [dataTypes]="dataTypes"
+          [dataTypeMap]="dataTypeMap"
+          [duplicate$]="duplicates"
+      ></app-parameters-list>
+    }
   }
-}
 
-@if (functions) {
-  <mat-expansion-panel style="width: 85%; margin: 3% auto;">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        Available Functions ({{ getTotalFunctionCount() }})
-      </mat-panel-title>
-    </mat-expansion-panel-header>
-    <mat-nav-list>
-        @for (group of functions.keys(); track group) {
-          <h2 class="function-group-title">{{ group }}</h2>
-          @for (func of functions.get(group); track func) {
-              <a mat-list-item [href]="getLink(func)" target="_blank">
-                {{ func.name }} - {{ func.description }}
-              </a>
+  @if (functions) {
+    <mat-expansion-panel style="width: 85%; margin: 3% auto;">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          Available Functions ({{ getTotalFunctionCount() }})
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <mat-nav-list>
+          @for (group of functions.keys(); track group) {
+            <h2 class="function-group-title">{{ group }}</h2>
+            @for (func of functions.get(group); track func) {
+                <a mat-list-item [href]="getLink(func)" target="_blank">
+                  {{ func.name }} - {{ func.description }}
+                </a>
+            }
           }
-        }
-    </mat-nav-list>
-  </mat-expansion-panel>
-}
+      </mat-nav-list>
+    </mat-expansion-panel>
+  }
 
-@if (uomMapBuilt) {
-  <app-expressions-list
-      [(expressions)]="expressions"
-      (expressionsChange)="onExpressionsChange($event)"
-      [uoms]="uoms"
-      [uomMap]="uomMap"
-      [duplicate$]="duplicates"
-      [availableVariableName$]="availableVariableNames"
-  ></app-expressions-list>
-}
+  @if (uomMapBuilt) {
+    <app-expressions-list
+        [(expressions)]="expressions"
+        (expressionsChange)="onExpressionsChange($event)"
+        [uoms]="uoms"
+        [uomMap]="uomMap"
+        [duplicate$]="duplicates"
+        [availableVariableName$]="availableVariableNames"
+    ></app-expressions-list>
+  }
+
+</app-toolbar>

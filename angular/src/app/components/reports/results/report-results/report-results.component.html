@@ -1,70 +1,71 @@
-<app-toolbar></app-toolbar>
+<app-toolbar>
 
-<mat-grid-list cols="1" rowHeight="50px">
-    <mat-grid-tile>
-        <h2>Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
-    </mat-grid-tile>
-</mat-grid-list>
+    <mat-grid-list cols="1" rowHeight="50px">
+        <mat-grid-tile>
+            <h2>Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
+        </mat-grid-tile>
+    </mat-grid-list>
 
-<mat-tab-group (selectedTabChange)="onTabChange($event)">
-    <mat-tab label="Parameters & Answers">        
-        @if (report && prompts?.length > 0) {
-            <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
-                @for (prompt of prompts; track prompt) {
-                    <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
-                        <h3 class="prompt-text">
-                            <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
-                            <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
-                                <mat-icon>delete</mat-icon>
-                            </button>
-                        </h3>
-        
-                        @if (parameters?.get(prompt.id)?.length > 0) {
-                            <br>
-                            @for (parameter of parameters?.get(prompt.id); track parameter) {
-                                <app-report-parameter-edit
-                                    [parameter]="parameter"
+    <mat-tab-group (selectedTabChange)="onTabChange($event)">
+        <mat-tab label="Parameters & Answers">        
+            @if (report && prompts?.length > 0) {
+                <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
+                    @for (prompt of prompts; track prompt) {
+                        <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
+                            <h3 class="prompt-text">
+                                <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
+                                <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </h3>
+            
+                            @if (parameters?.get(prompt.id)?.length > 0) {
+                                <br>
+                                @for (parameter of parameters?.get(prompt.id); track parameter) {
+                                    <app-report-parameter-edit
+                                        [parameter]="parameter"
+                                        [report]="report"
+                                        [prompt]="prompt"
+                                        [reportParameter]="report.reportParameters?.[parameter.id] ?? null"
+                                        [uom]="uomMap.get(parameter.uomId)"
+                                    ></app-report-parameter-edit>
+                                }
+                            }
+                            @else {
+                                <app-answer-edit
                                     [report]="report"
                                     [prompt]="prompt"
-                                    [reportParameter]="report.reportParameters?.[parameter.id] ?? null"
-                                    [uom]="uomMap.get(parameter.uomId)"
-                                ></app-report-parameter-edit>
+                                    [answer]="answers.get(prompt.id)"
+                                ></app-answer-edit>
                             }
-                        }
-                        @else {
-                            <app-answer-edit
-                                [report]="report"
-                                [prompt]="prompt"
-                                [answer]="answers.get(prompt.id)"
-                            ></app-answer-edit>
-                        }
-        
-                        @if (similarities?.get(prompt.id)?.length > 0){
-                            <div style="height: 300px; flex: 1; overflow-y: auto;">
-                                <ag-grid-angular
-                                    [rowData]="similarities.get(prompt.id)"
-                                    [gridOptions]="getGridOptions()"
-                                    class="ag-theme-quartz"
-                                    style="height: 100%;"
-                                />
-                            </div>
-                        }
-                    </div>
+            
+                            @if (similarities?.get(prompt.id)?.length > 0){
+                                <div style="height: 300px; flex: 1; overflow-y: auto;">
+                                    <ag-grid-angular
+                                        [rowData]="similarities.get(prompt.id)"
+                                        [gridOptions]="getGridOptions()"
+                                        class="ag-theme-quartz"
+                                        style="height: 100%;"
+                                    />
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </mat-tab>
+        <mat-tab label="All Report Content">
+            <div class="tab-content">
+                @if (blocks?.length > 0) {
+                    <ag-grid-angular
+                        [rowData]="blocks"
+                        [gridOptions]="getBlockListGridOptions()"
+                        class="ag-theme-quartz"
+                        style="height: 400px; width: 85%; margin: 15px auto;"
+                    />
                 }
             </div>
-        }
-    </mat-tab>
-    <mat-tab label="All Report Content">
-        <div class="tab-content">
-            @if (blocks?.length > 0) {
-                <ag-grid-angular
-                    [rowData]="blocks"
-                    [gridOptions]="getBlockListGridOptions()"
-                    class="ag-theme-quartz"
-                    style="height: 400px; width: 85%; margin: 15px auto;"
-                />
-            }
-        </div>
-    </mat-tab>
-</mat-tab-group>
+        </mat-tab>
+    </mat-tab-group>
   
+</app-toolbar>

@@ -22,6 +22,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { BaseEditableListComponent } from '../../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
 import { RunBatchDialogComponent } from '../run-batch-dialog/run-batch-dialog.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-reports-list',
@@ -67,8 +68,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   private httpDownloadReportSubscription: Subscription;
   private httpRescanDriveSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog){
-    super(toastr, dialog);
+  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver){
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

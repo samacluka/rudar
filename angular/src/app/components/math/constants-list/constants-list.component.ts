@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -13,6 +13,7 @@ import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autoc
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { HttpService } from '../../../services/http.service';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-constants-list',
@@ -51,8 +52,8 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   override httpSave = this.httpService.saveConstants.bind(this.httpService);
   override httpDelete = this.httpService.deleteConstants.bind(this.httpService);
 
-  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
-    super(toastr, dialog)
+  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

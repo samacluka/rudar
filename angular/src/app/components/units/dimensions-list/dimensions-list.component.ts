@@ -10,6 +10,7 @@ import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-dimensions-list',
@@ -32,8 +33,8 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
   override httpSave = this.httpService.saveDimensions.bind(this.httpService); 
   override httpDelete = this.httpService.deleteDimensions.bind(this.httpService);
 
-  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
-    super(toastr, dialog)
+  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

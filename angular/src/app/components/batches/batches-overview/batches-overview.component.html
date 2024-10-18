@@ -1,139 +1,141 @@
-<app-toolbar></app-toolbar>
+<app-toolbar>
 
-<mat-grid-list cols="5" rowHeight="80px" style="width: 80%; margin: 0 auto;">
-    <mat-grid-tile colspan="3">
-        <h2>{{ overview?.batch?.name ?? ('#' + batchId + ' Overview') }}</h2>
-    </mat-grid-tile>
-    <mat-grid-tile colspan="2">
-        <button mat-mini-fab
-            color="warn"
-            (click)="openCancelConfirmationDialog(true)"
-            matTooltip="Cancel Batch"
-            [disabled]="progress == 100">
-                <mat-icon>cancel</mat-icon>
-        </button>
-        <button mat-mini-fab
-            color="primary"
-            (click)="connectLogs()"
-            matTooltip="Establish Log Connection"
-            [disabled]="!!logs$">
-                <mat-icon>featured_play_list</mat-icon>
-        </button>
-        <button mat-mini-fab
-            color="primary"
-            (click)="getOverview()"
-            matTooltip="Resync Data">
-                <mat-icon>sync</mat-icon>
-        </button>
-    </mat-grid-tile>
+    <mat-grid-list cols="5" rowHeight="80px" style="width: 80%; margin: 0 auto;">
+        <mat-grid-tile colspan="3">
+            <h2>{{ overview?.batch?.name ?? ('#' + batchId + ' Overview') }}</h2>
+        </mat-grid-tile>
+        <mat-grid-tile colspan="2">
+            <button mat-mini-fab
+                color="warn"
+                (click)="openCancelConfirmationDialog(true)"
+                matTooltip="Cancel Batch"
+                [disabled]="progress == 100">
+                    <mat-icon>cancel</mat-icon>
+            </button>
+            <button mat-mini-fab
+                color="primary"
+                (click)="connectLogs()"
+                matTooltip="Establish Log Connection"
+                [disabled]="!!logs$">
+                    <mat-icon>featured_play_list</mat-icon>
+            </button>
+            <button mat-mini-fab
+                color="primary"
+                (click)="getOverview()"
+                matTooltip="Resync Data">
+                    <mat-icon>sync</mat-icon>
+            </button>
+        </mat-grid-tile>
 
-    <mat-grid-tile>
-        <div class="big-number">
-            <h3 class="section-title">Completed</h3>
-            <h1 class="number">{{ overview?.completed }}</h1>
-        </div>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <div class="big-number">
-            <h3 class="section-title">Cancelled</h3>
-            <h1 class="number">{{ overview?.cancelled }}</h1>
-        </div>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <div class="big-number">
-            <h3 class="section-title">Failed</h3>
-            <h1 class="number">{{ overview?.failed }}</h1>
-        </div>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <div class="big-number">
-            <h3 class="section-title">Remaining</h3>
-            <h1 class="number">{{ overview?.remaining }}</h1>
-        </div>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <div class="big-number">
-            <h3 class="section-title">Total</h3>
-            <h1 class="number">{{ overview?.total }}</h1>
-        </div>
-    </mat-grid-tile>
-
-    <mat-grid-tile colspan="5">
-        <div class="big-number" style="width: 100%;">
-            <h3 class="section-title" style="align-self: flex-start;">Progress ({{ progress }}%)</h3>
-            <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
-        </div>
-    </mat-grid-tile>
-
-    <mat-grid-tile colspan="5" rowspan="2">
-        @if(stepsLoaded){
-            <div class="section">
-                <h3 class="section-title">Steps</h3>
-                <div class="stepper">
-                    @for(step of stepsMap.values(); track step; let i = $index){
-                        @if(i != 0){
-                            <div class="horizontal-line"></div>
-                        }
-
-                        <div class="step" [class.disabled]="overview?.batch?.startStepId > step.id || overview?.batch?.endStepId < step.id">
-                            <h1><mat-icon>{{ step.iconName }}</mat-icon></h1>
-                            <h3>{{ step.orderNumber }}. {{ step.name }}</h3>
-                        </div>
-                    }
-                </div>
-            </div>
-        }
-    </mat-grid-tile>
-
-    @if (logs$ | async; as logs) {
-        <mat-grid-tile colspan="5" rowspan="5">
-            <div class="section">
-                <h3 class="section-title">Logs</h3>
-                <div class="logs" #logsContainer>
-                    <ul>
-                        @for(log of logs; track log) {
-                            <li>{{ log }}</li>
-                        }
-                        @if(progress < 100){
-                            <li class="query">
-                                <mat-progress-bar mode="query" color="warn" style="width: 10%"></mat-progress-bar>
-                            </li>
-                        }
-                    </ul>
-                </div>
+        <mat-grid-tile>
+            <div class="big-number">
+                <h3 class="section-title">Completed</h3>
+                <h1 class="number">{{ overview?.completed }}</h1>
             </div>
         </mat-grid-tile>
-    }
+        <mat-grid-tile>
+            <div class="big-number">
+                <h3 class="section-title">Cancelled</h3>
+                <h1 class="number">{{ overview?.cancelled }}</h1>
+            </div>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <div class="big-number">
+                <h3 class="section-title">Failed</h3>
+                <h1 class="number">{{ overview?.failed }}</h1>
+            </div>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <div class="big-number">
+                <h3 class="section-title">Remaining</h3>
+                <h1 class="number">{{ overview?.remaining }}</h1>
+            </div>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <div class="big-number">
+                <h3 class="section-title">Total</h3>
+                <h1 class="number">{{ overview?.total }}</h1>
+            </div>
+        </mat-grid-tile>
 
-    <mat-grid-tile colspan="2">
-        <button mat-mini-fab
-            color="warn"
-            (click)="openCancelConfirmationDialog(false)"
-            matTooltip="Cancel Selected Tasks"
-            [disabled]="progress == 100 || !anySelected">
-                <mat-icon>cancel</mat-icon>
-        </button>
-    </mat-grid-tile>
-    <mat-grid-tile colspan="3">
-        <mat-paginator
-            [length]="overview?.tasks?.totalRows ?? 0"
-            [pageSize]="pageSize"
-            [pageIndex]="pageIndex"
-            [showFirstLastButtons]="true"
-            [hidePageSize]="true"
-            (page)="paginate($event)"
-            class="paginator"
-        ></mat-paginator>
-    </mat-grid-tile>
+        <mat-grid-tile colspan="5">
+            <div class="big-number" style="width: 100%;">
+                <h3 class="section-title" style="align-self: flex-start;">Progress ({{ progress }}%)</h3>
+                <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
+            </div>
+        </mat-grid-tile>
 
-    <mat-grid-tile colspan="5" rowspan="5">
-        @if(overviewLoaded && stepsLoaded){
-            <ag-grid-angular
-                [rowData]="overview?.tasks?.listData"
-                [gridOptions]="getGridOptions()"
-                class="ag-theme-quartz"
-                style="height: 100%; width: 100%; margin: 0 auto 16px;"
-            />
+        <mat-grid-tile colspan="5" rowspan="2">
+            @if(stepsLoaded){
+                <div class="section">
+                    <h3 class="section-title">Steps</h3>
+                    <div class="stepper">
+                        @for(step of stepsMap.values(); track step; let i = $index){
+                            @if(i != 0){
+                                <div class="horizontal-line"></div>
+                            }
+
+                            <div class="step" [class.disabled]="overview?.batch?.startStepId > step.id || overview?.batch?.endStepId < step.id">
+                                <h1><mat-icon>{{ step.iconName }}</mat-icon></h1>
+                                <h3>{{ step.orderNumber }}. {{ step.name }}</h3>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </mat-grid-tile>
+
+        @if (logs$ | async; as logs) {
+            <mat-grid-tile colspan="5" rowspan="5">
+                <div class="section">
+                    <h3 class="section-title">Logs</h3>
+                    <div class="logs" #logsContainer>
+                        <ul>
+                            @for(log of logs; track log) {
+                                <li>{{ log }}</li>
+                            }
+                            @if(progress < 100){
+                                <li class="query">
+                                    <mat-progress-bar mode="query" color="warn" style="width: 10%"></mat-progress-bar>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            </mat-grid-tile>
         }
-    </mat-grid-tile>
-</mat-grid-list>
+
+        <mat-grid-tile colspan="2">
+            <button mat-mini-fab
+                color="warn"
+                (click)="openCancelConfirmationDialog(false)"
+                matTooltip="Cancel Selected Tasks"
+                [disabled]="progress == 100 || !anySelected">
+                    <mat-icon>cancel</mat-icon>
+            </button>
+        </mat-grid-tile>
+        <mat-grid-tile colspan="3">
+            <mat-paginator
+                [length]="overview?.tasks?.totalRows ?? 0"
+                [pageSize]="pageSize"
+                [pageIndex]="pageIndex"
+                [showFirstLastButtons]="true"
+                [hidePageSize]="true"
+                (page)="paginate($event)"
+                class="paginator"
+            ></mat-paginator>
+        </mat-grid-tile>
+
+        <mat-grid-tile colspan="5" rowspan="5">
+            @if(overviewLoaded && stepsLoaded){
+                <ag-grid-angular
+                    [rowData]="overview?.tasks?.listData"
+                    [gridOptions]="getGridOptions()"
+                    class="ag-theme-quartz"
+                    style="height: 100%; width: 100%; margin: 0 auto 16px;"
+                />
+            }
+        </mat-grid-tile>
+    </mat-grid-list>
+
+</app-toolbar>

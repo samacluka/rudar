@@ -13,6 +13,7 @@ import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { environment } from "../../../../environments/environment";
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-batches-list',
@@ -39,8 +40,8 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
   httpGetBatchListSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog){
-    super(toastr, dialog);
+  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver){
+    super(toastr, dialog, breakpointObserver);
 
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.stepsMap = new Map( steps.map(s => [s.id, s]) );

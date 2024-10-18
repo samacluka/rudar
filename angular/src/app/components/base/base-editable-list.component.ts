@@ -9,6 +9,7 @@ import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 import { StaticService } from '../../services/static.service';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
     template: '',
@@ -27,6 +28,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   selectedListData: T[] = [];
   anySelected: boolean = false;
   numSelected: number;
+
+  gridListCols: number;
 
   gridApi: GridApi;
   isGridDirty: boolean = false;
@@ -55,8 +58,13 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   httpGetSubscription: Subscription;
   httpSaveSubscription: Subscription;
   httpDeleteSubscription: Subscription;
+  private breakpointObserverSubscription: Subscription;
 
-  constructor(protected toastr: ToastrService, protected dialog: MatDialog) {}
+  constructor(protected toastr: ToastrService, protected dialog: MatDialog, protected breakpointObserver: BreakpointObserver) {
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result) => {
+      this.gridListCols = result.breakpoints[Breakpoints.XSmall] || result.breakpoints[Breakpoints.Small] || result.breakpoints[Breakpoints.Handset] ? 1 : 2;
+    });
+  }
 
   getListData(){
     if(!this.httpGet) return;
@@ -113,7 +121,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         checkboxSelection: true,
         rowDrag: true,
         filter: 'agNumberColumnFilter',
-        valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : ''
+        valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
+        minWidth: 150
     };
   }
 
@@ -124,13 +133,14 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       headerCheckboxSelection: true,
       checkboxSelection: true,
       rowDrag: true,
-      filter: 'agNumberColumnFilter'
+      filter: 'agNumberColumnFilter',
+      minWidth: 150
     };
   }
 
   getDefaultGridParameters(): any {
     return {
-        defaultColDef: { flex: 1 },
+        defaultColDef: { flex: 1, minWidth: 200 },
         getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
         onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
         onSelectionChanged: (_) => {
@@ -365,9 +375,10 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   }
 
   ngOnDestroy(): void {
-    if(this.httpGetSubscription) this.httpGetSubscription.unsubscribe()
-    if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe()
-    if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe()
+    if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();
+    if(this.httpGetSubscription) this.httpGetSubscription.unsubscribe();
+    if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
+    if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();
   }
 
   canDeactivate(): boolean {

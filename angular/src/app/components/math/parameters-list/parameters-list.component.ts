@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import {  Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -14,6 +14,7 @@ import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from 
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-parameters-list',
@@ -59,8 +60,8 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   dimensionsMap: Map<number, Dimension>;
   httpGetDimensionsSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
-    super(toastr, dialog);
+  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

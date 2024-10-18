@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
@@ -10,20 +11,42 @@ import { RemoveUserDialogComponent } from '../../dialogs/remove-user-dialog/remo
 import { MatDividerModule } from '@angular/material/divider';
 import { ChangePasswordDialogComponent } from '../../dialogs/change-password-dialog/change-password-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
-import { environment } from '../../../../environments/environment';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { Subscription } from 'rxjs';
+import { AgSelectComponent } from "../ag-select/ag-select.component";
 
 @Component({
   selector: 'app-toolbar',
   standalone: true,
-  imports: [MatToolbarModule, MatButtonModule, RouterLink, MatMenuModule, MatDividerModule, MatIconModule],
+  imports: [CommonModule, MatToolbarModule, MatButtonModule, RouterLink, MatMenuModule, MatDividerModule, MatIconModule, MatSidenavModule, AgSelectComponent],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss'
 })
-export class ToolbarComponent {
+export class ToolbarComponent implements OnInit {
+
+  isSmallScreen: boolean = false;
+  isSidenavOpen: boolean = false;
+
+  breakpointSubscription: Subscription;
 
   dialogRef: MatDialogRef<any> = null;
 
-  constructor(private authService: AuthService, private router: Router, private dialog: MatDialog){}
+  constructor(private authService: AuthService, private router: Router, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
+
+  ngOnInit(): void {
+    this.breakpointSubscription = this.breakpointObserver.observe([Breakpoints.Small, Breakpoints.Handset])
+      .subscribe(result => {
+        this.isSmallScreen = result.matches;
+        if (!this.isSmallScreen) {
+          this.isSidenavOpen = false;
+        }
+      });
+  }
+
+  toggleSidenav(): void {
+    this.isSidenavOpen = !this.isSidenavOpen;
+  }
 
   openRabbit(): void {
     const protocol: string = window.location.protocol;
@@ -56,5 +79,9 @@ export class ToolbarComponent {
   logout(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
+  }
+
+  ngOnDestroy(): void {
+    if(this.breakpointSubscription) this.breakpointSubscription.unsubscribe();
   }
 }

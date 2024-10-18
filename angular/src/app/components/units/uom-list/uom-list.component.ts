@@ -13,6 +13,7 @@ import { AgSelectComponent } from '../../partials/ag-select/ag-select.component'
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { MatIconModule } from '@angular/material/icon';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-uom-list',
@@ -38,8 +39,8 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
   override httpSave = this.httpService.saveUOMs.bind(this.httpService); 
   override httpDelete = this.httpService.deleteUOMs.bind(this.httpService);
 
-  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
-    super(toastr, dialog);
+  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

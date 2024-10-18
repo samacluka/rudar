@@ -16,6 +16,7 @@ import { BaseEditableListComponent } from '../base/base-editable-list.component'
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-prompts',
@@ -43,8 +44,8 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
 
   private httpDeleteOutputsSubscription: Subscription;
 
-  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog) {
-    super(toastr, dialog);
+  constructor(private httpService: HttpService, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

@@ -15,6 +15,7 @@ import { EditableListButtonsComponent } from '../../base/editable-list-buttons/e
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-expressions-list',
@@ -63,8 +64,8 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   override httpSave = this.httpService.saveExpressions.bind(this.httpService);
   override httpDelete = this.httpService.deleteExpressions.bind(this.httpService);
 
-  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog) {
-    super(toastr, dialog);
+  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {

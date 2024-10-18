@@ -1,63 +1,65 @@
-<app-toolbar></app-toolbar>
+<app-toolbar>
 
-<mat-grid-list cols="2" rowHeight="70px">
-    <mat-grid-tile>
-        <h2>Reports</h2>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <app-editable-list-buttons
-            [anySelected]="anySelected"
-            [isGridDirty]="isGridDirty"
-            [isAddHidden]="true"
-            [isDuplicateHidden]="true"
-            (onSave)="saveDirty()"
-            (onDelete)="openDeleteConfirmationDialog()"
-        ></app-editable-list-buttons>
-        @if(systemSettings?.isDiskEnabled) {
-            <div class="csv-upload-container">
-                <button mat-mini-fab color="primary" aria-label="Upload" matTooltip="Upload" (click)="fileInput.click()">
-                    <mat-icon>file_upload</mat-icon>
+    <mat-grid-list [cols]="gridListCols" rowHeight="70px">
+        <mat-grid-tile>
+            <h2>Reports</h2>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <app-editable-list-buttons
+                [anySelected]="anySelected"
+                [isGridDirty]="isGridDirty"
+                [isAddHidden]="true"
+                [isDuplicateHidden]="true"
+                (onSave)="saveDirty()"
+                (onDelete)="openDeleteConfirmationDialog()"
+            ></app-editable-list-buttons>
+            @if(systemSettings?.isDiskEnabled) {
+                <div class="csv-upload-container">
+                    <button mat-mini-fab color="primary" aria-label="Upload" matTooltip="Upload" (click)="fileInput.click()">
+                        <mat-icon>file_upload</mat-icon>
+                    </button>
+                    <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
+                </div>
+                <button mat-mini-fab color="primary" aria-label="Download" matTooltip="Download" [disabled]="!anySelected" (click)="downloadPDFs()">
+                    <mat-icon>download_file</mat-icon>
                 </button>
-                <input hidden (change)="uploadPDF($event)" #fileInput type="file" id="file" multiple="multiple">
-            </div>
-            <button mat-mini-fab color="primary" aria-label="Download" matTooltip="Download" [disabled]="!anySelected" (click)="downloadPDFs()">
-                <mat-icon>download_file</mat-icon>
+                <button mat-mini-fab color="primary" aria-label="Rescan Drive" matTooltip="Rescan Drive" (click)="openDriveRescanConfirmationDialog()">
+                    <mat-icon>sync</mat-icon>
+                </button>
+            }
+            <button mat-mini-fab color="primary" aria-label="Run Batch Process" matTooltip="Run Batch Process" [disabled]="totalNumReports == 0" (click)="openRunBatchDialog()">
+                <mat-icon>bolt</mat-icon>
             </button>
-            <button mat-mini-fab color="primary" aria-label="Rescan Drive" matTooltip="Rescan Drive" (click)="openDriveRescanConfirmationDialog()">
-                <mat-icon>sync</mat-icon>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <button mat-mini-fab color="primary" (click)="openManageFiltersDialog()" matTooltip="Manage Filters">
+                <mat-icon>filter_list</mat-icon>
             </button>
-        }
-        <button mat-mini-fab color="primary" aria-label="Run Batch Process" matTooltip="Run Batch Process" [disabled]="totalNumReports == 0" (click)="openRunBatchDialog()">
-            <mat-icon>bolt</mat-icon>
-        </button>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <button mat-mini-fab color="primary" (click)="openManageFiltersDialog()" matTooltip="Manage Filters">
-            <mat-icon>filter_list</mat-icon>
-        </button>
-        <button mat-mini-fab color="warn" (click)="clearFilters()" matTooltip="Clear Filters" [disabled]="!filterModels && !sortModels">
-            <mat-icon>filter_list_off</mat-icon>
-        </button>
-    </mat-grid-tile>
-    <mat-grid-tile>
-        <mat-paginator
-            [length]="totalNumReports"
-            [pageSize]="pageSize"
-            [pageIndex]="pageIndex"
-            [showFirstLastButtons]="true"
-            [hidePageSize]="true"
-            (page)="paginate($event)"
-            class="paginator"
-        ></mat-paginator>
-    </mat-grid-tile>
-</mat-grid-list>
-    
-@if (parametersLoaded && expressionsLoaded && uomsLoaded) {
-    <!-- 80px= toolbar size | 70px=header size | 1px=space between header rows -->
-    <ag-grid-angular
-        [rowData]="listData"
-        [gridOptions]="getGridOptions()"
-        class="ag-theme-quartz"
-        style="height: calc(100% - 80px - (2 * (70px + 1px)));"
-    />
-}
+            <button mat-mini-fab color="warn" (click)="clearFilters()" matTooltip="Clear Filters" [disabled]="!filterModels && !sortModels">
+                <mat-icon>filter_list_off</mat-icon>
+            </button>
+        </mat-grid-tile>
+        <mat-grid-tile>
+            <mat-paginator
+                [length]="totalNumReports"
+                [pageSize]="pageSize"
+                [pageIndex]="pageIndex"
+                [showFirstLastButtons]="true"
+                [hidePageSize]="true"
+                (page)="paginate($event)"
+                class="paginator"
+            ></mat-paginator>
+        </mat-grid-tile>
+    </mat-grid-list>
+        
+    @if (parametersLoaded && expressionsLoaded && uomsLoaded) {
+        <!-- 80px= toolbar size | 70px=header size | 1px=space between header rows -->
+        <ag-grid-angular
+            [rowData]="listData"
+            [gridOptions]="getGridOptions()"
+            class="ag-theme-quartz"
+            style="height: calc(100% - 80px - (2 * (70px + 1px)));"
+        />
+    }
+
+</app-toolbar>

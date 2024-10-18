@@ -1,18 +1,17 @@
-<mat-toolbar class="toolbar">
-    <span class="logo">Mission Control</span>
-
-    <span class="spacer"></span>
-
+<!-- MAIN LIST -->
+<ng-template #navList>
     <button mat-button (click)="openRabbit()">Rabbit <mat-icon>open_in_new</mat-icon></button>
     <button mat-button [routerLink]="['/batches']">Batches</button>
     <button mat-button [routerLink]="['/reports']">Reports</button>
     <button mat-button [routerLink]="['/prompts']">Prompts</button>
     <button mat-button [routerLink]="['/math']">Math</button>
     <button mat-button [routerLink]="['/units']">Units</button>
-
-    
     <button mat-button [matMenuTriggerFor]="userMenu">User</button>
-    <mat-menu #userMenu="matMenu">
+</ng-template>
+
+<!-- DROPDOWN LIST -->
+<mat-menu #userMenu="matMenu">
+    <div [class.navList]="isSmallScreen">
         <button mat-menu-item [disabled]="true">{{ getUserFullName() }}</button>
         <mat-divider></mat-divider>
         @if(isAdmin()){
@@ -21,7 +20,35 @@
         }
         <button mat-menu-item (click)="openChangePasswordDialog()">Change Password</button>
         <button mat-menu-item (click)="logout()">Logout</button>
-    </mat-menu>
+    </div>
+</mat-menu>
 
+<!-- TOP HORIZONTAL TOOLBAR -->
+<mat-toolbar class="toolbar">
+    @if(isSmallScreen){
+        <button mat-icon-button (click)="toggleSidenav()">
+            <mat-icon>menu</mat-icon>
+        </button>
+        <span class="spacer"></span>
+    }
+
+    <span class="logo">Mission Control</span>
+
+    @if(!isSmallScreen){
+        <span class="spacer"></span>
+        <ng-container *ngTemplateOutlet="navList"></ng-container>
+    }
 </mat-toolbar>
-  
+
+<!-- LEFT SIDEBAR -->
+<mat-sidenav-container>
+    <mat-sidenav #sidenav mode="over" [(opened)]="isSidenavOpen" (closedStart)="isSidenavOpen = false">
+        <div class="nav-list">
+            <ng-container *ngTemplateOutlet="navList"></ng-container>
+        </div>
+    </mat-sidenav>
+
+    <mat-sidenav-content>
+        <ng-content></ng-content>
+    </mat-sidenav-content>
+</mat-sidenav-container>
