@@ -45,6 +45,14 @@ button {
         &.disabled {
             color: rgb(174, 164, 164);
         }
+
+        &.smallScreen {
+            flex-direction: row;
+            
+            h1 {
+                margin-right: 16px;
+            }
+        }
     }
 
     .horizontal-line {
@@ -57,10 +65,6 @@ button {
         margin-right: -16px;
         min-width: 32px;
         border-top-color: rgb(216, 201, 201);
-
-        &.smallScreen {
-            display: none;
-        }
     }
 }
 

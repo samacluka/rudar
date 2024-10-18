@@ -18,6 +18,7 @@ import { AnswerEditComponent } from '../answer-edit/answer-edit.component';
 import {MatTabChangeEvent, MatTabsModule} from '@angular/material/tabs';
 import { Block } from '@angular/compiler';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-report-results',
@@ -38,6 +39,8 @@ export class ReportResultsComponent {
 
   uomsLoaded: boolean = false;
 
+  isSmallScreen: boolean;
+
   private dialogRef: MatDialogRef<any> = null;
 
   private getBlocksSubscription: Subscription;
@@ -46,8 +49,9 @@ export class ReportResultsComponent {
   private getParametersSubscription: Subscription;
   private getUOMSubscription: Subscription;
   private deleteSimilaritiesAndAnswersSubscription: Subscription;
+  private breakpointObserverSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngOnInit(): void {
     const id: number = new Number(this.route.snapshot.params['id']).valueOf();
@@ -82,6 +86,10 @@ export class ReportResultsComponent {
       this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
       setTimeout(() => this.uomsLoaded = true);
     });
+
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result: BreakpointState) => {
+      this.isSmallScreen = result.matches;
+    });
   }
 
   onTabChange(event: MatTabChangeEvent): void {
@@ -102,7 +110,8 @@ export class ReportResultsComponent {
         {
           headerName: 'Page Number',
           field: 'block.pageNumber',
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          minWidth: 75
         },
         {
           headerName: 'Text',
@@ -139,7 +148,8 @@ export class ReportResultsComponent {
         {
           headerName: 'Page Number',
           field: 'pageNumber',
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          minWidth: 75
         },
         {
           headerName: 'Text',
@@ -227,6 +237,7 @@ export class ReportResultsComponent {
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
     if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
     if(this.deleteSimilaritiesAndAnswersSubscription) this.deleteSimilaritiesAndAnswersSubscription.unsubscribe();
+    if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();
   }
 
 }

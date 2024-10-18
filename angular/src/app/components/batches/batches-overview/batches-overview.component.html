@@ -65,17 +65,17 @@
             </div>
         </mat-grid-tile>
 
-        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" [rowspan]="isSmallScreen ? 6 : 2">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" [rowspan]="isSmallScreen ? 4 : 2">
             @if(stepsLoaded){
                 <div class="section" [style]="'width: ' + (isSmallScreen ? '80' : '100') + '%;'">
                     <h3 class="section-title">Steps</h3>
                     <div class="stepper" [class.smallScreen]="isSmallScreen">
                         @for(step of stepsMap.values(); track step; let i = $index){
                             @if(i != 0){
-                                <div class="horizontal-line" [class.smallScreen]="isSmallScreen"></div>
+                                <div class="horizontal-line" [hidden]="isSmallScreen"></div>
                             }
 
-                            <div class="step" [class.disabled]="overview?.batch?.startStepId > step.id || overview?.batch?.endStepId < step.id">
+                            <div class="step" [class.smallScreen]="isSmallScreen" [class.disabled]="overview?.batch?.startStepId > step.id || overview?.batch?.endStepId < step.id">
                                 <h1><mat-icon>{{ step.iconName }}</mat-icon></h1>
                                 <h3>{{ step.orderNumber }}. {{ step.name }}</h3>
                             </div>

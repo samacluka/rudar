@@ -22,11 +22,14 @@
         <h4 class="answer" (click)="editting = true">
             @if(answer?.answer || answer?.answer === ""){
                 @if(answer.answer === ""){
-                    Empty
+                    Answer is blank
                 }
                 @else {
                     {{ answer.answer }}
                 }
+            }
+            @else if(!!answer) {
+                No answer yet
             }
             @else {
                 Could not find an answer

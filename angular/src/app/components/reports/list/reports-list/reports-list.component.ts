@@ -125,7 +125,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           children: [
             {
               ...this.getDefaultIDColDef(),
-              pinned: 'left',
+              pinned: params => this.isSmallScreen ? null : 'left',
               width: 150
             },
             {

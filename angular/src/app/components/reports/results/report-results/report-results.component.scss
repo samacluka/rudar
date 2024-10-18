@@ -1,3 +1,11 @@
+.title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-left: 5px;
+    margin-right: 5px;
+}
+
 .w-100 {
     width: 100%;
 }
@@ -15,5 +23,24 @@
 }
 
 .tab-content {
-    height: 450px;
+    height: 500px;
+}
+
+.custom-card-container {
+    width: 80%;
+    margin: 10px auto;
+    overflow-y: visible;
+
+    .custom-card {
+        margin-bottom: 20px;
+        border: 1px solid #ccc;
+        padding: 10px;
+        overflow: visible;
+
+        .similarities-ag-container {
+            height: 300px;
+            flex: 1;
+            overflow-y: auto;
+        }
+    }
 }

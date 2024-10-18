@@ -9,7 +9,7 @@ import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 import { StaticService } from '../../services/static.service';
-import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
     template: '',
@@ -29,6 +29,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   anySelected: boolean = false;
   numSelected: number;
 
+  isSmallScreen: boolean;
+  breakpointState: BreakpointState;
   gridListCols: number;
 
   gridApi: GridApi;
@@ -61,7 +63,9 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   private breakpointObserverSubscription: Subscription;
 
   constructor(protected toastr: ToastrService, protected dialog: MatDialog, protected breakpointObserver: BreakpointObserver) {
-    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result) => {
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result: BreakpointState) => {
+      this.breakpointState = result;
+      this.isSmallScreen = result.matches;
       this.gridListCols = result.matches ? 1 : 2;
     });
   }

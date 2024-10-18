@@ -2,16 +2,16 @@
 
     <mat-grid-list cols="1" rowHeight="50px">
         <mat-grid-tile>
-            <h2>Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
+            <h2 class="title">Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
         </mat-grid-tile>
     </mat-grid-list>
 
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
         <mat-tab label="Parameters & Answers">        
             @if (report && prompts?.length > 0) {
-                <div style="width: 80%; margin: 10px auto; overflow-y: visible;">
+                <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
                     @for (prompt of prompts; track prompt) {
-                        <div style="margin-bottom: 20px; border: 1px solid #ccc; padding: 10px; overflow: visible;">
+                        <div class="custom-card">
                             <h3 class="prompt-text">
                                 <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
                                 <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
@@ -40,7 +40,7 @@
                             }
             
                             @if (similarities?.get(prompt.id)?.length > 0){
-                                <div style="height: 300px; flex: 1; overflow-y: auto;">
+                                <div class="similarities-ag-container">
                                     <ag-grid-angular
                                         [rowData]="similarities.get(prompt.id)"
                                         [gridOptions]="getGridOptions()"
@@ -61,7 +61,7 @@
                         [rowData]="blocks"
                         [gridOptions]="getBlockListGridOptions()"
                         class="ag-theme-quartz"
-                        style="height: 400px; width: 85%; margin: 15px auto;"
+                        [style]="'height: 100%; width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto;'"
                     />
                 }
             </div>

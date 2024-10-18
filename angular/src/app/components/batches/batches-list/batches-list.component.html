@@ -23,7 +23,7 @@
             [rowData]="listData"
             [gridOptions]="getGridOptions()"
             class="ag-theme-quartz"
-            style="height: calc(100% - 80px - 50px - 16px); width: 85%; margin: 0 auto 10px;"
+            [style]="'height: calc(100% - 80px - 50px); width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto;'"
         />
     }
     
