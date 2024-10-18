@@ -18,6 +18,7 @@ import { ToastrService } from 'ngx-toastr';
 import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-batches-overview',
@@ -49,13 +50,16 @@ export class BatchesOverviewComponent {
   anySelected: boolean;
   dialogRef: MatDialogRef<any> = null;
 
+  isSmallScreen: boolean;
+
+  breakpointObserverSubscription: Subscription;
   wsLogsSubscription: Subscription;
   httpBatchOverviewSubscription: Subscription;
   httpCancelBatchSubscription: Subscription;
   httpCancelTasksSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private zone: NgZone){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private zone: NgZone, private breakpointObserver: BreakpointObserver){}
 
   ngAfterViewChecked() {
     if (this.autoScroll) {
@@ -70,6 +74,10 @@ export class BatchesOverviewComponent {
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.stepsMap = new Map( steps.map(s => [s.id, s]) );
       setTimeout(() => this.stepsLoaded = true);
+    });
+
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe(result => {
+      this.isSmallScreen = result.matches;
     });
   }
 
@@ -178,6 +186,7 @@ export class BatchesOverviewComponent {
           checkboxSelection: (params) => {
             return params.data.taskStatusId == TASK_STATUS.QUEUED || params.data.taskStatusId == TASK_STATUS.EXECUTING;
           },
+          minWidth: 150
         },
         {
           headerName: 'Status',
@@ -248,7 +257,7 @@ export class BatchesOverviewComponent {
           filter: 'agNumberColumnFilter'
         }
       ],
-      defaultColDef: { flex: 1 },
+      defaultColDef: { flex: 1, minWidth: 200 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       rowSelection: "multiple",
@@ -261,8 +270,11 @@ export class BatchesOverviewComponent {
 
   ngOnDestroy(): void {
     this.logsService.close();
+    if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();
     if(this.wsLogsSubscription) this.wsLogsSubscription.unsubscribe();
     if(this.httpBatchOverviewSubscription) this.httpBatchOverviewSubscription.unsubscribe();
+    if(this.httpCancelBatchSubscription) this.httpCancelBatchSubscription.unsubscribe();
+    if(this.httpCancelTasksSubscription) this.httpCancelTasksSubscription.unsubscribe();
     if(this.httpGetStepsSubscription) this.httpGetStepsSubscription.unsubscribe();
   }
 

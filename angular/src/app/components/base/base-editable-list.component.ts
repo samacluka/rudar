@@ -62,7 +62,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   constructor(protected toastr: ToastrService, protected dialog: MatDialog, protected breakpointObserver: BreakpointObserver) {
     this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result) => {
-      this.gridListCols = result.breakpoints[Breakpoints.XSmall] || result.breakpoints[Breakpoints.Small] || result.breakpoints[Breakpoints.Handset] ? 1 : 2;
+      this.gridListCols = result.matches ? 1 : 2;
     });
   }
 

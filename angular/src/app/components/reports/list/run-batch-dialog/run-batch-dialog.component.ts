@@ -16,6 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { Router } from '@angular/router';
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-run-batch-dialog',
@@ -43,12 +44,15 @@ export class RunBatchDialogComponent implements OnInit {
 
   gridApi: GridApi;
 
+  isSmallScreen: boolean;
+
+  breakpointObserverSubscription: Subscription;
   httpGetPromptsSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
   getSystemSettingSubscription: Subscription;
   httpRunBatchSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private toastr: ToastrService, private router: Router, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
+  constructor(private httpService: HttpService, private toastr: ToastrService, private router: Router, private breakpointObserver: BreakpointObserver, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
     this.parametersMap = new Map( data.parameters?.map(p => [p.id, p]) );
   }
 
@@ -63,6 +67,10 @@ export class RunBatchDialogComponent implements OnInit {
 
     this.getSystemSettingSubscription = this.httpService.getSystemSettings().subscribe((systemSettings: SystemSettings) => {
       this.systemSettings = systemSettings;
+    });
+
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe(result => {
+      this.isSmallScreen = result.matches;
     });
   }
 
@@ -120,7 +128,8 @@ export class RunBatchDialogComponent implements OnInit {
           field: 'orderNumber',
           headerCheckboxSelection: true,
           checkboxSelection: true,
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          minWidth: 130
         },
         {
           headerName: 'Name',
@@ -143,7 +152,7 @@ export class RunBatchDialogComponent implements OnInit {
           }
         }
       ],
-      defaultColDef: { flex: 1 },
+      defaultColDef: { flex: 1, minWidth: 200 },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => {

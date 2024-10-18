@@ -1,10 +1,10 @@
 <app-toolbar>
 
-    <mat-grid-list cols="5" rowHeight="80px" style="width: 80%; margin: 0 auto;">
-        <mat-grid-tile colspan="3">
+    <mat-grid-list [cols]="isSmallScreen ? 1 : 5" rowHeight="80px" [style]="'width: ' + (isSmallScreen ? '100' : '80') + '%; margin: 0 auto;'">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 3">
             <h2>{{ overview?.batch?.name ?? ('#' + batchId + ' Overview') }}</h2>
         </mat-grid-tile>
-        <mat-grid-tile colspan="2">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 2">
             <button mat-mini-fab
                 color="warn"
                 (click)="openCancelConfirmationDialog(true)"
@@ -58,21 +58,21 @@
             </div>
         </mat-grid-tile>
 
-        <mat-grid-tile colspan="5">
-            <div class="big-number" style="width: 100%;">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5">
+            <div class="big-number" [style]="'width: ' + (isSmallScreen ? '80' : '100') + '%;'">
                 <h3 class="section-title" style="align-self: flex-start;">Progress ({{ progress }}%)</h3>
                 <mat-progress-bar mode="determinate" [value]="progress"></mat-progress-bar>
             </div>
         </mat-grid-tile>
 
-        <mat-grid-tile colspan="5" rowspan="2">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" [rowspan]="isSmallScreen ? 6 : 2">
             @if(stepsLoaded){
-                <div class="section">
+                <div class="section" [style]="'width: ' + (isSmallScreen ? '80' : '100') + '%;'">
                     <h3 class="section-title">Steps</h3>
-                    <div class="stepper">
+                    <div class="stepper" [class.smallScreen]="isSmallScreen">
                         @for(step of stepsMap.values(); track step; let i = $index){
                             @if(i != 0){
-                                <div class="horizontal-line"></div>
+                                <div class="horizontal-line" [class.smallScreen]="isSmallScreen"></div>
                             }
 
                             <div class="step" [class.disabled]="overview?.batch?.startStepId > step.id || overview?.batch?.endStepId < step.id">
@@ -86,9 +86,9 @@
         </mat-grid-tile>
 
         @if (logs$ | async; as logs) {
-            <mat-grid-tile colspan="5" rowspan="5">
+            <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" rowspan="5">
                 <div class="section">
-                    <h3 class="section-title">Logs</h3>
+                    <h3 class="section-title" [style]="(isSmallScreen ? 'width: 80%; margin: 0 auto;' : '')">Logs</h3>
                     <div class="logs" #logsContainer>
                         <ul>
                             @for(log of logs; track log) {
@@ -105,7 +105,7 @@
             </mat-grid-tile>
         }
 
-        <mat-grid-tile colspan="2">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 2">
             <button mat-mini-fab
                 color="warn"
                 (click)="openCancelConfirmationDialog(false)"
@@ -114,7 +114,7 @@
                     <mat-icon>cancel</mat-icon>
             </button>
         </mat-grid-tile>
-        <mat-grid-tile colspan="3">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 3">
             <mat-paginator
                 [length]="overview?.tasks?.totalRows ?? 0"
                 [pageSize]="pageSize"
@@ -126,13 +126,13 @@
             ></mat-paginator>
         </mat-grid-tile>
 
-        <mat-grid-tile colspan="5" rowspan="5">
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" rowspan="5">
             @if(overviewLoaded && stepsLoaded){
                 <ag-grid-angular
                     [rowData]="overview?.tasks?.listData"
                     [gridOptions]="getGridOptions()"
                     class="ag-theme-quartz"
-                    style="height: 100%; width: 100%; margin: 0 auto 16px;"
+                    style="height: 100%; width: 100%; margin: 16px auto;"
                 />
             }
         </mat-grid-tile>

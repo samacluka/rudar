@@ -31,6 +31,10 @@ button {
     justify-content: space-between;
     align-items: center;
 
+    &.smallScreen {
+        flex-direction: column;
+    }
+
     .step {
         display: flex;
         flex-direction: column;
@@ -53,6 +57,10 @@ button {
         margin-right: -16px;
         min-width: 32px;
         border-top-color: rgb(216, 201, 201);
+
+        &.smallScreen {
+            display: none;
+        }
     }
 }
 
