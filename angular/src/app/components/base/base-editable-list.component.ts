@@ -45,6 +45,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   preInsertDuplicateRowCallback?(newRow: T, index: number): T;
   postInsertDuplicateRowCallback?(newRow: T, index: number): void;
   onRowDragEndCallback?(params: RowDragEndEvent): void;
+  onCellValueChangedCallback?(event: CellValueChangedEvent): void;
   httpGetCallback?(retrievedListData?: T[]): void;
   httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
   httpDeleteCallback?(setToBeRemove: T[]): void;
@@ -187,6 +188,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
               const newRow: T = StaticService.setNestedProperty({...event.data} as T, event.colDef.field, event.newValue);
               this.setRowAsDirty(oldRow, newRow);
             }
+            if(this.onCellValueChangedCallback) this.onCellValueChangedCallback(event);
         }
     };
   }

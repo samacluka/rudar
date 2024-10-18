@@ -44,6 +44,9 @@ export class MathComponent {
   private _duplicates = new BehaviorSubject<string[]>([]);
   duplicates: Observable<string[]> = this._duplicates.asObservable();
 
+  private _availableVariableNames = new BehaviorSubject<string[]>([]);
+  availableVariableNames: Observable<string[]> = this._availableVariableNames.asObservable();
+
   private httpGetUOMsDataSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
@@ -63,6 +66,7 @@ export class MathComponent {
       this.expressions = data?.expressions ?? [];
       this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
       setTimeout(() => this.dataTypeMapBuilt = true);
+      this.processVariableNames();
     });
   }
 
@@ -82,29 +86,29 @@ export class MathComponent {
   onConstantsChange(constants: Constant[]){
     this.constants = constants;
     this.constantsVariableNames = constants?.map(c => c.variableName);
-    this.checkDuplicates();
+    this.processVariableNames();
   }
 
   onParametersChange(parameters: Parameter[]){
     this.parameters = parameters;
     this.parametersVariableNames = parameters?.map(p => p.variableName);
-    this.checkDuplicates();
+    this.processVariableNames();
   }
 
   onExpressionsChange(expressions: Expression[]){
     this.expressions = expressions;
     this.expressionsVariableNames = expressions?.map(e => e.variableName);
-    this.checkDuplicates();
+    this.processVariableNames();
   }
 
-  checkDuplicates(){    
+  processVariableNames(){
+    // Duplicates
     const allVariableNames = [
       ...(this.constantsVariableNames ?? []),
       ...(this.parametersVariableNames ?? []),
       ...(this.expressionsVariableNames ?? [])
     ];
     const uniqueVariableNames = new Set(allVariableNames);
-
     this._duplicates.next([...allVariableNames.filter(variableName => {
       if(uniqueVariableNames.has(variableName)){
         uniqueVariableNames.delete(variableName);
@@ -112,6 +116,12 @@ export class MathComponent {
       }
       return true;
     })]);
+
+    // Variables available to Expressions
+    this._availableVariableNames.next([
+      ...(this.constantsVariableNames ?? []),
+      ...(this.parametersVariableNames ?? [])
+    ]);
   }
 
   canDeactivate(): boolean {

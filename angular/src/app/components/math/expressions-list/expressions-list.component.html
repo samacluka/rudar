@@ -23,7 +23,7 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-@if (expressionValidityMap?.size > 0 || ((constants || !constants?.length) && (parameters || !parameters?.length))) {
+@if (expressionValidityMap?.size > 0 || expressions?.length == 0) {
     <ag-grid-angular
         [rowData]="expressions"
         [gridOptions]="getGridOptions()"

@@ -46,10 +46,9 @@
   <app-expressions-list
       [(expressions)]="expressions"
       (expressionsChange)="onExpressionsChange($event)"
-      [parameters]="parameters"
-      [constants]="constants"
       [uoms]="uoms"
       [uomMap]="uomMap"
       [duplicate$]="duplicates"
+      [availableVariableName$]="availableVariableNames"
   ></app-expressions-list>
 }

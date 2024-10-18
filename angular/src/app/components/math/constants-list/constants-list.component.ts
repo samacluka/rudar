@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, ValueFormatterParams, CellClassParams, ValueGetterParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
 import { Constant, UOM } from '../../../models';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
@@ -128,6 +128,14 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
 
   override postInsertDuplicateRowCallback(newRow: Constant, index: number): void {
     duplicityCheck([newRow.variableName], this);
+  }
+
+  override onCellValueChangedCallback(event: CellValueChangedEvent): void {
+      if(event.colDef.field === 'variableName'){
+        let constants = [];
+        this.gridApi.forEachNode((node, i) => constants.push(node.data));
+        this.constants = constants;
+      }
   }
 
   override ngOnDestroy(): void {

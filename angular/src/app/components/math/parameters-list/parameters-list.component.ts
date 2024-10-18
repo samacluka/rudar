@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { DATA_TYPE, DataType, Dimension, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, CellClassParams, EditableCallbackParams, ValueSetterParams, ValueGetterParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams, EditableCallbackParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -215,6 +215,14 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   override postInsertDuplicateRowCallback(newRow: Parameter, index: number): void {
     duplicityCheck([newRow.variableName], this);
   }
+
+  override onCellValueChangedCallback(event: CellValueChangedEvent): void {
+    if(event.colDef.field === 'variableName'){
+      let parameters = [];
+      this.gridApi.forEachNode((node, i) => parameters.push(node.data));
+      this.parameters = parameters;
+    }
+}
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();

@@ -3,8 +3,8 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Constant, Expression, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams, ValueGetterParams } from 'ag-grid-community';
+import { Expression, UOM } from '../../../models';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams, ValueGetterParams, RowNode } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -34,32 +34,6 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
 
-  // CONSTANTS
-  private _constants: Constant[] = [];
-  @Input()
-  get constants(): Constant[] {
-    return this._constants;
-  }
-  set constants(constants: Constant[]) {
-    this._constants = constants;
-    this.checkExpressionValidity();
-    this.gridApi?.refreshCells({ force: true, columns: ['expression']});
-  }
-  @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
-
-  // PARAMETERS
-  private _parameters: Parameter[] = [];
-  @Input()
-  get parameters(): Parameter[] {
-    return this._parameters;
-  }
-  set parameters(parameters: Parameter[]) {
-    this._parameters = parameters;
-    this.checkExpressionValidity();
-    this.gridApi?.refreshCells({ force: true, columns: ['expression']});
-  }
-  @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
-
   // EXPRESSIONS
   @Input()
   get expressions(): Expression[] {
@@ -76,9 +50,13 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
 
+  availableVariableNames: string[];
+  @Input() availableVariableName$: Observable<string[]>;
+
   hasInvalidExpressions: boolean = false;
   expressionValidityMap: Map<number, boolean>;
   duplicatesSubscription: Subscription;
+  availableVariableNamesSubscription: Subscription;
 
   override dialogRef: MatDialogRef<any> = null;
 
@@ -93,6 +71,11 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
       duplicityCheck(duplicates, this);
     });
+
+    this.availableVariableNamesSubscription = this.availableVariableName$.subscribe((availableVariableNames: string[]) => {
+      this.availableVariableNames = availableVariableNames;
+      this.checkExpressionValidity();
+    });
   }
 
   debounceCEV: any;
@@ -104,10 +87,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
       // initialize available variables names list with 
       // constants and parameters because those should always be
       // available to the expressions
-      let availVars: string[] = [
-        ...(this.constants?.map(c => c.variableName) ?? []),
-        ...(this.parameters?.map(p => p.variableName) ?? [])
-      ];
+      let availVars: string[] = [...this.availableVariableNames];
   
       // if given a starting index then copy all the old variables
       // to the new map because later we're going to override the expressionsValidityMap
@@ -119,7 +99,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   
       // if no provided expressions list then generate from grid api or the global variable - whatever is available
       if(!expressions.length){
-        if(this.gridApi) this.gridApi.forEachNode((node, i) => expressions.push({...node.data, orderNumber: i+1} as Expression));
+        if(this.gridApi) this.gridApi.forEachNode((node: RowNode, i: number) => expressions.push({...node.data, orderNumber: i+1} as Expression));
         else expressions = [...(this.expressions ?? [])];
       }
   
@@ -129,13 +109,13 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
         isValid = areVarsAvailable(node.expression, availVars);
         if(this.hasInvalidExpressions || !isValid) this.hasInvalidExpressions = true;
         newMap.set(startIndex + index, isValid);
-        availVars = [...availVars, node.variableName];
+        availVars.push(node.variableName);
       });
   
       this.expressionValidityMap = newMap;
       this.gridApi?.refreshCells({ force: true, columns: ['expression']}); // necessary for cell styles
       this.cdr.detectChanges(); // necessary for hasInvalidExpressions
-    }, 50);
+    }, 100);
   }
 
   getGridOptions(): GridOptions {
@@ -176,7 +156,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           cellEditorPopup: true,
           flex: 3,
           cellStyle: params => {
-            if (!this.expressionValidityMap?.get(params.node.rowIndex)) {
+            if (this.expressionValidityMap?.has(params.node.rowIndex) && !this.expressionValidityMap?.get(params.node.rowIndex)) {
                 return {'border-color': 'red'};
             }
             return {'border-color': ''};
@@ -222,10 +202,6 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     params.api.refreshCells({ force: true, columns: ['expression'] });
   }
 
-  override addNewRowCallback(newRow: Expression, index: number): void {
-    this.checkExpressionValidity([newRow], index);
-  }
-
   override postInsertDuplicateRowCallback(newRow: Expression, index: number): void {
     duplicityCheck([newRow.variableName], this);
   }
@@ -236,9 +212,10 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
-    if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
     if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
     if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();
+    if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
+    if(this.availableVariableNamesSubscription) this.availableVariableNamesSubscription.unsubscribe();
   }
 
 }
