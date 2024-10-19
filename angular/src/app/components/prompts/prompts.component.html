@@ -26,12 +26,12 @@
     </mat-grid-list>
 
     @if (parametersLoaded) {
-        <!-- 80px= toolbar size | 50px=prompt list header size -->
+        <!-- 50px=prompt list header size -->
         <ag-grid-angular
             [rowData]="listData"
             [gridOptions]="getGridOptions()"
             class="ag-theme-quartz"
-            style="height: calc(100% - 80px - 50px);"
+            [style]="'height: calc(100% - (' + (isSmallScreen ? '2' : '1') + ' * (50px + 1px)) + 1px); min-height: 300px;'"
         />
     }
 

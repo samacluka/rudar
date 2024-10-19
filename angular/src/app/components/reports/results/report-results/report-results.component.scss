@@ -23,7 +23,8 @@
 }
 
 .tab-content {
-    height: 500px;
+    height: calc(100vh - 80px - 50px - 48px - 32px);
+    padding: 16px 0;
 }
 
 .custom-card-container {

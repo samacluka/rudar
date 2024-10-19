@@ -170,6 +170,7 @@ export class ReportResultsComponent {
         {
           headerName: 'Has Embedding',
           filter: 'agStringColumnFilter',
+          minWidth: 75,
           valueGetter: (params: ValueGetterParams) => {
             return params.data.hasEmbedding;
           },

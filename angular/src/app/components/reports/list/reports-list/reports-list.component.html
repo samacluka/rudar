@@ -53,12 +53,12 @@
     </mat-grid-list>
         
     @if (parametersLoaded && expressionsLoaded && uomsLoaded) {
-        <!-- 80px= toolbar size | 70px=header size | 1px=space between header rows -->
+        <!-- 70px=header size | 1px=space between header rows -->
         <ag-grid-angular
             [rowData]="listData"
             [gridOptions]="getGridOptions()"
             class="ag-theme-quartz"
-            style="height: calc(100% - 80px - (2 * (70px + 1px))); min-height: 300px;"
+            [style]="'height: calc(100% - (' + (isSmallScreen ? '4' : '2') + ' * (70px + 1px)) + 1px); min-height: 300px;'"
         />
     }
 

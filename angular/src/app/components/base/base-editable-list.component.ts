@@ -85,6 +85,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   }
 
   reIndexListDataOrderMap(): T[] {
+    if(!this.listDataOrderMap){
+      this.initListDataOrderMap();
+      return this.listData;
+    }
+    
     if(this.hasOrderNumber){
       let listData: T[] = [];
       this.gridApi.forEachNode((node: IRowNode, index: number) => {

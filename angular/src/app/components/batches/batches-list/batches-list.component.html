@@ -18,12 +18,12 @@
     </mat-grid-list>
         
     @if (stepsLoaded) {
-        <!-- 80px= toolbar size | 50px=header size | 10px=margin below grid -->
+        <!-- 50px=header size | 10px=margin below grid -->
         <ag-grid-angular
             [rowData]="listData"
             [gridOptions]="getGridOptions()"
             class="ag-theme-quartz"
-            [style]="'height: calc(100% - 80px - 50px); width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto;'"
+            [style]="'height: calc(100% - 16px - (' + (isSmallScreen ? '2' : '1') + ' * 50px)); min-height: 300px; width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto;'"
         />
     }
     
