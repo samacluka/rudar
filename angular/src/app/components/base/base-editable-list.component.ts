@@ -53,7 +53,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   onCellValueChangedCallback?(event: CellValueChangedEvent): void;
   httpGetCallback?(retrievedListData?: T[]): void;
   httpSaveCallback?(oldRowsToSave: T[], newSavedRows: T[]): void;
-  httpDeleteCallback?(setToBeRemove: T[]): void;
+  httpDeleteCallback?(deleted: T[]): void;
 
   dialogRef: MatDialogRef<any> = null;
 

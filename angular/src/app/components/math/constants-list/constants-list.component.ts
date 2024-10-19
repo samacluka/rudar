@@ -28,21 +28,12 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   override itemNameSingular: string = 'constant';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = false;
-  override listData: Constant[] = [];
+  @Input() override listData: Constant[] = [];
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
 
-  @Input()
-  get constants(): Constant[] {
-    return this.listData;
-  }
-  set constants(constants: Constant[]) {
-    this.listData = constants;
-    this.initListDataOrderMap();
-    this.constantsChange.emit(constants);
-  }
-  @Output() constantsChange: EventEmitter<Constant[]> = new EventEmitter<Constant[]>();
+  @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   hasDuplicates: boolean;
   duplicates: string[];
@@ -128,15 +119,24 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
     } as GridOptions;
   }
 
-  override postInsertDuplicateRowCallback(newRow: Constant, index: number): void {
-    duplicityCheck([newRow.variableName], this);
+  private emitVariableNames(): void {
+    let variableNames: string[] = [];
+    this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
+    this.variableNameChange.emit(variableNames);
+  }
+
+  override preInsertDuplicateRowCallback(newRow: Constant, index: number): Constant {
+    newRow.variableName = null;
+    return newRow;
+  }
+
+  override httpDeleteCallback(): void {
+    this.emitVariableNames();
   }
 
   override onCellValueChangedCallback(event: CellValueChangedEvent): void {
       if(event.colDef.field === 'variableName'){
-        let constants = [];
-        this.gridApi.forEachNode((node, i) => constants.push(node.data));
-        this.constants = constants;
+        this.emitVariableNames();
       }
   }
 

@@ -50,7 +50,9 @@ export class MathComponent {
   private httpGetUOMsDataSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
-  constructor(private httpService: HttpService) {}
+  constructor(private httpService: HttpService) {
+    this.totalFunctionCount = this.getTotalFunctionCount();
+  }
 
   ngOnInit(): void {
     this.httpGetUOMsDataSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
@@ -64,9 +66,17 @@ export class MathComponent {
       this.constants = data?.constants ?? [];
       this.parameters = data?.parameters ?? [];
       this.expressions = data?.expressions ?? [];
+      
       this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
-      setTimeout(() => this.dataTypeMapBuilt = true);
-      this.processVariableNames();
+      this.constantsVariableNames = this.constants.map(c => c.variableName);
+      this.parametersVariableNames = this.parameters.map(p => p.variableName);
+      this.expressionsVariableNames = this.expressions.map(e => e.variableName);
+
+      setTimeout(() => {
+        this.dataTypeMapBuilt = true;
+        this.processVariableNames();
+      });
+      
     });
   }
 
@@ -75,30 +85,13 @@ export class MathComponent {
     return `https://docs.python.org/3/library/math.html#math.${id}`;
   }
 
+  totalFunctionCount: number;
   getTotalFunctionCount(): number {
     let sum: number = 0;
     for(let functions of this.functions.values()){
       sum += functions.length;
     }
     return sum;
-  }
-
-  onConstantsChange(constants: Constant[]){
-    this.constants = constants;
-    this.constantsVariableNames = constants?.map(c => c.variableName);
-    this.processVariableNames();
-  }
-
-  onParametersChange(parameters: Parameter[]){
-    this.parameters = parameters;
-    this.parametersVariableNames = parameters?.map(p => p.variableName);
-    this.processVariableNames();
-  }
-
-  onExpressionsChange(expressions: Expression[]){
-    this.expressions = expressions;
-    this.expressionsVariableNames = expressions?.map(e => e.variableName);
-    this.processVariableNames();
   }
 
   processVariableNames(){

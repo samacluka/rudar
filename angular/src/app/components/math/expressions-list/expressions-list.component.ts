@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { Expression, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, EditableCallbackParams, ValueGetterParams, RowNode } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, ValueGetterParams, RowNode, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -30,22 +30,12 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   override itemNameSingular: string = 'expression';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
-  override listData: Expression[] = [];
+  @Input() override listData: Expression[] = [];
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
 
-  // EXPRESSIONS
-  @Input()
-  get expressions(): Expression[] {
-    return this.listData;
-  }
-  set expressions(expressions: Expression[]) {
-    this.listData = expressions;
-    this.initListDataOrderMap();
-    this.expressionsChange.emit(expressions);
-  }
-  @Output() expressionsChange: EventEmitter<Expression[]> = new EventEmitter<Expression[]>();
+  @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
   
   hasDuplicates: boolean;
   duplicates: string[];
@@ -104,7 +94,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
       // if no provided expressions list then generate from grid api or the global variable - whatever is available
       if(!expressions.length){
         if(this.gridApi) this.gridApi.forEachNode((node: RowNode, i: number) => expressions.push({...node.data, orderNumber: i+1} as Expression));
-        else expressions = [...(this.expressions ?? [])];
+        else expressions = [...(this.listData ?? [])];
       }
   
       let isValid: boolean;
@@ -202,17 +192,31 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
     } as GridOptions;
   }
 
+  private emitVariableNames(): void {
+    let variableNames: string[] = [];
+    this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
+    this.variableNameChange.emit(variableNames);
+  }
+
   override onRowDragEndCallback(params: RowDragEndEvent): void {
     this.checkExpressionValidity();
     params.api.refreshCells({ force: true, columns: ['expression'] });
   }
 
-  override postInsertDuplicateRowCallback(newRow: Expression, index: number): void {
-    duplicityCheck([newRow.variableName], this);
+  override preInsertDuplicateRowCallback(newRow: Expression, index: number): Expression {
+    newRow.variableName = null;
+    return newRow;
   }
 
   override httpDeleteCallback(): void {
+    this.emitVariableNames();
     this.checkExpressionValidity();
+  }
+
+  override onCellValueChangedCallback(event: CellValueChangedEvent): void {
+    if(event.colDef.field === 'variableName'){
+      this.emitVariableNames();
+    }
   }
 
   override ngOnDestroy(): void {

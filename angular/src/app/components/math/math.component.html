@@ -2,8 +2,8 @@
 
   @if (uomMapBuilt) {
     <app-constants-list
-        [(constants)]="constants"
-        (constantsChange)="onConstantsChange($event)"
+        [listData]="constants"
+        (variableNameChange)="constantsVariableNames = $event; this.processVariableNames();"
         [uoms]="uoms"
         [uomMap]="uomMap"
         [duplicate$]="duplicates"
@@ -11,8 +11,8 @@
 
     @if (dataTypeMapBuilt) {
       <app-parameters-list
-          [(parameters)]="parameters"
-          (parametersChange)="onParametersChange($event)"
+          [listData]="parameters"
+          (variableNameChange)="parametersVariableNames = $event; this.processVariableNames();"
           [uoms]="uoms"
           [uomMap]="uomMap"
           [dataTypes]="dataTypes"
@@ -26,7 +26,7 @@
     <mat-expansion-panel style="width: 85%; margin: 3% auto;">
       <mat-expansion-panel-header>
         <mat-panel-title>
-          Available Functions ({{ getTotalFunctionCount() }})
+          Available Functions ({{ totalFunctionCount }})
         </mat-panel-title>
       </mat-expansion-panel-header>
       <mat-nav-list>
@@ -44,8 +44,8 @@
 
   @if (uomMapBuilt) {
     <app-expressions-list
-        [(expressions)]="expressions"
-        (expressionsChange)="onExpressionsChange($event)"
+        [listData]="expressions"
+        (variableNameChange)="expressionsVariableNames = $event; this.processVariableNames();"
         [uoms]="uoms"
         [uomMap]="uomMap"
         [duplicate$]="duplicates"

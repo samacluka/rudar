@@ -15,7 +15,7 @@
             (onDuplicate)="duplicateRow($event)"
         ></app-editable-list-buttons>
     </mat-grid-tile>
-    <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates || hasInvalidExpressions">
+    <mat-grid-tile [colspan]="gridListCols" rowHeight="25px" *ngIf="hasDuplicates || hasInvalidExpressions">
         <ul>
             <li class="invalid" *ngIf="hasDuplicates">Duplicated variable names</li>
             <li class="invalid" *ngIf="hasInvalidExpressions">One or more variables have been used before they are available or they do not exist</li>
@@ -25,7 +25,7 @@
 
 @if (expressionValidityMapIsBuilt) {
     <ag-grid-angular
-        [rowData]="expressions"
+        [rowData]="listData"
         [gridOptions]="getGridOptions()"
         class="ag-theme-quartz"
         style="height: 50%; width: 85%; margin: 0 auto 5% auto;"

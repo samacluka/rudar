@@ -15,7 +15,7 @@
             (onDuplicate)="duplicateRow($event)"
         ></app-editable-list-buttons>
     </mat-grid-tile>
-    <mat-grid-tile colspan="2" rowHeight="25px" *ngIf="hasDuplicates">
+    <mat-grid-tile [colspan]="gridListCols" rowHeight="25px" *ngIf="hasDuplicates">
         <ul>
             <li class="invalid">Duplicated variable names</li>
         </ul>
@@ -23,7 +23,7 @@
 </mat-grid-list>
 
 <ag-grid-angular
-    [rowData]="constants"
+    [rowData]="listData"
     [gridOptions]="getGridOptions()"
     class="ag-theme-quartz"
     style="height: 50%; width: 85%; margin: 0 auto 5% auto;"

@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { DATA_TYPE, DataType, Dimension, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, CellClassParams, EditableCallbackParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, CellClassParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -29,23 +29,14 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   override itemNameSingular: string = 'parameter';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
-  override listData: Parameter[] = [];
+  @Input() override listData: Parameter[] = [];
 
   @Input() uoms: UOM[];
   @Input() uomMap: Map<number, string>;
   @Input() dataTypes: DataType[];
   @Input() dataTypeMap: Map<number, string>;
 
-  @Input()
-  get parameters(): Parameter[] {
-    return this.listData;
-  }
-  set parameters(parameters: Parameter[]) {
-    this.listData = parameters;
-    this.initListDataOrderMap();
-    this.parametersChange.emit(parameters);
-  }
-  @Output() parametersChange: EventEmitter<Parameter[]> = new EventEmitter<Parameter[]>();
+  @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
   hasDuplicates: boolean;
   duplicates: string[];
@@ -214,17 +205,30 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
     } as GridOptions;
   }
 
-  override postInsertDuplicateRowCallback(newRow: Parameter, index: number): void {
-    duplicityCheck([newRow.variableName], this);
+  private emitVariableNames(): void {
+    let variableNames: string[] = [];
+    this.gridApi.forEachNode((node, i) => {
+      if(!node.data.dataTypeId || node.data.dataTypeId === DATA_TYPE.NUMBER){
+        variableNames.push(node.data.variableName);
+      }
+    });
+    this.variableNameChange.emit(variableNames);
+  }
+
+  override preInsertDuplicateRowCallback(newRow: Parameter, index: number): Parameter {
+    newRow.variableName = null;
+    return newRow;
+  }
+
+  override httpDeleteCallback(): void {
+    this.emitVariableNames();
   }
 
   override onCellValueChangedCallback(event: CellValueChangedEvent): void {
     if(event.colDef.field === 'variableName'){
-      let parameters = [];
-      this.gridApi.forEachNode((node, i) => parameters.push(node.data));
-      this.parameters = parameters;
+      this.emitVariableNames();
     }
-}
+  }
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
