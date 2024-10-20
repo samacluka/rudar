@@ -78,9 +78,12 @@ export class RunBatchDialogComponent implements OnInit {
     return parameterIds.map(id => this.parametersMap?.get(id)?.displayName).join(' | ');
   }
 
-  allResourcesAvailable(step: Step): boolean {
+  disallowedByConfig(step: Step): boolean {
     if(step.id === STEP.REPORT_DISSECTION){
-      return this.systemSettings.isDiskEnabled;
+      return !this.systemSettings.isDiskEnabled;
+    }
+    else if(this.systemSettings.allowedSteps[step.id] !== undefined && this.systemSettings.allowedSteps[step.id] !== null){
+      return !this.systemSettings.allowedSteps[step.id];
     }
     return true;
   }

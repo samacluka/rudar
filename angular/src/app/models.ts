@@ -176,7 +176,8 @@ export interface User {
 }
 
 export interface SystemSettings {
-    isDiskEnabled: boolean
+    isDiskEnabled: boolean,
+    allowedSteps: { [key: number]: boolean }
 }
 
 export interface Batch {

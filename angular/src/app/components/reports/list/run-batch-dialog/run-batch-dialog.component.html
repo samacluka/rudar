@@ -20,7 +20,7 @@
                 <mat-label>Start Step</mat-label>
                 <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'">
                     @for(step of steps; track step){
-                        <mat-option [value]="step" [disabled]="(endStep && step.orderNumber > endStep.orderNumber) || !allResourcesAvailable(step)">
+                        <mat-option [value]="step" [disabled]="(endStep && step.orderNumber > endStep.orderNumber) || disallowedByConfig(step)">
                             {{ step.orderNumber }}. {{ step.name }}
                             @if(step.iconName){
                                 <mat-icon>{{ step.iconName }}</mat-icon>
@@ -35,7 +35,7 @@
                 <mat-label>End Step</mat-label>
                 <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'">
                     @for(step of steps; track step){
-                        <mat-option [value]="step" [disabled]="(startStep && step.orderNumber < startStep.orderNumber) || !allResourcesAvailable(step)">
+                        <mat-option [value]="step" [disabled]="(startStep && step.orderNumber < startStep.orderNumber) || disallowedByConfig(step)">
                             {{ step.orderNumber }}. {{ step.name }}
                             @if(step.iconName){
                                 <mat-icon>{{ step.iconName }}</mat-icon>

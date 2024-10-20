@@ -28,9 +28,4 @@
         <appender-ref ref="File" />
     </root>
 
-    <!-- Custom logger for a specific package -->
-    <logger name="com.yourpackage" level="debug" additivity="false">
-        <appender-ref ref="Console" />
-    </logger>
-
 </configuration>
