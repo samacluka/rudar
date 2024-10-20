@@ -133,10 +133,11 @@ export class ReportResultsComponent {
           headerName: 'Relatedness (%)',
           field: 'relatedness',
           filter: 'agNumberColumnFilter',
-          valueFormatter: (params) => Math.round(params.value * 100)
+          valueFormatter: (params) => Math.round(params.value * 100),
+          minWidth: 75
         },
       ],
-      defaultColDef: { flex: 1 },
+      defaultColDef: { flex: 1, suppressMovable: this.isSmallScreen },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       singleClickEdit: true
     } as GridOptions;
@@ -184,7 +185,7 @@ export class ReportResultsComponent {
           }
         }
       ],
-      defaultColDef: { flex: 1 },
+      defaultColDef: { flex: 1, suppressMovable: this.isSmallScreen },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       singleClickEdit: true
     } as GridOptions;

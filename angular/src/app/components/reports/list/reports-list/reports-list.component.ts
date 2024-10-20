@@ -171,7 +171,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           children: buildExpressionColumns(this.expressions, this.uomMap)
         }
       ],
-      ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225 } }),
+      ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225, suppressMovable: this.isSmallScreen } }),
       onFilterChanged: (event: FilterChangedEvent) => {
         if(event.source === 'api') return;
         this.filterModels = this.gridApi.getFilterModel();

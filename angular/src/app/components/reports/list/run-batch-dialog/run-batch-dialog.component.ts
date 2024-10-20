@@ -155,7 +155,7 @@ export class RunBatchDialogComponent implements OnInit {
           }
         }
       ],
-      defaultColDef: { flex: 1, minWidth: 200 },
+      defaultColDef: { flex: 1, minWidth: 200, suppressMovable: this.isSmallScreen },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
       onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
       onSelectionChanged: (_) => {
