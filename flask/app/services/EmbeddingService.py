@@ -1,7 +1,7 @@
 import logging
 logger = logging.getLogger(__name__)
 
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer, util
 from scipy import spatial
 import pandas as pd
 import torch
@@ -83,3 +83,14 @@ def get_top_search_results(
     objs_and_relatednesses.sort(key=lambda x: x[1], reverse=True)
     objs = [{**row, 'relatedness': f} for row, f in objs_and_relatednesses]
     return objs[:top_n]
+
+# Load the pre-trained Sentence Transformer model for paraphrase detection and sentence similarity. (header detection)
+paraphrase_model = SentenceTransformer('paraphrase-MiniLM-L6-v2')
+
+def get_text_similarity(text1, text2):
+        try:
+            # Calculate cosine similarity between the two embeddings
+            embeddings = paraphrase_model.encode([text1, text2])
+            return util.pytorch_cos_sim(embeddings[0], embeddings[1]).item()
+        except ValueError:
+            return False
