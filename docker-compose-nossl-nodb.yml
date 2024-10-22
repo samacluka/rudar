@@ -50,7 +50,7 @@ services:
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
       - nltk_vol:/usr/share/nltk_data
-      - ${PDF_STORAGE_LOCATION}:/data/pdfs
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs
     networks:
       - mine-network
     healthcheck:
@@ -76,7 +76,7 @@ services:
     environment:
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
-      - ${PDF_STORAGE_LOCATION}:/data/pdfs
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs
     networks:
       - mine-network
     healthcheck:
@@ -109,8 +109,6 @@ volumes:
   rabbitmq_vol:
     driver: local
   nltk_vol:
-    driver: local
-  pdf_vol:
     driver: local
   logs_vol:
     driver: local

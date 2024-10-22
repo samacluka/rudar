@@ -78,7 +78,7 @@ yarn-error.log
 **/*.log
 
 # Environment variables
-**/.env
+**/*.env
 
 # Jupyter Notebook checkpoints
 **/.ipynb_checkpoints/
