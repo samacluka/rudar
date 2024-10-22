@@ -1,0 +1,122 @@
+services:
+  rabbitmqapp:
+    image: rabbitmq:3.13.7-management
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+      RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
+      RABBITMQ_MANAGEMENT_PORT: ${RABBITMQ_MANAGEMENT_PORT}
+    volumes:
+      - rabbitmq_vol:/var/lib/rabbitmq
+      - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
+    ports:
+      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+    networks:
+      - mine-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      start_period: 120s
+      interval: 120s
+      timeout: 10s
+      retries: 5
+
+  celeryapp:
+    build:
+      context: ./flask
+      dockerfile: Dockerfile
+    restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 3g
+        reservations:
+          memory: 2g
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    depends_on:
+      - rabbitmqapp
+    env_file: "dev.env"
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      NLTK_DIRECTORY: /usr/share/nltk_data
+      FILE_STORAGE_LOCATION: /data/pdfs
+    volumes:
+      - nltk_vol:/usr/share/nltk_data
+      - ${PDF_STORAGE_LOCATION}:/data/pdfs
+    networks:
+      - mine-network
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
+      start_period: 120s
+      interval: 120s
+      timeout: 30s
+      retries: 5
+
+  springapp:
+    build:
+      context: ./spring
+      dockerfile: Dockerfile
+    restart: on-failure
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    depends_on:
+      - rabbitmqapp
+    env_file: "dev.env"
+    environment:
+      FILE_STORAGE_LOCATION: /data/pdfs
+    volumes:
+      - ${PDF_STORAGE_LOCATION}:/data/pdfs
+    networks:
+      - mine-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://$(hostname):8080/actuator/health"]
+      start_period: 120s
+      interval: 120s
+      timeout: 10s
+      retries: 5
+
+  angularapp:
+    build:
+      context: ./angular
+      dockerfile: dev.Dockerfile
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    depends_on:
+      - springapp
+    ports:
+      - "${ANGULAR_PORT}:80"
+    volumes:
+      - logs_vol:/var/log/nginx
+      - static_vol:/usr/share/nginx/html
+    networks:
+      - mine-network
+
+volumes:
+  rabbitmq_vol:
+    driver: local
+  nltk_vol:
+    driver: local
+  pdf_vol:
+    driver: local
+  logs_vol:
+    driver: local
+  static_vol:
+    driver: local
+
+networks:
+  mine-network:
+    driver: bridge
