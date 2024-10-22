@@ -92,5 +92,6 @@ def get_text_similarity(text1, text2):
             # Calculate cosine similarity between the two embeddings
             embeddings = paraphrase_model.encode([text1, text2])
             return util.pytorch_cos_sim(embeddings[0], embeddings[1]).item()
-        except ValueError:
-            return False
+        except Exception as e:
+            logger.error(e)
+            return 0
