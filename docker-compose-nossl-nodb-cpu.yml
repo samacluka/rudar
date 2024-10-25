@@ -46,7 +46,7 @@ services:
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
       - nltk_vol:/usr/share/nltk_data
-      - ${FILE_STORAGE_LOCATION}:/data/pdfs
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
     networks:
       - mine-network
     healthcheck:
@@ -72,7 +72,7 @@ services:
     environment:
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
-      - ${FILE_STORAGE_LOCATION}:/data/pdfs
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
     networks:
       - mine-network
     healthcheck:
@@ -97,7 +97,7 @@ services:
       - "${ANGULAR_PORT}:80"
     volumes:
       - logs_vol:/var/log/nginx
-      - static_vol:/usr/share/nginx/html
+      - static_vol:/usr/share/nginx/html:ro
     networks:
       - mine-network
 
