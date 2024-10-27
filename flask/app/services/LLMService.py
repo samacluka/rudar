@@ -186,6 +186,8 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report):
         logger.error('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
     
+    logger.info(f"Getting answer for prompt '{prompt.name}' and report {report.name}")
+    
     client = OpenAI(api_key=Config.OPENAI_API_KEY)
     
     cost = 0

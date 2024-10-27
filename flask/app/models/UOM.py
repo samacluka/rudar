@@ -33,11 +33,14 @@ class UOM(Base):
         
     @classmethod
     def get_siblings(cls, id) -> List:
+        logger.info(f"Getting siblings for UOM with id: {id}")
+        
         if id is None:
             return []
         
         connection = get_db_connection()
         if connection is None:
+            logger.error("Couldn't establish database connection")
             return []
 
         try:

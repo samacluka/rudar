@@ -100,6 +100,7 @@ class BatchService:
                 
             self.task_service.set_task_status_id(TaskStatus.COMPLETED)
         except Exception as e:
+            logger.error(str(e))
             self.task_service.add_and_save_report_error(str(e))
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
             self.task_service.dump_state()

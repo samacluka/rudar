@@ -10,6 +10,8 @@ class PromptsService:
 
     @staticmethod
     def get_prompts_with_verified_flags(report_id, prompt_ids=None):
+        logger.inf(f"Getting verified prompts for report {report_id}" + (f" | prompts [{prompt_ids}]" if prompt_ids is not None else ""))
+        
         connection = get_db_connection()
         if connection is None:
             return []
@@ -80,9 +82,11 @@ class PromptsService:
             connection.close()
     
     @staticmethod
-    def generate_and_save_prompt_embeddings(prompts: List[Prompt]) -> List[Prompt]:
+    def generate_and_save_prompt_embeddings(prompts: List[Prompt]) -> List[Prompt]:       
         if len(prompts) == 0:
             return []
+        
+        logger.error(f"Generate prompt embeddings for {len(prompts)} prompt(s)")
         
         promptsDf = Prompt.to_dataframe(prompts)
         promptsDf['search_embedding'] = generate_embeddings(promptsDf['search_prompt'])

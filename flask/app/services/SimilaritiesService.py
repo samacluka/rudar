@@ -11,9 +11,12 @@ from app.services.EmbeddingService import get_top_search_results
 from app.utils.db_util import get_db_connection
 
 def get_similarities_by_report_and_prompt_ids(prompt_ids: List[int], report_id: int):
+    logger.info(f"Getting similarities from database for report id {report_id} and prompts {prompt_ids}")
+    
     connection = get_db_connection()
     if connection is None:
-        return None
+        logger.error("Couldn't establish database connection")
+        return []
 
     try:
         cursor = connection.cursor(dictionary=True)
