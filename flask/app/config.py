@@ -23,3 +23,4 @@ class Config:
     RABBITMQ_USERNAME               = os.getenv('RABBITMQ_USERNAME', 'guest')
     RABBITMQ_PASSWORD               = os.getenv('RABBITMQ_PASSWORD', 'guest')
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 300))
+    RABBITMQ_CONNECTION_TIMEOUT     = int(os.getenv('RABBITMQ_CONNECTION_TIMEOUT', 1800))

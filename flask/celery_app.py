@@ -40,7 +40,7 @@ celery_app.conf.update(
 )
 
 celery_app.conf.broker_heartbeat = Config.RABBITMQ_HEARTBEAT
-celery_app.conf.broker_connection_timeout = 1800
+celery_app.conf.broker_connection_timeout = Config.RABBITMQ_CONNECTION_TIMEOUT
 
 @celery_app.task(name='process_report')
 def process_report(batch_id=None, task_id=None):
