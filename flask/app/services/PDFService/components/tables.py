@@ -19,6 +19,7 @@ class MaxResize(object):
     def __call__(self, image):
         width, height = image.size
         current_max_size = max(width, height)
+        current_max_size = current_max_size if current_max_size != 0 else 1
         scale = self.max_size / current_max_size
         resized_image = image.resize((int(round(scale*width)), int(round(scale*height))))
         return resized_image
