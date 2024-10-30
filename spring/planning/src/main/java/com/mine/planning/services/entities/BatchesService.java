@@ -26,8 +26,6 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 import static com.mine.planning.utils.RowMapperUtil.getInt;
-import static com.mine.planning.utils.StringUtil.leftPad;
-import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
 
 @Service
 public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
@@ -262,7 +260,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             listQuery.setLimit(limit);
             listQuery.setOffset(offset);
 
-            reports = reportsService.getJustReport(listQuery);
+            reports = reportsService.getReportsForBatch(listQuery);
             success = success && runSelected(batch, reports);
 
             offset += limit;
