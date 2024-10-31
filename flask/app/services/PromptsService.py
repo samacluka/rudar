@@ -10,7 +10,7 @@ class PromptsService:
 
     @staticmethod
     def get_prompts_with_verified_flags(report_id, prompt_ids=None):
-        logger.inf(f"Getting verified prompts for report {report_id}" + (f" | prompts [{prompt_ids}]" if prompt_ids is not None else ""))
+        logger.info(f"Getting verified prompts for report {report_id}" + (f" | prompts [{prompt_ids}]" if prompt_ids is not None else ""))
         
         connection = get_db_connection()
         if connection is None:
