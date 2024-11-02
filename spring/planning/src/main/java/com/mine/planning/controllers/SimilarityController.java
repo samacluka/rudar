@@ -23,6 +23,9 @@ public class SimilarityController {
     @Autowired
     ReportParametersService reportParametersService;
 
+    @Autowired
+    EvaluationsService evaluationsService;
+
     @GetMapping
     public ResponseEntity<Report> getReportResults(@RequestParam("report_id") Long reportId){
         Report report = reportsService.getById(reportId);
@@ -31,6 +34,7 @@ public class SimilarityController {
         report.setSimilarities( similaritiesService.getNonDeletedByReportId(reportId) );
         report.setAnswers( answersService.getNonDeletedByReportId(reportId) );
         report.setReportParametersMap( reportParametersService.getNonDeletedByReportId(reportId) );
+        report.setEvaluationsMap( evaluationsService.getNonDeletedByReportId(reportId) );
 
         return new ResponseEntity<>(report, HttpStatus.OK);
     }

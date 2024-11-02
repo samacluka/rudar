@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { Subscription } from 'rxjs';
-import { Answer, Parameter, Prompt, Report, Similarity, UOM } from "../../../../models";
+import { Answer, Block, Constant, Evaluation, Expression, Parameter, Prompt, Report, ReportParameter, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -16,27 +16,35 @@ import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialo
 import { ReportParameterEditComponent } from '../report-parameter-edit/report-parameter-edit.component';
 import { AnswerEditComponent } from '../answer-edit/answer-edit.component';
 import {MatTabChangeEvent, MatTabsModule} from '@angular/material/tabs';
-import { Block } from '@angular/compiler';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
+import { EvaluationsTableComponent } from "../evaluations-table/evaluations-table.component";
 
 @Component({
   selector: 'app-report-results',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, ReportParameterEditComponent, AnswerEditComponent],
+  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
   templateUrl: './report-results.component.html',
   styleUrl: './report-results.component.scss'
 })
 export class ReportResultsComponent {
 
+  prompts: Prompt[];
+
   report: Report;
   blocks: Block[];
-  prompts: Prompt[];
   answers: Map<number, Answer>;
   similarities: Map<number, Similarity[]>;
-  parameters: Map<number, Parameter[]>;
-  uomMap: Map<number, UOM>;
 
+  parameters: Parameter[];
+  parametersMap: Map<number, Parameter[]>;
+
+  expressions: Expression[];
+  expressionsMap: Map<number, Expression>;
+
+  variables: Map<string, number> = new Map();
+
+  uomMap: Map<number, UOM>;
   uomsLoaded: boolean = false;
 
   isSmallScreen: boolean;
@@ -47,6 +55,8 @@ export class ReportResultsComponent {
   private getReportResultsSubscription: Subscription;
   private getPromptsSubscription: Subscription;
   private getParametersSubscription: Subscription;
+  private getConstantSubscription: Subscription;
+  private getExpressionSubscription: Subscription;
   private getUOMSubscription: Subscription;
   private deleteSimilaritiesAndAnswersSubscription: Subscription;
   private breakpointObserverSubscription: Subscription;
@@ -67,15 +77,30 @@ export class ReportResultsComponent {
       );
 
       this.answers = new Map( report.answers?.map(a => [a.promptId, a]) );
+      this.onParametersAndReportParametersLoaded();
+      this.onExpressionsAndEvaluationsLoaded();
     });
 
     this.getParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
-      this.parameters = new Map(
+      this.parameters = parameters ?? [];
+      this.onParametersAndReportParametersLoaded();
+
+      this.parametersMap = new Map(
         parameters?.reduce((acc, parameter) => {
           acc.set(parameter.promptId, [...(acc.get(parameter.promptId) || []), parameter]);
           return acc;
         }, new Map<number, Parameter[]>())
       );
+    });
+
+    this.getConstantSubscription = this.httpService.getConstants().subscribe((constants: Constant[]) => {
+      constants.forEach(c => this.variables.set(c.variableName, c.value));
+    });
+
+    this.getExpressionSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
+      this.expressions = expressions;
+      this.expressionsMap = new Map( expressions.map(e => [e.id, e]) );
+      this.onExpressionsAndEvaluationsLoaded();
     });
 
     this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
@@ -90,6 +115,24 @@ export class ReportResultsComponent {
     this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result: BreakpointState) => {
       this.isSmallScreen = result.matches;
     });
+  }
+
+  onParametersAndReportParametersLoaded(): void {
+    const reportParameters: Map<number, ReportParameter> = this.report?.reportParameters ?? new Map();
+    const parameters: Parameter[] = this.parameters ?? [];
+    if(reportParameters.size == 0 || this.parameters.length == 0) return;
+    for(let p of parameters){
+      this.variables.set(p.variableName, reportParameters[p.id]?.numberValue);
+    }
+  }
+
+  onExpressionsAndEvaluationsLoaded(): void {
+    const evaluations: Map<number, Evaluation> = this.report?.evaluations ?? new Map();
+    const expressions: Map<number, Expression> = this.expressionsMap ?? new Map();
+    if(evaluations.size == 0 || expressions.size == 0) return;
+    for(let expressionId of expressions.keys()){
+      this.variables.set(expressions.get(expressionId)?.variableName, evaluations[expressionId]?.value);
+    }
   }
 
   onTabChange(event: MatTabChangeEvent): void {
@@ -203,8 +246,8 @@ export class ReportResultsComponent {
               if(success){
                 this.similarities.delete(promptId);
                 this.answers.delete(promptId);
-                if(this.parameters?.get(promptId)?.length > 0) {
-                  for(let parameter of this.parameters?.get(promptId)) {
+                if(this.parametersMap?.get(promptId)?.length > 0) {
+                  for(let parameter of this.parametersMap?.get(promptId)) {
                     this.report.reportParameters.delete(parameter.id);
                   }
                 }
@@ -237,6 +280,8 @@ export class ReportResultsComponent {
     if(this.getReportResultsSubscription) this.getReportResultsSubscription.unsubscribe();
     if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
+    if(this.getConstantSubscription) this.getConstantSubscription.unsubscribe();
+    if(this.getExpressionSubscription) this.getExpressionSubscription.unsubscribe();
     if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
     if(this.deleteSimilaritiesAndAnswersSubscription) this.deleteSimilaritiesAndAnswersSubscription.unsubscribe();
     if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();

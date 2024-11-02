@@ -1,5 +1,5 @@
 import { Parameter, Expression, DATA_TYPE, UOM } from "../../../../models";
-import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueParserParams, ValueFormatterParams } from 'ag-grid-community';
+import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueParserParams, ValueFormatterParams, ValueSetterFunc, ValueParserFunc, ValueFormatterFunc } from 'ag-grid-community';
 import { StaticService } from "../../../../services/static.service";
 
 export function buildParameterColumns(parameters: Parameter[], uomMap: Map<number, UOM>): ColDef[] {
@@ -10,7 +10,7 @@ export function buildParameterColumns(parameters: Parameter[], uomMap: Map<numbe
       field: `reportParameters.${parameter.id}.${getDataTypeName(parameter.dataTypeId)}Value`,
       cellDataType: getCellDataType(parameter.dataTypeId),
       ...getDataTypeSpecificProperties(parameter.dataTypeId),
-      editable: true,
+      editable: params => !!params.data.reportParameters[parameter.id],
       valueSetter: (params: ValueSetterParams) => {
         return reportParamsValueSetter(params, parameter);
       },
@@ -33,12 +33,14 @@ export function buildParameterColumns(parameters: Parameter[], uomMap: Map<numbe
 export function buildExpressionColumns(expressions: Expression[], uomMap: Map<number, UOM>): ColDef[] {
   return expressions?.filter(e => e !== null && e !== undefined)?.map((expression) => {
     return {
-      headerName: expression.displayName ? `${expression.variableName}${getUOMSymbol(expression.uomId, uomMap)}` : 'Expression',
+      headerName: expression.displayName ? `${expression.displayName}${getUOMSymbol(expression.uomId, uomMap)}` : 'Expression',
       headerTooltip: expression.shortDescription,
       field: `evaluations.${expression.id}.value`,
       cellDataType: 'number',
       filter: 'agNumberColumnFilter',
-      editable: true,
+      editable: params => !!params.data.evaluation[expression.id],
+      valueFormatter: numberValueFormatter,
+      valueSetter: numberValueSetter,
       valueParser: numberValueParser,
       tooltipValueGetter: (params) => (params.data.evaluations && params.data.evaluations[expression.id]?.errorNotes) || params.data.expression || '',
       cellStyle: params => {
@@ -47,7 +49,6 @@ export function buildExpressionColumns(expressions: Expression[], uomMap: Map<nu
         }
         return {'border-color': ''};
       },
-      valueFormatter: numberValueFormatter,
       type: 'rightAligned'
     } as ColDef;
   })?.filter(cd => cd !== null) ?? [];
@@ -127,9 +128,7 @@ function reportParamsValueSetter(params: ValueSetterParams, parameter: Parameter
   } else if(parameter.dataTypeId === DATA_TYPE.DATE){
     StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
   } else if(parameter.dataTypeId === DATA_TYPE.NUMBER){
-    if(!isNaN(Number(params.newValue))) {
-      StaticService.setNestedProperty(params.data, params.colDef.field, Number(params.newValue));
-    }
+    return numberValueSetter(params);
   } else if(parameter.dataTypeId === DATA_TYPE.BOOLEAN){
     StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
   }
@@ -137,14 +136,23 @@ function reportParamsValueSetter(params: ValueSetterParams, parameter: Parameter
   return params.newValue !== params.oldValue;
 }
 
-const numberValueParser = (params: ValueParserParams) => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;
+const numberValueParser: ValueParserFunc = (params: ValueParserParams): number => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;
 
-const numberValueFormatter = (params: ValueFormatterParams) => {
-  if(isNaN(Number(params.value))) return '';
+const numberValueSetter: ValueSetterFunc = (params: ValueSetterParams): boolean => {
+  const val: number = Number(params.newValue);
+  if(!Number.isNaN(val)) {
+    StaticService.setNestedProperty(params.data, params.colDef.field, val);
+  }
+  return params.newValue !== params.oldValue;
+}
+
+const numberValueFormatter: ValueFormatterFunc = (params: ValueFormatterParams): string => {
+  const val: number = Number(params.value);
+  if(Number.isNaN(val)) return '';
   return new Intl.NumberFormat('en-US', {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(params.value);
+  }).format(val);
 }
 
 export const booleanFilter: INumberFilterParams = {

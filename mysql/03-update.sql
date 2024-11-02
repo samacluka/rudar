@@ -1,0 +1,1 @@
+ALTER TABLE `evaluations` ADD COLUMN `verified` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0 AFTER `expression_id`;

@@ -14,7 +14,7 @@
     width: 75%;
 }
 
-.prompt-text {
+.mb-0 {
     margin-bottom: 0;
 }
 
@@ -31,6 +31,7 @@
     width: 80%;
     margin: 10px auto;
     overflow-y: visible;
+    overflow-x: hidden;
 
     .custom-card {
         margin-bottom: 20px;
