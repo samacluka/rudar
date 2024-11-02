@@ -77,7 +77,6 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     }
 
     private ListResponse<Task> getTasks(long batchId, Integer limit, Integer offset){
-        Map<String, Object> queryParams = new HashMap<>();
         limit = limit != null ? limit : 250;
         offset = offset != null ? offset : 0;
 
@@ -102,7 +101,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     """;
 
             Integer count = db.queryForObject(countSQL, Integer.class, batchId);
-            List<Task> tasks = db.query(sql, new TaskRowMapper(), batchId, limit, offset);;
+            List<Task> tasks = db.query(sql, new TaskRowMapper(), batchId, limit, offset);
             return new ListResponse<>(tasks, count);
         }  catch (DataAccessException e) {
             LOG.error(e.getMessage());
@@ -124,19 +123,15 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             String sql = """
                     SELECT
                         b.*,
-                    	COUNT(DISTINCT tf.id) AS failed,
-                    	COUNT(DISTINCT tcn.id) AS cancelled,
-                    	COUNT(DISTINCT tc.id) AS completed,
-                    	COUNT(DISTINCT tr.id) AS remaining,
-                    	COUNT(DISTINCT t.id) AS total
+                        COUNT(DISTINCT CASE WHEN t.task_status_id IN (:critical, :general) THEN t.id END) AS failed,
+                        COUNT(DISTINCT CASE WHEN t.task_status_id = :cancelled THEN t.id END) AS cancelled,
+                        COUNT(DISTINCT CASE WHEN t.task_status_id = :completed THEN t.id END) AS completed,
+                        COUNT(DISTINCT CASE WHEN t.task_status_id IN (:queued, :executing) THEN t.id END) AS remaining,
+                        COUNT(DISTINCT t.id) AS total
                     FROM batches b
                     LEFT JOIN tasks t ON t.batch_id = b.id AND t.deleted_at IS NULL
-                    LEFT JOIN tasks tf ON tf.batch_id = b.id AND tf.deleted_at IS NULL AND tf.task_status_id IN (:critical, :general)
-                    LEFT JOIN tasks tcn ON tcn.batch_id = b.id AND tcn.deleted_at IS NULL AND tcn.task_status_id = :cancelled
-                    LEFT JOIN tasks tc ON tc.batch_id = b.id AND tc.deleted_at IS NULL AND tc.task_status_id = :completed
-                    LEFT JOIN tasks tr ON tr.batch_id = b.id AND tr.deleted_at IS NULL AND tr.task_status_id IN (:queued, :executing)
                     WHERE b.id = :batchId
-                    GROUP BY b.id
+                    GROUP BY b.id;
                     """;
 
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
@@ -184,10 +179,10 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
             List<Batch> batches = namedParameterJdbcTemplate.query(listDataSQL, queryParams, new BatchRowMapper());
             Integer totalCount = namedParameterJdbcTemplate.queryForObject(countSQL, new HashMap<>(), Integer.class);
-            return new ListResponse<Batch>(batches, totalCount);
+            return new ListResponse<>(batches, totalCount);
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
-            return new ListResponse<Batch>(Collections.emptyList(), 0);
+            return new ListResponse<>(Collections.emptyList(), 0);
         }
     }
 
