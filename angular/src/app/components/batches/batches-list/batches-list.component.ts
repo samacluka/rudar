@@ -77,7 +77,7 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
     return {
       columnDefs: [
         {
-          ...Object.assign({}, this.getDefaultIDColDef(), {headerCheckboxSelection: true, checkboxSelection: true,})
+          ...this.getDefaultIDColDef()
         },
         {
           headerName: 'Name',

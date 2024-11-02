@@ -22,6 +22,9 @@ public class Evaluation extends BTRModel {
     @Column(name="expression_id", nullable=false)
     private Long expressionId;
 
+    @Column(name="verified")
+    private Boolean verified;
+
     @Column(name="value", precision=20)
     private Double value;
 

@@ -20,16 +20,14 @@
     }
     @else {
         <h4 class="answer" (click)="editting = true">
-            @if(answer?.answer || answer?.answer === ""){
-                @if(answer.answer === ""){
-                    Answer is blank
-                }
-                @else {
-                    {{ answer.answer }}
-                }
-            }
-            @else if(!!answer) {
+            @if(answer.id === null) {
                 No answer yet
+            }
+            @else if(answer.answer === ""){
+                Answer is blank
+            }
+            @else if(!!answer.answer) {
+                {{ answer.answer }}
             }
             @else {
                 Could not find an answer

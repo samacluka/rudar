@@ -101,7 +101,7 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public List<Report> getJustReport(ListQuery listQuery){
+    public List<Report> getReportsForBatch(ListQuery listQuery){
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());

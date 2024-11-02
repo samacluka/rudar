@@ -51,7 +51,7 @@ services:
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
       - nltk_vol:/usr/share/nltk_data
-      - pdf_vol:/data/pdfs
+      - pdf_vol:/data/pdfs:z
     networks:
       - mine-network
     healthcheck:
@@ -80,7 +80,7 @@ services:
       - rabbitmqapp
     env_file: ".env"
     volumes:
-      - pdf_vol:/data/pdfs
+      - pdf_vol:/data/pdfs:z
     networks:
       - mine-network
     healthcheck:
@@ -110,9 +110,9 @@ services:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"
     volumes:
-      - /home/luka/data/ssl:/etc/nginx/ssl
+      - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - /home/luka/data/logs/nginx:/var/log/nginx
-      - /home/luka/data/static/root:/usr/share/nginx/html/root
+      - /home/luka/data/static/root:/usr/share/nginx/html/root:ro
     networks:
       - mine-network
 

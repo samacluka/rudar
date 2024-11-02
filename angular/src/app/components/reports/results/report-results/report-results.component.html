@@ -7,21 +7,31 @@
     </mat-grid-list>
 
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
-        <mat-tab label="Parameters & Answers">        
+        <mat-tab label="Parameters & Answers"> 
             @if (report && prompts?.length > 0) {
+
                 <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
+                    <div class="custom-card">
+                        <h3 class="mb-0"><strong>Evaluated Expressions</strong></h3>
+                        <app-evaluations-table
+                            [report]="report"
+                            [expressions]="expressions"
+                            [variables]="variables">
+                        </app-evaluations-table>
+                    </div>
+
                     @for (prompt of prompts; track prompt) {
                         <div class="custom-card">
-                            <h3 class="prompt-text">
+                            <h3 class="mb-0">
                                 <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
                                 <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
                                     <mat-icon>delete</mat-icon>
                                 </button>
                             </h3>
             
-                            @if (parameters?.get(prompt.id)?.length > 0) {
+                            @if (parametersMap?.get(prompt.id)?.length > 0) {
                                 <br>
-                                @for (parameter of parameters?.get(prompt.id); track parameter) {
+                                @for (parameter of parametersMap?.get(prompt.id); track parameter) {
                                     <app-report-parameter-edit
                                         [parameter]="parameter"
                                         [report]="report"

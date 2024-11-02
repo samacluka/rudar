@@ -10,6 +10,13 @@ from app.utils.units_util import converter
 from app.utils.db_util import get_db_connection
 
 def get_number_types_by_report_id_with_parameters(report_id):
+    logger.info(f"Getting parameters with number types for report {report_id}")
+    
+    connection = get_db_connection()
+    if connection is None:
+        logger.error("Couldn't establish database connection")
+        return []
+    
     try:
         sql = """
             SELECT
@@ -25,10 +32,6 @@ def get_number_types_by_report_id_with_parameters(report_id):
             LEFT JOIN parameters p ON rp.parameter_id = p.id
             WHERE rp.deleted_at IS NULL AND rp.report_id = %s
         """
-
-        connection = get_db_connection()
-        if connection is None:
-            return []
 
         cursor = connection.cursor(dictionary=True)
         cursor.execute(sql, (report_id,))

@@ -6,6 +6,7 @@ from collections import Counter
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from app.services.PDFService.utils.globals import get_stopwords
+from app.services.EmbeddingService import get_text_similarity
 
 STOP_WORDS = get_stopwords()
 
@@ -36,7 +37,6 @@ def is_text_similar(text1, text2, threshold=0.5):
     :param threshold: Similarity threshold to determine if texts are similar.
     :return: Boolean indicating if texts are similar.
     """
-
     text1 = text1.strip()
     text2 = text2.strip()
 
@@ -49,11 +49,8 @@ def is_text_similar(text1, text2, threshold=0.5):
     if is_numeric(text1) or is_numeric(text2):
         return False
     
-    try: 
-        vectorizer = CountVectorizer().fit_transform([text1, text2])
-        vectors = vectorizer.toarray()
-        cosine_sim = cosine_similarity(vectors)
-        return cosine_sim[0, 1] > threshold
+    try:
+        return get_text_similarity(text1, text2) > threshold
     except ValueError:
         return False
 
@@ -86,31 +83,31 @@ def get_header_footer_heights(pdf_document: pymupdf.Document, page_number: int) 
     if not neighboring_bounds:
         return (default_height, default_height)  # Return default heights if no neighboring bounds found
     
-    # Find the common header and footer bounds
-    header_max_y = max([y1 for (y0, y1, _) in neighboring_bounds if y1 < min([y0 for (y0, y1, _) in neighboring_bounds]) + (current_page.rect.height * 0.15)], default=0)
-    footer_min_y = min([y0 for (y0, y1, _) in neighboring_bounds if y0 > max([y1 for (y0, y1, _) in neighboring_bounds]) - (current_page.rect.height * 0.15)], default=current_page.rect.height)
+        # Define the region to examine for headers and footers using 15%
+    header_threshold = page_height * 0.15
+    footer_threshold = page_height * 0.85
 
-    # Extract header and footer text blocks from the current page
-    header_text_blocks = [text for (y0, y1, text) in current_page_bounds if y1 <= header_max_y]
-    footer_text_blocks = [text for (y0, y1, text) in current_page_bounds if y0 >= footer_min_y]
+    # Filter text blocks within the top 15% for headers and bottom 15% for footers
+    current_page_header_bounds = [(y0, y1, text) for (y0, y1, text) in current_page_bounds if y1 <= header_threshold]
+    current_page_footer_bounds = [(y0, y1, text) for (y0, y1, text) in current_page_bounds if y0 >= footer_threshold]
 
-    # Extract header and footer text blocks from the neighboring pages
-    neighboring_header_texts = [text for (y0, y1, text) in neighboring_bounds if y1 <= header_max_y]
-    neighboring_footer_texts = [text for (y0, y1, text) in neighboring_bounds if y0 >= footer_min_y]
-    
-    # Check if the text blocks are similar to neighboring pages' header and footer
-    header_similar = any(is_text_similar(header_text, neighbor_text) for header_text in header_text_blocks for neighbor_text in neighboring_header_texts)
-    footer_similar = any(is_text_similar(footer_text, neighbor_text) for footer_text in footer_text_blocks for neighbor_text in neighboring_footer_texts)
+    neighboring_header_bounds = [(y0, y1, text) for (y0, y1, text) in neighboring_bounds if y1 <= header_threshold]
+    neighboring_footer_bounds = [(y0, y1, text) for (y0, y1, text) in neighboring_bounds if y0 >= footer_threshold]
 
-    if header_similar:
-        header_height = header_max_y
-    else:
-        header_height = default_height
+    # Find the lowest Y-coordinate of similar header text blocks
+    header_min_y = page_height
+    for y0, y1, text in current_page_header_bounds:
+        if any(is_text_similar(text, neighbor_text, 0.7) for _, _, neighbor_text in neighboring_header_bounds):
+            header_min_y = min(header_min_y, y0)
 
-    if footer_similar:
-        footer_height = current_page.rect.height - footer_min_y
-    else:
-        footer_height = default_height
+    # Find the highest Y-coordinate of similar footer text blocks
+    footer_max_y = 0
+    for y0, y1, text in current_page_footer_bounds:
+        if any(is_text_similar(text, neighbor_text, 0.7) for _, _, neighbor_text in neighboring_footer_bounds):
+            footer_max_y = max(footer_max_y, y1)
+
+    header_height = header_min_y if header_min_y < page_height else default_height
+    footer_height = page_height - footer_max_y if footer_max_y > 0 else default_height
 
     return (header_height, footer_height)
 

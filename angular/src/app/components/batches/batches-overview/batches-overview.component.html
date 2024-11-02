@@ -125,17 +125,17 @@
                 class="paginator"
             ></mat-paginator>
         </mat-grid-tile>
-
-        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" rowspan="5">
-            @if(overviewLoaded && stepsLoaded){
-                <ag-grid-angular
-                    [rowData]="overview?.tasks?.listData"
-                    [gridOptions]="getGridOptions()"
-                    class="ag-theme-quartz"
-                    style="height: 100%; width: 100%; margin: 16px auto;"
-                />
-            }
-        </mat-grid-tile>
     </mat-grid-list>
+
+    <div class="table-container">
+        @if(overviewLoaded && stepsLoaded){
+            <ag-grid-angular
+                [rowData]="overview?.tasks?.listData"
+                [gridOptions]="getGridOptions()"
+                class="ag-theme-quartz"
+                style="height: 100%; width: 100%; margin: 16px auto 0;"
+            />
+        }
+    </div>
 
 </app-toolbar>

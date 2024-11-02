@@ -3,10 +3,9 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Prompt, Report, Similarity, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task} from "../models";
+import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
-import { Block } from '@angular/compiler';
 
 @Injectable({
   providedIn: 'root'
@@ -92,6 +91,16 @@ export class HttpService {
     const url: string = HttpService.prepareURL(`/api/constants`);
     const body: number[] = constants?.map(e => e.id) ?? [];
     return this.http.delete<void>(url, {body});
+  }
+
+  /* *** ************************** *** */
+  /* *** ******* EVALUATIONS ****** *** */
+  /* *** ************************** *** */
+
+  public verifyEvaluation(id: number): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/evaluations/toggleVerified`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
   }
 
   /* *** ***************************** *** */
