@@ -9,11 +9,14 @@ class ParametersService:
 
     @staticmethod
     def get_unverified_parameters_by_prompt_id(report_id, prompt_ids):
+        logger.info(f"Getting unverified parameters for report {report_id} | for prompts [{report_id}]")
+        
         if prompt_ids is None or len(prompt_ids) == 0:
             return []
 
         connection = get_db_connection()
         if connection is None:
+            logger.error("Couldn't establish database connection")
             return []
         
         try:

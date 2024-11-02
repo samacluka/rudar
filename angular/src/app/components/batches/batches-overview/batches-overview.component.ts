@@ -186,13 +186,18 @@ export class BatchesOverviewComponent {
           checkboxSelection: (params) => {
             return params.data.taskStatusId == TASK_STATUS.QUEUED || params.data.taskStatusId == TASK_STATUS.EXECUTING;
           },
-          minWidth: 150
+          width: 125,
+          minWidth: 125,
+          maxWidth: 125
         },
         {
           headerName: 'Status',
           headerTooltip: 'Status',
           field: 'properties.task_status_name',
-          filter: 'agTextColumnFilter'
+          filter: 'agTextColumnFilter',
+          width: 150,
+          minWidth: 150,
+          maxWidth: 150
         },
         {
           headerName: 'Report',
@@ -225,7 +230,10 @@ export class BatchesOverviewComponent {
             const step = this.stepsMap?.get(params.value);
             if(!step) return '';
             return `${step?.orderNumber}. ${step?.name}`;
-          }
+          },
+          width: 200,
+          minWidth: 200,
+          maxWidth: 200
         },
         {
           headerName: 'Error Notes',

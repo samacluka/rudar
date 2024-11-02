@@ -129,10 +129,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
         {
           headerName: 'UOM / Dimension',
           filter: 'agTextColumnFilter',
-          editable: (params) => {
-            return (params.data.updatable || params.data.id < 0)
-            && (params.data.dataTypeId === DATA_TYPE.NUMBER || params.data.dataTypeId === DATA_TYPE.STRING)
-          },
+          editable: true,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: (params) => {
             if(params.data.dataTypeId === DATA_TYPE.NUMBER){

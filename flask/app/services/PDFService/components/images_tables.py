@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 import pymupdf
 import io
 import os
@@ -82,8 +85,16 @@ def remove_tables_and_image_captions(pdf, page_offset):
 
     for page_num in range(pdf.page_count):
         page = pdf.load_page(page_num)
-        tables, page = extract_tables_from_pdf_page(page, os.path.abspath(pdf.name), page_num + page_offset)
-        captions, page = extract_images_and_captions(page, page_num + page_offset)
+        
+        try:
+            tables, page = extract_tables_from_pdf_page(page, os.path.abspath(pdf.name), page_num + page_offset)
+        except Exception as e:
+            logger.error(f"An error occured while extracting tables from page {page_num + page_offset} of report {pdf.name}: {e}")
+            
+        try:
+            captions, page = extract_images_and_captions(page, page_num + page_offset)
+        except Exception as e:
+            logger.error(f"An error occured while extracting image captions from page {page_num + page_offset} of report {pdf.name}: {e}")
 
         if tables:
             all_tables.extend(tables)

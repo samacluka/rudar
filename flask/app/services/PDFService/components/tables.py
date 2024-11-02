@@ -19,6 +19,7 @@ class MaxResize(object):
     def __call__(self, image):
         width, height = image.size
         current_max_size = max(width, height)
+        current_max_size = current_max_size if current_max_size != 0 else 1
         scale = self.max_size / current_max_size
         resized_image = image.resize((int(round(scale*width)), int(round(scale*height))))
         return resized_image
@@ -324,7 +325,7 @@ def objects_to_crops(img, tokens, objects, class_thresholds, padding=10):
         
 def get_table_imgs(path, page_num):
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    model = AutoModelForObjectDetection.from_pretrained("microsoft/table-transformer-detection", revision="no_timm")
+    model = AutoModelForObjectDetection.from_pretrained("microsoft/table-transformer-detection", revision="no_timm").to(device)
     images = convert_from_path(path, first_page=page_num + 1, last_page=page_num + 1)
     
     if(len(images) == 0):
@@ -372,7 +373,7 @@ def get_table_imgs(path, page_num):
 
 def per_cell_ocr_to_dataframe(img, df):
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    structure_model = TableTransformerForObjectDetection.from_pretrained("microsoft/table-structure-recognition-v1.1-all")
+    structure_model = TableTransformerForObjectDetection.from_pretrained("microsoft/table-structure-recognition-v1.1-all").to(device)
     structure_model.to(device)
 
     structure_transform = transforms.Compose([

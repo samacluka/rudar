@@ -89,6 +89,7 @@ export interface Evaluation {
     reportId: number,
     expressionId: number,
     value: number,
+    verified: boolean,
     errorNotes: String,
     orderNumber: number
 }

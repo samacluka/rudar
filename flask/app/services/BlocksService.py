@@ -11,9 +11,12 @@ from app.utils.db_util import get_db_connection
 class BlocksService:
     
     @staticmethod
-    def get_blocks_by_report_id(report_id: int):            
+    def get_blocks_by_report_id(report_id: int):
+        logger.info(f"Getting blocks for report {report_id}")
+                  
         connection = get_db_connection()
         if connection is None:
+            logger.error("Couldn't establish database connection")
             return []
         
         try:

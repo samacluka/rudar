@@ -41,7 +41,7 @@ export class AnswerEditComponent {
         reportId: this.report?.id,
         promptId: this.prompt?.id,
         answer: null,
-        verified: true
+        verified: false
       } as Answer;
     }
   }

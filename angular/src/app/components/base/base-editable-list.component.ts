@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -172,11 +172,12 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
           if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
         },
         onCellEditingStarted: (event: CellEditingStartedEvent) => {
-          if(this.hasUpdateable && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id)) {
+          const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
+          if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id)) {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
               data: {
                 title: `Edit?`,
-                message: `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you re-generate all outputs. Do you wish to continue editing?`,
+                message: `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs. Do you wish to continue editing?`,
                 confirm: {
                   text: `Yes, edit`,
                   callback: () => {

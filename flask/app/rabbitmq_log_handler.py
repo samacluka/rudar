@@ -30,7 +30,7 @@ class RabbitMQLogHandler(logging.Handler):
                 host=Config.RABBITMQ_HOST,
                 port=Config.RABBITMQ_PORT,
                 heartbeat=Config.RABBITMQ_HEARTBEAT,
-                blocked_connection_timeout=1800,
+                blocked_connection_timeout=Config.RABBITMQ_CONNECTION_TIMEOUT,
                 retry_delay=5,
                 connection_attempts=5,
                 credentials=pika.PlainCredentials(

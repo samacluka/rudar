@@ -19,7 +19,7 @@ COPY celery_app.py .
 
 RUN mkdir -p /usr/share/nltk_data && \
     python -m nltk.downloader -d /usr/share/nltk_data stopwords && \
-    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0')" && \
+    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0'); SentenceTransformer('paraphrase-MiniLM-L6-v2')" && \
     python -c "from transformers import TableTransformerForObjectDetection, AutoModelForObjectDetection; AutoModelForObjectDetection.from_pretrained('microsoft/table-transformer-detection', revision='no_timm'); TableTransformerForObjectDetection.from_pretrained('microsoft/table-structure-recognition-v1.1-all')"
 
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]

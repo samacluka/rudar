@@ -256,6 +256,15 @@ public class QueryUtil {
                 .append(columnName)
                 .append(SPACE)
                 .append(getTextOperator(filter.getType(), parameterName));
+
+        if(FILTER_TYPE_NOT_CONTAINS.equals((filter.getType()))){
+            whereClause.append(OP_OR)
+                    .append(tableAlias)
+                    .append(OP_DELIMITER)
+                    .append(columnName)
+                    .append(OP_IS_NULL);
+        }
+
         if (!FILTER_TYPE_BLANK.equals(filter.getType()) && !FILTER_TYPE_NOT_BLANK.equals(filter.getType())) {
             queryParams.put(parameterName, getTextQueryValue(filter.getType(), filter.getFilter().toString()));
         }

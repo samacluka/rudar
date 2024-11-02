@@ -40,7 +40,7 @@ def get_lines_to_remove(pdf_document, threshold_frequency, min_line_length):
         return re.match(combined_pattern, text) is not None
     
     line_counts = get_pdf_line_counts(pdf_document)
-    total_num_pages = pdf_document.page_count
+    total_num_pages = pdf_document.page_count if pdf_document.page_count != 0 else 1
     sufficient_frequency = []
     
     for line, count in line_counts.items():
