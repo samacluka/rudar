@@ -1,0 +1,399 @@
+import logging
+logger = logging.getLogger(__name__)
+
+import mysql.connector
+import re
+
+from app.config import Config
+
+source = Config.MYSQL_DATABASE
+
+TABLE_NAME_DELIMITER = "#table_name#"
+VALUE_COLUMN_DELIMITER = "#value_column#"
+
+DATA_TYPE_ID_STRING = 1
+DATA_TYPE_ID_DATE = 2
+DATA_TYPE_ID_NUMBER = 3
+DATA_TYPE_ID_BOOLEAN = 4
+
+def get_db_connection():
+    """Connect to MySQL server with provided credentials."""
+    try:
+        connection = mysql.connector.connect(
+            host=Config.MYSQL_HOST,
+            user=Config.MYSQL_USER,
+            password=Config.MYSQL_PASSWORD
+        )
+        if connection.is_connected():
+            return connection
+        else:
+            return None
+    except Exception as e:
+        print(f"Error connecting to MySQL: {e}")
+        return None
+
+def get_existing_parameters():
+    connection = get_db_connection()
+    if connection is None:
+        logger.error("Couldn't establish database connection")
+        return []
+    
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(f"SELECT * FROM `{source}`.`parameters`")
+        parameters = cursor.fetchall()
+        for parameter in parameters:
+            parameter["variable_name"] = camel_to_snake(parameter["variable_name"])
+        return parameters
+    except Exception as e:
+        connection.rollback()
+        logger.error(f"An error occured while fetching existing parameters: {e}")
+        return []
+    finally:
+        cursor.close()
+        connection.close()
+
+def get_existing_expressions():
+    connection = get_db_connection()
+    if connection is None:
+        logger.error("Couldn't establish database connection")
+        return []
+    
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute(f"SELECT * FROM `{source}`.`expressions`")
+        expressions = cursor.fetchall()
+        for expression in expressions:
+            expression["variable_name"] = camel_to_snake(expression["variable_name"])
+        return expressions
+    except Exception as e:
+        connection.rollback()
+        logger.error(f"An error occured while fetching existing expression: {e}")
+        return []
+    finally:
+        cursor.close()
+        connection.close()
+
+def fetch_table_names(database):
+    """Fetch all table names in a given database."""
+    connection = get_db_connection()
+    if connection is None:
+        logger.error("Couldn't establish database connection")
+        return []
+    
+    try:
+        cursor = connection.cursor()
+        cursor.execute(f"USE {database}")
+        cursor.execute("SHOW TABLES")
+        return [table[0] for table in cursor.fetchall()]
+    except Exception as e:
+        connection.rollback()
+        logger.error(f"An error occured while fetching table names: {e}")
+        return []
+    finally:
+        cursor.close()
+        connection.close()
+
+def camel_to_snake(camel_str):
+    """ Insert underscores before uppercase letters, then convert the whole string to lowercase """
+    snake_str = re.sub(r'(?<!^)(?=[A-Z])', '_', camel_str).lower()
+    return snake_str
+
+def execute_queries(connection, queries):
+    for query in queries:
+        execute_query(connection, query)
+    
+def execute_query(connection, query):
+    logger.info("Now executing:")
+    logger.info(f"\n {query}")
+    cursor = connection.cursor()
+    cursor.execute(query)
+    cursor.close()
+
+def get_init_target_database_queries(target, tables_to_create, tables_to_delete, parameters_map, expressions_map):
+    queries = []
+    
+    create_target_db = f"CREATE DATABASE IF NOT EXISTS `{target}`;"
+    create_reports_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`reports` (
+            `id` bigint(20) unsigned NOT NULL,
+            `name` varchar(100) NOT NULL,
+        PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    """
+    
+    create_parameters_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`parameters` (
+            `id` bigint(20) unsigned NOT NULL,
+            `variable_name` varchar(75) DEFAULT NULL,
+            `display_name` varchar(100) DEFAULT NULL,
+            `short_description` varchar(250) DEFAULT NULL,
+            `data_type` varchar(50) DEFAULT NULL,
+            `unit_name` varchar(100) DEFAULT NULL,
+            `unit_symbol` varchar(50) DEFAULT NULL,
+            `dimension_name` varchar(100) DEFAULT NULL,
+        PRIMARY KEY (`id`) USING BTREE,
+        UNIQUE KEY `variable_name` (`variable_name`) USING BTREE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    """
+    
+    create_expressions_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`expressions` (
+            `id` bigint(20) unsigned NOT NULL,
+            `variable_name` varchar(75) DEFAULT NULL,
+            `display_name` varchar(100) DEFAULT NULL,
+            `short_description` varchar(250) DEFAULT NULL,
+            `expression` TEXT NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+            `unit_name` varchar(100) DEFAULT NULL,
+            `unit_symbol` varchar(50) DEFAULT NULL,
+        PRIMARY KEY (`id`) USING BTREE,
+        UNIQUE KEY `variable_name` (`variable_name`) USING BTREE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    """
+    
+    partial_string_value = "`value` varchar(250) DEFAULT NULL,"
+    partial_date_value = "`value` timestamp NULL DEFAULT NULL,"
+    partial_number_value = "`value` decimal(50,20) DEFAULT NULL,"
+    partial_boolean_value = "`value` tinyint(1) unsigned DEFAULT NULL,"
+    create_paramaters_data_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`{TABLE_NAME_DELIMITER}` (
+        `id` bigint(20) unsigned NOT NULL,
+        `report_id` bigint(20) unsigned NOT NULL,
+        `parameter_id` bigint(20) unsigned NOT NULL,
+        {VALUE_COLUMN_DELIMITER}
+        PRIMARY KEY (`id`) USING BTREE,
+        KEY `report_id` (`report_id`) USING BTREE,
+        KEY `parameter_id` (`parameter_id`) USING BTREE,
+        KEY `value` (`value`),
+        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    """
+    
+    create_expressions_data_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`{TABLE_NAME_DELIMITER}` (
+        `id` bigint(20) unsigned NOT NULL,
+        `report_id` bigint(20) unsigned NOT NULL,
+        `expression_id` bigint(20) unsigned NOT NULL,
+        `value` decimal(50,20) DEFAULT NULL,
+        PRIMARY KEY (`id`) USING BTREE,
+        KEY `report_id` (`report_id`) USING BTREE,
+        KEY `expression_id` (`expression_id`) USING BTREE,
+        KEY `value` (`value`),
+        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+    """
+    
+    drop_extracted_data_table = f"DROP TABLE `{target}`.`{TABLE_NAME_DELIMITER}`;"
+    
+    queries.append(create_target_db)
+    queries.append(create_reports_table)
+    queries.append(create_parameters_table)
+    queries.append(create_expressions_table)
+    
+    for table in tables_to_create:
+        if table in parameters_map:
+            sql = create_paramaters_data_table.replace(TABLE_NAME_DELIMITER, table)
+            
+            if parameters_map[table]['data_type_id'] == DATA_TYPE_ID_STRING:
+                sql = sql.replace(VALUE_COLUMN_DELIMITER, partial_string_value)
+            elif parameters_map[table]['data_type_id'] == DATA_TYPE_ID_DATE:
+                sql = sql.replace(VALUE_COLUMN_DELIMITER, partial_date_value)
+            elif parameters_map[table]['data_type_id'] == DATA_TYPE_ID_NUMBER:
+                sql = sql.replace(VALUE_COLUMN_DELIMITER, partial_number_value)
+            elif parameters_map[table]['data_type_id'] == DATA_TYPE_ID_BOOLEAN:
+                sql = sql.replace(VALUE_COLUMN_DELIMITER, partial_boolean_value)
+            else:
+                raise ValueError(f"Missing Data Type: {parameters_map[table]}")
+            
+        elif table in expressions_map:
+            sql = create_expressions_data_table.replace(TABLE_NAME_DELIMITER, table)
+            
+        queries.append(sql)
+        
+        
+    for table in tables_to_delete:
+        sql = drop_extracted_data_table.replace(TABLE_NAME_DELIMITER, table)
+        queries.append(sql)
+        
+    return queries
+    
+def get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_update, parameters_map, expressions_map):
+    queries = []
+    
+    insert_reports = f"""
+        INSERT INTO `{target}`.`reports`
+        SELECT `id`, `name` FROM `{source}`.`reports`
+        ON DUPLICATE KEY UPDATE
+            `id` = VALUES(`id`),
+            `name` = VALUES(`name`);
+    """
+    
+    insert_parameters = f"""
+        INSERT INTO `{target}`.`parameters`
+        SELECT 
+            sp.`id`,
+            sp.`variable_name`,
+            sp.`display_name`,
+            sp.`short_description`,
+            sdt.name AS data_type,
+            su.name AS unit_name,
+            su.symbol AS unit_symbol,
+            sd.name AS dimension_name
+        FROM `{source}`.`parameters` AS sp
+        LEFT JOIN `{source}`.`data_types` AS sdt ON sdt.id = sp.data_type_id
+        LEFT JOIN `{source}`.`uoms` AS su ON su.id = sp.uom_id
+        LEFT JOIN `{source}`.`dimensions` AS sd ON sd.id = sp.dimension_id
+        ON DUPLICATE KEY UPDATE
+            `id` = VALUES(`id`),
+            `variable_name` = VALUES(`variable_name`),
+            `display_name` = VALUES(`display_name`),
+            `short_description` = VALUES(`short_description`),
+            `data_type` = VALUES(`data_type`),
+            `unit_name` = VALUES(`unit_name`),
+            `unit_symbol` = VALUES(`unit_symbol`),
+            `dimension_name` = VALUES(`dimension_name`);
+    """
+    
+    insert_expressions = f"""
+        INSERT INTO `{target}`.`expressions`
+        SELECT 
+            se.`id`,
+            se.`variable_name`,
+            se.`display_name`,
+            se.`short_description`,
+            se.`expression`,
+            su.name AS unit_name,
+            su.symbol AS unit_symbol
+        FROM `{source}`.`expressions` AS se
+        LEFT JOIN `{source}`.`uoms` AS su ON su.id = se.uom_id
+        ON DUPLICATE KEY UPDATE
+            `id` = VALUES(`id`),
+            `variable_name` = VALUES(`variable_name`),
+            `display_name` = VALUES(`display_name`),
+            `short_description` = VALUES(`short_description`),
+            `expression` = VALUES(`expression`),
+            `unit_name` = VALUES(`unit_name`),
+            `unit_symbol` = VALUES(`unit_symbol`);
+    """
+    
+    insert_extracted_parameter_table = f"""
+            INSERT INTO `{target}`.`{TABLE_NAME_DELIMITER}`
+            SELECT 
+                srp.`id`,
+                srp.`report_id`,
+                srp.`parameter_id`,
+                CASE 
+                    WHEN sp.data_type_id = {DATA_TYPE_ID_STRING} THEN `string_value`
+                    WHEN sp.data_type_id = {DATA_TYPE_ID_DATE} THEN `date_value`
+                    WHEN sp.data_type_id = {DATA_TYPE_ID_NUMBER} THEN `number_value`
+                    WHEN sp.data_type_id = {DATA_TYPE_ID_BOOLEAN} THEN `boolean_value`
+                    ELSE NULL
+                END AS value
+            FROM `{source}`.`report_parameters` AS srp
+            LEFT JOIN `{source}`.`parameters` AS sp ON sp.id = srp.parameter_id
+            WHERE srp.`deleted_at` IS NULL AND srp.`verified` = 1
+            ON DUPLICATE KEY UPDATE
+                `id` = VALUES(`id`),
+                `report_id` = VALUES(`report_id`),
+                `parameter_id` = VALUES(`parameter_id`),
+                `value` = VALUES(`value`);
+        """
+        
+    insert_extracted_expressions_table = f"""
+            INSERT INTO `{target}`.`{TABLE_NAME_DELIMITER}`
+            SELECT 
+                se.`id`,
+                se.`report_id`,
+                se.`expression_id`,
+                se.`value`
+            FROM `{source}`.`evaluations` AS se
+            WHERE se.`deleted_at` IS NULL AND se.`verified` = 1
+            ON DUPLICATE KEY UPDATE
+                `id` = VALUES(`id`),
+                `report_id` = VALUES(`report_id`),
+                `expression_id` = VALUES(`expression_id`),
+                `value` = VALUES(`value`);
+        """
+    
+    queries.append(insert_reports)
+    queries.append(insert_parameters)
+    queries.append(insert_expressions)
+    
+    for table in [*tables_to_create, *tables_to_update]:
+        if table in parameters_map:
+            sql = insert_extracted_parameter_table.replace(TABLE_NAME_DELIMITER, table)
+        elif table in expressions_map:
+            sql = insert_extracted_expressions_table.replace(TABLE_NAME_DELIMITER, table)
+        queries.append(sql)
+        
+    return queries
+
+def logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_update, tables_to_delete, init_queries, copy_queries):
+    logger.debug("Target DB: ", target)
+    
+    logger.debug("expressions: ")
+    for exp in expressions:
+        logger.debug(f"EXP: {exp}")
+        
+    logger.debug("parameters: ")
+    for param in parameters:
+        logger.debug(f"PARAM: {param}")
+        
+    logger.debug("expressions_map: ", expressions_map)
+    logger.debug("parameters_map: ", parameters_map)
+    logger.debug("desired_tables: ", desired_tables)
+    logger.debug("existing_tables: ", existing_tables)
+    logger.debug("tables_to_create: ", repr(tables_to_create))
+    logger.debug("tables_to_update: ", repr(tables_to_update))
+    logger.debug("tables_to_delete: ", repr(tables_to_delete))
+    
+    logger.debug("=================================== ")
+    logger.debug("======== START ALL QUERIES ======== ")
+    logger.debug("=================================== ")
+    
+    for query in [*init_queries, *copy_queries]:
+        logger.debug(f"\n {query}")
+        
+    logger.debug("================================= ")
+    logger.debug("======== END ALL QUERIES ======== ")
+    logger.debug("================================= ")
+    
+def sync_databases(target):
+    connection = get_db_connection()
+    if connection is None:
+        logger.error("Couldn't establish database connection")
+        return []
+    
+    # collect required data
+    expressions = get_existing_expressions()
+    parameters = get_existing_parameters()
+    expressions_map = {expression['variable_name']: expression for expression in expressions}
+    parameters_map = {parameter['variable_name']: parameter for parameter in parameters}
+    desired_tables = set([elem['variable_name'] for elem in [*expressions, *parameters]])
+    existing_tables = set(fetch_table_names(target)) - set(['reports', 'parameters', 'expressions'])
+    
+    # tranform into useful data
+    tables_to_create = desired_tables - existing_tables
+    tables_to_update = desired_tables & existing_tables
+    tables_to_delete = existing_tables - desired_tables
+    
+    # build queries
+    init_queries = get_init_target_database_queries(target, tables_to_create, tables_to_delete, parameters_map, expressions_map)
+    copy_queries = get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_update, parameters_map, expressions_map)
+    
+    # debug
+    logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_update, tables_to_delete, init_queries, copy_queries)
+    
+    # execute queries in order
+    try:
+        execute_queries(connection, init_queries)
+        execute_queries(connection, copy_queries)
+        connection.commit()
+    except Exception as e:
+        connection.rollback()
+        logger.error(f"Failed to execute querries: {e}")
+    finally:
+        connection.close()
+        

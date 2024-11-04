@@ -7,11 +7,14 @@ import lombok.Getter;
 import lombok.Setter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.stereotype.Component;
 import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
 
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Component
 @Data
@@ -48,6 +51,8 @@ public class AppProperties {
 
     private Map<Integer, Boolean> allowedSteps;
 
+    private List<String> targetDatabases;
+
     @PostConstruct
     private void init() {
         allowedSteps = new HashMap<>();
@@ -56,6 +61,10 @@ public class AppProperties {
         allowedSteps.put(3, Boolean.parseBoolean(environment.getProperty("steps.allowed.three", "false")));
         allowedSteps.put(4, Boolean.parseBoolean(environment.getProperty("steps.allowed.four", "false")));
         allowedSteps.put(5, Boolean.parseBoolean(environment.getProperty("steps.allowed.five", "false")));
+
+        this.targetDatabases = Arrays.stream(
+            Optional.ofNullable(environment.getProperty("databases.copy.target")).orElse("").split(",")
+        ).filter(t -> !t.isBlank()).toList();
     }
 
 }
