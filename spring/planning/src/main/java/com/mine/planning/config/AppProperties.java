@@ -63,7 +63,7 @@ public class AppProperties {
         allowedSteps.put(5, Boolean.parseBoolean(environment.getProperty("steps.allowed.five", "false")));
 
         this.targetDatabases = Arrays.stream(
-            Optional.ofNullable(environment.getProperty("databases.copy.target")).orElse("").split(",")
+            Optional.ofNullable(environment.getProperty("cron.copy.database.targets")).orElse("").split(",")
         ).filter(t -> !t.isBlank()).toList();
     }
 
