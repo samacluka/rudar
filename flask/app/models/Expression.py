@@ -11,6 +11,7 @@ class Expression(Base):
     order_number = Column('order_number')
     
     report = None
+    evaluation = None
     
     def __init__(self, id=None, deleted_at=None, variable_name=None, display_name=None, short_description=None, expression=None, uom_id=None, order_number=None):
         super().__init__(id, deleted_at)

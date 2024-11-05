@@ -88,6 +88,7 @@ class ExpressionsUtil:
             evaluation.expression_id = expression.id
             evaluation.value = result
             evaluation.order_number = expression.order_number
+            evaluation.verified = False
             
             evaluated.append(evaluation)
 
