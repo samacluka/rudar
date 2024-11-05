@@ -224,7 +224,9 @@ def get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_u
     
     insert_reports = f"""
         INSERT INTO `{target}`.`reports`
-        SELECT `id`, `name` FROM `{source}`.`reports`
+        SELECT `id`, `name` 
+        FROM `{source}`.`reports` AS r
+        WHERE r.`deleted_at` IS NULL
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `name` = VALUES(`name`);
@@ -245,6 +247,7 @@ def get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_u
         LEFT JOIN `{source}`.`data_types` AS sdt ON sdt.id = sp.data_type_id
         LEFT JOIN `{source}`.`uoms` AS su ON su.id = sp.uom_id
         LEFT JOIN `{source}`.`dimensions` AS sd ON sd.id = sp.dimension_id
+        WHERE sp.`deleted_at` IS NULL
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `variable_name` = VALUES(`variable_name`),
@@ -268,6 +271,7 @@ def get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_u
             su.symbol AS unit_symbol
         FROM `{source}`.`expressions` AS se
         LEFT JOIN `{source}`.`uoms` AS su ON su.id = se.uom_id
+        WHERE se.`deleted_at` IS NULL
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `variable_name` = VALUES(`variable_name`),
