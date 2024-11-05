@@ -1,26 +1,6 @@
-<table>
-    <tbody>
-        @for(expression of expressions; track expression; let i = $index){
-            <tr [class.even]="i % 2 == 0">
-                <td class="flex-1 mw-1 text-align-center" rowspan="2">{{ expression.variableName }}</td>
-                <td class="flex-4 mw-2">
-                    {{ expression.expression }}
-                    <hr/>
-                    {{ populate(expression) }}
-                </td>
-                <td class="flex-1 mw-1 text-align-right" rowspan="2">
-                    <span class="px-12">{{ report.evaluations?.[expression.id]?.value ?? null }}</span>
-                    <br/>
-                    <button mat-icon-button class="verify-button" [matTooltip]="report.evaluations?.[expression.id]?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!report.evaluations?.[expression.id]?.id" (click)="toggleVerifiedEvaluation(expression.id)" tabindex="-1">
-                        @if(report.evaluations?.[expression.id]?.verified){
-                            <mat-icon>verified</mat-icon>
-                        }
-                        @else {
-                            <mat-icon>remove_circle_outline</mat-icon>
-                        }
-                    </button>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+<ag-grid-angular
+    [rowData]="expressions"
+    [gridOptions]="getGridOptions()"
+    class="ag-theme-quartz"
+    style="height: 100%;"
+/>

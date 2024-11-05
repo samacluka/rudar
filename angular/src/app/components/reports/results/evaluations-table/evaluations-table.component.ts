@@ -1,16 +1,16 @@
 import { Component, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Evaluation, Expression, Report } from '../../../../models';
+import { Expression, Report } from '../../../../models';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Subscription } from 'rxjs';
-import { ToastrService } from 'ngx-toastr';
-import { HttpService } from '../../../../services/http.service';
 import { MatButtonModule } from '@angular/material/button';
+import { EditableCallback, GetRowIdParams, GridOptions, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { AgGridModule } from 'ag-grid-angular';
+import { ActionsCellComponent } from './actions-cell.component';
 
 @Component({
   selector: 'app-evaluations-table',
   standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule],
+  imports: [MatButtonModule, MatIconModule, MatTooltipModule, AgGridModule],
   templateUrl: './evaluations-table.component.html',
   styleUrl: './evaluations-table.component.scss'
 })
@@ -19,10 +19,9 @@ export class EvaluationsTableComponent {
   @Input() report: Report;
   @Input() variables: Map<string, number>;
   @Input() expressions: Expression[];
+  @Input() isSmallScreen: boolean;
 
-  httpVerifyAnswerSubscription: Subscription;
-
-  constructor(private httpService: HttpService, private toastr: ToastrService){}
+  constructor(){}
 
   populate(expression: Expression): string {
     let exp: string = expression.expression;
@@ -44,26 +43,57 @@ export class EvaluationsTableComponent {
       return matches ? matches.map(match => match.slice(1)) : [];
   }
 
-  toggleVerifiedEvaluation(expressionId: number): void {
-    if(this.report.evaluations[expressionId] === null && this.report.evaluations[expressionId] === undefined) return;
-    
-    const evaluation: Evaluation = this.report.evaluations[expressionId];
-    const newVal: boolean = !this.report.evaluations[expressionId]?.verified;
-    this.report.evaluations[expressionId].verified = newVal;
-
-    this.httpVerifyAnswerSubscription = this.httpService.verifyEvaluation(evaluation.id).subscribe((success: boolean) => {
-      if(success){
-        this.toastr.success(`Successfully ${newVal ? 'verified' : 'unverified'} answer`, 'Success');
-      }
-      else {
-        this.report.evaluations[expressionId].verified = !newVal;
-        this.toastr.error(`Failed to ${newVal ? 'verified' : 'unverified'} answer`, 'Error');
-      }
-    });
-  }
-
-  ngOnDestroy(): void {
-    if(this.httpVerifyAnswerSubscription) this.httpVerifyAnswerSubscription.unsubscribe();
+  getGridOptions(): GridOptions {
+    return {
+      columnDefs: [
+        {
+          headerName: 'Name',
+          field: 'displayName',
+          filter: 'agTextColumnFilter',
+          minWidth: 125
+        },
+        {
+          headerName: 'Expression',
+          filter: 'agTextColumnFilter',
+          flex: 5,
+          minWidth: 300,
+          wrapText: true,
+          autoHeight: true,
+          cellRenderer: (params: ValueGetterParams) => {
+            const originalExpression = params.data.expression;
+            const populatedExpression = this.populate(params.data as Expression);
+            return `${originalExpression}<hr style="border: none; border-top: 1px solid #ccc; margin: 2px 0;">${populatedExpression}`;
+          }
+        },
+        {
+          headerName: 'Value',
+          filter: 'agNumberColumnFilter',
+          editable: (params) => (this.report?.evaluations?.[params.data.id] ?? null) !== null,
+          cellEditor: 'agNumberCellEditor',
+          minWidth: 125,
+          type: 'rightAligned',
+          valueGetter: (params: ValueGetterParams) => {
+            return this.report.evaluations?.[params.data.id]?.value;
+          },
+          valueSetter: (params: ValueSetterParams) => {
+            this.report.evaluations[params.data.id].value = params.newValue;
+            return params.newValue !== params.oldValue;
+          }
+        },
+        {
+          headerName: 'Actions',
+          minWidth: 100,
+          type: 'rightAligned',
+          wrapText: true,
+          autoHeight: true,
+          cellRenderer: ActionsCellComponent,
+          cellRendererParams: { "that": this }
+        }
+      ],
+      defaultColDef: { flex: 1, suppressMovable: this.isSmallScreen },
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      suppressRowTransform: true
+    } as GridOptions;
   }
 
 }

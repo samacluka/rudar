@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task} from "../models";
+import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -101,6 +101,12 @@ export class HttpService {
     const url: string = HttpService.prepareURL(`/api/evaluations/toggleVerified`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<boolean>(url, JSON.stringify(id), {headers});
+  }
+
+  public saveEvaluation(evaluation: Evaluation): Observable<Evaluation> {
+    const url: string = HttpService.prepareURL(`/api/evaluations`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.put<Evaluation>(url, JSON.stringify(evaluation), {headers});
   }
 
   /* *** ***************************** *** */
