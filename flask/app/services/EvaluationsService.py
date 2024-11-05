@@ -1,7 +1,67 @@
+import logging
+logger = logging.getLogger(__name__)
+
 from typing import List
 from app.models import Constant, Evaluation, Expression, Report
 from app.services import ReportParametersService
 from app.utils.expressions_util import ExpressionsUtil
+from app.utils.db_util import get_db_connection
+
+def get_expressions():
+    connection = get_db_connection()
+    if connection is None:
+        return []
+    
+    try:
+        cursor = connection.cursor(dictionary=True)
+        
+        expression_alias = "ex"
+        expression_prefix = "expression_"
+        expression_columns = Expression.get_columns()
+        expression_columns_sql = [f"{expression_alias}.{db_col} AS {expression_prefix}{db_col}" for db_col in expression_columns.values()]
+        expression_columns_sql = ', '.join(expression_columns_sql)
+        expression_fieldmap = {f"{expression_prefix}{db_col}": attr for attr, db_col in expression_columns.items()}
+        
+        evaluation_alias = "ev"
+        evaluation_prefix = "evaluation_"
+        evaluation_columns = Evaluation.get_columns()
+        evaluation_columns_sql = [f"{evaluation_alias}.{db_col} AS {evaluation_prefix}{db_col}" for db_col in evaluation_columns.values()]
+        evaluation_columns_sql = ', '.join(evaluation_columns_sql)
+        evaluation_fieldmap = {f"{evaluation_prefix}{db_col}": attr for attr, db_col in evaluation_columns.items()}
+        
+        query = f"""
+            SELECT {expression_columns_sql}, {evaluation_columns_sql}
+            FROM expressions AS {expression_alias}
+            LEFT JOIN evaluations AS {evaluation_alias} ON {evaluation_alias}.expression_id = {expression_alias}.id
+        """
+        
+        cursor.execute(query)
+        rows = cursor.fetchall()
+        
+        expressions = []
+        
+        for row in rows:
+            # Create Expression object
+            expression_data = {expression_fieldmap[col]: row[col] for col in expression_fieldmap if col in row}
+            expression = Expression(**expression_data)
+            
+            # Create Evaluation object if evaluation data is present
+            evaluation_data = {evaluation_fieldmap[col]: row[col] for col in evaluation_fieldmap if col in row}
+            if any(evaluation_data.values()):  # Check if there is at least one non-None value because left joined in query
+                evaluation = Evaluation(**evaluation_data)
+                expression.evaluation = evaluation
+                
+            expressions.append(expression)
+        
+        return expressions
+    
+    except Exception as e:
+        connection.rollback()
+        logger.error(f"An error occured while getting Expressions and Evaluations: {e}")
+        return []
+    finally:
+        cursor.close()
+        connection.close()
 
 def evaluate_expressions(report: Report) -> List[Evaluation]:
     variables = {}
@@ -18,9 +78,14 @@ def evaluate_expressions(report: Report) -> List[Evaluation]:
     variables.update(report_parameters_map)
     
     # Fetch all expressions and create a dictionary of variable names and expressions
-    expression_list = Expression.getAll()
+    expression_list = get_expressions()
     expression_list = expression_list if expression_list is not None else []
-    expressions = {expression.variable_name: expression for expression in expression_list}
+    expressions = {}
+    for expression in expression_list:
+        if expression.evaluation is not None and expression.evaluation.verified:
+            variables.update({expression.variable_name: expression.evaluation.value})
+        else:
+            expressions.update({expression.variable_name: expression})
 
     # Evaluate the expressions
     evaluations = ExpressionsUtil.evaluate_expressions(variables, expressions, report)
