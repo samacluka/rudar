@@ -10,6 +10,7 @@ source = Config.MYSQL_DATABASE
 
 TABLE_NAME_DELIMITER = "#table_name#"
 VALUE_COLUMN_DELIMITER = "#value_column#"
+FK_DELIMITER = "#FK_Value#"
 
 DATA_TYPE_ID_STRING = 1
 DATA_TYPE_ID_DATE = 2
@@ -151,27 +152,29 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
-    partial_string_value = "`value` varchar(250) DEFAULT NULL,"
-    partial_date_value = "`value` timestamp NULL DEFAULT NULL,"
-    partial_number_value = "`value` decimal(50,20) DEFAULT NULL,"
-    partial_boolean_value = "`value` tinyint(1) unsigned DEFAULT NULL,"
-    create_paramaters_data_table = f"""
-        CREATE TABLE IF NOT EXISTS `{target}`.`{TABLE_NAME_DELIMITER}` (
+    create_paramater_results_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`parameter_results` (
         `id` bigint(20) unsigned NOT NULL,
         `report_id` bigint(20) unsigned NOT NULL,
         `parameter_id` bigint(20) unsigned NOT NULL,
-        {VALUE_COLUMN_DELIMITER}
+        `date_value` TIMESTAMP NULL DEFAULT NULL,
+        `string_value` VARCHAR(250) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+        `number_value` DECIMAL(50,20) NULL DEFAULT NULL,
+        `boolean_value` TINYINT UNSIGNED NULL DEFAULT NULL,
         PRIMARY KEY (`id`) USING BTREE,
         KEY `report_id` (`report_id`) USING BTREE,
         KEY `parameter_id` (`parameter_id`) USING BTREE,
-        KEY `value` (`value`),
-        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
-        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+        INDEX `date_value` (`date_value`) USING BTREE,
+        INDEX `string_value` (`string_value`) USING BTREE,
+        INDEX `number_value` (`number_value`) USING BTREE,
+        INDEX `boolean_value` (`boolean_value`) USING BTREE,
+        CONSTRAINT `FK_parameter_results_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+        CONSTRAINT `FK_parameter_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
-    create_expressions_data_table = f"""
-        CREATE TABLE IF NOT EXISTS `{target}`.`{TABLE_NAME_DELIMITER}` (
+    create_expression_results_table = f"""
+        CREATE TABLE IF NOT EXISTS `{target}`.`expression_results` (
         `id` bigint(20) unsigned NOT NULL,
         `report_id` bigint(20) unsigned NOT NULL,
         `expression_id` bigint(20) unsigned NOT NULL,
@@ -180,21 +183,50 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
         KEY `report_id` (`report_id`) USING BTREE,
         KEY `expression_id` (`expression_id`) USING BTREE,
         KEY `value` (`value`),
-        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
-        CONSTRAINT `FK_{TABLE_NAME_DELIMITER}_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+        CONSTRAINT `FK_expression_results_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+        CONSTRAINT `FK_expression_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
-    drop_extracted_data_table = f"DROP TABLE `{target}`.`{TABLE_NAME_DELIMITER}`;"
+    partial_string_value = "`string_value` AS `value`"
+    partial_date_value = "`date_value` AS `value`"
+    partial_number_value = "`number_value` AS `value`"
+    partial_boolean_value = "`boolean_value` AS `value`"
+    create_parameter_results_views = f"""
+        CREATE OR REPLACE VIEW `{target}`.`{TABLE_NAME_DELIMITER}` AS
+        SELECT
+        `id`,
+        `report_id`,
+        `parameter_id`,
+        {VALUE_COLUMN_DELIMITER}
+        FROM `{target}`.`parameter_results` AS ter
+        WHERE ter.`parameter_id` = {FK_DELIMITER}
+    """
+    
+    create_expression_results_views = f"""
+        CREATE OR REPLACE VIEW `{target}`.`{TABLE_NAME_DELIMITER}` AS 
+        SELECT
+        `id`,
+        `report_id`,
+        `expression_id`,
+        `value`
+        FROM `{target}`.`expression_results` AS ter
+        WHERE ter.`expression_id` = {FK_DELIMITER}
+    """
+    
+    drop_view = f"DROP VIEW IF EXISTS `{target}`.`{TABLE_NAME_DELIMITER}`;"
     
     queries.append(create_target_db)
     queries.append(create_reports_table)
     queries.append(create_parameters_table)
     queries.append(create_expressions_table)
+    queries.append(create_paramater_results_table)
+    queries.append(create_expression_results_table)
     
     for table in tables_to_create:
         if table in parameters_map:
-            sql = create_paramaters_data_table.replace(TABLE_NAME_DELIMITER, table)
+            sql = create_parameter_results_views.replace(TABLE_NAME_DELIMITER, table)
+            sql = sql.replace(FK_DELIMITER, str(parameters_map[table]['id']))
             
             if parameters_map[table]['data_type_id'] == DATA_TYPE_ID_STRING:
                 sql = sql.replace(VALUE_COLUMN_DELIMITER, partial_string_value)
@@ -208,18 +240,19 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
                 raise ValueError(f"Missing Data Type: {parameters_map[table]}")
             
         elif table in expressions_map:
-            sql = create_expressions_data_table.replace(TABLE_NAME_DELIMITER, table)
+            sql = create_expression_results_views.replace(TABLE_NAME_DELIMITER, table)
+            sql = sql.replace(FK_DELIMITER, str(expressions_map[table]['id']))
             
         queries.append(sql)
         
         
     for table in tables_to_delete:
-        sql = drop_extracted_data_table.replace(TABLE_NAME_DELIMITER, table)
+        sql = drop_view.replace(TABLE_NAME_DELIMITER, table)
         queries.append(sql)
         
     return queries
     
-def get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_update, parameters_map, expressions_map):
+def get_copy_source_data_to_target_queries(target):
     queries = []
     
     insert_reports = f"""
@@ -282,59 +315,54 @@ def get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_u
             `unit_symbol` = VALUES(`unit_symbol`);
     """
     
-    insert_extracted_parameter_table = f"""
-            INSERT INTO `{target}`.`{TABLE_NAME_DELIMITER}`
-            SELECT 
-                srp.`id`,
-                srp.`report_id`,
-                srp.`parameter_id`,
-                CASE 
-                    WHEN sp.data_type_id = {DATA_TYPE_ID_STRING} THEN `string_value`
-                    WHEN sp.data_type_id = {DATA_TYPE_ID_DATE} THEN `date_value`
-                    WHEN sp.data_type_id = {DATA_TYPE_ID_NUMBER} THEN `number_value`
-                    WHEN sp.data_type_id = {DATA_TYPE_ID_BOOLEAN} THEN `boolean_value`
-                    ELSE NULL
-                END AS value
-            FROM `{source}`.`report_parameters` AS srp
-            LEFT JOIN `{source}`.`parameters` AS sp ON sp.id = srp.parameter_id
-            WHERE srp.`deleted_at` IS NULL AND srp.`verified` = 1
-            ON DUPLICATE KEY UPDATE
-                `id` = VALUES(`id`),
-                `report_id` = VALUES(`report_id`),
-                `parameter_id` = VALUES(`parameter_id`),
-                `value` = VALUES(`value`);
-        """
+    insert_parameter_results = f"""
+        INSERT INTO `{target}`.`parameter_results`
+        SELECT 
+            srp.`id`,
+            srp.`report_id`,
+            srp.`parameter_id`,
+            srp.`string_value`,
+            srp.`date_value`,
+            srp.`number_value`,
+            srp.`boolean_value`
+        FROM `{source}`.`report_parameters` AS srp
+        LEFT JOIN `{source}`.`parameters` AS sp ON sp.id = srp.parameter_id
+        WHERE srp.`deleted_at` IS NULL AND srp.`verified` = 1
+        ON DUPLICATE KEY UPDATE
+            `id` = VALUES(`id`),
+            `report_id` = VALUES(`report_id`),
+            `parameter_id` = VALUES(`parameter_id`),
+            `string_value` = VALUES(`string_value`),
+            `date_value` = VALUES(`date_value`),
+            `number_value` = VALUES(`number_value`),
+            `boolean_value` = VALUES(`boolean_value`);
+    """
         
-    insert_extracted_expressions_table = f"""
-            INSERT INTO `{target}`.`{TABLE_NAME_DELIMITER}`
-            SELECT 
-                se.`id`,
-                se.`report_id`,
-                se.`expression_id`,
-                se.`value`
-            FROM `{source}`.`evaluations` AS se
-            WHERE se.`deleted_at` IS NULL AND se.`verified` = 1
-            ON DUPLICATE KEY UPDATE
-                `id` = VALUES(`id`),
-                `report_id` = VALUES(`report_id`),
-                `expression_id` = VALUES(`expression_id`),
-                `value` = VALUES(`value`);
-        """
+    insert_expression_results = f"""
+        INSERT INTO `{target}`.`expression_results`
+        SELECT 
+            se.`id`,
+            se.`report_id`,
+            se.`expression_id`,
+            se.`value`
+        FROM `{source}`.`evaluations` AS se
+        WHERE se.`deleted_at` IS NULL AND se.`verified` = 1
+        ON DUPLICATE KEY UPDATE
+            `id` = VALUES(`id`),
+            `report_id` = VALUES(`report_id`),
+            `expression_id` = VALUES(`expression_id`),
+            `value` = VALUES(`value`);
+    """
     
     queries.append(insert_reports)
     queries.append(insert_parameters)
     queries.append(insert_expressions)
-    
-    for table in [*tables_to_create, *tables_to_update]:
-        if table in parameters_map:
-            sql = insert_extracted_parameter_table.replace(TABLE_NAME_DELIMITER, table)
-        elif table in expressions_map:
-            sql = insert_extracted_expressions_table.replace(TABLE_NAME_DELIMITER, table)
-        queries.append(sql)
+    queries.append(insert_parameter_results)
+    queries.append(insert_expression_results)
         
     return queries
 
-def logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_update, tables_to_delete, init_queries, copy_queries):
+def logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_delete, init_queries, copy_queries):
     logger.debug("Target DB: ", target)
     
     logger.debug("expressions: ")
@@ -350,7 +378,6 @@ def logg(target, expressions, parameters, expressions_map, parameters_map, desir
     logger.debug("desired_tables: ", desired_tables)
     logger.debug("existing_tables: ", existing_tables)
     logger.debug("tables_to_create: ", repr(tables_to_create))
-    logger.debug("tables_to_update: ", repr(tables_to_update))
     logger.debug("tables_to_delete: ", repr(tables_to_delete))
     
     logger.debug("=================================== ")
@@ -385,10 +412,10 @@ def sync_databases(target):
     
     # build queries
     init_queries = get_init_target_database_queries(target, tables_to_create, tables_to_delete, parameters_map, expressions_map)
-    copy_queries = get_copy_source_data_to_target_queries(target, tables_to_create, tables_to_update, parameters_map, expressions_map)
+    copy_queries = get_copy_source_data_to_target_queries(target)
     
     # debug
-    logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_update, tables_to_delete, init_queries, copy_queries)
+    logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_delete, init_queries, copy_queries)
     
     # execute queries in order
     try:
