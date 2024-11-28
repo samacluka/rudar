@@ -40,8 +40,6 @@ services:
       - rabbitmqapp
     env_file: "dev.env"
     environment:
-      NVIDIA_VISIBLE_DEVICES: all
-      NVIDIA_DRIVER_CAPABILITIES: compute,utility
       NLTK_DIRECTORY: /usr/share/nltk_data
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:

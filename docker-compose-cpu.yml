@@ -33,7 +33,7 @@ services:
   celeryapp:
     build:
       context: ./flask
-      dockerfile: cpu.Dockerfile
+      dockerfile: Dockerfile
     restart: always
     deploy:
       resources:
@@ -45,8 +45,6 @@ services:
       - rabbitmqapp
     env_file: ".env"
     environment:
-      NVIDIA_VISIBLE_DEVICES: all
-      NVIDIA_DRIVER_CAPABILITIES: compute,utility
       NLTK_DIRECTORY: /usr/share/nltk_data
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
