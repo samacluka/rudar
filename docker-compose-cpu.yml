@@ -33,7 +33,7 @@ services:
   celeryapp:
     build:
       context: ./flask
-      dockerfile: Dockerfile
+      dockerfile: cpu.Dockerfile
     restart: always
     deploy:
       resources:

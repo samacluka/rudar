@@ -15,7 +15,7 @@ from app.services.ReportService import rescan_drive
 from app.services.DBCopy.copydb import sync_databases
 
 celery_app = Celery(
-    'celery_app',
+    'tasks',
     broker=f'amqp://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}//',
     broker_connection_retry_on_startup=True
 )
