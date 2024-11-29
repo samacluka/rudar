@@ -4,7 +4,7 @@ import com.mine.planning.models.entities.base.BTRModel;
 
 import java.util.List;
 
-public interface BTRService<T extends BTRModel> {
+public interface BTRService<T extends BTRModel> extends BaseService<T> {
 
     List<T> getByReportId(Long reportId);
     List<T> getNonDeletedByReportId(Long reportId);

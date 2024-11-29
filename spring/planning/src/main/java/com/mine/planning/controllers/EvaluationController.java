@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.controllers.base.BaseController;
+import com.mine.planning.controllers.base.BTRController;
 import com.mine.planning.models.entities.Evaluation;
 import com.mine.planning.services.entities.EvaluationsService;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/evaluations")
-public class EvaluationController extends BaseController<Evaluation> {
+public class EvaluationController extends BTRController<Evaluation> {
 
     EvaluationsService evaluationsService;
 

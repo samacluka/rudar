@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation} from "../models";
+import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -17,6 +17,11 @@ export class HttpService {
   /* *** ***************************** *** */
   /* *** ********* ANSWERS ******* *** */
   /* *** ***************************** *** */
+
+  public getAnswersByReportId(report_id: number): Observable<Answer[]> {
+    const url:string = HttpService.prepareURL(`/api/answers/getNonDeletedByReportId/${report_id}`);
+    return this.http.get<Answer[]>(url);
+  }
 
   public verifyAnswer(id: number): Observable<boolean> {
     const url: string = HttpService.prepareURL(`/api/answers/toggleVerified`);
@@ -96,6 +101,11 @@ export class HttpService {
   /* *** ************************** *** */
   /* *** ******* EVALUATIONS ****** *** */
   /* *** ************************** *** */
+
+  public getEvaluationByReportId(report_id: number): Observable<Evaluation[]> {
+    const url:string = HttpService.prepareURL(`/api/evaluations/getNonDeletedByReportId/${report_id}`);
+    return this.http.get<Evaluation[]>(url);
+  }
 
   public verifyEvaluation(id: number): Observable<boolean> {
     const url: string = HttpService.prepareURL(`/api/evaluations/toggleVerified`);
@@ -223,6 +233,11 @@ export class HttpService {
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
 
+  public getReportById(report_id: number): Observable<Report> {
+    const url:string = HttpService.prepareURL(`/api/reports`, { report_id });
+    return this.http.get<Report>(url);
+  }
+
   public getReports(filterModels: FilterModel, sortModels: AgSortModel[], limit: number, offset: number): Observable<ListResponse<Report>> {
     const url:string = HttpService.prepareURL(`/api/reports`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
@@ -269,6 +284,11 @@ export class HttpService {
   /* *** ******* REPORT PARAMETERS ****** *** */
   /* *** ******************************** *** */
 
+  public getReportParametersByReportId(report_id: number): Observable<ReportParameter[]> {
+    const url:string = HttpService.prepareURL(`/api/reportParameters/getNonDeletedByReportId/${report_id}`);
+    return this.http.get<ReportParameter[]>(url);
+  }
+
   public verifyReportParameter(id: number): Observable<boolean> {
     const url: string = HttpService.prepareURL(`/api/reportParameters/toggleVerified`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
@@ -285,9 +305,9 @@ export class HttpService {
   /* *** ******* SIMILARITIES ****** *** */
   /* *** *************************** *** */
 
-  public getReportResults(report_id: number): Observable<Report> {
-    const url:string = HttpService.prepareURL(`/api/similarities`, { report_id });
-    return this.http.get<Report>(url);
+  public getSimilaritiesByReportId(report_id: number): Observable<Similarity[]> {
+    const url:string = HttpService.prepareURL(`/api/similarities/getNonDeletedByReportId/${report_id}`);
+    return this.http.get<Similarity[]>(url);
   }
 
   /* *** *************************** *** */

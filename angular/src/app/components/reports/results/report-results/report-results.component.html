@@ -14,7 +14,7 @@
                     <div class="custom-card">
                         <h3 class="mb-0"><strong>Evaluated Expressions</strong></h3>
                         <app-evaluations-table
-                            [report]="report"
+                            [evaluations]="evaluations"
                             [variables]="variables"
                             [expressions]="expressions"
                             [isSmallScreen]="isSmallScreen">
@@ -37,7 +37,7 @@
                                         [parameter]="parameter"
                                         [report]="report"
                                         [prompt]="prompt"
-                                        [reportParameter]="report.reportParameters?.[parameter.id] ?? null"
+                                        [reportParameter]="reportParameters?.[parameter.id] ?? null"
                                         [uom]="uomMap.get(parameter.uomId)"
                                     ></app-report-parameter-edit>
                                 }

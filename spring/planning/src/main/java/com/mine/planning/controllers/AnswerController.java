@@ -1,6 +1,6 @@
 package com.mine.planning.controllers;
 
-import com.mine.planning.controllers.base.BaseController;
+import com.mine.planning.controllers.base.BTRController;
 import com.mine.planning.models.entities.Answer;
 import com.mine.planning.services.entities.AnswersService;
 import org.springframework.http.ResponseEntity;
@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/answers")
-public class AnswerController extends BaseController<Answer> {
+public class AnswerController extends BTRController<Answer> {
 
     private final AnswersService answersService;
 

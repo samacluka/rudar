@@ -26,6 +26,12 @@ public class ReportController {
     @Autowired
     RabbitMQSender rabbitMQSender;
 
+    @GetMapping
+    public ResponseEntity<Report> getReportResults(@RequestParam("report_id") Long reportId){
+        Report report = reportsService.getById(reportId);
+        return new ResponseEntity<>(report, HttpStatus.OK);
+    }
+
     @GetMapping("download")
     public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
         if(appProperties.getFileStorageLocation() == null) return ResponseEntity.badRequest().build();
