@@ -58,7 +58,7 @@ export class ReportResultsComponent {
   private getConstantSubscription: Subscription;
   private getExpressionSubscription: Subscription;
   private getUOMSubscription: Subscription;
-  private deleteSimilaritiesAndAnswersSubscription: Subscription;
+  private deletePromptOutputsByReportSubscription: Subscription;
   private breakpointObserverSubscription: Subscription;
 
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
@@ -120,7 +120,7 @@ export class ReportResultsComponent {
   onParametersAndReportParametersLoaded(): void {
     const reportParameters: Map<number, ReportParameter> = this.report?.reportParameters ?? new Map();
     const parameters: Parameter[] = this.parameters ?? [];
-    if(reportParameters.size == 0 || this.parameters.length == 0) return;
+    if(reportParameters.size == 0 || parameters.length == 0) return;
     for(let p of parameters){
       this.variables.set(p.variableName, reportParameters[p.id]?.numberValue);
     }
@@ -242,7 +242,7 @@ export class ReportResultsComponent {
         confirm: {
           text: `Confirm`,
           callback: () => {
-            this.deleteSimilaritiesAndAnswersSubscription = this.httpService.deletePromptOutputsByReport(this.report.id, promptId).subscribe((success: boolean) => {
+            this.deletePromptOutputsByReportSubscription = this.httpService.deletePromptOutputsByReport(this.report.id, promptId).subscribe((success: boolean) => {
               if(success){
                 this.similarities.delete(promptId);
                 this.answers.delete(promptId);
@@ -283,7 +283,7 @@ export class ReportResultsComponent {
     if(this.getConstantSubscription) this.getConstantSubscription.unsubscribe();
     if(this.getExpressionSubscription) this.getExpressionSubscription.unsubscribe();
     if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
-    if(this.deleteSimilaritiesAndAnswersSubscription) this.deleteSimilaritiesAndAnswersSubscription.unsubscribe();
+    if(this.deletePromptOutputsByReportSubscription) this.deletePromptOutputsByReportSubscription.unsubscribe();
     if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();
   }
 
