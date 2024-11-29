@@ -22,7 +22,7 @@ public abstract class BaseController<T extends BaseModel> {
         return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
     }
 
-    @GetMapping("/include-deleted")
+    @GetMapping("/includeDeleted")
     public ResponseEntity<List<T>> getAll() {
         List<T> entities = baseService.findAll();
         return ResponseEntity.ok(entities);

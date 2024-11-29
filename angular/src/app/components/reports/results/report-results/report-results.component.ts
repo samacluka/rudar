@@ -33,8 +33,10 @@ export class ReportResultsComponent {
 
   report: Report;
   blocks: Block[];
-  answers: Map<number, Answer>;
   similarities: Map<number, Similarity[]>;
+  answers: Map<number, Answer>;
+  reportParameters: Map<number, ReportParameter>;
+  evaluations: Map<number, Evaluation>;
 
   parameters: Parameter[];
   parametersMap: Map<number, Parameter[]>;
@@ -52,7 +54,11 @@ export class ReportResultsComponent {
   private dialogRef: MatDialogRef<any> = null;
 
   private getBlocksSubscription: Subscription;
-  private getReportResultsSubscription: Subscription;
+  private getReportByIdSubscription: Subscription;
+  private getSimilaritiesSubscription: Subscription;
+  private getAnswersSubscription: Subscription;
+  private getReportParametersSubscription: Subscription;
+  private getEvaluationsSubscription: Subscription;
   private getPromptsSubscription: Subscription;
   private getParametersSubscription: Subscription;
   private getConstantSubscription: Subscription;
@@ -66,19 +72,31 @@ export class ReportResultsComponent {
   ngOnInit(): void {
     const id: number = new Number(this.route.snapshot.params['id']).valueOf();
 
-    this.getReportResultsSubscription = this.httpService.getReportResults(id).subscribe((report: Report) => {
+    this.getReportByIdSubscription = this.httpService.getReportById(id).subscribe((report: Report) => {
       this.report = report;
+    });
 
+    this.getSimilaritiesSubscription = this.httpService.getSimilaritiesByReportId(id).subscribe((similarities: Similarity[]) => {
       this.similarities = new Map(
-        report.similarities?.reduce((acc, similarity) => {
+        similarities?.reduce((acc, similarity) => {
           acc.set(similarity.promptId, [...(acc.get(similarity.promptId) || []), similarity]);
           return acc;
         }, new Map<number, Similarity[]>())
       );
+    });
 
-      this.answers = new Map( report.answers?.map(a => [a.promptId, a]) );
-      this.onParametersAndReportParametersLoaded();
-      this.onExpressionsAndEvaluationsLoaded();
+    this.getAnswersSubscription = this.httpService.getAnswersByReportId(id).subscribe((answers: Answer[]) => {
+      this.answers = new Map( answers?.map(a => [a.promptId, a]) );
+    });
+
+    this.getReportParametersSubscription = this.httpService.getReportParametersByReportId(id).subscribe((reportParameters: ReportParameter[]) => {
+      this.reportParameters = new Map( reportParameters?.map(rp => [rp.parameterId, rp]) );
+      setTimeout(this.onParametersAndReportParametersLoaded);
+    });
+
+    this.getEvaluationsSubscription = this.httpService.getEvaluationByReportId(id).subscribe((evaluations: Evaluation[]) => {
+      this.evaluations = new Map( evaluations?.map(e => [e.expressionId, e]) );
+      setTimeout(this.onExpressionsAndEvaluationsLoaded);
     });
 
     this.getParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
@@ -99,8 +117,8 @@ export class ReportResultsComponent {
 
     this.getExpressionSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
       this.expressions = expressions;
-      this.expressionsMap = new Map( expressions.map(e => [e.id, e]) );
       this.onExpressionsAndEvaluationsLoaded();
+      this.expressionsMap = new Map( expressions.map(e => [e.id, e]) );
     });
 
     this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
@@ -277,7 +295,11 @@ export class ReportResultsComponent {
 
   ngDestroy(): void {
     if(this.getBlocksSubscription) this.getBlocksSubscription.unsubscribe();
-    if(this.getReportResultsSubscription) this.getReportResultsSubscription.unsubscribe();
+    if(this.getReportByIdSubscription) this.getReportByIdSubscription.unsubscribe();
+    if(this.getSimilaritiesSubscription) this.getSimilaritiesSubscription.unsubscribe();
+    if(this.getAnswersSubscription) this.getAnswersSubscription.unsubscribe();
+    if(this.getReportParametersSubscription) this.getReportParametersSubscription.unsubscribe();
+    if(this.getEvaluationsSubscription) this.getEvaluationsSubscription.unsubscribe();
     if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
     if(this.getConstantSubscription) this.getConstantSubscription.unsubscribe();

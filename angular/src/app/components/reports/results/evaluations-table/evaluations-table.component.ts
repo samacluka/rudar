@@ -1,9 +1,9 @@
 import { Component, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Expression, Report } from '../../../../models';
+import { Evaluation, Expression, Report } from '../../../../models';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
-import { EditableCallback, GetRowIdParams, GridOptions, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { GetRowIdParams, GridOptions, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { ActionsCellComponent } from './actions-cell.component';
 
@@ -16,7 +16,7 @@ import { ActionsCellComponent } from './actions-cell.component';
 })
 export class EvaluationsTableComponent {
 
-  @Input() report: Report;
+  @Input() evaluations: Map<number, Evaluation>;
   @Input() variables: Map<string, number>;
   @Input() expressions: Expression[];
   @Input() isSmallScreen: boolean;
@@ -68,15 +68,15 @@ export class EvaluationsTableComponent {
         {
           headerName: 'Value',
           filter: 'agNumberColumnFilter',
-          editable: (params) => (this.report?.evaluations?.[params.data.id] ?? null) !== null,
+          editable: (params) => (this.evaluations?.[params.data.id] ?? null) !== null,
           cellEditor: 'agNumberCellEditor',
           minWidth: 125,
           type: 'rightAligned',
           valueGetter: (params: ValueGetterParams) => {
-            return this.report.evaluations?.[params.data.id]?.value;
+            return this.evaluations?.[params.data.id]?.value;
           },
           valueSetter: (params: ValueSetterParams) => {
-            this.report.evaluations[params.data.id].value = params.newValue;
+            this.evaluations[params.data.id].value = params.newValue;
             return params.newValue !== params.oldValue;
           }
         },
