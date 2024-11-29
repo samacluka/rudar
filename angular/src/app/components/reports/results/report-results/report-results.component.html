@@ -30,23 +30,23 @@
                                 </button>
                             </h3>
             
-                            @if (parametersMap?.get(prompt.id)?.length > 0) {
+                            @if (reportParametersLoaded && uomsLoaded && parametersMap?.get(prompt.id)?.length > 0) {
                                 <br>
                                 @for (parameter of parametersMap?.get(prompt.id); track parameter) {
                                     <app-report-parameter-edit
                                         [parameter]="parameter"
                                         [report]="report"
                                         [prompt]="prompt"
-                                        [reportParameter]="reportParameters?.[parameter.id] ?? null"
+                                        [reportParameter]="reportParameters.get(parameter.id)"
                                         [uom]="uomMap.get(parameter.uomId)"
                                     ></app-report-parameter-edit>
                                 }
                             }
-                            @else {
+                            @else if(answersLoaded) {
                                 <app-answer-edit
                                     [report]="report"
                                     [prompt]="prompt"
-                                    [answer]="answers.get(prompt.id)"
+                                    [answer]="answers?.get(prompt.id)"
                                 ></app-answer-edit>
                             }
             

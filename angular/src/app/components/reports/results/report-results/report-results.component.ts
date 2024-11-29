@@ -45,8 +45,10 @@ export class ReportResultsComponent {
   expressionsMap: Map<number, Expression>;
 
   variables: Map<string, number> = new Map();
-
   uomMap: Map<number, UOM>;
+
+  answersLoaded: boolean = false;
+  reportParametersLoaded: boolean = false;
   uomsLoaded: boolean = false;
 
   isSmallScreen: boolean;
@@ -70,7 +72,7 @@ export class ReportResultsComponent {
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngOnInit(): void {
-    const id: number = new Number(this.route.snapshot.params['id']).valueOf();
+    const id: number = Number(this.route.snapshot.params['id']);
 
     this.getReportByIdSubscription = this.httpService.getReportById(id).subscribe((report: Report) => {
       this.report = report;
@@ -87,11 +89,13 @@ export class ReportResultsComponent {
 
     this.getAnswersSubscription = this.httpService.getAnswersByReportId(id).subscribe((answers: Answer[]) => {
       this.answers = new Map( answers?.map(a => [a.promptId, a]) );
+      setTimeout(() => this.answersLoaded = true);
     });
 
     this.getReportParametersSubscription = this.httpService.getReportParametersByReportId(id).subscribe((reportParameters: ReportParameter[]) => {
       this.reportParameters = new Map( reportParameters?.map(rp => [rp.parameterId, rp]) );
       setTimeout(this.onParametersAndReportParametersLoaded);
+      setTimeout(() => this.reportParametersLoaded = true);
     });
 
     this.getEvaluationsSubscription = this.httpService.getEvaluationByReportId(id).subscribe((evaluations: Evaluation[]) => {
@@ -136,7 +140,7 @@ export class ReportResultsComponent {
   }
 
   onParametersAndReportParametersLoaded(): void {
-    const reportParameters: Map<number, ReportParameter> = this.report?.reportParameters ?? new Map();
+    const reportParameters: Map<number, ReportParameter> = this.reportParameters ?? new Map();
     const parameters: Parameter[] = this.parameters ?? [];
     if(reportParameters.size == 0 || parameters.length == 0) return;
     for(let p of parameters){
@@ -145,7 +149,7 @@ export class ReportResultsComponent {
   }
 
   onExpressionsAndEvaluationsLoaded(): void {
-    const evaluations: Map<number, Evaluation> = this.report?.evaluations ?? new Map();
+    const evaluations: Map<number, Evaluation> = this.evaluations ?? new Map();
     const expressions: Map<number, Expression> = this.expressionsMap ?? new Map();
     if(evaluations.size == 0 || expressions.size == 0) return;
     for(let expressionId of expressions.keys()){
@@ -266,7 +270,7 @@ export class ReportResultsComponent {
                 this.answers.delete(promptId);
                 if(this.parametersMap?.get(promptId)?.length > 0) {
                   for(let parameter of this.parametersMap?.get(promptId)) {
-                    this.report.reportParameters.delete(parameter.id);
+                    this.reportParameters.delete(parameter.id);
                   }
                 }
                 
