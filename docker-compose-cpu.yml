@@ -115,16 +115,20 @@ services:
       - mine-network
 
   superset:
-    image: apache/superset:latest
-    container_name: superset
+    build:
+      context: ./superset
+      dockerfile: Dockerfile
+    env_file: ".env"
     environment:
       SUPERSET_ENV: production
       SUPERSET_SECRET_KEY: ${SECRET_KEY}
-      SUPERSET_SQLALCHEMY_DATABASE_URI: "mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@${MYSQL_HOST}:${MYSQL_PORT}/${SUPERSET_META_DB}"
+      SUPERSET_META_DB: ${SUPERSET_META_DB}
       SUPERSET_WEBSERVER_PORT: 9000
       SUPERSET_REDIS_URL: redis://redisapp:6379/0
+      SUPERSET_HOME: /app/superset_home
+      SUPERSET_CONFIG_PATH: /app/superset_home/superset_config.py
     volumes:
-      - ${SUPERSET_HOME}:/app/superset_home
+      - ${SUPERSET_HOME_DIR}:/app/superset_home
     depends_on:
       - redisapp
     restart: always
