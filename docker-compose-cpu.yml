@@ -114,6 +114,30 @@ services:
     networks:
       - mine-network
 
+  superset:
+    image: apache/superset:latest
+    container_name: superset
+    environment:
+      SUPERSET_ENV: production
+      SUPERSET_SECRET_KEY: ${SECRET_KEY}
+      SUPERSET_SQLALCHEMY_DATABASE_URI: "mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@${MYSQL_HOST}:${MYSQL_PORT}/${SUPERSET_META_DB}"
+      SUPERSET_WEBSERVER_PORT: 9000
+      SUPERSET_REDIS_URL: redis://redisapp:6379/0
+    volumes:
+      - ${SUPERSET_HOME}:/app/superset_home
+    depends_on:
+      - redisapp
+    restart: always
+    networks:
+      - mine-network
+
+  redisapp:
+    image: redis:latest
+    container_name: redisapp
+    restart: always
+    networks:
+      - mine-network
+
 volumes:
   rabbitmq_vol:
     driver: local
