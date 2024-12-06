@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" 
+<svg xmlns="http://www.w3.org/2000/svg"
     xmlns:xlink="http://www.w3.org/1999/xlink"
     zoomAndPan="magnify"
     viewBox="60 144 264 83"
     preserveAspectRatio="xMidYMid meet"
     version="1.0">
-    <g fill="#ffffff" fill-opacity="1">
+    <g fill="#020201" fill-opacity="1">
         <g transform="translate(79.792251, 207.542168)">
             <g>
                 <path
@@ -12,7 +12,7 @@
             </g>
         </g>
     </g>
-    <g fill="#ffffff" fill-opacity="1">
+    <g fill="#020201" fill-opacity="1">
         <g transform="translate(123.981469, 207.542168)">
             <g>
                 <path
@@ -20,7 +20,7 @@
             </g>
         </g>
     </g>
-    <g fill="#ffffff" fill-opacity="1">
+    <g fill="#020201" fill-opacity="1">
         <g transform="translate(169.668581, 207.542168)">
             <g>
                 <path
@@ -28,7 +28,7 @@
             </g>
         </g>
     </g>
-    <g fill="#ffffff" fill-opacity="1">
+    <g fill="#020201" fill-opacity="1">
         <g transform="translate(215.034708, 207.542168)">
             <g>
                 <path
@@ -36,7 +36,7 @@
             </g>
         </g>
     </g>
-    <g fill="#ffffff" fill-opacity="1">
+    <g fill="#020201" fill-opacity="1">
         <g transform="translate(262.861659, 207.542168)">
             <g>
                 <path
@@ -45,15 +45,15 @@
         </g>
     </g>
     <path stroke-linecap="butt" transform="matrix(-0.75, 0, 0, -0.75, 323.928293, 150.913716)" fill="none"
-        stroke-linejoin="miter" d="M -0.00185956 4.999538 L 84.435646 4.999538 " stroke="#ffffff" stroke-width="10"
+        stroke-linejoin="miter" d="M -0.00185956 4.999538 L 84.435646 4.999538 " stroke="#020201" stroke-width="10"
         stroke-opacity="1" stroke-miterlimit="4" />
     <path stroke-linecap="butt" transform="matrix(0, -0.75, 0.75, 0, 316.432133, 207.507394)" fill="none"
-        stroke-linejoin="miter" d="M -0.000557502 5.001948 L 82.46299 5.001948 " stroke="#ffffff" stroke-width="10"
+        stroke-linejoin="miter" d="M -0.000557502 5.001948 L 82.46299 5.001948 " stroke="#020201" stroke-width="10"
         stroke-opacity="1" stroke-miterlimit="4" />
     <path stroke-linecap="butt" transform="matrix(0.75, 0, 0, 0.75, 59.744324, 219.889702)" fill="none"
-        stroke-linejoin="miter" d="M 0.00235996 5.001232 L 84.434657 5.001232 " stroke="#ffffff" stroke-width="10"
+        stroke-linejoin="miter" d="M 0.00235996 5.001232 L 84.434657 5.001232 " stroke="#020201" stroke-width="10"
         stroke-opacity="1" stroke-miterlimit="4" />
     <path stroke-linecap="butt" transform="matrix(0, 0.75, -0.75, 0, 67.240474, 163.296025)" fill="none"
-        stroke-linejoin="miter" d="M 0.00113296 4.997715 L 82.46468 4.997715 " stroke="#ffffff" stroke-width="10"
+        stroke-linejoin="miter" d="M 0.00113296 4.997715 L 82.46468 4.997715 " stroke="#020201" stroke-width="10"
         stroke-opacity="1" stroke-miterlimit="4" />
 </svg>
