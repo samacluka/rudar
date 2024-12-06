@@ -29,8 +29,11 @@ services:
     build:
       context: ./flask
       dockerfile: Dockerfile
-    restart: always
+    restart: on-failure
     deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
       resources:
         limits:
           memory: 3g
@@ -66,7 +69,6 @@ services:
       dockerfile: Dockerfile
     restart: on-failure
     deploy:
-      replicas: 1
       restart_policy:
         condition: on-failure
         max_attempts: 5
