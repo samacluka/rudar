@@ -14,4 +14,6 @@ RUN apt-get update && \
 
 RUN pip install pymysql mysqlclient
 
+COPY ./assets/*.svg /app/superset/static/assets/images/
+
 USER superset

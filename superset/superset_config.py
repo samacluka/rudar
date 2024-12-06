@@ -3,6 +3,12 @@ import os
 # Enable logging
 LOG_LEVEL = "INFO"
 
+# Visual Customizations
+APP_NAME = "RUDAR"
+APP_ICON = "/static/assets/images/logo.svg"
+LOGO_TARGET_PATH = '/'
+FAVICONS = [{"href": "/static/assets/images/favicon.svg"}]
+
 # Flask app secret key (update to a secure, random value)
 SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY")
 
