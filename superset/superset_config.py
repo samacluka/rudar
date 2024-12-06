@@ -7,15 +7,16 @@ LOG_LEVEL = "INFO"
 SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY")
 
 # Database connection string for metadata
-mysql_host = os.environ.get("MYSQL_HOST")
-mysql_port = os.environ.get("MYSQL_PORT")
-mysql_user = os.environ.get("MYSQL_USER")
-mysql_password = os.environ.get("MYSQL_PASSWORD")
+superset_meta_host = os.environ.get("SUPERSET_META_HOST")
+superset_meta_port = os.environ.get("SUPERSET_META_PORT")
+superset_meta_user = os.environ.get("SUPERSET_META_USER")
+superset_meta_password = os.environ.get("SUPERSET_META_PASSWORD")
+superset_meta_db = os.environ.get('SUPERSET_META_DB')
 
-mysql_server_uri = f"mysql+pymysql://{mysql_user}:{mysql_password}@{mysql_host}:{mysql_port}"
+db_server_uri = f"mysql+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}"
 ssl_ca_path = '/app/superset_home/DigiCertGlobalRootCA.crt.pem'
 
-SQLALCHEMY_DATABASE_URI = f"{mysql_server_uri}/{os.environ.get('SUPERSET_META_DB')}?ssl_ca={ssl_ca_path}"
+SQLALCHEMY_DATABASE_URI = f"{db_server_uri}/{superset_meta_db}?ssl_ca={ssl_ca_path}"
 
 # Connection pool size for SQLAlchemy
 SQLALCHEMY_ENGINE_OPTIONS = {
