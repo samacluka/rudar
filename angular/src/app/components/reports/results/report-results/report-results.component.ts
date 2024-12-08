@@ -157,7 +157,7 @@ export class ReportResultsComponent {
     const expressions: Map<number, Expression> = this.expressionsMap ?? new Map();
     if(evaluations.size == 0 || expressions.size == 0) return;
     for(let expressionId of expressions.keys()){
-      this.variables.set(expressions.get(expressionId)?.variableName, evaluations[expressionId]?.value);
+      this.variables.set(expressions.get(expressionId)?.variableName, evaluations.get(expressionId)?.value);
     }
     setTimeout(() => this.variablesLoaded++);
   }
