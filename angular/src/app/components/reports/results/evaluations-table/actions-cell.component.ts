@@ -8,21 +8,21 @@ import { HttpService } from "../../../../services/http.service";
 import { ToastrService } from "ngx-toastr";
 import { Subscription } from "rxjs";
 import { MatTooltipModule } from "@angular/material/tooltip";
-import { Evaluation } from "../../../../models";
+import { Evaluation, Expression } from "../../../../models";
 
 @Component({
     standalone: true,
     imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
     template: `
-        <button mat-icon-button class="verify-button" [matTooltip]="params.that.evaluations[params.data.id]?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!params.that.evaluations[params.data.id]?.id" (click)="toggle(params.data.id)" tabindex="-1">
-            @if(params.that.evaluations[params.data.id]?.verified){
+        <button mat-icon-button class="verify-button" [matTooltip]="evaluation?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!evaluation?.id" (click)="toggle()" tabindex="-1">
+            @if(evaluation?.verified){
                 <mat-icon>verified</mat-icon>
             }
             @else {
                 <mat-icon>remove_circle_outline</mat-icon>
             }
         </button>
-        <button mat-icon-button color="primary" aria-label="Download" matTooltip="Save" (click)="save(params.that.evaluations[params.data.id])">
+        <button mat-icon-button color="primary" aria-label="Download" matTooltip="Save" (click)="save()">
             <mat-icon>save</mat-icon>
         </button>
     `,
@@ -30,12 +30,19 @@ import { Evaluation } from "../../../../models";
 export class ActionsCellComponent implements ICellRendererAngularComp {
     public params: ICellRendererParams | any;
 
+    public expression: Expression;
+    public evaluation: Evaluation;
+
     agInit(params: ICellRendererParams): void {
         this.params = params;
+        this.expression = {...params.data.id} as Expression;
+        this.evaluation = this.params.that.evaluations.get(params.data.id) as Evaluation;
     }
 
     refresh(params: ICellRendererParams) {
         this.params = params;
+        this.expression = {...params.data.id} as Expression;
+        this.evaluation = this.params.that.evaluations.get(params.data.id) as Evaluation;
         return true;
     }
 
@@ -44,27 +51,26 @@ export class ActionsCellComponent implements ICellRendererAngularComp {
 
     constructor(private httpService: HttpService, private toastr: ToastrService){}
 
-    toggle(expressionId: number): void {
-        if(this.params.that.evaluations[expressionId] === null && this.params.that.evaluations[expressionId] === undefined) return;
+    toggle(): void {
+        if(this.evaluation === null && this.evaluation === undefined) return;
         
-        const evaluation: Evaluation = this.params.that.evaluations[expressionId];
-        const newVal: boolean = !this.params.that.evaluations[expressionId]?.verified;
-        this.params.that.evaluations[expressionId].verified = newVal;
+        const newVal: boolean = !this.evaluation?.verified;
+        this.evaluation.verified = newVal;
 
-        this.httpVerifyEvaluationSubscription = this.httpService.verifyEvaluation(evaluation.id).subscribe((success: boolean) => {
+        this.httpVerifyEvaluationSubscription = this.httpService.verifyEvaluation(this.evaluation.id).subscribe((success: boolean) => {
             if(success){
                 this.toastr.success(`Successfully ${newVal ? 'verified' : 'unverified'} expression`, 'Success');
             }
             else {
-                this.params.that.evaluations[expressionId].verified = !newVal;
+                this.evaluation.verified = !newVal;
                 this.toastr.error(`Failed to ${newVal ? 'verified' : 'unverified'} expression`, 'Error');
             }
         });
     }
 
-    save(evaluationToSave: Evaluation): void {
-        this.httpSaveEvaluationSubscription = this.httpService.saveEvaluation(evaluationToSave).subscribe((savedEvaluation: Evaluation) => {
-            if(evaluationToSave.value === savedEvaluation.value){
+    save(): void {
+        this.httpSaveEvaluationSubscription = this.httpService.saveEvaluation(this.evaluation).subscribe((savedEvaluation: Evaluation) => {
+            if(this.evaluation.value === savedEvaluation.value){
                 this.toastr.success(`Successfully saved evaluated expression`, 'Success');
             }
             else {
