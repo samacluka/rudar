@@ -9,7 +9,7 @@
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
         <mat-tab label="Parameters & Answers"> 
             <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
-                @if (evaluations !== undefined && expressions !== undefined && variables !== undefined) {
+                @if (variablesLoaded >= variablesExpected) {
                     <div class="custom-card">
                         <h3 class="mb-0"><strong>Evaluated Expressions</strong></h3>
                         <app-evaluations-table
@@ -20,6 +20,7 @@
                         </app-evaluations-table>
                     </div>
                 }
+
                 @if (report && prompts?.length > 0) {
                     @for (prompt of prompts; track prompt) {
                         <div class="custom-card">

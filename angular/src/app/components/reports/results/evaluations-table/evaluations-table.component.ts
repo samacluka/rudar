@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { Evaluation, Expression, Report } from '../../../../models';
+import { Evaluation, Expression } from '../../../../models';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
 import { GetRowIdParams, GridOptions, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
@@ -47,7 +47,7 @@ export class EvaluationsTableComponent {
     const numerator: number = value * Math.pow(base, precision);
     const denominator: number = Math.pow(base, precision);
     value = Math.round(numerator) / denominator;
-    return value.toFixed(precision);
+    return value.toLocaleString(navigator.language, { minimumFractionDigits: precision, maximumFractionDigits: precision });
   }
 
   getGridOptions(): GridOptions {
@@ -83,12 +83,7 @@ export class EvaluationsTableComponent {
             return this.evaluations?.get(params.data.id)?.value;
           },
           valueFormatter: (params: ValueFormatterParams) => {
-            const base: number = 10;
-            const precision: number = 4;
-            const numerator: number = params.value * Math.pow(base, precision);
-            const denominator: number = Math.pow(base, precision);
-            const value: number = Math.round(numerator) / denominator;
-            return value.toFixed(precision);
+            return this.roundToPrecision(params.value);
           },
           valueSetter: (params: ValueSetterParams) => {
             const evaluation = this.evaluations?.get(params.data.id);
