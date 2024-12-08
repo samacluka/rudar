@@ -45,6 +45,8 @@ export class ReportResultsComponent {
   expressionsMap: Map<number, Expression>;
 
   variables: Map<string, number> = new Map();
+  variablesLoaded: number = 0;
+  variablesExpected: number = 3;
   uomMap: Map<number, UOM>;
 
   answersLoaded: boolean = false;
@@ -94,13 +96,13 @@ export class ReportResultsComponent {
 
     this.getReportParametersSubscription = this.httpService.getReportParametersByReportId(id).subscribe((reportParameters: ReportParameter[]) => {
       this.reportParameters = new Map( reportParameters?.map(rp => [rp.parameterId, rp]) );
-      setTimeout(this.onParametersAndReportParametersLoaded);
+      setTimeout(() => this.onParametersAndReportParametersLoaded());
       setTimeout(() => this.reportParametersLoaded = true);
     });
 
     this.getEvaluationsSubscription = this.httpService.getEvaluationByReportId(id).subscribe((evaluations: Evaluation[]) => {
       this.evaluations = new Map( evaluations?.map(e => [e.expressionId, e]) );
-      setTimeout(this.onExpressionsAndEvaluationsLoaded);
+      setTimeout(() => this.onExpressionsAndEvaluationsLoaded());
     });
 
     this.getParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
@@ -117,6 +119,7 @@ export class ReportResultsComponent {
 
     this.getConstantSubscription = this.httpService.getConstants().subscribe((constants: Constant[]) => {
       constants.forEach(c => this.variables.set(c.variableName, c.value));
+      setTimeout(() => this.variablesLoaded++);
     });
 
     this.getExpressionSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
@@ -144,8 +147,9 @@ export class ReportResultsComponent {
     const parameters: Parameter[] = this.parameters ?? [];
     if(reportParameters.size == 0 || parameters.length == 0) return;
     for(let p of parameters){
-      this.variables.set(p.variableName, reportParameters[p.id]?.numberValue);
+      this.variables.set(p.variableName, reportParameters.get(p.id)?.numberValue);
     }
+    setTimeout(() => this.variablesLoaded++);
   }
 
   onExpressionsAndEvaluationsLoaded(): void {
@@ -155,6 +159,7 @@ export class ReportResultsComponent {
     for(let expressionId of expressions.keys()){
       this.variables.set(expressions.get(expressionId)?.variableName, evaluations[expressionId]?.value);
     }
+    setTimeout(() => this.variablesLoaded++);
   }
 
   onTabChange(event: MatTabChangeEvent): void {
