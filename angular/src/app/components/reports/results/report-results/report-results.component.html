@@ -8,9 +8,8 @@
 
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
         <mat-tab label="Parameters & Answers"> 
-            @if (report && prompts?.length > 0) {
-
-                <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
+            <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
+                @if (evaluations !== undefined && expressions !== undefined && variables !== undefined) {
                     <div class="custom-card">
                         <h3 class="mb-0"><strong>Evaluated Expressions</strong></h3>
                         <app-evaluations-table
@@ -20,7 +19,8 @@
                             [isSmallScreen]="isSmallScreen">
                         </app-evaluations-table>
                     </div>
-
+                }
+                @if (report && prompts?.length > 0) {
                     @for (prompt of prompts; track prompt) {
                         <div class="custom-card">
                             <h3 class="mb-0">
@@ -62,8 +62,8 @@
                             }
                         </div>
                     }
-                </div>
-            }
+                }
+            </div>
         </mat-tab>
         <mat-tab label="All Report Content">
             <div class="tab-content">
