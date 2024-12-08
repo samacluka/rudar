@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { ActivatedRoute } from '@angular/router';
@@ -71,7 +71,7 @@ export class ReportResultsComponent {
   private deletePromptOutputsByReportSubscription: Subscription;
   private breakpointObserverSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver, private cdr: ChangeDetectorRef){}
 
   ngOnInit(): void {
     const id: number = Number(this.route.snapshot.params['id']);
@@ -119,7 +119,7 @@ export class ReportResultsComponent {
 
     this.getConstantSubscription = this.httpService.getConstants().subscribe((constants: Constant[]) => {
       constants.forEach(c => this.variables.set(c.variableName, c.value));
-      setTimeout(() => this.variablesLoaded++);
+      this.incrementVariablesLoaded();
     });
 
     this.getExpressionSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
@@ -149,7 +149,7 @@ export class ReportResultsComponent {
     for(let p of parameters){
       this.variables.set(p.variableName, reportParameters.get(p.id)?.numberValue);
     }
-    setTimeout(() => this.variablesLoaded++);
+    this.incrementVariablesLoaded();
   }
 
   onExpressionsAndEvaluationsLoaded(): void {
@@ -159,7 +159,14 @@ export class ReportResultsComponent {
     for(let expressionId of expressions.keys()){
       this.variables.set(expressions.get(expressionId)?.variableName, evaluations.get(expressionId)?.value);
     }
-    setTimeout(() => this.variablesLoaded++);
+    this.incrementVariablesLoaded();
+  }
+
+  incrementVariablesLoaded(): void {
+    setTimeout(() => {
+      this.variablesLoaded++;
+      this.cdr.detectChanges();
+    });
   }
 
   onTabChange(event: MatTabChangeEvent): void {
