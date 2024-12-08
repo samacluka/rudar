@@ -43,7 +43,7 @@ export class EvaluationsTableComponent {
       return matches ? matches.map(match => match.slice(1)) : [];
   }
 
-  roundToPrecision(value: number, precision: number = 4, base: number = 10): string {
+  roundToPrecision(value: number, precision: number = 2, base: number = 10): string {
     const numerator: number = value * Math.pow(base, precision);
     const denominator: number = Math.pow(base, precision);
     value = Math.round(numerator) / denominator;
