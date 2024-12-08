@@ -4,7 +4,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { Subscription } from 'rxjs';
+import { forkJoin, Subscription, tap } from 'rxjs';
 import { Answer, Block, Constant, Evaluation, Expression, Parameter, Prompt, Report, ReportParameter, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
@@ -45,8 +45,7 @@ export class ReportResultsComponent {
   expressionsMap: Map<number, Expression>;
 
   variables: Map<string, number> = new Map();
-  variablesLoaded: number = 0;
-  variablesExpected: number = 3;
+  allVariablesLoaded: boolean;
   uomMap: Map<number, UOM>;
 
   answersLoaded: boolean = false;
@@ -57,19 +56,18 @@ export class ReportResultsComponent {
 
   private dialogRef: MatDialogRef<any> = null;
 
-  private getBlocksSubscription: Subscription;
-  private getReportByIdSubscription: Subscription;
   private getSimilaritiesSubscription: Subscription;
   private getAnswersSubscription: Subscription;
-  private getReportParametersSubscription: Subscription;
-  private getEvaluationsSubscription: Subscription;
+  private getBlocksSubscription: Subscription;
+  private getReportByIdSubscription: Subscription;
   private getPromptsSubscription: Subscription;
-  private getParametersSubscription: Subscription;
-  private getConstantSubscription: Subscription;
-  private getExpressionSubscription: Subscription;
   private getUOMSubscription: Subscription;
   private deletePromptOutputsByReportSubscription: Subscription;
   private breakpointObserverSubscription: Subscription;
+
+  private parametersAndReportParametersSubscription: Subscription;
+  private expressionsAndEvaluationsSubscription: Subscription;
+  private allVariablessSubscription: Subscription;
 
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver, private cdr: ChangeDetectorRef){}
 
@@ -94,38 +92,72 @@ export class ReportResultsComponent {
       setTimeout(() => this.answersLoaded = true);
     });
 
-    this.getReportParametersSubscription = this.httpService.getReportParametersByReportId(id).subscribe((reportParameters: ReportParameter[]) => {
-      this.reportParameters = new Map( reportParameters?.map(rp => [rp.parameterId, rp]) );
-      setTimeout(() => this.onParametersAndReportParametersLoaded());
-      setTimeout(() => this.reportParametersLoaded = true);
+    const parametersCall = this.httpService.getParameters().pipe(
+      tap((parameters: Parameter[]) => {
+        this.parameters = parameters ?? [];
+
+        this.parametersMap = new Map(
+          parameters?.reduce((acc, parameter) => {
+            acc.set(parameter.promptId, [...(acc.get(parameter.promptId) || []), parameter]);
+            return acc;
+          }, new Map<number, Parameter[]>())
+        );
+      })
+    );
+
+    const reportParametersCall = this.httpService.getReportParametersByReportId(id).pipe(
+      tap((reportParameters: ReportParameter[]) => {
+        this.reportParameters = new Map( reportParameters?.map(rp => [rp.parameterId, rp]) );
+        setTimeout(() => this.reportParametersLoaded = true);
+      })
+    );
+
+    this.parametersAndReportParametersSubscription = forkJoin([parametersCall, reportParametersCall]).subscribe({
+      next: ([params, reportParams]) => {
+        const parameters: Parameter[] = this.parameters ?? [];
+        const reportParameters: Map<number, ReportParameter> = this.reportParameters ?? new Map();
+        if(parameters.length == 0 || reportParameters.size == 0) return;
+        for(let p of parameters){
+          this.variables.set(p.variableName, reportParameters.get(p.id)?.numberValue);
+        }
+      },
+      error: (err) => console.error(err),
     });
 
-    this.getEvaluationsSubscription = this.httpService.getEvaluationByReportId(id).subscribe((evaluations: Evaluation[]) => {
-      this.evaluations = new Map( evaluations?.map(e => [e.expressionId, e]) );
-      setTimeout(() => this.onExpressionsAndEvaluationsLoaded());
+    const expressionsCall = this.httpService.getExpressions().pipe(
+      tap((expressions: Expression[]) => {
+        this.expressions = expressions;
+        this.expressionsMap = new Map( expressions.map(e => [e.id, e]) );
+      })
+    );
+
+    const evaluationsCall = this.httpService.getEvaluationByReportId(id).pipe(
+      tap((evaluations: Evaluation[]) => {
+        this.evaluations = new Map( evaluations?.map(e => [e.expressionId, e]) );
+      })
+    );
+
+    this.expressionsAndEvaluationsSubscription = forkJoin([expressionsCall, evaluationsCall]).subscribe({
+      next: ([exprs, evals]) => {
+        const evaluations: Map<number, Evaluation> = this.evaluations ?? new Map();
+        const expressions: Map<number, Expression> = this.expressionsMap ?? new Map();
+        if(evaluations.size == 0 || expressions.size == 0) return;
+        for(let expressionId of expressions.keys()){
+          this.variables.set(expressions.get(expressionId)?.variableName, evaluations.get(expressionId)?.value);
+        }
+      },
+      error: (err) => console.error(err),
     });
 
-    this.getParametersSubscription = this.httpService.getParameters().subscribe((parameters: Parameter[]) => {
-      this.parameters = parameters ?? [];
-      this.onParametersAndReportParametersLoaded();
+    const constantsCall = this.httpService.getConstants().pipe(
+      tap((constants: Constant[]) => {
+        constants.forEach(c => this.variables.set(c.variableName, c.value));
+      })
+    );
 
-      this.parametersMap = new Map(
-        parameters?.reduce((acc, parameter) => {
-          acc.set(parameter.promptId, [...(acc.get(parameter.promptId) || []), parameter]);
-          return acc;
-        }, new Map<number, Parameter[]>())
-      );
-    });
-
-    this.getConstantSubscription = this.httpService.getConstants().subscribe((constants: Constant[]) => {
-      constants.forEach(c => this.variables.set(c.variableName, c.value));
-      this.incrementVariablesLoaded();
-    });
-
-    this.getExpressionSubscription = this.httpService.getExpressions().subscribe((expressions: Expression[]) => {
-      this.expressions = expressions;
-      this.onExpressionsAndEvaluationsLoaded();
-      this.expressionsMap = new Map( expressions.map(e => [e.id, e]) );
+    this.allVariablessSubscription = forkJoin([reportParametersCall, parametersCall, expressionsCall, evaluationsCall, constantsCall]).subscribe({
+      next: ([reportParams, params, exprs, evals, consts]) => this.allVariablesLoaded = true ,
+      error: (err) => console.error(err),
     });
 
     this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
@@ -139,33 +171,6 @@ export class ReportResultsComponent {
 
     this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result: BreakpointState) => {
       this.isSmallScreen = result.matches;
-    });
-  }
-
-  onParametersAndReportParametersLoaded(): void {
-    const reportParameters: Map<number, ReportParameter> = this.reportParameters ?? new Map();
-    const parameters: Parameter[] = this.parameters ?? [];
-    if(reportParameters.size == 0 || parameters.length == 0) return;
-    for(let p of parameters){
-      this.variables.set(p.variableName, reportParameters.get(p.id)?.numberValue);
-    }
-    this.incrementVariablesLoaded();
-  }
-
-  onExpressionsAndEvaluationsLoaded(): void {
-    const evaluations: Map<number, Evaluation> = this.evaluations ?? new Map();
-    const expressions: Map<number, Expression> = this.expressionsMap ?? new Map();
-    if(evaluations.size == 0 || expressions.size == 0) return;
-    for(let expressionId of expressions.keys()){
-      this.variables.set(expressions.get(expressionId)?.variableName, evaluations.get(expressionId)?.value);
-    }
-    this.incrementVariablesLoaded();
-  }
-
-  incrementVariablesLoaded(): void {
-    setTimeout(() => {
-      this.variablesLoaded++;
-      this.cdr.detectChanges();
     });
   }
 
@@ -314,15 +319,14 @@ export class ReportResultsComponent {
     if(this.getReportByIdSubscription) this.getReportByIdSubscription.unsubscribe();
     if(this.getSimilaritiesSubscription) this.getSimilaritiesSubscription.unsubscribe();
     if(this.getAnswersSubscription) this.getAnswersSubscription.unsubscribe();
-    if(this.getReportParametersSubscription) this.getReportParametersSubscription.unsubscribe();
-    if(this.getEvaluationsSubscription) this.getEvaluationsSubscription.unsubscribe();
-    if(this.getParametersSubscription) this.getParametersSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
-    if(this.getConstantSubscription) this.getConstantSubscription.unsubscribe();
-    if(this.getExpressionSubscription) this.getExpressionSubscription.unsubscribe();
     if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
     if(this.deletePromptOutputsByReportSubscription) this.deletePromptOutputsByReportSubscription.unsubscribe();
     if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();
+
+    if(this.parametersAndReportParametersSubscription) this.parametersAndReportParametersSubscription.unsubscribe();
+    if(this.expressionsAndEvaluationsSubscription) this.expressionsAndEvaluationsSubscription.unsubscribe();
+    if(this.allVariablessSubscription) this.allVariablessSubscription.unsubscribe();
   }
 
 }
