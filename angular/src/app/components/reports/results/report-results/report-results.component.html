@@ -9,7 +9,7 @@
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
         <mat-tab label="Parameters & Answers"> 
             <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
-                @if (variablesLoaded >= variablesExpected) {
+                @if (allVariablesLoaded) {
                     <div class="custom-card">
                         <h3 class="mb-0"><strong>Evaluated Expressions</strong></h3>
                         <app-evaluations-table
