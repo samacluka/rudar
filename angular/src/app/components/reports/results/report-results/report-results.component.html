@@ -31,8 +31,15 @@
                                 </button>
                             </h3>
             
-                            @if (reportParametersLoaded && uomsLoaded && parametersMap?.get(prompt.id)?.length > 0) {
-                                <br>
+                            @if(answersLoaded) {
+                                <app-answer-edit
+                                    [report]="report"
+                                    [prompt]="prompt"
+                                    [answer]="answers?.get(prompt.id)"
+                                ></app-answer-edit>
+                            }
+
+                            @if(reportParametersLoaded && uomsLoaded && parametersMap?.get(prompt.id)?.length > 0) {
                                 @for (parameter of parametersMap?.get(prompt.id); track parameter) {
                                     <app-report-parameter-edit
                                         [parameter]="parameter"
@@ -42,13 +49,6 @@
                                         [uom]="uomMap.get(parameter.uomId)"
                                     ></app-report-parameter-edit>
                                 }
-                            }
-                            @else if(answersLoaded) {
-                                <app-answer-edit
-                                    [report]="report"
-                                    [prompt]="prompt"
-                                    [answer]="answers?.get(prompt.id)"
-                                ></app-answer-edit>
                             }
             
                             @if (similarities?.get(prompt.id)?.length > 0){
