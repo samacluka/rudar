@@ -149,9 +149,12 @@ def ask_structured(client, prompt: Prompt, report: Report, batch_id: int):
         report.add_error_note(f"Failed to get OpenAI response: {e}")
         report.save()
 
-    processing_cost = get_cost(response.usage.total_tokens, model)
-    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, processing_cost)
-    return processing_cost
+    structured_processing_cost = get_cost(response.usage.total_tokens, model)
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, structured_processing_cost)
+    
+    unstructured_prcoessing_cost = ask_unstructure(client, prompt, report, batch_id)
+    
+    return structured_processing_cost + unstructured_prcoessing_cost
     
 def ask_unstructure(client, prompt: Prompt, report: Report, batch_id: int):
     model = Config.LLM_STANDARD_MODEL
