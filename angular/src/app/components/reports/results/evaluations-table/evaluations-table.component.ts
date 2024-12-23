@@ -47,7 +47,8 @@ export class EvaluationsTableComponent {
     const numerator: number = value * Math.pow(base, precision);
     const denominator: number = Math.pow(base, precision);
     value = Math.round(numerator) / denominator;
-    return value.toLocaleString(navigator.language, { minimumFractionDigits: precision, maximumFractionDigits: precision });
+    value = Number.isNaN(value) ? null : value;
+    return value?.toLocaleString(navigator.language, { minimumFractionDigits: precision, maximumFractionDigits: precision });
   }
 
   getGridOptions(): GridOptions {
