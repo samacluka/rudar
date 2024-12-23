@@ -7,59 +7,71 @@
     </mat-grid-list>
 
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
+        <mat-tab label="Evaluated Expressions">
+            @if (allVariablesLoaded) {
+                <div class="tab-content">
+                    <app-evaluations-table
+                        [evaluations]="evaluations"
+                        [variables]="variables"
+                        [expressions]="expressions"
+                        [isSmallScreen]="isSmallScreen">
+                    </app-evaluations-table>
+                </div>
+            }
+        </mat-tab> 
+
         <mat-tab label="Parameters & Answers"> 
             <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
-                @if (allVariablesLoaded) {
-                    <div class="custom-card">
-                        <h3 class="mb-0"><strong>Evaluated Expressions</strong></h3>
-                        <app-evaluations-table
-                            [evaluations]="evaluations"
-                            [variables]="variables"
-                            [expressions]="expressions"
-                            [isSmallScreen]="isSmallScreen">
-                        </app-evaluations-table>
-                    </div>
-                }
-
                 @if (report && prompts?.length > 0) {
                     @for (prompt of prompts; track prompt) {
                         <div class="custom-card">
-                            <h3 class="mb-0">
-                                <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
-                                <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
-                                    <mat-icon>delete</mat-icon>
-                                </button>
-                            </h3>
-            
-                            @if(answersLoaded) {
-                                <app-answer-edit
-                                    [report]="report"
-                                    [prompt]="prompt"
-                                    [answer]="answers?.get(prompt.id)"
-                                ></app-answer-edit>
-                            }
-
-                            @if(reportParametersLoaded && uomsLoaded && parametersMap?.get(prompt.id)?.length > 0) {
-                                @for (parameter of parametersMap?.get(prompt.id); track parameter) {
-                                    <app-report-parameter-edit
-                                        [parameter]="parameter"
+                            <div class="pxt-10">
+                                <h3 class="mb-0">
+                                    <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
+                                    <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
+                                        <mat-icon>delete</mat-icon>
+                                    </button>
+                                </h3>
+                
+                                @if(answersLoaded) {
+                                    <app-answer-edit
                                         [report]="report"
                                         [prompt]="prompt"
-                                        [reportParameter]="reportParameters.get(parameter.id)"
-                                        [uom]="uomMap.get(parameter.uomId)"
-                                    ></app-report-parameter-edit>
+                                        [answer]="answers?.get(prompt.id)"
+                                    ></app-answer-edit>
                                 }
-                            }
+
+                                @if(reportParametersLoaded && uomsLoaded && parametersMap?.get(prompt.id)?.length > 0) {
+                                    @for (parameter of parametersMap?.get(prompt.id); track parameter) {
+                                        <app-report-parameter-edit
+                                            [parameter]="parameter"
+                                            [report]="report"
+                                            [prompt]="prompt"
+                                            [reportParameter]="reportParameters.get(parameter.id)"
+                                            [uom]="uomMap.get(parameter.uomId)"
+                                        ></app-report-parameter-edit>
+                                    }
+                                }
+                            </div>
             
                             @if (similarities?.get(prompt.id)?.length > 0){
-                                <div class="similarities-ag-container">
-                                    <ag-grid-angular
-                                        [rowData]="similarities.get(prompt.id)"
-                                        [gridOptions]="getGridOptions()"
-                                        class="ag-theme-quartz"
-                                        style="height: 100%;"
-                                    />
-                                </div>
+                                <mat-divider></mat-divider>
+                                <mat-expansion-panel class="similarities-ng-container"
+                                >
+                                    <mat-expansion-panel-header>
+                                      <mat-panel-title>
+                                        Related Texts
+                                      </mat-panel-title>
+                                    </mat-expansion-panel-header>
+                                    <div class="similarities-ag-container">
+                                        <ag-grid-angular
+                                            [rowData]="similarities.get(prompt.id)"
+                                            [gridOptions]="getGridOptions()"
+                                            class="ag-theme-quartz"
+                                            style="height: 100%; width: 100%;"
+                                        />
+                                    </div>
+                                </mat-expansion-panel>
                             }
                         </div>
                     }

@@ -18,6 +18,17 @@
     margin-bottom: 0;
 }
 
+.pxt-10 {
+    padding-left: 10px;
+    padding-top: 10px;
+    padding-right: 10px;
+    padding-bottom: 0;
+}
+
+.p-10 {
+    padding: 10px;
+}
+
 .float-right {
     float: right;
 }
@@ -36,9 +47,13 @@
     .custom-card {
         margin-bottom: 20px;
         border: 1px solid #ccc;
-        padding: 10px;
         overflow: visible;
 
+        .similarities-ng-container {
+            width: 100%; 
+            margin: 0 auto;
+        }
+        
         .similarities-ag-container {
             height: 300px;
             flex: 1;
