@@ -1,5 +1,7 @@
 <app-toolbar>
 
+    <app-prompt-groups-list (promptGroupsChange)="onPromptGroupsChange($event)"></app-prompt-groups-list>
+
     <mat-grid-list [cols]="gridListCols" rowHeight="50px">
         <mat-grid-tile>
             <h2>Prompts</h2>

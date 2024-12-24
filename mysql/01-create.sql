@@ -1,8 +1,8 @@
 -- --------------------------------------------------------
 -- Host:                         127.0.0.1
--- Server version:               10.4.28-MariaDB - mariadb.org binary distribution
+-- Server version:               10.4.24-MariaDB - mariadb.org binary distribution
 -- Server OS:                    Win64
--- HeidiSQL Version:             12.5.0.6677
+-- HeidiSQL Version:             12.8.0.6945
 -- --------------------------------------------------------
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
@@ -16,7 +16,7 @@
 
 
 -- Dumping database structure for mine
-CREATE DATABASE IF NOT EXISTS `mine` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci */;
+CREATE DATABASE IF NOT EXISTS `mine` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
 USE `mine`;
 
 -- Dumping structure for table mine.answers
@@ -134,6 +134,7 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `report_id` bigint(20) unsigned NOT NULL,
   `expression_id` bigint(20) unsigned NOT NULL,
+  `verified` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `value` decimal(50,20) DEFAULT NULL,
   `error_notes` varchar(300) DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
@@ -217,11 +218,27 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(100) DEFAULT NULL,
+  `prompt_group_id` bigint(20) unsigned DEFAULT NULL,
   `search_prompt` text DEFAULT NULL,
   `search_embedding` mediumblob DEFAULT NULL,
   `llm_prompt` text DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  KEY `prompt_group_id` (`prompt_group_id`),
+  CONSTRAINT `FK_prompt_prompt_group` FOREIGN KEY (`prompt_group_id`) REFERENCES `prompt_groups` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Data exporting was unselected.
+
+-- Dumping structure for table mine.prompt_groups
+CREATE TABLE IF NOT EXISTS `prompt_groups` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `name` varchar(100) DEFAULT NULL,
+  `order_number` int(10) unsigned NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- Data exporting was unselected.

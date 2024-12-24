@@ -45,6 +45,16 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
     this.dimensionsChange.emit(retrievedListData);
   }
 
+  override httpSaveCallback(oldRowsToSave: Dimension[], newSavedRows: Dimension[]): void {
+    this.dimensionsChange.emit([...this.listData, ...newSavedRows]);
+  }
+
+  override httpDeleteCallback(deleted: Dimension[]): void {
+    const deletedIds = deleted.map(pg => pg.id);
+    const promptGroups = this.listData.filter(pg => !deletedIds.includes(pg.id));
+    this.dimensionsChange.emit(promptGroups);
+  }
+
   override syncListDataCallback(allListData?: Dimension[]): void {
     this.dimensionsChange.emit(allListData);
   }

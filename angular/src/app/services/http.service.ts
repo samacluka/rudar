@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity} from "../models";
+import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -227,6 +227,27 @@ export class HttpService {
   public deletePromptOutputs(promptIds: number[]): Observable<boolean> {
     const url: string = HttpService.prepareURL(`/api/prompts/outputs`);
     return this.http.delete<boolean>(url, {body: promptIds});
+  }
+
+  /* *** **************************** *** */
+  /* *** ******* PROMPT GROUPS ****** *** */
+  /* *** **************************** *** */
+
+  public getPromptGroups(): Observable<PromptGroup[]> {
+    const url:string = HttpService.prepareURL(`/api/promptGroups`);
+    return this.http.get<PromptGroup[]>(url);
+  }
+
+  public savePromptGroups(promptGroups: PromptGroup[]): Observable<PromptGroup[]> {
+    const url: string = HttpService.prepareURL(`/api/promptGroups`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<PromptGroup[]>(url, JSON.stringify(promptGroups), {headers});
+  }
+
+  public deletePromptGroups(promptGroups: PromptGroup[]): Observable<void> {
+    const url: string = HttpService.prepareURL(`/api/promptGroups`);
+    const promptIds: number[] = promptGroups.map(promptGroup => promptGroup.id);
+    return this.http.delete<void>(url, {body: promptIds});
   }
 
   /* *** ********************** *** */

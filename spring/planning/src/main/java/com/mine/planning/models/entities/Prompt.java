@@ -25,6 +25,9 @@ public class Prompt extends BaseModel {
     @Column(name="name")
     private String name;
 
+    @Column(name="prompt_group_id")
+    private Long promptGroupId;
+
     @Column(name="search_prompt")
     private String searchPrompt;
 
