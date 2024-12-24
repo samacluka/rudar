@@ -1,4 +1,4 @@
-.title {
+.page-title {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -14,8 +14,16 @@
     width: 75%;
 }
 
+.m-0 {
+    margin: 0;
+}
+
 .mb-0 {
     margin-bottom: 0;
+}
+
+.mb-1r {
+    margin-bottom: 1rem;
 }
 
 .pxt-10 {
@@ -29,6 +37,10 @@
     padding: 10px;
 }
 
+.lh-small {
+    line-height: 100%;
+}
+
 .float-right {
     float: right;
 }
@@ -40,14 +52,21 @@
 
 .custom-card-container {
     width: 80%;
-    margin: 10px auto;
+    margin: 20px auto;
     overflow-y: visible;
     overflow-x: hidden;
 
     .custom-card {
-        margin-bottom: 20px;
+        margin-bottom: 40px;
         border: 1px solid #ccc;
         overflow: visible;
+
+        .custom-card-title {
+            padding: 0 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
 
         .similarities-ng-container {
             width: 100%; 
