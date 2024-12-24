@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
-import { Parameter, Prompt } from '../../models';
+import { Parameter, Prompt, PromptGroup } from '../../models';
 import { MatDialog } from '@angular/material/dialog';
 import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams, EditableCallbackParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
@@ -17,11 +17,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { PromptGroupsListComponent } from "./prompt-groups-list/prompt-groups-list.component";
 
 @Component({
   selector: 'app-prompts',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule,  AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
+  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule, AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent, PromptGroupsListComponent],
   templateUrl: './prompts.component.html',
   styleUrl: './prompts.component.scss'
 })
@@ -31,8 +32,12 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
   override itemNamePlural: string = 'prompts';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
+  override alwaysUpdateableFields: string[] = ['name', 'prompt_group'];
   override listData: Prompt[];
-  
+
+  public promptGroups: PromptGroup[];
+  public promptGroupsMap: Map<number, string>;
+
   public parameters: Parameter[];
   public parameterMap: Map<number, string>;
   public parametersLoaded: boolean = false;
@@ -64,11 +69,38 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
           ...this.getDefaultOrderNumberColDef()
         },
         {
+          colId: 'name',
           headerName: 'Name',
           field: 'name',
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agTextCellEditor'
+        },
+        {
+          colId: 'prompt_group',
+          headerName: 'Prompt Group',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: AgSelectComponent,
+          cellEditorParams: {
+            getOptions: () => this.promptGroups,
+            that: this,
+            multiple: false,
+            dispField: 'name'
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return this.promptGroupsMap.get(params.data.promptGroupId);
+          },
+          valueGetter: (params: ValueGetterParams) => {
+            return params.data.promptGroupId;
+          },
+          valueSetter: (params: ValueSetterParams) => {
+            params.data.promptGroupId = params.newValue?.id;
+            return params.newValue?.id !== params.oldValue?.id;
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            return this.promptGroupsMap.get(params.value);
+          }
         },
         {
           headerName: 'Search Prompt',
@@ -170,6 +202,11 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
         }
       }
     });
+  }
+
+  onPromptGroupsChange(promptGroups: PromptGroup[]): void {
+    this.promptGroups = promptGroups;
+    this.promptGroupsMap = new Map( promptGroups.map(pg => [pg.id, pg.name]) );
   }
 
   override preInsertDuplicateRowCallback(newRow: Prompt, index: number): Prompt {

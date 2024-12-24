@@ -22,6 +22,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   abstract itemNamePlural: string;
   abstract hasOrderNumber: boolean;
   abstract hasUpdateable: boolean;
+  alwaysUpdateableFields: string[] = [];
   
   abstract listData: T[];
   private listDataOrderMap: Map<number, number>;
@@ -173,7 +174,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         },
         onCellEditingStarted: (event: CellEditingStartedEvent) => {
           const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
-          if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id)) {
+
+          if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id) && !this.alwaysUpdateableFields.includes(event.column.getColId())) {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
               data: {
                 title: `Edit?`,

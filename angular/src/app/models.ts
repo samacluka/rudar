@@ -16,9 +16,16 @@ export interface Block {
     hasEmbedding: boolean
 }
 
+export interface PromptGroup {
+    id: number,
+    name: string,
+    orderNumber: number
+}
+
 export interface Prompt {
     id: number,
     name: string,
+    promptGroupId: number,
     searchPrompt: string,
     llmPrompt: string,
     orderNumber: number,
