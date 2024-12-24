@@ -1,14 +1,13 @@
 .form-wrapper {
     display: flex;
     flex-direction: column;
-    width: 100%; /* Ensure the entire form takes up full width of the dialog */
-    padding: 0 1rem; /* Add padding to the sides */
+    width: 100%;
 }
 
 .input-button-row {
     display: flex;
-    width: 95%; /* Ensure this row takes up the full width */
-    align-items: center; /* Vertically center the input and button */
+    width: 100%;
+    align-items: center;
 }
 
 .full-width-input {

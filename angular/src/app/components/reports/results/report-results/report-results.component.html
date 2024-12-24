@@ -2,37 +2,29 @@
 
     <mat-grid-list cols="1" rowHeight="50px">
         <mat-grid-tile>
-            <h2 class="title">Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
+            <h2 class="page-title">Report <span *ngIf="report">#{{ report.id ?? '' }} | {{ report.name ?? '' }}</span></h2>
         </mat-grid-tile>
     </mat-grid-list>
 
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
-        <mat-tab label="Evaluated Expressions">
-            @if (allVariablesLoaded) {
-                <div class="tab-content">
-                    <app-evaluations-table
-                        [evaluations]="evaluations"
-                        [variables]="variables"
-                        [expressions]="expressions"
-                        [isSmallScreen]="isSmallScreen">
-                    </app-evaluations-table>
-                </div>
-            }
-        </mat-tab> 
-
-        <mat-tab label="Parameters & Answers"> 
+        <mat-tab label="Parameters & Answers">  
             <div class="custom-card-container" [style]="isSmallScreen ? 'width: 100%;' : ''">
                 @if (report && prompts?.length > 0) {
                     @for (prompt of prompts; track prompt) {
                         <div class="custom-card">
-                            <div class="pxt-10">
-                                <h3 class="mb-0">
+                            <div class="custom-card-title">
+                                <h3 class="m-0 lh-small" matTooltip="LLM Prompt: {{ prompt.llmPrompt }}">
                                     <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
-                                    <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
-                                        <mat-icon>delete</mat-icon>
-                                    </button>
                                 </h3>
+                                
+                                <button mat-icon-button class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
+                                    <mat-icon>delete</mat-icon>
+                                </button>
+                            </div>
+
+                            <mat-divider class="w-100"></mat-divider>
                 
+                            <div class="pxt-10">
                                 @if(answersLoaded) {
                                     <app-answer-edit
                                         [report]="report"
@@ -56,10 +48,9 @@
             
                             @if (similarities?.get(prompt.id)?.length > 0){
                                 <mat-divider></mat-divider>
-                                <mat-expansion-panel class="similarities-ng-container"
-                                >
+                                <mat-expansion-panel class="similarities-ng-container">
                                     <mat-expansion-panel-header>
-                                      <mat-panel-title>
+                                      <mat-panel-title matTooltip="Search Prompt: {{ prompt.searchPrompt }}">
                                         Related Texts
                                       </mat-panel-title>
                                     </mat-expansion-panel-header>
@@ -78,6 +69,20 @@
                 }
             </div>
         </mat-tab>
+
+        <mat-tab label="Evaluated Expressions">
+            @if (allVariablesLoaded) {
+                <div class="tab-content">
+                    <app-evaluations-table
+                        [evaluations]="evaluations"
+                        [variables]="variables"
+                        [expressions]="expressions"
+                        [isSmallScreen]="isSmallScreen">
+                    </app-evaluations-table>
+                </div>
+            }
+        </mat-tab>
+
         <mat-tab label="All Report Content">
             <div class="tab-content">
                 @if (blocks?.length > 0) {
