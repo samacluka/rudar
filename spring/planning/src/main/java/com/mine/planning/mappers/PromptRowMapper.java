@@ -17,6 +17,7 @@ public class PromptRowMapper implements RowMapper<Prompt> {
         Prompt prompt = new Prompt();
         prompt.setId(getLong(rs,"id"));
         prompt.setName(getString(rs,"name"));
+        prompt.setPromptGroupId(getLong(rs,"prompt_group_id"));
         prompt.setSearchPrompt(getString(rs, "search_prompt"));
         prompt.setLlmPrompt(getString(rs, "llm_prompt"));
         prompt.setOrderNumber(getInt(rs, "order_number"));

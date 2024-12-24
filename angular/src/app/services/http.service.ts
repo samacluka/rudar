@@ -326,8 +326,8 @@ export class HttpService {
   /* *** ******* SIMILARITIES ****** *** */
   /* *** *************************** *** */
 
-  public getSimilaritiesByReportId(report_id: number): Observable<Similarity[]> {
-    const url:string = HttpService.prepareURL(`/api/similarities/getNonDeletedByReportId/${report_id}`);
+  public getSimilaritiesByReportId(promptId: number, reportId: number): Observable<Similarity[]> {
+    const url:string = HttpService.prepareURL(`/api/similarities/getByPromptAndReportId/${promptId}/${reportId}`);
     return this.http.get<Similarity[]>(url);
   }
 

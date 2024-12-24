@@ -4,8 +4,8 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { ActivatedRoute } from '@angular/router';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { forkJoin, Subscription, tap } from 'rxjs';
-import { Answer, Block, Constant, Evaluation, Expression, Parameter, Prompt, Report, ReportParameter, Similarity, UOM } from "../../../../models";
+import { finalize, forkJoin, Observable, Subscription, tap } from 'rxjs';
+import { Answer, Block, Constant, Evaluation, Expression, Parameter, Prompt, PromptGroup, Report, ReportParameter, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 import { CommonModule } from '@angular/common';
@@ -21,17 +21,22 @@ import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/l
 import { EvaluationsTableComponent } from "../evaluations-table/evaluations-table.component";
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatChipListboxChange, MatChipsModule } from '@angular/material/chips';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 @Component({
   selector: 'app-report-results',
   standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, MatExpansionModule, MatDividerModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
+  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, MatExpansionModule, MatDividerModule, MatChipsModule, MatProgressSpinnerModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
   templateUrl: './report-results.component.html',
   styleUrl: './report-results.component.scss'
 })
 export class ReportResultsComponent {
 
-  prompts: Prompt[];
+  selectedPromptGroupId: number;
+
+  prompts: Map<number, Prompt[]>;
+  promptGroups: PromptGroup[];
 
   report: Report;
   blocks: Block[];
@@ -54,6 +59,8 @@ export class ReportResultsComponent {
   reportParametersLoaded: boolean = false;
   uomsLoaded: boolean = false;
 
+  loadingSimilarities: Map<number, boolean> = new Map<number, boolean>();
+
   isSmallScreen: boolean;
 
   private dialogRef: MatDialogRef<any> = null;
@@ -62,6 +69,8 @@ export class ReportResultsComponent {
   private getAnswersSubscription: Subscription;
   private getBlocksSubscription: Subscription;
   private getReportByIdSubscription: Subscription;
+  private getReportParametersSubscription: Subscription;
+  private getPromptGroupsSubscription: Subscription;
   private getPromptsSubscription: Subscription;
   private getUOMSubscription: Subscription;
   private deletePromptOutputsByReportSubscription: Subscription;
@@ -76,23 +85,58 @@ export class ReportResultsComponent {
   ngOnInit(): void {
     const id: number = Number(this.route.snapshot.params['id']);
 
-    this.getReportByIdSubscription = this.httpService.getReportById(id).subscribe((report: Report) => {
-      this.report = report;
+    this.getPromptGroupsSubscription = this.httpService.getPromptGroups().subscribe((promptGroups: PromptGroup[]) => {
+      this.promptGroups = promptGroups;
     });
 
-    this.getSimilaritiesSubscription = this.httpService.getSimilaritiesByReportId(id).subscribe((similarities: Similarity[]) => {
-      this.similarities = new Map(
-        similarities?.reduce((acc, similarity) => {
-          acc.set(similarity.promptId, [...(acc.get(similarity.promptId) || []), similarity]);
+    this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
+      this.prompts = new Map(
+        prompts?.reduce((acc, prompt) => {
+          const promptGroupId = prompt.promptGroupId ?? 0;
+          acc.set(promptGroupId, [...(acc.get(promptGroupId) || []), prompt]);
           return acc;
-        }, new Map<number, Similarity[]>())
+        }, new Map<number, Prompt[]>())
       );
+    });
+
+    this.getReportByIdSubscription = this.httpService.getReportById(id).subscribe((report: Report) => {
+      this.report = report;
     });
 
     this.getAnswersSubscription = this.httpService.getAnswersByReportId(id).subscribe((answers: Answer[]) => {
       this.answers = new Map( answers?.map(a => [a.promptId, a]) );
       setTimeout(() => this.answersLoaded = true);
     });
+
+    this.getReportParametersSubscription = this.httpService.getReportParametersByReportId(id).subscribe((reportParameters: ReportParameter[]) => {
+      this.reportParameters = new Map( reportParameters?.map(rp => [rp.promptId, rp]) );
+      setTimeout(() => this.reportParametersLoaded = true);
+    });
+
+    this.getUOMSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
+      this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
+      setTimeout(() => this.uomsLoaded = true);
+    });
+
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result: BreakpointState) => {
+      this.isSmallScreen = result.matches;
+    });
+  }
+
+  tabChangeTimeout: any;
+  onTabChange(event: MatTabChangeEvent): void {
+    clearTimeout(this.tabChangeTimeout);
+    this.tabChangeTimeout = setTimeout(() => {
+      if (event.index === 1 && !this.allVariablessSubscription) {
+        this.loadEvaluatedExpressions();
+      } else if (event.index === 2 && !this.blocks) {
+        this.loadBlocks();
+      }
+    }, 50);
+  }
+
+  loadEvaluatedExpressions(): void {
+    if(!this.report?.id) return;
 
     const parametersCall = this.httpService.getParameters().pipe(
       tap((parameters: Parameter[]) => {
@@ -107,7 +151,7 @@ export class ReportResultsComponent {
       })
     );
 
-    const reportParametersCall = this.httpService.getReportParametersByReportId(id).pipe(
+    const reportParametersCall = this.httpService.getReportParametersByReportId(this.report.id).pipe(
       tap((reportParameters: ReportParameter[]) => {
         this.reportParameters = new Map( reportParameters?.map(rp => [rp.parameterId, rp]) );
         setTimeout(() => this.reportParametersLoaded = true);
@@ -133,7 +177,7 @@ export class ReportResultsComponent {
       })
     );
 
-    const evaluationsCall = this.httpService.getEvaluationByReportId(id).pipe(
+    const evaluationsCall = this.httpService.getEvaluationByReportId(this.report.id).pipe(
       tap((evaluations: Evaluation[]) => {
         this.evaluations = new Map( evaluations?.map(e => [e.expressionId, e]) );
       })
@@ -158,31 +202,14 @@ export class ReportResultsComponent {
     );
 
     this.allVariablessSubscription = forkJoin([reportParametersCall, parametersCall, expressionsCall, evaluationsCall, constantsCall]).subscribe({
-      next: ([reportParams, params, exprs, evals, consts]) => this.allVariablesLoaded = true ,
+      next: ([reportParams, params, exprs, evals, consts]) => this.allVariablesLoaded = true,
       error: (err) => console.error(err),
     });
-
-    this.getPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
-      this.prompts = prompts;
-    });
-
-    this.getUOMSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
-      this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
-      setTimeout(() => this.uomsLoaded = true);
-    });
-
-    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe((result: BreakpointState) => {
-      this.isSmallScreen = result.matches;
-    });
-  }
-
-  onTabChange(event: MatTabChangeEvent): void {
-    if (event.index === 1 && !this.blocks) {
-      this.loadBlocks();
-    }
   }
 
   loadBlocks(): void {
+    if(!this.report?.id) return;
+
     this.getBlocksSubscription = this.httpService.getBlocksByReportId(this.report.id).subscribe((blocks: Block[]) => {
       this.blocks = blocks;
     });
@@ -316,11 +343,32 @@ export class ReportResultsComponent {
     });
   }
 
+  onChipSelectionChange(event: MatChipListboxChange): void {
+    this.selectedPromptGroupId = event.value;
+  }
+
+  onExpansionPanelOpened(promptId: number): void {
+    if(!this.report?.id) return;
+
+    if(!this.similarities) this.similarities = new Map<number, Similarity[]>();
+
+    if(this.similarities.has(promptId)) return;
+
+    this.loadingSimilarities.set(promptId, true);
+    this.getSimilaritiesSubscription = this.httpService.getSimilaritiesByReportId(promptId, this.report.id)
+      .pipe(finalize(() => this.loadingSimilarities.set(promptId, false)))
+      .subscribe((similarities: Similarity[]) => {
+        this.similarities.set(promptId, similarities ?? []);
+      });
+  }
+
   ngDestroy(): void {
     if(this.getBlocksSubscription) this.getBlocksSubscription.unsubscribe();
     if(this.getReportByIdSubscription) this.getReportByIdSubscription.unsubscribe();
+    if(this.getReportParametersSubscription) this.getReportParametersSubscription.unsubscribe();
     if(this.getSimilaritiesSubscription) this.getSimilaritiesSubscription.unsubscribe();
     if(this.getAnswersSubscription) this.getAnswersSubscription.unsubscribe();
+    if(this.getPromptGroupsSubscription) this.getPromptGroupsSubscription.unsubscribe();
     if(this.getPromptsSubscription) this.getPromptsSubscription.unsubscribe();
     if(this.getUOMSubscription) this.getUOMSubscription.unsubscribe();
     if(this.deletePromptOutputsByReportSubscription) this.deletePromptOutputsByReportSubscription.unsubscribe();
