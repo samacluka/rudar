@@ -6,6 +6,10 @@
     margin-right: 5px;
 }
 
+.h-100 {
+    height: 100%;
+}
+
 .w-100 {
     width: 100%;
 }
@@ -20,6 +24,10 @@
 
 .mb-0 {
     margin-bottom: 0;
+}
+
+.ml-1 {
+    margin-left: 1rem;
 }
 
 .mb-1r {
@@ -41,6 +49,17 @@
     line-height: 100%;
 }
 
+.centered {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.faded {
+    color: #ccc;
+}
+
 .float-right {
     float: right;
 }
@@ -50,11 +69,15 @@
     padding: 16px 0;
 }
 
-.custom-card-container {
+.container {
     width: 80%;
     margin: 20px auto;
     overflow-y: visible;
     overflow-x: hidden;
+
+    .chip-container {
+        margin-bottom: 20px;
+    }
 
     .custom-card {
         margin-bottom: 40px;

@@ -22,8 +22,7 @@ public class SimilaritiesService extends BTRServiceImpl<Similarity, Similarities
     @Autowired
     private JdbcTemplate db;
 
-    @Override
-    public List<Similarity> getNonDeletedByReportId(Long reportId) {
+    public List<Similarity> getNonDeletedByPromptAndReportId(Long promptId, Long reportId) {
         String sql = """
             SELECT
                 s.*,
@@ -33,12 +32,12 @@ public class SimilaritiesService extends BTRServiceImpl<Similarity, Similarities
             FROM similarities s
             LEFT JOIN blocks b ON s.block_id = b.id AND b.deleted_at IS NULL
             LEFT JOIN prompts p ON s.prompt_id = p.id
-            WHERE s.deleted_at IS NULL AND b.report_id = ?
+            WHERE s.deleted_at IS NULL AND s.prompt_id = ? AND b.report_id = ?
             ORDER BY p.order_number, s.relatedness DESC
         """;
 
         try {
-            return db.query(sql, new SimilarityRowMapper(), reportId);
+            return db.query(sql, new SimilarityRowMapper(), promptId, reportId);
         } catch(DataAccessException e){
             LOG.error(e.getMessage());
             return Collections.emptyList();
