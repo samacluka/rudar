@@ -23,7 +23,13 @@ public class PromptController extends BaseController<Prompt> {
     @Override
     @GetMapping
     public ResponseEntity<List<Prompt>> getAllWhereNotDeleted() {
-        List<Prompt> entities = promptsService.findAllNotDeletedWithParameterIds();
+        List<Prompt> entities = promptsService.findAllNotDeletedWithParameterIds(null);
+        return ResponseEntity.ok(entities);
+    }
+
+    @GetMapping("/byPromptGroup/{promptGroupId}")
+    public ResponseEntity<List<Prompt>> getByPromptGroup(@PathVariable Long promptGroupId) {
+        List<Prompt> entities = promptsService.findAllNotDeletedWithParameterIds(promptGroupId);
         return ResponseEntity.ok(entities);
     }
 

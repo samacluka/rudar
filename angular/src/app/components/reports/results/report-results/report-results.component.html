@@ -9,12 +9,20 @@
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
         <mat-tab label="Parameters & Answers">
             <div class="container" [style]="isSmallScreen ? 'width: 100%;' : ''">
+                <small *ngIf="selectedPromptGroupId === undefined"><i>Select a prompt group...</i></small>
                 <mat-chip-listbox class="chip-container" aria-label="Prompt Group Selection" (change)="onChipSelectionChange($event)">
-                    <mat-chip-option [value]="0"><i>No Group</i></mat-chip-option>
+                    <mat-chip-option [value]="0">
+                        <i>No Group</i><mat-spinner diameter="20" *ngIf="loadingPrompts.get(0)"></mat-spinner>
+                    </mat-chip-option>
+                    <mat-divider [vertical]="true" class="ml-8px"></mat-divider>
                     @for (promptGroup of promptGroups; track promptGroup) {
-                      <mat-chip-option [value]="promptGroup.id">{{ promptGroup.name }}</mat-chip-option>
+                        <mat-chip-option [value]="promptGroup.id">
+                            {{ promptGroup.name }}<mat-spinner diameter="20" *ngIf="loadingPrompts.get(promptGroup.id)"></mat-spinner>
+                        </mat-chip-option>
                     }
                 </mat-chip-listbox>
+
+                <mat-divider class="mb-20px"></mat-divider>
 
                 @if (report && selectedPromptGroupId !== undefined && prompts?.size > 0) {
                     @for (prompt of prompts.get(selectedPromptGroupId); track prompt) {
@@ -32,16 +40,19 @@
                             <mat-divider></mat-divider>
                 
                             <div class="pxt-10">
-                                @if(answersLoaded) {
+                                @if(answersLoaded.get(selectedPromptGroupId)) {
                                     <app-answer-edit
                                         [report]="report"
                                         [prompt]="prompt"
                                         [answer]="answers?.get(prompt.id)"
                                     ></app-answer-edit>
                                 }
+                                @else if(answersLoaded.get(selectedPromptGroupId) === false) {
+                                    <mat-spinner diameter="20"></mat-spinner>
+                                }
 
-                                @if(reportParametersLoaded && uomsLoaded && parametersMap?.get(prompt.id)?.length > 0) {
-                                    @for (parameter of parametersMap?.get(prompt.id); track parameter) {
+                                @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
+                                    @for (parameter of parameters?.get(prompt.id); track parameter) {
                                         <app-report-parameter-edit
                                             [parameter]="parameter"
                                             [report]="report"
@@ -51,14 +62,17 @@
                                         ></app-report-parameter-edit>
                                     }
                                 }
+                                @else if(parametersLoaded.get(selectedPromptGroupId) === false) {
+                                    <mat-spinner diameter="20"></mat-spinner>
+                                }
                             </div>
             
                             
                             <mat-divider></mat-divider>
                             <mat-expansion-panel class="similarities-ng-container" (opened)="onExpansionPanelOpened(prompt.id)">
                                 <mat-expansion-panel-header>
-                                    <mat-panel-title matTooltip="Search Prompt: {{ prompt.searchPrompt }}">
-                                        Related Texts <mat-spinner class="ml-1" diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
+                                    <mat-panel-title>
+                                        <span matTooltip="Search Prompt: {{ prompt.searchPrompt }}">Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
                                     </mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="similarities-ag-container">

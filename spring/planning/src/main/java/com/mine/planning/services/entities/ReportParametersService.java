@@ -1,5 +1,6 @@
 package com.mine.planning.services.entities;
 
+import com.mine.planning.mappers.ReportParameterRowMapper;
 import com.mine.planning.models.entities.ReportParameter;
 import com.mine.planning.repositories.ReportParametersRepository;
 import com.mine.planning.services.entities.base.BTRServiceImpl;
@@ -18,6 +19,24 @@ public class ReportParametersService extends BTRServiceImpl<ReportParameter, Rep
 
     @Autowired
     private JdbcTemplate db;
+
+    public List<ReportParameter> getByPromptGroupAndReportId(Long promptGroupId, Long reportId){
+        String whereCondition;
+
+        if(promptGroupId == null) whereCondition = "";
+        else if(promptGroupId < 1) whereCondition = "AND p.prompt_group_id IS NULL";
+        else whereCondition = "AND p.prompt_group_id = ?";
+
+        String sql = String.format("""
+                SELECT rp.*
+                FROM report_parameters rp
+                LEFT JOIN prompts p ON p.id = rp.prompt_id
+                WHERE rp.deleted_at IS NULL AND rp.report_id = ? %s
+                """, whereCondition);
+
+        if(whereCondition.contains("?")) return db.query(sql, new ReportParameterRowMapper(), reportId, promptGroupId);
+        else return db.query(sql, new ReportParameterRowMapper(), reportId);
+    }
 
     public List<ReportParameter> save(List<ReportParameter> reportParameters) {
         if(reportParameters == null || reportParameters.isEmpty()) return reportParameters;

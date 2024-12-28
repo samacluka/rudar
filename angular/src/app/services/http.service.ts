@@ -18,8 +18,13 @@ export class HttpService {
   /* *** ********* ANSWERS ******* *** */
   /* *** ***************************** *** */
 
-  public getAnswersByReportId(report_id: number): Observable<Answer[]> {
-    const url:string = HttpService.prepareURL(`/api/answers/getNonDeletedByReportId/${report_id}`);
+  public getAnswersByReportId(reportId: number): Observable<Answer[]> {
+    const url:string = HttpService.prepareURL(`/api/answers/getNonDeletedByReportId/${reportId}`);
+    return this.http.get<Answer[]>(url);
+  }
+
+  public getAnswerByPromptGroupAndReportId(promptGroupId: number, reportId: number): Observable<Answer[]> {
+    const url:string = HttpService.prepareURL(`/api/answers/byPromptGroupAndReportId/${promptGroupId}/${reportId}`);
     return this.http.get<Answer[]>(url);
   }
 
@@ -186,6 +191,11 @@ export class HttpService {
     return this.http.get<Parameter[]>(url);
   }
 
+  public getParametersByPromptGroup(promptGroupId: number): Observable<Parameter[]> {
+    const url: string = HttpService.prepareURL(`/api/parameters/byPromptGroup/${promptGroupId}`);
+    return this.http.get<Parameter[]>(url);
+  }
+
   public saveParameters(parameters: Parameter[]): Observable<Parameter[]> {
     const url: string = HttpService.prepareURL(`/api/parameters`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
@@ -204,6 +214,11 @@ export class HttpService {
 
   public getPromptList(): Observable<Prompt[]> {
     const url:string = HttpService.prepareURL(`/api/prompts`);
+    return this.http.get<Prompt[]>(url);
+  }
+
+  public getPromptListByPromptGroup(promptGroupId: number): Observable<Prompt[]> {
+    const url:string = HttpService.prepareURL(`/api/prompts/byPromptGroup/${promptGroupId}`);
     return this.http.get<Prompt[]>(url);
   }
 
@@ -307,6 +322,11 @@ export class HttpService {
 
   public getReportParametersByReportId(report_id: number): Observable<ReportParameter[]> {
     const url:string = HttpService.prepareURL(`/api/reportParameters/getNonDeletedByReportId/${report_id}`);
+    return this.http.get<ReportParameter[]>(url);
+  }
+
+  public getReportParametersByPromptGroupAndReportId(promptGroupId: number, reportId: number): Observable<ReportParameter[]> {
+    const url:string = HttpService.prepareURL(`/api/reportParameters/byPromptGroupAndReportId/${promptGroupId}/${reportId}`);
     return this.http.get<ReportParameter[]>(url);
   }
 

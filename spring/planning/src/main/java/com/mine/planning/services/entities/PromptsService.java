@@ -15,8 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Service
 public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
@@ -35,8 +33,14 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     @Autowired
     private ParametersService parametersService;
 
-    public List<Prompt> findAllNotDeletedWithParameterIds() {
-        String sql = """
+    public List<Prompt> findAllNotDeletedWithParameterIds(Long promptGroupId) {
+        String whereCondition;
+
+        if(promptGroupId == null) whereCondition = "";
+        else if(promptGroupId < 1) whereCondition = "AND p.prompt_group_id IS NULL";
+        else whereCondition = "AND p.prompt_group_id = ?";
+
+        String sql = String.format("""
                 SELECT
                     p.*,
                     GROUP_CONCAT(DISTINCT pa.id ORDER BY pa.id ASC SEPARATOR ',') AS parameter_ids,
@@ -45,11 +49,13 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
                     OR EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.prompt_id = p.id)) AS updatable
                 FROM prompts p
                 LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.deleted_at IS NULL
-                WHERE p.deleted_at IS NULL
+                WHERE p.deleted_at IS NULL %s
                 GROUP BY p.id
                 ORDER BY p.order_number
-                """;
-        return db.query(sql, new PromptRowMapper());
+                """, whereCondition);
+
+        if(!whereCondition.contains("?")) return db.query(sql, new PromptRowMapper());
+        else return db.query(sql, new PromptRowMapper(), promptGroupId);
     }
 
     /*
