@@ -24,6 +24,12 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatChipListboxChange, MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
+enum TABS {
+  PARAMETERS_AND_ANSWERS = 0,
+  EVALUATED_EXPRESSIONS = 1,
+  BLOCKS = 2
+}
+
 @Component({
   selector: 'app-report-results',
   standalone: true,
@@ -106,9 +112,9 @@ export class ReportResultsComponent {
   onTabChange(event: MatTabChangeEvent): void {
     clearTimeout(this.tabChangeTimeout);
     this.tabChangeTimeout = setTimeout(() => {
-      if (event.index === 1 && !this.allVariablessSubscription) {
+      if (event.index === TABS.EVALUATED_EXPRESSIONS && !this.allVariablessSubscription) {
         this.getAllMathVariables();
-      } else if (event.index === 2 && !this.blocks) {
+      } else if (event.index === TABS.BLOCKS && !this.blocks) {
         this.getBlocks();
       }
     }, 100);
