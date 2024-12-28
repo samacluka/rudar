@@ -108,6 +108,15 @@ export class ReportParameterEditComponent {
   public isNumberType = () => this.parameter.dataTypeId === DATA_TYPE.NUMBER;
   public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
 
+  formatDate(date: Date | string): string {
+    date = new Date(date);
+    if(!(date.getTime() > 0)) return '';
+    const year: string = `${date.getFullYear()}`;
+    const month: string = `${date.getMonth() + 1}`.padStart(2, '0');
+    const day: string = `${date.getDate()}`.padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
   toggleVerified(){
     this.reportParameter.verified = !this.reportParameter.verified;
     this.httpVerifyReportParameterSubscription = this.httpService.verifyReportParameter(this.reportParameter.id).subscribe({

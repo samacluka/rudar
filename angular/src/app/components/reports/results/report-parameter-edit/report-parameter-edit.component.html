@@ -49,7 +49,7 @@
                 <strong>{{ parameter.displayName }}</strong>&nbsp;<small>({{ uomSymbol }})</small>: {{ value }}
             }
             @if (isDateType()) {
-                <strong>{{ parameter.displayName }}</strong>&nbsp;<small>(YYYY-MM-DD)</small>: {{ value }}
+                <strong>{{ parameter.displayName }}</strong>&nbsp;<small>(YYYY-MM-DD)</small>: {{ formatDate(value) }}
             }
             @if (isNumberType()) {
                 <strong>{{ parameter.displayName }}</strong>&nbsp;<small>({{ uomSymbol }})</small>: {{ value }}
