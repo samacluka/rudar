@@ -53,12 +53,19 @@ export class AnswerEditComponent {
 
   toggleVerified(){
     this.answer.verified = !this.answer.verified;
-    this.httpVerifyAnswerSubscription = this.httpService.verifyAnswer(this.answer.id).subscribe((success: boolean) => {
-      if(success){
-        this.toastr.success(`Successfully ${this.answer.verified ? 'verified' : 'unverified'} answer`, 'Success');
-      }
-      else {
-        this.toastr.error(`Failed to ${this.answer.verified ? 'verified' : 'unverified'} answer`, 'Error');
+    this.httpVerifyAnswerSubscription = this.httpService.verifyAnswer(this.answer.id).subscribe({
+      next: (success: boolean) => {
+        if(success){
+          this.toastr.success(`Successfully ${this.answer.verified ? 'verified' : 'unverified'} answer`, 'Success');
+        }
+        else {
+          this.toastr.error(`Failed to ${this.answer.verified ? 'verify' : 'unverify'} answer`, 'Error');
+          this.answer.verified = !this.answer.verified;
+        }
+      },
+      error: () => {
+        this.toastr.error(`Failed to ${this.answer.verified ? 'verify' : 'unverify'} answer`, 'Error');
+        this.answer.verified = !this.answer.verified;
       }
     });
   }

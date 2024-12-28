@@ -367,6 +367,16 @@ export class HttpService {
     }));
   }
 
+  /* *** *************************** *** */
+  /* *** ********** TASKS ********** *** */
+  /* *** *************************** *** */
+
+  public toggleReviewedTask(id: number): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/tasks/toggleReviewed`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
+  }
+
   /* *** ********************************* *** */
   /* *** ********* UOM DIMENSIONS ******** *** */
   /* *** ********************************* *** */

@@ -105,12 +105,19 @@ export class ReportParameterEditComponent {
 
   toggleVerified(){
     this.reportParameter.verified = !this.reportParameter.verified;
-    this.httpVerifyReportParameterSubscription = this.httpService.verifyReportParameter(this.reportParameter.id).subscribe((success: boolean) => {
-      if(success){
-        this.toastr.success(`Successfully ${this.reportParameter.verified ? 'verified' : 'unverified'} ${this.parameter.displayName ?? ''}`, 'Success');
-      }
-      else {
-        this.toastr.error(`Failed to ${this.reportParameter.verified ? 'verified' : 'unverified'} ${this.parameter.displayName ?? ''}`, 'Error');
+    this.httpVerifyReportParameterSubscription = this.httpService.verifyReportParameter(this.reportParameter.id).subscribe({
+      next: (success: boolean) => {
+        if(success){
+          this.toastr.success(`Successfully ${this.reportParameter.verified ? 'verified' : 'unverified'} ${this.parameter.displayName ?? ''}`, 'Success');
+        }
+        else {
+          this.toastr.error(`Failed to ${this.reportParameter.verified ? 'verify' : 'unverify'} ${this.parameter.displayName ?? ''}`, 'Error');
+          this.reportParameter.verified = !this.reportParameter.verified;
+        }
+      },
+      error: () => {
+        this.toastr.error(`Failed to ${this.reportParameter.verified ? 'verify' : 'unverify'} ${this.parameter.displayName ?? ''}`, 'Error');
+        this.reportParameter.verified = !this.reportParameter.verified;
       }
     });
   }

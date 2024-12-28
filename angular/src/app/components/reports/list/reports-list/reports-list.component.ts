@@ -14,7 +14,8 @@ import { Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
 import { MatInputModule } from '@angular/material/input';
-import { buildParameterColumns, buildExpressionColumns, booleanFilter } from './reports-list.util';
+import { buildParameterColumns, buildExpressionColumns } from './reports-list.util';
+import { BooleanFilter } from '../../../../utils/ag-grid-utils';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -143,7 +144,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               editable: true,
               cellDataType: 'boolean',
               filter: 'agNumberColumnFilter', 
-              filterParams: booleanFilter,
+              filterParams: BooleanFilter,
               width: 120
             },
             {

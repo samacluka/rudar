@@ -8,7 +8,7 @@ import { Observable, scan, Subscription } from 'rxjs';
 import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode, HeaderCheckboxSelectionCallbackParams, CheckboxSelectionCallbackParams } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
 import { CommonModule } from '@angular/common';
@@ -19,6 +19,8 @@ import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/c
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { BooleanFilter } from '../../../utils/ag-grid-utils';
+import { ReviewedCellComponent } from './reviewed-cell.component';
 
 @Component({
   selector: 'app-batches-overview',
@@ -58,6 +60,7 @@ export class BatchesOverviewComponent {
   httpCancelBatchSubscription: Subscription;
   httpCancelTasksSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
+  httpToggleReviewedSubscription: Subscription;
 
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private zone: NgZone, private breakpointObserver: BreakpointObserver){}
 
@@ -182,9 +185,26 @@ export class BatchesOverviewComponent {
           field: 'id',
           filter: 'agNumberColumnFilter',
           valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
-          headerCheckboxSelection: true,
-          checkboxSelection: (params) => {
-            return params.data.taskStatusId == TASK_STATUS.QUEUED || params.data.taskStatusId == TASK_STATUS.EXECUTING;
+          headerCheckboxSelection: (params: HeaderCheckboxSelectionCallbackParams) => this.progress !== 100,
+          checkboxSelection: (params: CheckboxSelectionCallbackParams) => {
+            return params.node.data.taskStatusId == TASK_STATUS.QUEUED || params.node.data.taskStatusId == TASK_STATUS.EXECUTING;
+          },
+          width: 125,
+          minWidth: 125,
+          maxWidth: 125
+        },
+        {
+          headerName: 'Reviewed',
+          cellDataType: 'boolean',
+          field: 'reviewed',
+          filter: 'agNumberColumnFilter',
+          filterParams: BooleanFilter,
+          cellRenderer: ReviewedCellComponent,
+          cellStyle: {
+            'display': 'flex',
+            'justify-content': 'flex-start',
+            'align-items': 'center',
+            'line-height': '0px'
           },
           width: 125,
           minWidth: 125,
@@ -240,7 +260,8 @@ export class BatchesOverviewComponent {
           headerTooltip: 'Error Notes',
           field: 'errorNotes',
           tooltipField: 'errorNotes',
-          filter: 'agTextColumnFilter'
+          filter: 'agTextColumnFilter',
+          flex: 2
         },
         {
           headerName: 'Processing Time (mm:ss:ms) | (ms)',
@@ -255,14 +276,16 @@ export class BatchesOverviewComponent {
             const seconds = (totalSeconds % 60).toFixed(0).padStart(2, '0');
             const millis = (params.value % 1000).toFixed(0).padStart(3, '0');
             return `${minutes}:${seconds}:${millis} | (${params.value})`;
-          }
+          },
+          flex: 2
         },
         {
           headerName: 'Processing Cost (USD)',
           headerTooltip: 'Processing Cost (USD)',
           field: 'processingCost',
           align: 'right',
-          filter: 'agNumberColumnFilter'
+          filter: 'agNumberColumnFilter',
+          flex: 2
         }
       ],
       defaultColDef: { flex: 1, minWidth: 200, suppressMovable: this.isSmallScreen },

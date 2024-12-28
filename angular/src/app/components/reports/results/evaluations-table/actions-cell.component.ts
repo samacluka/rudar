@@ -54,16 +54,21 @@ export class ActionsCellComponent implements ICellRendererAngularComp {
     toggle(): void {
         if(this.evaluation === null && this.evaluation === undefined) return;
         
-        const newVal: boolean = !this.evaluation?.verified;
-        this.evaluation.verified = newVal;
+        this.evaluation.verified = this.evaluation?.verified;
 
-        this.httpVerifyEvaluationSubscription = this.httpService.verifyEvaluation(this.evaluation.id).subscribe((success: boolean) => {
-            if(success){
-                this.toastr.success(`Successfully ${newVal ? 'verified' : 'unverified'} expression`, 'Success');
-            }
-            else {
-                this.evaluation.verified = !newVal;
-                this.toastr.error(`Failed to ${newVal ? 'verified' : 'unverified'} expression`, 'Error');
+        this.httpVerifyEvaluationSubscription = this.httpService.verifyEvaluation(this.evaluation.id).subscribe({
+            next: (success: boolean) => {
+                if(success){
+                    this.toastr.success(`Successfully ${this.evaluation?.verified ? 'verified' : 'unverified'} expression`, 'Success');
+                }
+                else {
+                    this.toastr.error(`Failed to ${this.evaluation?.verified ? 'verify' : 'unverify'} expression`, 'Error');
+                    this.evaluation.verified = !this.evaluation?.verified;
+                }
+            },
+            error: () => {
+                this.toastr.error(`Failed to ${this.evaluation?.verified ? 'verify' : 'unverify'} expression`, 'Error');
+                this.evaluation.verified = !this.evaluation?.verified;
             }
         });
     }
