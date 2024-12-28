@@ -1,18 +1,19 @@
-.form-wrapper {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-.input-button-row {
+.report-parameter-row {
     display: flex;
     width: 100%;
     align-items: center;
 }
 
-.full-width-input {
-    flex: 1; /* Input takes up the remaining space in the row */
-    margin-right: 1rem; /* Space between input and button */
+.plain-text {
+    flex: 1;
+    margin-right: 1rem;
+    font-style: italic;
+    white-space: pre-wrap;
+}
+
+.report-parameter-input {
+    flex: 1;
+    margin-right: 1rem;
 }
 
 button {

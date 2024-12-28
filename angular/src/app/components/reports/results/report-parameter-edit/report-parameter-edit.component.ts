@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,10 +24,22 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class ReportParameterEditComponent {
 
+  editting: boolean = false;
+
   @Input() report: Report;
   @Input() parameter: Parameter;
   @Input() prompt: Prompt;
-  @Input() uom: UOM;
+  
+  public uomSymbol: string;
+  private _uom: UOM;
+  @Input()
+  get uom(): UOM {
+    return this._uom;
+  }
+  set uom(uom: UOM) {
+    this._uom = uom;
+    this.uomSymbol = uom?.symbol ?? '';
+  }
 
   private _reportParameter: ReportParameter;
   @Input()
@@ -95,13 +107,6 @@ export class ReportParameterEditComponent {
   public isDateType = () => this.parameter.dataTypeId === DATA_TYPE.DATE;
   public isNumberType = () => this.parameter.dataTypeId === DATA_TYPE.NUMBER;
   public isBooleanType = () => this.parameter.dataTypeId === DATA_TYPE.BOOLEAN;
-
-  getUOMSymbol(): string {
-    if(this.uom) {
-      return this.uom.symbol ? ` (${this.uom.symbol})` : '';
-    }
-    return '';
-  }
 
   toggleVerified(){
     this.reportParameter.verified = !this.reportParameter.verified;
