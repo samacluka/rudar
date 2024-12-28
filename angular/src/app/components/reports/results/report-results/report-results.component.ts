@@ -57,6 +57,7 @@ export class ReportResultsComponent {
   reportParameters: Map<number, ReportParameter>;
   parameters: Map<number, Parameter[]> = new Map();
   parametersLoaded: Map<number, boolean> = new Map<number, boolean>();
+  loadedParameterIds: Map<number, Set<number>> = new Map<number, Set<number>>;
 
   expressions: Expression[];
   evaluations: Map<number, Evaluation>;
@@ -387,7 +388,12 @@ export class ReportResultsComponent {
         tap((parameters: Parameter[]) => {
           parameters.forEach(parameter => {
             if(!this.parameters.has(parameter.promptId)) this.parameters.set(parameter.promptId, []);
-            this.parameters.get(parameter.promptId).push(parameter);
+            if(!this.loadedParameterIds.has(parameter.promptId)) this.loadedParameterIds.set(parameter.promptId, new Set());
+            
+            if(!this.loadedParameterIds.get(parameter.promptId).has(parameter.id)){
+              this.parameters.get(parameter.promptId).push(parameter);
+              this.loadedParameterIds.get(parameter.promptId).add(parameter.id);
+            }
           });
         })
       );
