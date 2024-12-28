@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Batch, Parameter, Prompt, STEP, Step, SystemSettings } from '../../../../models';
+import { Batch, Parameter, Prompt, PromptGroup, STEP, Step, SystemSettings } from '../../../../models';
 import { ToastrService } from 'ngx-toastr';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,7 +13,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
-import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -36,6 +36,7 @@ export class RunBatchDialogComponent implements OnInit {
   endStep: Step;
   selectedPromptIds: Set<number> = new Set();
 
+  promptGroupNames: Map<number, string>;
   prompts: Prompt[];
   parameters: Parameter[];
   steps: Step[];
@@ -47,6 +48,7 @@ export class RunBatchDialogComponent implements OnInit {
   isSmallScreen: boolean;
 
   breakpointObserverSubscription: Subscription;
+  getPromptGroupsSubscription: Subscription;
   httpGetPromptsSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
   getSystemSettingSubscription: Subscription;
@@ -57,6 +59,10 @@ export class RunBatchDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.getPromptGroupsSubscription = this.httpService.getPromptGroups().subscribe((promptGroups: PromptGroup[]) => {
+      this.promptGroupNames = new Map(promptGroups.map(pg => [pg.id, pg.name]));
+    });
+
     this.httpGetPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
       this.prompts = prompts;
     });
@@ -139,6 +145,20 @@ export class RunBatchDialogComponent implements OnInit {
           field: 'name',
           filter: 'agTextColumnFilter',
           flex: 2
+        },
+        {
+          headerName: 'Prompt Group',
+          filter: 'agTextColumnFilter',
+          flex: 2,
+          valueGetter: (params: ValueGetterParams) => {
+            return params.data.promptGroupId;
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            return this.promptGroupNames.get(params.value);
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return this.promptGroupNames.get(params.data.promptGroupId);
+          }
         },
         {
           headerName: 'Parameters',
