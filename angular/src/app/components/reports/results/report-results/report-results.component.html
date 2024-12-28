@@ -9,7 +9,14 @@
     <mat-tab-group (selectedTabChange)="onTabChange($event)">
         <mat-tab label="Parameters & Answers">
             <div class="container" [style]="isSmallScreen ? 'width: 100%;' : ''">
-                <small *ngIf="selectedPromptGroupId === undefined"><i>Select a prompt group...</i></small>
+                
+                @if(selectedPromptGroupId === undefined){
+                    <small><i>Select a prompt group...</i></small>
+                }
+                @else {
+                    <small><i>&nbsp;</i></small>
+                }
+                
                 <mat-chip-listbox class="chip-container" aria-label="Prompt Group Selection" (change)="onChipSelectionChange($event)">
                     <mat-chip-option [value]="0">
                         <i>No Group</i><mat-spinner diameter="20" *ngIf="loadingPrompts.get(0)"></mat-spinner>
