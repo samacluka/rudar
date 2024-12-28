@@ -1,6 +1,7 @@
 import { Parameter, Expression, DATA_TYPE, UOM } from "../../../../models";
-import { ColDef, INumberFilterParams, IFilterOptionDef, ValueSetterParams, ValueParserParams, ValueFormatterParams, ValueSetterFunc, ValueParserFunc, ValueFormatterFunc } from 'ag-grid-community';
+import { ColDef, ValueSetterParams, ValueParserParams, ValueFormatterParams, ValueSetterFunc, ValueParserFunc, ValueFormatterFunc } from 'ag-grid-community';
 import { StaticService } from "../../../../services/static.service";
+import { BooleanFilter } from "../../../../utils/ag-grid-utils";
 
 export function buildParameterColumns(parameters: Parameter[], uomMap: Map<number, UOM>): ColDef[] {
   return parameters?.filter(p => p !== null && p !== undefined)?.map((parameter) => {
@@ -103,7 +104,7 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
     case DATA_TYPE.BOOLEAN:
       return { 
         filter: 'agNumberColumnFilter', 
-        filterParams: booleanFilter
+        filterParams: BooleanFilter
       };
     default:
       return {};
@@ -153,39 +154,4 @@ const numberValueFormatter: ValueFormatterFunc = (params: ValueFormatterParams):
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(val);
-}
-
-export const booleanFilter: INumberFilterParams = {
-  filterOptions: [
-      {
-        displayKey: 'none',
-        displayName: '<None>',
-        predicate: (_, cellValue) => true,
-        numberOfInputs: 0,
-      },
-      {
-        displayKey: 'blank',
-        displayName: 'Blank',
-        predicate: (_, cellValue) => cellValue === null || cellValue === undefined,
-        numberOfInputs: 0,
-      },
-      {
-        displayKey: 'notBlank',
-        displayName: 'Not Blank',
-        predicate: (_, cellValue) => cellValue !== null && cellValue !== undefined,
-        numberOfInputs: 0,
-      },
-      {
-          displayKey: 'true',
-          displayName: 'True',
-          predicate: (_, cellValue) => +cellValue === 1,
-          numberOfInputs: 0,
-      },
-      {
-          displayKey: 'false',
-          displayName: 'False',
-          predicate: (_, cellValue) => +cellValue === 0,
-          numberOfInputs: 0,
-      }
-  ] as IFilterOptionDef[]
 }

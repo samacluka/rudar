@@ -17,3 +17,6 @@ ALTER TABLE `prompts`
 	ADD COLUMN `prompt_group_id` BIGINT(20) UNSIGNED NULL DEFAULT NULL AFTER `name`,
 	ADD INDEX `prompt_group_id` (`prompt_group_id`),
 	ADD CONSTRAINT `FK_prompt_prompt_group` FOREIGN KEY (`prompt_group_id`) REFERENCES `prompt_groups` (`id`) ON UPDATE NO ACTION ON DELETE SET NULL;
+
+ALTER TABLE `tasks`
+	ADD COLUMN `reviewed` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0 AFTER `task_status_id`;

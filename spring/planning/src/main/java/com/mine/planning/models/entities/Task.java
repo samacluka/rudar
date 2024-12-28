@@ -37,6 +37,9 @@ public class Task extends BTRModel {
     @Column(name="task_status_id", nullable=false)
     private Long taskStatusId;
 
+    @Column(name="reviewed")
+    private Boolean reviewed;
+
     @Column(name="error_notes")
     private String errorNotes;
 

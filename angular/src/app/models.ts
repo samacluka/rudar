@@ -202,6 +202,7 @@ export interface Task {
     reportId: number, 
     lastCompletedStepId: number, 
     taskStatusId: number, 
+    reviewed: boolean,
     errorNotes: string,
     processingMilliseconds: number,
     processingCost: number,
