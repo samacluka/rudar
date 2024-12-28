@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { ToolbarComponent } from '../../../partials/toolbar/toolbar.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { ActivatedRoute } from '@angular/router';
@@ -306,28 +306,48 @@ export class ReportResultsComponent {
       });
   }
 
-  private getPromptsByPromptGroup(promptGroupId: number): void {
+  private getPrompts(promptGroupId: number = null): void {
     if(this.prompts.has(promptGroupId)) return;
+
+    let method: (...any) => Observable<Prompt[]>;
+    let args: any[];
+    if(promptGroupId === null){
+      method = this.httpService.getPromptList;
+      args = [];
+    } else {
+      method = this.httpService.getPromptListByPromptGroup;
+      args = [promptGroupId];
+    }
 
     if(!this.prompts) this.prompts = new Map<number, Prompt[]>();
 
     this.loadingPrompts.set(promptGroupId, true);
-    this.getPromptsSubscription = this.httpService.getPromptListByPromptGroup(promptGroupId)
+    this.getPromptsSubscription = method.apply(this.httpService, args)
       .pipe(finalize(() => this.loadingPrompts.set(promptGroupId, false)))
       .subscribe((prompts: Prompt[]) => {
         this.prompts.set(promptGroupId, prompts ?? []);
       });
   }
 
-  private getAnswersByPromptGroup(promptGroupId: number): void {
+  private getAnswers(promptGroupId: number = null): void {
     if(!this.report?.id) return;
 
     if(this.answersLoaded.get(promptGroupId) === true) return;
 
+    let method: (...any) => Observable<Answer[]>;
+    let args: any[];
+    if(promptGroupId === null){
+      method = this.httpService.getAnswersByReportId;
+      args = [this.report.id];
+    } else {
+      method = this.httpService.getAnswerByPromptGroupAndReportId;
+      args = [promptGroupId, this.report.id];
+    }
+
     if(!this.answers) this.answers = new Map();
 
     this.answersLoaded.set(promptGroupId, false);
-    this.getAnswersSubscription = this.httpService.getAnswerByPromptGroupAndReportId(promptGroupId, this.report.id)
+    this.getAnswersSubscription = method.apply(this.httpService, args)
       .pipe(finalize(() => this.answersLoaded.set(promptGroupId, true)))
       .subscribe((answers: Answer[]) => {
         answers.forEach(a => this.answers.set(a.promptId, a));
@@ -344,7 +364,7 @@ export class ReportResultsComponent {
   private getParameters(promptGroupId: number = null): Observable<Parameter[]> {
     if(this.parametersLoaded.get(promptGroupId) === true) return of([]);
 
-    let method: Function;
+    let method: (...any) => Observable<Parameter[]>;
     let args: any[];
     if(promptGroupId === null){
       method = this.httpService.getParameters;
@@ -372,7 +392,7 @@ export class ReportResultsComponent {
 
     if(this.parametersLoaded.get(promptGroupId) === true) return of([]);
 
-    let method: Function;
+    let method: (...any) => Observable<ReportParameter[]>;
     let args: any[];
     if(promptGroupId === null){
       method = this.httpService.getReportParametersByReportId;
@@ -419,8 +439,8 @@ export class ReportResultsComponent {
 
     if(event.value === undefined) return;
 
-    this.getPromptsByPromptGroup(event.value);
-    this.getAnswersByPromptGroup(event.value);
+    this.getPrompts(event.value);
+    this.getAnswers(event.value);
 
     this.loadParameters(event.value);
   }
