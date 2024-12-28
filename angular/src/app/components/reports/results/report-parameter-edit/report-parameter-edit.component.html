@@ -1,31 +1,31 @@
-<div class="form-wrapper">
-    <div class="input-button-row">
+<div class="report-parameter-row">
+    @if(editting && reportParameter){
         @if (isStringType()) {
-            <mat-form-field class="full-width-input">
-                <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
+            <mat-form-field class="report-parameter-input">
+                <mat-label>{{ parameter.displayName }}{{ uomSymbol }}</mat-label>
                 <input type="text" matInput [(ngModel)]="value" [placeholder]="parameter.displayName">
                 <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
-        @if (isDateType()) {
-            <mat-form-field class="full-width-input">
-                <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }} <small>(MM/DD/YYYY)</small></mat-label>
+        @else if (isDateType()) {
+            <mat-form-field class="report-parameter-input">
+                <mat-label>{{ parameter.displayName }}{{ uomSymbol }} <small>(MM/DD/YYYY)</small></mat-label>
                 <input matInput [matDatepicker]="picker" [(ngModel)]="value" placeholder="MM/DD/YYYY">
                 <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
                 <mat-datepicker #picker></mat-datepicker>
                 <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
-        @if (isNumberType()) {
-            <mat-form-field class="full-width-input">
-                <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
+        @else if (isNumberType()) {
+            <mat-form-field class="report-parameter-input">
+                <mat-label>{{ parameter.displayName }}{{ uomSymbol }}</mat-label>
                 <input type="number" matInput [(ngModel)]="value" [placeholder]="parameter.displayName">
                 <mat-hint class="error-hint" *ngIf="reportParameter?.errorNotes">{{ reportParameter.errorNotes }}</mat-hint>
             </mat-form-field>
         }
-        @if (isBooleanType()) {
-            <mat-form-field class="full-width-input">
-                <mat-label>{{ parameter.displayName }}{{ getUOMSymbol() }}</mat-label>
+        @else if (isBooleanType()) {
+            <mat-form-field class="report-parameter-input">
+                <mat-label>{{ parameter.displayName }}{{ uomSymbol }}</mat-label>
                 <mat-select [(value)]="value">
                     <mat-option [value]="null">Neither</mat-option>
                     <mat-option [value]="true">True</mat-option>
@@ -35,6 +35,41 @@
             </mat-form-field>
         }
         
+        <button mat-icon-button color="primary" matTooltip="Close" (click)="editting = false" tabindex="-1">
+            <mat-icon>close</mat-icon>
+        </button>
+
+        <button mat-icon-button class="save-button" matTooltip="Save" color="primary" (click)="save()" tabindex="-1">
+            <mat-icon>save</mat-icon>
+        </button>
+    }
+    @else {
+        <h4 class="plain-text" (click)="editting = true">
+            @if (isStringType()) {
+                <strong>{{ parameter.displayName }}</strong>&nbsp;<small>({{ uomSymbol }})</small>: {{ value }}
+            }
+            @if (isDateType()) {
+                <strong>{{ parameter.displayName }}</strong>&nbsp;<small>(YYYY-MM-DD)</small>: {{ value }}
+            }
+            @if (isNumberType()) {
+                <strong>{{ parameter.displayName }}</strong>&nbsp;<small>({{ uomSymbol }})</small>: {{ value }}
+            }
+            @if (isBooleanType()) {
+                <strong>{{ parameter.displayName }}</strong>:
+                <span>
+                    @if(value === true){
+                        True
+                    }
+                    @else if(value === false){
+                        False
+                    }
+                    @else {
+                        Neither
+                    }
+                </span>
+            }
+        </h4>
+
         <button mat-icon-button class="verify-button" [matTooltip]="reportParameter.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!reportParameter.id" (click)="toggleVerified()" tabindex="-1">
             @if(reportParameter.verified){
                 <mat-icon>verified</mat-icon>
@@ -43,9 +78,5 @@
                 <mat-icon>remove_circle_outline</mat-icon>
             }
         </button>
-
-        <button mat-icon-button class="save-button" matTooltip="Save" color="primary" (click)="save()" tabindex="-1">
-            <mat-icon>save</mat-icon>
-        </button>
-    </div>
+    }
 </div>
