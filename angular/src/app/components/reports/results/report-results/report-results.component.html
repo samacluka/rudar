@@ -11,7 +11,7 @@
             <div class="container" [style]="isSmallScreen ? 'width: 100%;' : ''">
                 
                 @if(selectedPromptGroupId === undefined){
-                    <small><i>Select a prompt group...</i></small>
+                    <small [class.mx-2]="isSmallScreen"><i>Select a prompt group...</i></small>
                 }
                 @else {
                     <small><i>&nbsp;</i></small>
