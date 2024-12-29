@@ -8,7 +8,7 @@ import { Observable, scan, Subscription } from 'rxjs';
 import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode, HeaderCheckboxSelectionCallbackParams, CheckboxSelectionCallbackParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, CellClickedEvent, CellClassParams, GetRowIdParams, GridReadyEvent, GridApi, IRowNode, HeaderCheckboxSelectionCallbackParams, CheckboxSelectionCallbackParams, RowNode } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { LogsWebSocketService } from '../../../services/logs-web-socket.service';
 import { CommonModule } from '@angular/common';
@@ -20,7 +20,7 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { BooleanFilter } from '../../../utils/ag-grid-utils';
-import { ReviewedCellComponent } from './reviewed-cell.component';
+import { CheckboxCellComponent } from '../../partials/checkbox-cell.component';
 
 @Component({
   selector: 'app-batches-overview',
@@ -199,7 +199,7 @@ export class BatchesOverviewComponent {
           field: 'reviewed',
           filter: 'agNumberColumnFilter',
           filterParams: BooleanFilter,
-          cellRenderer: ReviewedCellComponent,
+          cellRenderer: CheckboxCellComponent,
           cellStyle: {
             'display': 'flex',
             'justify-content': 'flex-start',
@@ -295,7 +295,35 @@ export class BatchesOverviewComponent {
       onSelectionChanged: (_) => this.anySelected = this.gridApi.getSelectedRows()?.length !== 0,
       tooltipShowDelay: 0,
       tooltipHideDelay: 3000,
-      tooltipMouseTrack: true
+      tooltipMouseTrack: true,
+      context: {
+        handleCheckboxChange: (node: RowNode, checkboxElement: HTMLInputElement): void => {
+          const task = {...node.data} as Task;
+          const isChecked = checkboxElement.checked;
+          
+          task.reviewed = isChecked;
+    
+          this.httpToggleReviewedSubscription = this.httpService.toggleReviewedTask(task.id).subscribe({
+            next: (success: boolean) => {
+              if(success){
+                this.toastr.success(`Successfully marked task as ${isChecked ? 'reviewed' : 'unreviewed'}`, 'Success');
+              }
+              else {
+                this.toastr.error(`Failed to mark task as ${isChecked ? 'reviewed' : 'unreviewed'} task`, 'Error');
+                checkboxElement.checked = !isChecked;
+                task.reviewed = !isChecked;
+                node.setData(task);
+              }
+            },
+            error: () => {
+              this.toastr.error(`Failed to mark task as ${isChecked ? 'reviewed' : 'unreviewed'} task`, 'Error');
+              checkboxElement.checked = !isChecked;
+              task.reviewed = !isChecked;
+              node.setData(task);
+            }
+          });
+        }
+      }
     } as GridOptions;
   }
 
