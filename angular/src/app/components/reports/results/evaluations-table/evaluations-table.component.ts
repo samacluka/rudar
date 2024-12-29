@@ -40,7 +40,8 @@ export class EvaluationsTableComponent {
   getVariables(expression: string): string[] {
       const pattern = /\$([a-zA-Z0-9_]+)/g;
       const matches = expression.match(pattern);
-      return matches ? matches.map(match => match.slice(1)) : [];
+      const variables = matches ? matches.map(match => match.slice(1)) : [];
+      return variables.filter(s => !!s.length).sort((a, b) => b.length - a.length);
   }
 
   roundToPrecision(value: number, precision: number = 2, base: number = 10): string {
