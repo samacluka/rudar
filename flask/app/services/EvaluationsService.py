@@ -33,6 +33,7 @@ def get_expressions():
             SELECT {expression_columns_sql}, {evaluation_columns_sql}
             FROM expressions AS {expression_alias}
             LEFT JOIN evaluations AS {evaluation_alias} ON {evaluation_alias}.expression_id = {expression_alias}.id
+            WHERE {expression_alias}.deleted_at IS NULL
         """
         
         cursor.execute(query)
