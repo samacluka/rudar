@@ -224,6 +224,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                 task.setBatchId(batch.getId());
                 task.setReportId(report.getId());
                 task.setTaskStatusId(TaskStatus.QUEUED);
+                task.setReviewed(Boolean.FALSE);
                 tasks.add(task);
             }
             catch(Exception e){
