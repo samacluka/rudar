@@ -17,14 +17,20 @@
                     <small><i>&nbsp;</i></small>
                 }
                 
-                <mat-chip-listbox class="chip-container" aria-label="Prompt Group Selection" (change)="onChipSelectionChange($event)">
+                <mat-chip-listbox class="chip-container" [class.mx-2]="isSmallScreen" aria-label="Prompt Group Selection" (change)="onChipSelectionChange($event)">
                     <mat-chip-option [value]="0">
-                        <i>No Group</i><mat-spinner diameter="20" *ngIf="loadingPrompts.get(0)"></mat-spinner>
+                        <span class="no-wrap">
+                            <i>No Group</i>
+                            <mat-spinner class="ml-5px" color="warn" diameter="20" *ngIf="loadingPrompts.get(0)"></mat-spinner>
+                        </span>
                     </mat-chip-option>
                     <mat-divider [vertical]="true" class="ml-8px"></mat-divider>
                     @for (promptGroup of promptGroups; track promptGroup) {
                         <mat-chip-option [value]="promptGroup.id">
-                            {{ promptGroup.name }}<mat-spinner diameter="20" *ngIf="loadingPrompts.get(promptGroup.id)"></mat-spinner>
+                            <span class="no-wrap">
+                                {{ promptGroup.name }}
+                                <mat-spinner class="ml-5px" color="warn" diameter="20" *ngIf="loadingPrompts.get(promptGroup.id)"></mat-spinner>
+                            </span>
                         </mat-chip-option>
                     }
                 </mat-chip-listbox>

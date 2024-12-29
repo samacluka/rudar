@@ -22,8 +22,9 @@
     margin: 0;
 }
 
-.ml-8px {
-    margin-left: 8px;
+.mx-2 {
+    margin-left: 2%;
+    margin-right: 2%;
 }
 
 .mb-20px {
@@ -34,12 +35,20 @@
     margin-bottom: 0;
 }
 
-.ml-1 {
-    margin-left: 1rem;
-}
-
 .mb-1r {
     margin-bottom: 1rem;
+}
+
+.ml-5px {
+    margin-left: 5px;
+}
+
+.ml-8px {
+    margin-left: 8px;
+}
+
+.ml-1 {
+    margin-left: 1rem;
 }
 
 .pxt-10 {
@@ -55,6 +64,12 @@
 
 .lh-small {
     line-height: 100%;
+}
+
+.no-wrap {
+    white-space: nowrap;
+    display: inline-flex; 
+    align-items: center;
 }
 
 .centered {
