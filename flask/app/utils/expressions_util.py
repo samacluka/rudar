@@ -109,7 +109,8 @@ class ExpressionsUtil:
     @staticmethod
     def get_variables(expression):
         pattern = re.compile(r"\$([a-zA-Z0-9_]+)")
-        return pattern.findall(expression)
+        variables = pattern.findall(expression)
+        return sorted(variables, key=len, reverse=True)
 
     @staticmethod
     def evaluate_expression(expression):
