@@ -28,26 +28,32 @@ class Task(Base):
     def __repr__(self):
         return f"Task(batch_id={self.batch_id}, report_id={self.report_id}, last_completed_step_id={self.last_completed_step_id}, task_status_id={self.task_status_id}, error_notes={self.error_notes}, processing_milliseconds={self.processing_milliseconds}, processing_cost={self.processing_cost})"
     
-    def __add_error_note_body(self, note: str):
-        loc = self.error_notes.find(note) if self.error_notes is not None else -1
+    def __add_error_note_body(self, body: str):
+        if body is None:
+            return 
+        
+        loc = self.error_notes.find(body) if self.error_notes is not None else -1
         if loc == -1:
-            self.error_notes = f"{self.error_notes}\n- {note}" if self.error_notes is not None else f"{note}"
+            self.error_notes = f"{self.error_notes}\n- {body}" if self.error_notes is not None else f"{body}"
     
-    def __add_error_note_header(self, index: str):
+    def __add_error_note_header(self, header: str):
+        if header is None:
+            return
+        
         lines = self.error_notes.splitlines() if self.error_notes is not None else []
         if len(lines) == 0:
             lines.append("")
         
-        index_str = lines[0]
-        loc = index_str.find(index)
+        header_line = lines[0]
+        loc = header_line.find(header)
         
         if loc == -1:
-            if index_str:
-                index_str = f"{index_str}, {index}"
+            if header_line:
+                header_line = f"{header_line}, {header}"
             else:
-                index_str = index
+                header_line = header
         
-        lines[0] = index_str
+        lines[0] = header_line
         self.error_notes = "\n".join(lines)
 
     

@@ -161,6 +161,7 @@ class TaskService:
         
     def set_tasks_last_completed_step_id(self, step_id: int):
         self.task.last_completed_step_id = step_id
+        self.report.save_note(None, f"STP{step_id}")
         
     def set_execution_time(self, millis):
         self.task.processing_milliseconds = millis
