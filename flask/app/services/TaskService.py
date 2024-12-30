@@ -61,7 +61,7 @@ class TaskService:
         if not self.can_run(Step.EMBEDDING_GENERATION):
             raise ValueError("Missing input(s) to embedding generation")
         
-        blocks = BlocksService.generate_and_add_embeddings(self.report, self.blocks)
+        blocks = BlocksService.generate_and_add_embeddings(self.task, self.blocks)
         self.blocks = Block.saveAll( blocks )
         self.blocks_map = {block.id: block for block in self.blocks}
         
@@ -102,7 +102,7 @@ class TaskService:
             prompt.similarities = self.similarities_map.get(prompt.id)
             prompt.parameters = parameters_map.get(prompt.id)
             
-        processing_cost = AnswersService.generate_and_save_answers(batch_id, prompts, self.report)
+        processing_cost = AnswersService.generate_and_save_answers(batch_id, prompts, self.report, self.task)
         self.task.processing_cost = processing_cost
         
         self.set_tasks_last_completed_step_id(Step.ANSWERS_EXTRACTION)
@@ -112,7 +112,7 @@ class TaskService:
         if not self.can_run(Step.EXPRESSION_EVALUATION):
             raise ValueError("Missing input(s) to expression evaluation")
         
-        evaluate_expressions(self.report)
+        evaluate_expressions(self.report, self.task)
         
         self.set_tasks_last_completed_step_id(Step.EXPRESSION_EVALUATION)
         
@@ -154,20 +154,16 @@ class TaskService:
             return True
         return False
 
-    def set_task_status_id(self, task_status_id: int, error_notes: str = None):
+    def set_task_status_id(self, task_status_id: int, error: str = None):
         self.task.task_status_id = task_status_id
-        if error_notes is not None:
-            self.task.error_notes = str(error_notes)
+        if error is not None:
+            self.task.save_error_note(error, "CRITICAL_ERROR")
         
     def set_tasks_last_completed_step_id(self, step_id: int):
         self.task.last_completed_step_id = step_id
         
     def set_execution_time(self, millis):
         self.task.processing_milliseconds = millis
-        
-    def add_and_save_report_error(self, note: str):
-        self.report.add_error_note(note)
-        self.report.save()
         
     @staticmethod
     def load_task_and_report(task_id):

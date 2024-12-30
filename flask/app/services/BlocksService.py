@@ -3,7 +3,7 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 import time
-from app.models import Block, Report
+from app.models import Block, Report, Task
 from app.services.PDFService.PDFService import get_blocks_by_report
 from app.services.EmbeddingService import generate_embeddings
 from app.utils.db_util import get_db_connection
@@ -51,7 +51,7 @@ class BlocksService:
             connection.close()
     
     @staticmethod
-    def generate_and_add_embeddings(report: Report, blocks: List[Block]) -> List[Block]:
+    def generate_and_add_embeddings(task: Task, blocks: List[Block]) -> List[Block]:
         blocksDf = Block.to_dataframe(blocks)
         
         try:
@@ -62,8 +62,7 @@ class BlocksService:
         except Exception as e:
             logger.error(f"Failed to generate embeddings: {e}")
             logger.error(f"Blocks: {blocksDf}")
-            report.add_error_note(f"Failed to generate embeddings: {e}")
-            report.save()
+            task.save_error_note(f"Failed to generate embeddings: {e}")
             return []
         
         return Block.from_dataframe(blocksDf)

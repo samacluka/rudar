@@ -7,7 +7,7 @@ from openai import OpenAI
 import tiktoken
 
 from app import Config
-from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM
+from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM, Task
 from app.services.ReportParametersService import parse_and_save_json
 
 not_found_message = '!IDK!'
@@ -136,7 +136,7 @@ def generate_json(parameters: List[Parameter]) -> Dict[str, Any]:
     result["json_schema"]["schema"]["required"] = required
     return result
 
-def ask_structured(client, prompt: Prompt, report: Report, batch_id: int):
+def ask_structured(client, prompt: Prompt, report: Report, task: Task, batch_id: int):
     model=Config.LLM_STRUCTURED_OUTPUT_MODEL
     temperature = 0
     messages = get_messages(prompt, model)
@@ -146,17 +146,16 @@ def ask_structured(client, prompt: Prompt, report: Report, batch_id: int):
         response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
-        report.add_error_note(f"Failed to get OpenAI response: {e}")
-        report.save()
+        task.save_error_note(f"Failed to get OpenAI response: {e}")
 
     structured_processing_cost = get_cost(response.usage.total_tokens, model)
-    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, batch_id, structured_processing_cost)
+    parse_and_save_json(response.choices[0].message.content, prompt.parameters, report, task, batch_id, structured_processing_cost)
     
-    unstructured_prcoessing_cost = ask_unstructure(client, prompt, report, batch_id)
+    unstructured_prcoessing_cost = ask_unstructure(client, prompt, report, task, batch_id)
     
     return structured_processing_cost + unstructured_prcoessing_cost
     
-def ask_unstructure(client, prompt: Prompt, report: Report, batch_id: int):
+def ask_unstructure(client, prompt: Prompt, report: Report, task: Task, batch_id: int):
     model = Config.LLM_STANDARD_MODEL
     temperature = 0.5
     messages = get_messages(prompt, model)
@@ -167,8 +166,7 @@ def ask_unstructure(client, prompt: Prompt, report: Report, batch_id: int):
         answer_message = response.choices[0].message.content
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
-        report.add_error_note(f"Failed to get OpenAI response: {e}")
-        report.save()
+        task.add_error_note(f"Failed to get OpenAI response: {e}")
         
     if answer_message.strip() == not_found_message:
         answer_message = None
@@ -184,7 +182,7 @@ def ask_unstructure(client, prompt: Prompt, report: Report, batch_id: int):
     
     return answer.processing_cost
 
-def ask_and_save(batch_id: int, prompt: Prompt, report: Report):
+def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
     if prompt.llm_prompt is None or prompt.similarities is None or len(prompt.similarities) <= 0:
         logger.error('Invalid LLM prompt. Will NOT proceed to LLM.')
         return None
@@ -195,8 +193,8 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report):
     
     cost = 0
     if prompt.parameters is not None and len(prompt.parameters) > 0:
-        cost = ask_structured(client, prompt, report, batch_id)
+        cost = ask_structured(client, prompt, report, task, batch_id)
     else:
-        cost = ask_unstructure(client, prompt, report, batch_id)
+        cost = ask_unstructure(client, prompt, report, task, batch_id)
     
     return cost

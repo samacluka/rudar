@@ -2,7 +2,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 from typing import List
-from app.models import Constant, Evaluation, Expression, Report
+from app.models import Constant, Evaluation, Expression, Report, Task
 from app.services import ReportParametersService
 from app.utils.expressions_util import ExpressionsUtil
 from app.utils.db_util import get_db_connection
@@ -64,7 +64,7 @@ def get_expressions():
         cursor.close()
         connection.close()
 
-def evaluate_expressions(report: Report) -> List[Evaluation]:
+def evaluate_expressions(report: Report, task: Task) -> List[Evaluation]:
     variables = {}
     
     constants = Constant.getAll()
@@ -89,7 +89,7 @@ def evaluate_expressions(report: Report) -> List[Evaluation]:
             expressions.update({expression.variable_name: expression})
 
     # Evaluate the expressions
-    evaluations = ExpressionsUtil.evaluate_expressions(variables, expressions, report)
+    evaluations = ExpressionsUtil.evaluate_expressions(variables, expressions, task)
 
     # Set reportId for each evaluation and save
     for evaluation in evaluations:

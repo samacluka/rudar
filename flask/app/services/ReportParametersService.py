@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 import datetime
 import json
 from typing import List
-from app.models import Parameter, ReportParameter, DataType, Report
+from app.models import Parameter, ReportParameter, DataType, Report, Task
 from app.models.ReportParameter import ReportParameter
 from app.utils.units_util import converter
 from app.utils.db_util import get_db_connection
@@ -71,7 +71,7 @@ def get_number_types_by_report_id_with_parameters(report_id):
         cursor.close()
         connection.close()
 
-def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report, batch_id: int, processing_cost: float) -> List[ReportParameter]:
+def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report, task: Task, batch_id: int, processing_cost: float) -> List[ReportParameter]:
     report_parameters = []
     
     parsed_json = json.loads(json_str)
@@ -87,8 +87,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
             report_param.processing_cost = processing_cost
         except Exception as e:
             logger.error(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
-            report.add_error_note(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
-            report.save()
+            task.save_error_note(f"Exception on report parameter initialization [parameter id: {parameter.id}]: {e}")
             continue
         
         try:
@@ -119,14 +118,11 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                         error_notes = str(e)
                     
         except Exception as e:
-            logger.error(f"Failed to populate report parameter values [parameter id: {parameter.id}]: {e}")
-            error_notes = str(e)
+            error_notes = f"Failed to populate report parameter value [parameter id: {parameter.id}]: {e}"
+            logger.error(error_notes)
         
         if error_notes is not None:
-            report.add_note_index(f"ERROR:{parameter.variable_name}")
-            report.add_note(error_notes)
-            report.save()
-            
+            task.save_error_note(error_notes, f"ERROR:{parameter.variable_name}")
             report_param.error_notes = error_notes
             
         report_parameters.append(report_param)
@@ -134,9 +130,9 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
     return report_parameters
     
 
-def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report, batch_id: int, total_processing_cost: float) -> List[ReportParameter]:
+def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report, task: Task, batch_id: int, total_processing_cost: float) -> List[ReportParameter]:
     logger.info(f"Parsing JSON: {json_str}")
     processing_cost_per_parameter = total_processing_cost / len(parameters)
-    report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report, batch_id, processing_cost_per_parameter)
+    report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report, task, batch_id, processing_cost_per_parameter)
     report_parameters = ReportParameter.saveAll(report_parameters)
     return report_parameters
