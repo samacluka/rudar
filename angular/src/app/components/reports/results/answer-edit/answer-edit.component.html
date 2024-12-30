@@ -10,7 +10,7 @@
             ></textarea>
         </mat-form-field>        
 
-        <button mat-icon-button color="primary" matTooltip="Close" (click)="editting = false" tabindex="-1">
+        <button mat-icon-button color="primary" matTooltip="Close" (dblclick)="editting = false" tabindex="-1">
             <mat-icon>close</mat-icon>
         </button>
 
@@ -19,7 +19,7 @@
         </button>
     }
     @else {
-        <h4 class="plain-text" (click)="editting = true">
+        <h4 class="plain-text" (dblclick)="editting = true">
             @if(answer.id === null) {
                 No answer yet
             }
