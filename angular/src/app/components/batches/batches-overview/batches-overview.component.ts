@@ -261,6 +261,16 @@ export class BatchesOverviewComponent {
           field: 'errorNotes',
           tooltipField: 'errorNotes',
           filter: 'agTextColumnFilter',
+          onCellClicked: (event: CellClickedEvent) => {
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+              data: {
+                title: `Error Notes`,
+                message: `<pre style="font-family: "League Spartan", sans-serif;">${event.data?.errorNotes}</pre>`,
+                confirm: false,
+                cancel: false
+              }
+            });
+          },
           flex: 2
         },
         {
