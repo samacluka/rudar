@@ -55,6 +55,7 @@ class TaskService:
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
+        self.report.save_note(None, f"STP{Step.REPORT_DISSECTION}")
         return self.is_task_cancelled(Step.REPORT_DISSECTION)
         
     def run_embeddings_step(self):
@@ -66,6 +67,7 @@ class TaskService:
         self.blocks_map = {block.id: block for block in self.blocks}
         
         self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
+        self.report.save_note(None, f"STP{Step.EMBEDDING_GENERATION}")
         return self.is_task_cancelled(Step.EMBEDDING_GENERATION)
     
     def run_similarities_step(self, fresh: bool = True):
@@ -161,7 +163,6 @@ class TaskService:
         
     def set_tasks_last_completed_step_id(self, step_id: int):
         self.task.last_completed_step_id = step_id
-        self.report.save_note(None, f"STP{step_id}")
         
     def set_execution_time(self, millis):
         self.task.processing_milliseconds = millis
