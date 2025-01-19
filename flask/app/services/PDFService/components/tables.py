@@ -47,8 +47,9 @@ def outputs_to_objects(outputs, img_size, id2label):
         class_label = id2label[int(label)]
         if not class_label == 'no object':
             if score > 0.9:
-                objects.append({'label': class_label, 'score': float(score),
-                            'bbox': [float(elem) for elem in bbox]})
+                objects.append({'label': class_label, 
+                                'score': float(score),
+                                'bbox': [float(elem) for elem in bbox]})
 
     return objects
 
@@ -284,7 +285,6 @@ def objects_to_crops(img, tokens, objects, class_thresholds, padding=10):
     """
 
     table_crops = []
-    table_bboxes = []
     for obj in objects:
         if obj['score'] < class_thresholds[obj['label']]:
             continue
@@ -318,22 +318,35 @@ def objects_to_crops(img, tokens, objects, class_thresholds, padding=10):
         cropped_table['tokens'] = table_tokens
 
         table_crops.append(cropped_table)
-        table_bboxes.append(bbox)
 
-    return table_crops, table_bboxes
-                
+    return table_crops
+
+def convert_img_to_fitz_bbox(bbox, img, page):
+    if bbox is None or img is None or page is None:
+        return bbox
+    
+    cx0, cy0, cx1, cy1 = page.cropbox
+    x_scale = img.width / page.mediabox.width
+    y_scale = img.height / page.mediabox.height
+    
+    return [
+        bbox[0]/x_scale - cx0,
+        bbox[1]/y_scale - cy0,
+        bbox[2]/x_scale - cx0,
+        bbox[3]/y_scale - cy0
+    ]
         
-def get_table_imgs(path, page_num):
+def get_table_imgs(page, path, page_num):
     device = "cuda" if torch.cuda.is_available() else "cpu"
     model = AutoModelForObjectDetection.from_pretrained("microsoft/table-transformer-detection", revision="no_timm").to(device)
-    images = convert_from_path(path, first_page=page_num + 1, last_page=page_num + 1)
+    images = convert_from_path(path, first_page=page_num, last_page=page_num, dpi=500)
     
     if(len(images) == 0):
         return [], []
     
     image = images[0]
     detection_transform = transforms.Compose([
-        MaxResize(800),
+        MaxResize(2000),
         transforms.ToTensor(),
         transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     ])
@@ -355,8 +368,9 @@ def get_table_imgs(path, page_num):
         "no object": 10
     }
     crop_padding = 5
-
-    tables_crops, table_bboxes = objects_to_crops(image, tokens, objects, detection_class_thresholds, padding=crop_padding)
+    
+    table_bboxes = [convert_img_to_fitz_bbox(obj['bbox'], image, page) for obj in objects]
+    tables_crops = objects_to_crops(image, tokens, objects, detection_class_thresholds, padding=crop_padding)
     
     table_imgs = []
     for tc in tables_crops:
@@ -377,7 +391,7 @@ def per_cell_ocr_to_dataframe(img, df):
     structure_model.to(device)
 
     structure_transform = transforms.Compose([
-        MaxResize(1000),
+        MaxResize(2000),
         transforms.ToTensor(),
         transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
     ])
@@ -442,19 +456,18 @@ def img_to_df(img):
 
     return pd.DataFrame()
 
-def df_to_csv(df):
+def df_to_html(df):
     df = df.map(lambda x: x.replace('\n', '').strip() if isinstance(x, str) else x)
-    # df.to_excel("output.xlsx", index=False, header=False)
-    csv_buffer = io.StringIO()
-    df.to_csv(csv_buffer, index=False, header=False)
-    return csv_buffer.getvalue()
+    html_buffer = io.StringIO()
+    df.to_html(html_buffer, index=False, header=False)
+    return html_buffer.getvalue()
 
-def get_table_csvs(path, page_num):
-    imgs, bboxes = get_table_imgs(path, page_num)
-    csvs = []
+def get_table_htmls(page, path, page_num):
+    imgs, bboxes = get_table_imgs(page, path, page_num)
+    htmls = []
     for img in imgs:
         table_df = img_to_df(img)
         table_df = per_cell_ocr_to_dataframe(img, table_df)
-        csvs.append(df_to_csv(table_df))
-    return csvs, bboxes
+        htmls.append(df_to_html(table_df))
+    return htmls, bboxes
     
