@@ -14,6 +14,9 @@ def expand_bbox(bbox, upwards: bool, margin: int):
     return (x0, y0, x1, y1)
 
 def redact_bbox_from_page(page, bbox):
+    if page is None or bbox is None:
+        return page
+    
     try:
         rect = pymupdf.Rect(bbox)
         page.add_redact_annot(rect, fill=(0, 0, 0))

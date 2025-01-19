@@ -64,8 +64,7 @@ def extract_text_blocks_with_continuation(pdf_document, page_offset):
         blocks = page.get_text("blocks")
         
         for block in blocks:
-            x0, y0, x1, y1, text, block_type, block_id = block
-            text = text.strip()
+            text = block[4]
             
             if text:
                 for line_to_remove in lines_to_remove:
