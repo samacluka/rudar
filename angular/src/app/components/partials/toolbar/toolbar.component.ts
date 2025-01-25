@@ -73,6 +73,7 @@ export class ToolbarComponent implements OnInit {
 
   getUserFullName(): string {
     const user = this.authService.getCurrentUser();
+    if(!user) return "";
     return `${user.firstName} ${user.lastName}`;
   }
 

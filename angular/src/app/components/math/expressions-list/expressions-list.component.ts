@@ -9,13 +9,12 @@ import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { areVarsAvailable, variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
-import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { BaseMathComponent } from '../base-math.component';
 
 @Component({
   selector: 'app-expressions-list',
@@ -24,7 +23,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
   templateUrl: './expressions-list.component.html',
   styleUrl: './expressions-list.component.scss'
 })
-export class ExpressionsListComponent extends BaseEditableListComponent<Expression> implements OnInit {
+export class ExpressionsListComponent extends BaseMathComponent<Expression> implements OnInit {
 
   override itemNamePlural: string = 'expressions';
   override itemNameSingular: string = 'expression';
@@ -37,8 +36,8 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
 
   @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
   
-  hasDuplicates: boolean;
-  duplicates: string[];
+  override hasDuplicates: boolean;
+  override duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
 
   availableVariableNames: string[];
@@ -57,13 +56,14 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
   override httpDelete = this.httpService.deleteExpressions.bind(this.httpService);
 
   // DO NOT REMOVE: cdr here is necessary for math.util.ts
-  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
-    super(toastr, dialog, breakpointObserver);
+  constructor(private httpService: HttpService, cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(cdr, toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
-      duplicityCheck(duplicates, this);
+      this.duplicates = duplicates;
+      this.duplicityCheck();
     });
 
     this.availableVariableNamesSubscription = this.availableVariableName$.subscribe((availableVariableNames: string[]) => {
@@ -100,7 +100,7 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
       let isValid: boolean;
       this.hasInvalidExpressions = false;
       expressions?.forEach((node: Expression, index: number) => {
-        isValid = areVarsAvailable(node.expression, availVars);
+        isValid = this.areVarsAvailable(node.expression, availVars);
         if(this.hasInvalidExpressions || !isValid) this.hasInvalidExpressions = true;
         newMap.set(startIndex + index, isValid);
         availVars.push(node.variableName);
@@ -120,13 +120,14 @@ export class ExpressionsListComponent extends BaseEditableListComponent<Expressi
           ...this.getDefaultOrderNumberColDef()
         },
         {
+          colId: 'variableNames',
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agTextCellEditor',
-          valueSetter: params => variableNameValueSetter(params, this),
-          cellStyle: params => variableNameCellStyles(params, this.duplicates)
+          valueSetter: this.variableNameValueSetter.bind(this),
+          cellStyle: this.variableNameCellStyles.bind(this)
         },
         {
           headerName: 'Display Name',

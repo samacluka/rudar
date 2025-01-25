@@ -1,20 +1,19 @@
 import { CommonModule } from '@angular/common';
-import {  ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { DATA_TYPE, DataType, Dimension, Parameter, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, CellClassParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
-import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
-import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { BaseMathComponent } from '../base-math.component';
 
 @Component({
   selector: 'app-parameters-list',
@@ -23,7 +22,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
   templateUrl: './parameters-list.component.html',
   styleUrl: './parameters-list.component.scss'
 })
-export class ParametersListComponent extends BaseEditableListComponent<Parameter> implements OnInit {
+export class ParametersListComponent extends BaseMathComponent<Parameter> implements OnInit {
 
   override itemNamePlural: string = 'parameters';
   override itemNameSingular: string = 'parameter';
@@ -38,8 +37,8 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
 
   @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
-  hasDuplicates: boolean;
-  duplicates: string[];
+  override hasDuplicates: boolean;
+  override duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
   duplicatesSubscription: Subscription;
 
@@ -52,13 +51,14 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
   httpGetDimensionsSubscription: Subscription;
 
   // DO NOT REMOVE: cdr here is necessary for math.util.ts
-  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
-    super(toastr, dialog, breakpointObserver);
+  constructor(private httpService: HttpService, cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(cdr, toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
-      duplicityCheck(duplicates, this);
+      this.duplicates = duplicates;
+      this.duplicityCheck();
     });
 
     this.httpGetDimensionsSubscription = this.httpService.getDimensions().subscribe((dimensions: Dimension[]) => {
@@ -81,8 +81,8 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agTextCellEditor',
-          valueSetter: (params) => variableNameValueSetter(params, this),
-          cellStyle: (params: CellClassParams) => variableNameCellStyles(params, this.duplicates)
+          valueSetter: this.variableNameValueSetter.bind(this),
+          cellStyle: this.variableNameCellStyles.bind(this)
         },
         {
           headerName: 'Display Name',
@@ -204,11 +204,7 @@ export class ParametersListComponent extends BaseEditableListComponent<Parameter
 
   private emitVariableNames(): void {
     let variableNames: string[] = [];
-    this.gridApi.forEachNode((node, i) => {
-      if(!node.data.dataTypeId || node.data.dataTypeId === DATA_TYPE.NUMBER){
-        variableNames.push(node.data.variableName);
-      }
-    });
+    this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
     this.variableNameChange.emit(variableNames);
   }
 
