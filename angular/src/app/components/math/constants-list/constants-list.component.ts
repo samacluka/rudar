@@ -3,17 +3,16 @@ import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } fro
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, ValueFormatterParams, CellClassParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
 import { Constant, UOM } from '../../../models';
 import { MatDialog } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
-import { variableNameValueSetter, variableNameCellStyles, duplicityCheck } from '../math.util';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
-import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { HttpService } from '../../../services/http.service';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { BaseMathComponent } from '../base-math.component';
 
 @Component({
   selector: 'app-constants-list',
@@ -22,7 +21,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
   templateUrl: './constants-list.component.html',
   styleUrl: './constants-list.component.scss'
 })
-export class ConstantsListComponent extends BaseEditableListComponent<Constant> implements OnInit {
+export class ConstantsListComponent extends BaseMathComponent<Constant> implements OnInit {
 
   override itemNamePlural: string = 'constants';
   override itemNameSingular: string = 'constant';
@@ -35,8 +34,8 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
 
   @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
 
-  hasDuplicates: boolean;
-  duplicates: string[];
+  override hasDuplicates: boolean;
+  override duplicates: string[];
   @Input() duplicate$: Observable<string[]>;
   duplicatesSubscription: Subscription;
 
@@ -44,13 +43,14 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
   override httpDelete = this.httpService.deleteConstants.bind(this.httpService);
 
   // DO NOT REMOVE: cdr here is necessary for math.util.ts
-  constructor(private httpService: HttpService, private cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
-    super(toastr, dialog, breakpointObserver);
+  constructor(private httpService: HttpService, cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
+    super(cdr, toastr, dialog, breakpointObserver);
   }
 
   ngOnInit(): void {
     this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
-      duplicityCheck(duplicates, this);
+      this.duplicates = duplicates;
+      this.duplicityCheck();
     });
   }
 
@@ -61,13 +61,14 @@ export class ConstantsListComponent extends BaseEditableListComponent<Constant> 
           ...this.getDefaultOrderNumberColDef()
         },
         {
+          colId: 'variableNames',
           headerName: 'Variable Name',
           field: 'variableName',
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agTextCellEditor',
-          valueSetter: params => variableNameValueSetter(params, this),
-          cellStyle: (params: CellClassParams) => variableNameCellStyles(params, this.duplicates)
+          valueSetter: this.variableNameValueSetter.bind(this),
+          cellStyle: this.variableNameCellStyles.bind(this)
         },
         {
           headerName: 'Display Name',

@@ -9,7 +9,7 @@ import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { Constant, Expression, MathData, Parameter, UOM, DataType } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
-import { functions, MathFunction } from './math.util';
+import { functions, MathFunction } from './math-functions.util';
 
 @Component({
   selector: 'app-math',
@@ -95,20 +95,23 @@ export class MathComponent {
   }
 
   processVariableNames(){
-    // Duplicates
     const allVariableNames = [
       ...(this.constantsVariableNames ?? []),
       ...(this.parametersVariableNames ?? []),
       ...(this.expressionsVariableNames ?? [])
     ];
+
     const uniqueVariableNames = new Set(allVariableNames);
-    this._duplicates.next([...allVariableNames.filter(variableName => {
+
+    const duplicateVariableNames = [...allVariableNames.filter(variableName => {
       if(uniqueVariableNames.has(variableName)){
         uniqueVariableNames.delete(variableName);
         return false;
       }
       return true;
-    })]);
+    })];
+
+    this._duplicates.next(duplicateVariableNames);
 
     // Variables available to Expressions
     this._availableVariableNames.next([

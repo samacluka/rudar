@@ -1,0 +1,95 @@
+import { CellClassParams, IRowNode, ValueSetterParams } from "ag-grid-community";
+import { BaseEditableListComponent } from "../base/base-editable-list.component";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import { ChangeDetectorRef, Component } from "@angular/core";
+import { CommonModule } from "@angular/common";
+
+@Component({
+    template: '',
+    standalone: true,
+    imports: [CommonModule]
+})
+export abstract class BaseMathComponent<T extends { id: number }> extends BaseEditableListComponent<T> {
+
+    abstract duplicates: string[];
+    abstract hasDuplicates: boolean;
+
+    constructor(protected cdr: ChangeDetectorRef, protected override toastr: ToastrService, protected override dialog: MatDialog, protected override breakpointObserver: BreakpointObserver) {
+        super(toastr, dialog, breakpointObserver);
+    }
+
+    protected areVarsAvailable(expression: string, availableVars: string[]): boolean {
+        if(expression?.trim().length === 0) return true;
+        const usedVars: string[] = this.getVariables(expression);
+        return this.isSubset(availableVars, usedVars);
+    }
+
+    protected variableNameValueSetter(params: ValueSetterParams): boolean {
+        let newValue = params.newValue;
+        if(!this.isValidVariableName(newValue)) {
+          this.toastr.error('Variable names must only contain letters, numbers, and underscores');
+          newValue = this.removeAndCamelCase(newValue);
+        }
+        params.data.variableName = newValue;
+        this.syncListData();
+        return newValue !== params.oldValue;
+    }
+
+    protected variableNameCellStyles(params: CellClassParams): {[key: string]: string} {
+        if (this.duplicates.includes(params.data.variableName)) {
+            return {'border-color': 'red'};
+        }
+        return {'border-color': ''};
+    }
+    
+    protected duplicityCheck(){
+        let variableNames: string[] = [];
+        this.gridApi?.forEachNode((rowNode: IRowNode) => variableNames.push(rowNode.data.variableName));
+        this.hasDuplicates = this.anyDuplicates(this.duplicates, variableNames);
+        this.cdr.detectChanges();
+        setTimeout(() => this.gridApi?.refreshCells({ force: true, columns: ['variableNames'] }), 0);
+    }
+    
+    private getVariables(expression: string): string[] {
+        const regex = /\$([a-zA-Z0-9_]+)/g;
+        let match: RegExpExecArray | null;
+        const results: string[] = [];
+    
+        while ((match = regex.exec(expression)) !== null) {
+            results.push(match[1]);
+        }
+    
+        return results;
+    }
+    
+    private isSubset<T>(larger: T[], smaller: T[]): boolean {
+        if(larger === undefined || larger === null || smaller === undefined || smaller === null) return false;
+        return smaller.every(e => larger.includes(e));
+    }
+    
+    private isValidVariableName(str: string) {
+        const regex = /^[a-zA-Z0-9_]+$/;
+        return regex.test(str);
+    }
+    
+    private removeAndCamelCase(str: string) {
+        return str?.replace(/[^a-zA-Z0-9\s]/g, '')
+            .trim()
+            .split(/\s+/)
+            .map((word, index) => {
+                if (index === 0) {
+                    return word.toLowerCase();
+                }
+                return word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+            })
+            .join('');
+    }
+    
+    private anyDuplicates(duplicates: string[], variableNames: string[]): boolean {
+        if(!duplicates?.length || !variableNames?.length) return false;
+        return duplicates.some(e => variableNames.includes(e));
+    }
+
+}

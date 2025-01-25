@@ -74,6 +74,11 @@ export class BatchesOverviewComponent {
     this.batchId = new Number(this.route.snapshot.params['id']).valueOf();
     this.getOverview();
 
+    let iid = setInterval(() => {
+      this.getOverview();
+      if(this.progress == 100) clearInterval(iid);
+    }, 60000)
+
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.stepsMap = new Map( steps.map(s => [s.id, s]) );
       setTimeout(() => this.stepsLoaded = true);
