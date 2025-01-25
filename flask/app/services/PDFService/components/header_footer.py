@@ -3,8 +3,6 @@ logger = logging.getLogger(__name__)
 
 import pymupdf
 from collections import Counter
-from sklearn.feature_extraction.text import CountVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
 from app.services.PDFService.utils.globals import get_stopwords
 from app.services.EmbeddingService import get_text_similarity
 
