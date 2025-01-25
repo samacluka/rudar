@@ -54,8 +54,10 @@ class TaskService:
             
         self.blocks_map = {block.id: block for block in self.blocks}
         
-        self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
-        self.report.save_note(None, f"STP{Step.REPORT_DISSECTION}")
+        if self.blocks is not None and len(self.blocks) > 0:
+            self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
+            self.report.save_note(None, f"STP{Step.REPORT_DISSECTION}")
+            
         return self.is_task_cancelled(Step.REPORT_DISSECTION)
         
     def run_embeddings_step(self):
@@ -66,8 +68,10 @@ class TaskService:
         self.blocks = Block.saveAll( blocks )
         self.blocks_map = {block.id: block for block in self.blocks}
         
-        self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
-        self.report.save_note(None, f"STP{Step.EMBEDDING_GENERATION}")
+        if all(block.embedding is not None for block in self.blocks):
+            self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
+            self.report.save_note(None, f"STP{Step.EMBEDDING_GENERATION}")
+            
         return self.is_task_cancelled(Step.EMBEDDING_GENERATION)
     
     def run_similarities_step(self, fresh: bool = True):
