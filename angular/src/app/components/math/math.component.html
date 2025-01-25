@@ -1,26 +1,14 @@
 <app-toolbar>
 
-  @if (uomMapBuilt) {
-    <app-constants-list
-        [listData]="constants"
-        (variableNameChange)="constantsVariableNames = $event; this.processVariableNames();"
-        [uoms]="uoms"
-        [uomMap]="uomMap"
-        [duplicate$]="duplicates"
-    ></app-constants-list>
+  <app-constants-list
+      [uom$]="uoms"
+      [duplicate$]="duplicates"
+  ></app-constants-list>
 
-    @if (dataTypeMapBuilt) {
-      <app-parameters-list
-          [listData]="parameters"
-          (variableNameChange)="parametersVariableNames = $event; this.processVariableNames();"
-          [uoms]="uoms"
-          [uomMap]="uomMap"
-          [dataTypes]="dataTypes"
-          [dataTypeMap]="dataTypeMap"
-          [duplicate$]="duplicates"
-      ></app-parameters-list>
-    }
-  }
+  <app-parameters-list
+      [uom$]="uoms"
+      [duplicate$]="duplicates"
+  ></app-parameters-list>
 
   @if (functions) {
     <mat-expansion-panel style="width: 85%; margin: 3% auto;">
@@ -42,15 +30,10 @@
     </mat-expansion-panel>
   }
 
-  @if (uomMapBuilt) {
-    <app-expressions-list
-        [listData]="expressions"
-        (variableNameChange)="expressionsVariableNames = $event; this.processVariableNames();"
-        [uoms]="uoms"
-        [uomMap]="uomMap"
-        [duplicate$]="duplicates"
-        [availableVariableName$]="availableVariableNames"
-    ></app-expressions-list>
-  }
+  <app-expressions-list
+      [uom$]="uoms"
+      [duplicate$]="duplicates"
+      [availableVariableName$]="availableVariableNames"
+  ></app-expressions-list>
 
 </app-toolbar>

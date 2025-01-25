@@ -3,21 +3,63 @@ import { BaseEditableListComponent } from "../base/base-editable-list.component"
 import { ToastrService } from "ngx-toastr";
 import { MatDialog } from "@angular/material/dialog";
 import { BreakpointObserver } from "@angular/cdk/layout";
-import { ChangeDetectorRef, Component } from "@angular/core";
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { BehaviorSubject, Observable, Subscription } from "rxjs";
+import { UOM } from "../../models";
+import { UOMPlusMap } from "./math.util";
 
 @Component({
     template: '',
     standalone: true,
     imports: [CommonModule]
 })
-export abstract class BaseMathComponent<T extends { id: number }> extends BaseEditableListComponent<T> {
+export abstract class BaseMathComponent<T extends { id: number, variableName: string }> extends BaseEditableListComponent<T> {
 
-    abstract duplicates: string[];
-    abstract hasDuplicates: boolean;
+    @Input() uom$: Observable<UOMPlusMap>;
+    protected uoms: UOM[];
+    protected uomMap: Map<number, string>;
+    protected uomMapBuilt: boolean = false;
+    private uomSubscription: Subscription;
 
-    constructor(protected cdr: ChangeDetectorRef, protected override toastr: ToastrService, protected override dialog: MatDialog, protected override breakpointObserver: BreakpointObserver) {
+    duplicates: string[];
+    hasDuplicates: boolean;
+
+    @Input() duplicate$: Observable<string[]>;
+    private duplicatesSubscription: Subscription;
+
+    private variableNameChangeSubject = new BehaviorSubject<string[]>([]);
+    public get variableNameChange(): Observable<string[]> {
+        return this.variableNameChangeSubject.asObservable();
+    }
+
+    constructor(protected cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
         super(toastr, dialog, breakpointObserver);
+    }
+
+    public ngOnInit(): void {
+        this.getListData();
+
+        this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
+            this.duplicates = duplicates;
+            this.duplicityCheck();
+        });
+
+        this.uomSubscription = this.uom$.subscribe((uomPlusMap: UOMPlusMap) => {
+            this.uoms = uomPlusMap.uoms;
+            this.uomMap = uomPlusMap.uomMap;
+            setTimeout(() => this.uomMapBuilt = true);
+        });
+    }
+
+    protected emitVariableNames(): void {
+        let variableNames: string[] = [];
+        if(this.gridApi){
+            this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
+        } else {
+            variableNames = this.listData.map(ld => ld.variableName);
+        }
+        this.variableNameChangeSubject.next(variableNames);
     }
 
     protected areVarsAvailable(expression: string, availableVars: string[]): boolean {
@@ -90,6 +132,12 @@ export abstract class BaseMathComponent<T extends { id: number }> extends BaseEd
     private anyDuplicates(duplicates: string[], variableNames: string[]): boolean {
         if(!duplicates?.length || !variableNames?.length) return false;
         return duplicates.some(e => variableNames.includes(e));
+    }
+
+    override ngOnDestroy(): void {
+        super.ngOnDestroy();
+        if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
+        if(this.uomSubscription) this.uomSubscription.unsubscribe();
     }
 
 }

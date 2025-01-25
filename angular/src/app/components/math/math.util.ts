@@ -1,3 +1,10 @@
+import { UOM } from "../../models";
+
+export interface UOMPlusMap {
+    uoms: UOM[]
+    uomMap: Map<number, string> 
+}
+
 export interface MathFunction {
     name: string,
     description: string

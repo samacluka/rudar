@@ -1,12 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { DATA_TYPE, DataType, Dimension, Parameter, UOM } from '../../../models';
+import { DATA_TYPE, DataType, Dimension, Parameter } from '../../../models';
 import { GridOptions, ValueFormatterParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, Subscription } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
@@ -28,20 +28,13 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
   override itemNameSingular: string = 'parameter';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
-  @Input() override listData: Parameter[] = [];
+  override listData: Parameter[] = [];
+  
+  dataTypes: DataType[];
+  dataTypeMap: Map<number, string>;
+  dataTypeMapBuilt: boolean = false;
 
-  @Input() uoms: UOM[];
-  @Input() uomMap: Map<number, string>;
-  @Input() dataTypes: DataType[];
-  @Input() dataTypeMap: Map<number, string>;
-
-  @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
-
-  override hasDuplicates: boolean;
-  override duplicates: string[];
-  @Input() duplicate$: Observable<string[]>;
-  duplicatesSubscription: Subscription;
-
+  override httpGet = this.httpService.getParameters.bind(this.httpService);
   override httpSave = this.httpService.saveParameters.bind(this.httpService);
   override httpDelete = this.httpService.deleteParameters.bind(this.httpService);
 
@@ -49,22 +42,25 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
   dimensions: Dimension[];
   dimensionsMap: Map<number, Dimension>;
   httpGetDimensionsSubscription: Subscription;
+  httpGetDataTypesSubscription: Subscription;
 
-  // DO NOT REMOVE: cdr here is necessary for math.util.ts
   constructor(private httpService: HttpService, cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
     super(cdr, toastr, dialog, breakpointObserver);
   }
 
-  ngOnInit(): void {
-    this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
-      this.duplicates = duplicates;
-      this.duplicityCheck();
-    });
+  override ngOnInit(): void {
+    super.ngOnInit();
 
     this.httpGetDimensionsSubscription = this.httpService.getDimensions().subscribe((dimensions: Dimension[]) => {
       this.dimensions = dimensions;
       this.dimensionsMap = new Map( dimensions.map(d => [d.id, d]) );
       setTimeout(() => this.dimensionsLoaded = true);
+    });
+
+    this.httpGetDataTypesSubscription = this.httpService.getDataTypes().subscribe((dataTypes: DataType[]) => {
+      this.dataTypes = dataTypes ?? [];
+      this.dataTypeMap = new Map( this.dataTypes.map(c => [c.id, c.name ?? '']) );
+      setTimeout(() => this.dataTypeMapBuilt = true);
     });
   }
 
@@ -202,20 +198,13 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
     } as GridOptions;
   }
 
-  private emitVariableNames(): void {
-    let variableNames: string[] = [];
-    this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
-    this.variableNameChange.emit(variableNames);
-  }
-
   override preInsertDuplicateRowCallback(newRow: Parameter, index: number): Parameter {
     newRow.variableName = null;
     return newRow;
   }
 
-  override httpDeleteCallback(): void {
-    this.emitVariableNames();
-  }
+  override httpGetCallback = (): void => this.emitVariableNames();
+  override httpDeleteCallback = (): void => this.emitVariableNames();
 
   override onCellValueChangedCallback(event: CellValueChangedEvent): void {
     if(event.colDef.field === 'variableName'){
@@ -225,6 +214,5 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
-    if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
   }
 }

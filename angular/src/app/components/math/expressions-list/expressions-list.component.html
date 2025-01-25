@@ -23,7 +23,7 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-@if (expressionValidityMapIsBuilt) {
+@if (expressionValidityMapIsBuilt && uomMapBuilt) {
     <ag-grid-angular
         [rowData]="listData"
         [gridOptions]="getGridOptions()"

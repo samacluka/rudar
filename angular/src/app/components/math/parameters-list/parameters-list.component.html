@@ -22,7 +22,7 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-@if(dimensionsLoaded){
+@if(dimensionsLoaded && dataTypeMapBuilt && uomMapBuilt){
     <ag-grid-angular
         [rowData]="listData"
         [gridOptions]="getGridOptions()"

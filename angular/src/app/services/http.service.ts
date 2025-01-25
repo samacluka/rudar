@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup} from "../models";
+import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType} from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -103,6 +103,15 @@ export class HttpService {
     return this.http.delete<void>(url, {body});
   }
 
+  /* *** ***************************** *** */
+  /* *** ********** DATA TYPE ******** *** */
+  /* *** ***************************** *** */
+
+  public getDataTypes(): Observable<DataType[]> {
+    const url: string = HttpService.prepareURL(`/api/dataTypes`);
+    return this.http.get<DataType[]>(url);
+  }
+
   /* *** ************************** *** */
   /* *** ******* EVALUATIONS ****** *** */
   /* *** ************************** *** */
@@ -171,15 +180,6 @@ export class HttpService {
     const url: string = HttpService.prepareURL(`/api/filters`);
     const filterIds: number[] = filters.map(filter => filter.id);
     return this.http.delete<void>(url, {body: filterIds});
-  }
-
-  /* *** ********************** *** */
-  /* *** ********* MATH ******* *** */
-  /* *** ********************** *** */
-
-  public getMathData(): Observable<MathData> {
-    const url: string = HttpService.prepareURL(`/api/mathData`);
-    return this.http.get<MathData>(url);
   }
 
   /* *** **************************** *** */
