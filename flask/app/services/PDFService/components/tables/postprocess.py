@@ -2,7 +2,6 @@ from collections import defaultdict
 
 from fitz import Rect
 
-
 def apply_threshold(objects, threshold):
     """
     Filter out objects below a certain score.

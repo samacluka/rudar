@@ -1,6 +1,5 @@
 from collections import OrderedDict, defaultdict
 import xml.etree.ElementTree as ET
-from app.services.PDFService.components import postprocess
 import torch
 from torchvision import transforms
 from PIL import Image
@@ -8,6 +7,9 @@ from pymupdf import Rect
 import pymupdf
 import numpy as np
 import pandas as pd
+from app.services.PDFService.components.tables.TableHTML import TableGraph
+
+from app.services.PDFService.components.tables import postprocess
 
 class MaxResize(object):
     def __init__(self, max_size=800):
@@ -49,18 +51,18 @@ def get_class_map(data_type):
     return class_map
 
 detection_class_thresholds = {
-    "table": 0.5,
-    "table rotated": 0.5,
+    "table": 0.9,
+    "table rotated": 0.9,
     "no object": 10
 }
 
 structure_class_thresholds = {
-    "table": 0.5,
-    "table column": 0.5,
-    "table row": 0.5,
-    "table column header": 0.5,
-    "table projected row header": 0.5,
-    "table spanning cell": 0.5,
+    "table": 0.9,
+    "table column": 0.9,
+    "table row": 0.9,
+    "table column header": 0.9,
+    "table projected row header": 0.9,
+    "table spanning cell": 0.9,
     "no object": 10
 }
 # for output bounding box post-processing
@@ -514,6 +516,10 @@ def cells_to_html(cells):
 
     return str(ET.tostring(table, encoding="unicode", short_empty_elements=False))
 
+def cells_to_graph_to_html(cells):
+    graph = TableGraph(cells)
+    return graph.to_html()
+
 class TableExtractionPipeline(object):
     def __init__(self, det_device=None, str_device=None, det_model=None, str_model=None, zoom=1):
 
@@ -607,6 +613,7 @@ class TableExtractionPipeline(object):
         if len(tables_cells) == 0 or len(tables_cells[0]) == 0:
             return out_formats
         
+        # if len(pdf_page.get_text(clip=[coord/self.zoom for coord in bbox]).strip()) > 0:
         for cell in tables_cells[0]:
             textbbox = [bbox[0]+cell['bbox'][0], bbox[1]+cell['bbox'][1], bbox[0]+cell['bbox'][2], bbox[1]+cell['bbox'][3]]
             textbbox = [coord/self.zoom for coord in textbbox]
@@ -617,7 +624,7 @@ class TableExtractionPipeline(object):
         if out_html:
             # tables_htmls = [cells_to_html(cells) for cells in tables_cells]
             # out_formats['html'] = tables_htmls
-            out_formats['html'] = cells_to_html(tables_cells[0])
+            out_formats['html'] = cells_to_graph_to_html(tables_cells[0])
         
         # Convert cells to CSV, including flattening multi-row column headers to a single row 
         if out_csv:

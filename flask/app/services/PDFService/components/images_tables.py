@@ -5,10 +5,9 @@ import pymupdf
 import re
 import traceback
 
-# from app.services.PDFService.components.tables import get_table_htmls
 from app.services.PDFService.utils.helpers import redact_bbox_from_page, replace_page_in_pdf
 
-from app.services.PDFService.components.TATRsource import TableExtractionPipeline
+from app.services.PDFService.components.tables.TATRsource import TableExtractionPipeline
 import torch
 from transformers import TableTransformerForObjectDetection, AutoModelForObjectDetection
 
@@ -90,12 +89,11 @@ def extract_images_and_captions(page, page_num):
 
 def extract_tables_from_pdf_page(page, page_num):
     extracted_tables = pipe.extract(page, out_html=True)
-    # htmls, bboxes = get_table_htmls(page, path, page_num)
 
     tables = []
     for table in extracted_tables:
-        html = table['html']
-        bbox = table['bbox']
+        html = table['html'] if 'html' in table else None
+        bbox = table['bbox'] if 'bbox' in table else None
         
         caption, caption_bbox = find_caption(page, bbox)
         
