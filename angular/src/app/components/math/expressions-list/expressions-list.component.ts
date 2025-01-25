@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
@@ -29,16 +29,7 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
   override itemNameSingular: string = 'expression';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
-  @Input() override listData: Expression[] = [];
-
-  @Input() uoms: UOM[];
-  @Input() uomMap: Map<number, string>;
-
-  @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
-  
-  override hasDuplicates: boolean;
-  override duplicates: string[];
-  @Input() duplicate$: Observable<string[]>;
+  override listData: Expression[] = [];
 
   availableVariableNames: string[];
   @Input() availableVariableName$: Observable<string[]>;
@@ -47,24 +38,20 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
   expressionValidityMap: Map<number, boolean>;
   expressionValidityMapIsBuilt: boolean;
 
-  duplicatesSubscription: Subscription;
   availableVariableNamesSubscription: Subscription;
 
   override dialogRef: MatDialogRef<any> = null;
 
+  override httpGet = this.httpService.getExpressions.bind(this.httpService);
   override httpSave = this.httpService.saveExpressions.bind(this.httpService);
   override httpDelete = this.httpService.deleteExpressions.bind(this.httpService);
 
-  // DO NOT REMOVE: cdr here is necessary for math.util.ts
   constructor(private httpService: HttpService, cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
     super(cdr, toastr, dialog, breakpointObserver);
   }
 
-  ngOnInit(): void {
-    this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
-      this.duplicates = duplicates;
-      this.duplicityCheck();
-    });
+  override ngOnInit(): void {
+    super.ngOnInit();
 
     this.availableVariableNamesSubscription = this.availableVariableName$.subscribe((availableVariableNames: string[]) => {
       this.availableVariableNames = availableVariableNames;
@@ -193,12 +180,6 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
     } as GridOptions;
   }
 
-  private emitVariableNames(): void {
-    let variableNames: string[] = [];
-    this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
-    this.variableNameChange.emit(variableNames);
-  }
-
   override onRowDragEndCallback(params: RowDragEndEvent): void {
     this.checkExpressionValidity();
     params.api.refreshCells({ force: true, columns: ['expression'] });
@@ -209,6 +190,7 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
     return newRow;
   }
 
+  override httpGetCallback = (): void => this.emitVariableNames();
   override httpDeleteCallback(): void {
     this.emitVariableNames();
     this.checkExpressionValidity();
@@ -222,9 +204,6 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
-    if(this.httpSaveSubscription) this.httpSaveSubscription.unsubscribe();
-    if(this.httpDeleteSubscription) this.httpDeleteSubscription.unsubscribe();
-    if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
     if(this.availableVariableNamesSubscription) this.availableVariableNamesSubscription.unsubscribe();
   }
 

@@ -1,12 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, ValueFormatterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
-import { Constant, UOM } from '../../../models';
+import { Constant } from '../../../models';
 import { MatDialog } from '@angular/material/dialog';
-import { Observable, Subscription } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
@@ -27,31 +26,18 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
   override itemNameSingular: string = 'constant';
   override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = false;
-  @Input() override listData: Constant[] = [];
+  override listData: Constant[] = [];
 
-  @Input() uoms: UOM[];
-  @Input() uomMap: Map<number, string>;
-
-  @Output() variableNameChange: EventEmitter<string[]> = new EventEmitter<string[]>();
-
-  override hasDuplicates: boolean;
-  override duplicates: string[];
-  @Input() duplicate$: Observable<string[]>;
-  duplicatesSubscription: Subscription;
-
+  override httpGet = this.httpService.getConstants.bind(this.httpService);
   override httpSave = this.httpService.saveConstants.bind(this.httpService);
   override httpDelete = this.httpService.deleteConstants.bind(this.httpService);
 
-  // DO NOT REMOVE: cdr here is necessary for math.util.ts
   constructor(private httpService: HttpService, cdr: ChangeDetectorRef, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
     super(cdr, toastr, dialog, breakpointObserver);
   }
 
-  ngOnInit(): void {
-    this.duplicatesSubscription = this.duplicate$.subscribe((duplicates: string[]) => {
-      this.duplicates = duplicates;
-      this.duplicityCheck();
-    });
+  override ngOnInit(): void {
+    super.ngOnInit();    
   }
 
   getGridOptions(): GridOptions {
@@ -120,20 +106,13 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
     } as GridOptions;
   }
 
-  private emitVariableNames(): void {
-    let variableNames: string[] = [];
-    this.gridApi.forEachNode((node, i) => variableNames.push(node.data.variableName));
-    this.variableNameChange.emit(variableNames);
-  }
-
   override preInsertDuplicateRowCallback(newRow: Constant, index: number): Constant {
     newRow.variableName = null;
     return newRow;
   }
 
-  override httpDeleteCallback(): void {
-    this.emitVariableNames();
-  }
+  override httpGetCallback = (): void => this.emitVariableNames();
+  override httpDeleteCallback = (): void => this.emitVariableNames();
 
   override onCellValueChangedCallback(event: CellValueChangedEvent): void {
       if(event.colDef.field === 'variableName'){
@@ -143,7 +122,6 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
 
   override ngOnDestroy(): void {
     super.ngOnDestroy();
-    if(this.duplicatesSubscription) this.duplicatesSubscription.unsubscribe();
   }
 
 }

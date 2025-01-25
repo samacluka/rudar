@@ -22,9 +22,11 @@
     </mat-grid-tile>
 </mat-grid-list>
 
-<ag-grid-angular
-    [rowData]="listData"
-    [gridOptions]="getGridOptions()"
-    class="ag-theme-quartz"
-    [style]="'height: 50%; width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto 5% auto;'"
-/>
+@if(uomMapBuilt){
+    <ag-grid-angular
+        [rowData]="listData"
+        [gridOptions]="getGridOptions()"
+        class="ag-theme-quartz"
+        [style]="'height: 50%; width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto 5% auto;'"
+    />
+}

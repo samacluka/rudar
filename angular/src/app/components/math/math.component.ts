@@ -1,15 +1,15 @@
 import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import {MatExpansionModule} from '@angular/material/expansion';
-import {MatListModule} from '@angular/material/list';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatListModule } from '@angular/material/list';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
-import { BehaviorSubject, Observable, Subscription } from 'rxjs';
-import { Constant, Expression, MathData, Parameter, UOM, DataType } from '../../models';
+import { BehaviorSubject, combineLatest, map, Observable, Subscription } from 'rxjs';
+import { UOM } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
-import { functions, MathFunction } from './math-functions.util';
+import { functions, MathFunction, UOMPlusMap } from './math.util';
 
 @Component({
   selector: 'app-math',
@@ -25,17 +25,6 @@ export class MathComponent {
   @ViewChild(ExpressionsListComponent) expressionsListComponent!: ExpressionsListComponent;
 
   functions: Map<string, MathFunction[]> = functions;
-  dataTypes: DataType[];
-  constants: Constant[];
-  parameters: Parameter[];
-  expressions: Expression[];
-
-  uoms: UOM[];
-  uomMap: Map<number, string>;
-  dataTypeMap: Map<number, string>;
-
-  uomMapBuilt: boolean = false;
-  dataTypeMapBuilt: boolean = false;
 
   constantsVariableNames: string[] = [];
   parametersVariableNames: string[] = [];
@@ -47,7 +36,9 @@ export class MathComponent {
   private _availableVariableNames = new BehaviorSubject<string[]>([]);
   availableVariableNames: Observable<string[]> = this._availableVariableNames.asObservable();
 
-  private httpGetUOMsDataSubscription: Subscription;
+  uoms: Observable<UOMPlusMap>;
+
+  private variableNamesSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
   constructor(private httpService: HttpService) {
@@ -55,28 +46,24 @@ export class MathComponent {
   }
 
   ngOnInit(): void {
-    this.httpGetUOMsDataSubscription = this.httpService.getUOMs().subscribe((uoms: UOM[]) => {
-      this.uoms = uoms ?? [];
-      this.uomMap = new Map( this.uoms?.map(c => [c.id, c.name ?? '']) );
-      setTimeout(() => this.uomMapBuilt = true);
-    });
+    this.uoms = this.httpService.getUOMs().pipe(map((uoms: UOM[]) => {
+      return {
+        uoms,
+        uomMap: new Map( uoms?.map(c => [c.id, c.name ?? '']) )
+      };
+    }));
+  }
 
-    this.httpGetMathDataSubscription = this.httpService.getMathData().subscribe((data: MathData) => {
-      this.dataTypes = data?.dataTypes ?? [];
-      this.constants = data?.constants ?? [];
-      this.parameters = data?.parameters ?? [];
-      this.expressions = data?.expressions ?? [];
-      
-      this.dataTypeMap = new Map( this.dataTypes?.map(c => [c.id, c.name ?? '']) );
-      this.constantsVariableNames = this.constants.map(c => c.variableName);
-      this.parametersVariableNames = this.parameters.map(p => p.variableName);
-      this.expressionsVariableNames = this.expressions.map(e => e.variableName);
-
-      setTimeout(() => {
-        this.dataTypeMapBuilt = true;
-        this.processVariableNames();
-      });
-      
+  ngAfterViewInit() {
+    this.variableNamesSubscription = combineLatest([
+      this.constantsListComponent.variableNameChange,
+      this.parametersListComponent.variableNameChange,
+      this.expressionsListComponent.variableNameChange
+    ]).subscribe(([constants, parameters, expressions]) => {
+      this.constantsVariableNames = constants;
+      this.parametersVariableNames = parameters;
+      this.expressionsVariableNames = expressions;
+      this.processVariableNames();
     });
   }
 
@@ -92,7 +79,7 @@ export class MathComponent {
       sum += functions.length;
     }
     return sum;
-  }
+  }  
 
   processVariableNames(){
     const allVariableNames = [
@@ -127,7 +114,7 @@ export class MathComponent {
   }
 
   ngOnDestroy(): void {
-    if(this.httpGetUOMsDataSubscription) this.httpGetUOMsDataSubscription.unsubscribe();
+    if(this.variableNamesSubscription) this.variableNamesSubscription.unsubscribe();
     if(this.httpGetMathDataSubscription) this.httpGetMathDataSubscription.unsubscribe();
   }
 
