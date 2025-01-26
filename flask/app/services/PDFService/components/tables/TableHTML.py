@@ -95,9 +95,13 @@ class TableGraph:
         ]
 
         # Sort cells by top-to-bottom, then left-to-right
-        self.cells = sorted(self.cells, key=lambda cell: (cell.bbox[1], cell.bbox[0]))
-        self.determine_relationships()
-        self.calculate_spans()
+        self.is_empty = all(len(cell.content.strip()) == 0 for cell in self.cells)
+        self.single_celled = len(self.cells) == 1
+        
+        if not (self.is_empty or self.single_celled):
+            self.cells = sorted(self.cells, key=lambda cell: (cell.bbox[1], cell.bbox[0]))
+            self.determine_relationships()
+            self.calculate_spans()
     
     def determine_relationships(self):
         """Determine relationships (top, right, bottom, left) between all cells."""
@@ -214,6 +218,9 @@ class TableGraph:
         """
         Converts the TableGraph into an HTML table structure and renders it.
         """
+        if self.is_empty or self.single_celled:
+            return None
+        
         # Create the root table element
         table = Table(props={'border': 1})
         
@@ -257,9 +264,6 @@ class TableGraph:
     
         # Render and return the HTML
         return table.render()
-
-
-
 
 
 class Cell:
