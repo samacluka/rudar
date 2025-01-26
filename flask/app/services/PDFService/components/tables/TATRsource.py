@@ -51,18 +51,18 @@ def get_class_map(data_type):
     return class_map
 
 detection_class_thresholds = {
-    "table": 0.9,
-    "table rotated": 0.9,
+    "table": 0.5,
+    "table rotated": 0.5,
     "no object": 10
 }
 
 structure_class_thresholds = {
-    "table": 0.9,
-    "table column": 0.9,
-    "table row": 0.9,
-    "table column header": 0.9,
-    "table projected row header": 0.9,
-    "table spanning cell": 0.9,
+    "table": 0.5,
+    "table column": 0.5,
+    "table row": 0.5,
+    "table column header": 0.5,
+    "table projected row header": 0.5,
+    "table spanning cell": 0.5,
     "no object": 10
 }
 # for output bounding box post-processing
@@ -540,7 +540,6 @@ class TableExtractionPipeline(object):
         
         self.zoom = zoom
         
-
     def __call__(self, pdf_page, page_tokens=None):
         return self.extract(self, pdf_page, page_tokens)
 
