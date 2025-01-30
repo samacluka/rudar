@@ -96,6 +96,7 @@ class TableGraph:
         ]
         
         self.calculate_grid_structure()
+        self.normalize_spans()
         self.calculate_spans()
         
         self.single_row = len(self.grid) == 1
@@ -106,7 +107,7 @@ class TableGraph:
         self.is_empty = num_populated_cells <= 1
         self.mostly_empty = (num_populated_cells / num_total_cells) < 0.25
                     
-    def draw_grid(self):
+    def _draw_grid(self):
         """Visually represent the table's grid structure."""
         if not hasattr(self, 'grid') or not self.grid:
             print("Grid structure has not been calculated.")
@@ -181,6 +182,41 @@ class TableGraph:
                 for col in range(col_start, col_end):
                     self.grid[row][col] = cell
              
+    def normalize_spans(self):
+        """
+        Normalize the grid structure by removing redundant rows or columns that are identical to their adjacent counterparts.
+        This ensures that true spanning situations are preserved while simplifying the grid.
+        """
+        if not hasattr(self, 'grid') or not self.grid:
+            return
+
+        # Normalize rows
+        row = 0
+        while row < len(self.grid) - 1:
+            # Check if the current row is identical to the next row
+            if self.grid[row] == self.grid[row + 1]:
+                # Remove the next row (row + 1) since it's identical to the current row
+                del self.grid[row + 1]
+            else:
+                # Move to the next row only if no deletion occurred
+                row += 1
+
+        # Normalize columns
+        col = 0
+        while col < len(self.grid[0]) - 1:
+            # Check if the current column is identical to the next column
+            is_identical_column = all(
+                self.grid[row][col] == self.grid[row][col + 1]
+                for row in range(len(self.grid))
+            )
+            if is_identical_column:
+                # Remove the next column (col + 1) since it's identical to the current column
+                for row in range(len(self.grid)):
+                    del self.grid[row][col + 1]
+            else:
+                # Move to the next column only if no deletion occurred
+                col += 1
+             
     def calculate_spans(self):
         """Calculate rowspan and colspan for each cell."""
         # Reset rowspan and colspan for all cells
@@ -208,59 +244,7 @@ class TableGraph:
 
                     # Mark this cell as visited
                     visited.add(cell)
-                    
-        self.normalize_spans()
-                    
-    def normalize_spans(self):
-        """
-        Normalize rowspan and colspan values for rows and columns where all cells have the same span.
-        If all cells in a row have the same rowspan, set their rowspan to None.
-        If all cells in a column have the same colspan, set their colspan to None.
-        """
-        if not hasattr(self, 'grid') or not self.grid:
-            return
-
-        # Normalize rowspan for rows
-        for row in range(len(self.grid)):
-            # Find the first non-None cell in the row
-            first_cell = next((cell for cell in self.grid[row] if cell is not None), None)
-            if first_cell is None:
-                continue
-            uniform_rowspan = first_cell.rowspan
-
-            # Check if all non-None cells in the row have the same rowspan
-            is_uniform_rowspan = all(
-                cell is not None and cell.rowspan == uniform_rowspan
-                for cell in self.grid[row]
-            )
-
-            # If uniform, set rowspan to None for all non-None cells in the row
-            if is_uniform_rowspan:
-                for cell in self.grid[row]:
-                    if cell is not None:
-                        cell.rowspan = None
-
-        # Normalize colspan for columns
-        for col in range(len(self.grid[0])):
-            # Find the first non-None cell in the column
-            first_cell = next((self.grid[row][col] for row in range(len(self.grid)) if self.grid[row][col] is not None), None)
-            if first_cell is None:
-                continue
-            uniform_colspan = first_cell.colspan
-
-            # Check if all non-None cells in the column have the same colspan
-            is_uniform_colspan = all(
-                self.grid[row][col] is not None and self.grid[row][col].colspan == uniform_colspan
-                for row in range(len(self.grid))
-            )
-
-            # If uniform, set colspan to None for all non-None cells in the column
-            if is_uniform_colspan:
-                for row in range(len(self.grid)):
-                    cell = self.grid[row][col]
-                    if cell is not None:
-                        cell.colspan = None
-
+                
     def to_html(self):
         """
         Converts the TableGraph into an HTML table structure using the grid attribute,
@@ -268,7 +252,7 @@ class TableGraph:
         """
         if self.single_row or self.single_column or self.is_empty or self.mostly_empty:
             print(f'Failed to generate table: {"Single Row" if self.single_row else ""} {"Single Column" if self.single_column else ""} {"Is Empty" if self.is_empty else ""} {"Mostly Empty" if self.mostly_empty else ""}')
-            self.draw_grid()
+            self._draw_grid()
             return None
         
         table = Table(props={'border': 1})
