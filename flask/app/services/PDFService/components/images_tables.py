@@ -62,7 +62,7 @@ def find_caption(page, bbox, margin=30):
     # Select the most likely caption
     if caption_above and caption_below:
         # Prioritize based on proximity
-        if (y0 - above_box.y0) < (below_box.y1 - y1):
+        if (y0 - bbox_above[1]) < (bbox_below[3] - y1):
             return caption_above, bbox_above
         else:
             return caption_below, bbox_below
