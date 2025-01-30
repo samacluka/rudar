@@ -51,18 +51,18 @@ def get_class_map(data_type):
     return class_map
 
 detection_class_thresholds = {
-    "table": 0.5,
-    "table rotated": 0.5,
+    "table": 0.6,
+    "table rotated": 0.6,
     "no object": 10
 }
 
 structure_class_thresholds = {
-    "table": 0.5,
-    "table column": 0.5,
-    "table row": 0.5,
-    "table column header": 0.5,
-    "table projected row header": 0.5,
-    "table spanning cell": 0.5,
+    "table": 0.6,
+    "table column": 0.6,
+    "table row": 0.6,
+    "table column header": 0.6,
+    "table projected row header": 0.6,
+    "table spanning cell": 0.6,
     "no object": 10
 }
 # for output bounding box post-processing
@@ -350,6 +350,7 @@ def structure_to_cells(table_structure, tokens):
         cell_rows = set()
         cell_rect = None
         header = True
+        remaining_subcells = []
         for subcell in subcells:
             subcell_rect = Rect(list(subcell['bbox']))
             subcell_rect_area = subcell_rect.get_area()
@@ -365,6 +366,10 @@ def structure_to_cells(table_structure, tokens):
                 # as header cells for a spanning cell to be classified as a header cell;
                 # otherwise, this could lead to a non-rectangular header region
                 header = header and 'column header' in subcell and subcell['column header']
+            else:
+                remaining_subcells.append(subcell)
+                
+        subcells = remaining_subcells
         if len(cell_rows) > 0 and len(cell_columns) > 0:
             cell = {'bbox': list(cell_rect), 'column_nums': list(cell_columns), 'row_nums': list(cell_rows),
                     'column header': header, 'projected row header': spanning_cell['projected row header']}

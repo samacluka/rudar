@@ -43,8 +43,8 @@ class BaseElem:
     def render(self, content=None):
         tag = self._tag
         content = content or "".join(child.render() for child in self._children)
-        props = " ".join(f'{key}="{val}"' if key is not None and val is not None else '' for key, val in self._props.items())
-        props = f' {props}' if len(props.strip()) > 0 else ""
+        props = " ".join(f'{key}="{val}"' if key is not None and val is not None else '' for key, val in self._props.items()).strip()
+        props = f' {props}' if len(props) > 0 else ""
         return f"<{tag}{props}>{content}</{tag}>"
 
 
@@ -89,190 +89,227 @@ class TH(BaseElem):
 class TableGraph:
     def __init__(self, dict_cells=[]):
         # Initialize cells
+        dict_cells = sorted(dict_cells, key=lambda cell: (cell['bbox'][1], cell['bbox'][0]))
         self.cells = [
             Cell(i, dc['bbox'], dc['cell text'], dc.get('column header', False))
             for i, dc in enumerate(dict_cells)
         ]
-
-        # Sort cells by top-to-bottom, then left-to-right
-        self.is_empty = all(len(cell.content.strip()) == 0 for cell in self.cells)
-        self.single_celled = len(self.cells) == 1
         
-        if not (self.is_empty or self.single_celled):
-            self.cells = sorted(self.cells, key=lambda cell: (cell.bbox[1], cell.bbox[0]))
-            self.determine_relationships()
-            self.calculate_spans()
-    
-    def determine_relationships(self):
-        """Determine relationships (top, right, bottom, left) between all cells."""
-        for cell in self.cells:
-            for other in self.cells:
-                if cell == other:
-                    continue
+        self.calculate_grid_structure()
+        self.calculate_spans()
+        
+        self.single_row = len(self.grid) == 1
+        self.single_column = len(self.grid) > 0 and len(self.grid[0]) == 1
+        
+        num_populated_cells = sum(1 for cell in self.cells if len(cell.content.strip()) > 0)
+        num_total_cells = len(self.cells)
+        self.is_empty = num_populated_cells <= 1
+        self.mostly_empty = (num_populated_cells / num_total_cells) < 0.25
+                    
+    def draw_grid(self):
+        """Visually represent the table's grid structure."""
+        if not hasattr(self, 'grid') or not self.grid:
+            print("Grid structure has not been calculated.")
+            return
 
-                if cell.is_top_adjacent(other) and cell.is_horizontally_aligned_with(other):
-                    cell.add_above(other)
-                if cell.is_right_adjacent(other) and cell.is_vertically_aligned_with(other):
-                    cell.add_right(other)
-                if cell.is_bottom_adjacent(other) and cell.is_horizontally_aligned_with(other):
-                    cell.add_below(other)
-                if cell.is_left_adjacent(other) and cell.is_vertically_aligned_with(other):
-                    cell.add_left(other)
-    
+        # Get the number of rows and columns in the grid
+        num_rows = len(self.grid)
+        num_cols = len(self.grid[0]) if self.grid else 0
+
+        # Generate the grid representation
+        grid_representation = ""
+        for row in range(num_rows):
+            row_cells = []
+            for col in range(num_cols):
+                cell = self.grid[row][col]
+                if cell:
+                    # Show cell ID or some identifier
+                    row_cells.append(f"{cell.ID:3}")
+                else:
+                    row_cells.append("   ")  # Empty cell
+            grid_representation += "|".join(row_cells) + "\n"
+
+        # Print the grid structure
+        print("Cell Content:")
+        for cell in self.cells:
+            print(f"{cell.ID:3} = {cell.content}")
+            
+        print()
+        print("Grid Structure:")
+        print(f"\n\n{grid_representation}\n\n")
+
+    def calculate_grid_structure(self):
+        """Calculate the grid structure of the table with overlap handling using dynamic thresholds."""
+        # Calculate average cell height and width for dynamic thresholds
+        total_height = sum(cell.height for cell in self.cells)
+        total_width = sum(cell.width for cell in self.cells)
+        avg_height = total_height / len(self.cells)
+        avg_width = total_width / len(self.cells)
+
+        # Define dynamic thresholds based on average cell sizes
+        y_threshold = avg_height * 0.25  # % of average cell height
+        x_threshold = avg_width * 0.25   # % of average cell width
+
+        # Extract and normalize unique y-coordinates (rows) and x-coordinates (columns)
+        y_coords = sorted(set(coord for cell in self.cells for coord in (cell.bbox[1], cell.bbox[3])))
+        x_coords = sorted(set(coord for cell in self.cells for coord in (cell.bbox[0], cell.bbox[2])))
+
+        # Merge close coordinates within the dynamic thresholds
+        def merge_coordinates(coords, threshold):
+            merged = []
+            for coord in coords:
+                if not merged or abs(coord - merged[-1]) > threshold:
+                    merged.append(coord)
+            return merged
+
+        y_coords = merge_coordinates(y_coords, y_threshold)
+        x_coords = merge_coordinates(x_coords, x_threshold)
+
+        # Create the grid mapping
+        self.grid = [[None for _ in range(len(x_coords) - 1)] for _ in range(len(y_coords) - 1)]
+
+        # Assign cells to grid positions
+        for cell in self.cells:
+            # Find the row and column indices, accounting for overlaps
+            row_start = next(i for i, y in enumerate(y_coords) if abs(y - cell.bbox[1]) <= y_threshold)
+            row_end = next(i for i, y in enumerate(y_coords) if abs(y - cell.bbox[3]) <= y_threshold)
+            col_start = next(i for i, x in enumerate(x_coords) if abs(x - cell.bbox[0]) <= x_threshold)
+            col_end = next(i for i, x in enumerate(x_coords) if abs(x - cell.bbox[2]) <= x_threshold)
+
+            # Assign the cell to the grid positions it occupies
+            for row in range(row_start, row_end):
+                for col in range(col_start, col_end):
+                    self.grid[row][col] = cell
+             
     def calculate_spans(self):
-        """Calculate the rowspan and colspan for each cell, considering spans of neighbors and propagating updates."""
-    
-        updated = True
-        while updated:  # Repeat until no further updates are required
-            updated = False
-    
-            for cell in self.cells:
-                # Calculate rowspan based on all vertically aligned "down" cells
-                max_rowspan = 1
-                for below_cell in cell.down:
-                    if cell.is_vertically_aligned_with(below_cell):
-                        max_rowspan = max(max_rowspan, 1 + below_cell.rowspan)
-                if max_rowspan != cell.rowspan:
-                    cell.rowspan = max_rowspan
-                    updated = True
-    
-                # Calculate colspan based on all horizontally aligned "right" cells
-                max_colspan = 1
-                for right_cell in cell.right:
-                    if cell.is_horizontally_aligned_with(right_cell):
-                        max_colspan = max(max_colspan, 1 + right_cell.colspan)
-                if max_colspan != cell.colspan:
-                    cell.colspan = max_colspan
-                    updated = True
-
-
-        """
-        A brand-new holistic algorithm to build an accurate table graph structure.
-        This algorithm combines:
-        - Row and column span calculation based on normalized dimensions.
-        - Logical grouping of cells into rows and columns based on adjacency and overlap.
-        - Construction of a graph structure that connects cells spatially.
-        """
-        # Step 1: Compute global minimum dimensions for normalization
-        min_height = min(cell.height() for cell in self.cells)
-        min_width = min(cell.width() for cell in self.cells)
-
-        # Step 2: Calculate row and column spans for each cell
+        """Calculate rowspan and colspan for each cell."""
+        # Reset rowspan and colspan for all cells
         for cell in self.cells:
-            cell.rowspan = max(1, round(cell.height() / min_height))
-            cell.colspan = max(1, round(cell.width() / min_width))
+            cell.rowspan = 1
+            cell.colspan = 1
 
-        # Step 3: Group cells into rows based on vertical alignment
-        rows = []
-        unprocessed_cells = set(self.cells)
+        # Iterate through the grid and calculate spans
+        visited = set()
+        for row in range(len(self.grid)):
+            for col in range(len(self.grid[row])):
+                cell = self.grid[row][col]
+                if cell and cell not in visited:
+                    # Calculate rowspan
+                    row_end = row + 1
+                    while row_end < len(self.grid) and self.grid[row_end][col] == cell:
+                        row_end += 1
+                    cell.rowspan = row_end - row
 
-        while unprocessed_cells:
-            current_row = []
-            remaining_cells = list(unprocessed_cells)
+                    # Calculate colspan
+                    col_end = col + 1
+                    while col_end < len(self.grid[row]) and self.grid[row][col_end] == cell:
+                        col_end += 1
+                    cell.colspan = col_end - col
 
-            # Define the row range based on the first unprocessed cell
-            first_cell = remaining_cells[0]
-            row_top = first_cell.bbox[1]
-            row_bottom = first_cell.bbox[3]
+                    # Mark this cell as visited
+                    visited.add(cell)
+                    
+        self.normalize_spans()
+                    
+    def normalize_spans(self):
+        """
+        Normalize rowspan and colspan values for rows and columns where all cells have the same span.
+        If all cells in a row have the same rowspan, set their rowspan to None.
+        If all cells in a column have the same colspan, set their colspan to None.
+        """
+        if not hasattr(self, 'grid') or not self.grid:
+            return
 
-            for cell in remaining_cells:
-                cell_top, cell_bottom = cell.bbox[1], cell.bbox[3]
+        # Normalize rowspan for rows
+        for row in range(len(self.grid)):
+            # Find the first non-None cell in the row
+            first_cell = next((cell for cell in self.grid[row] if cell is not None), None)
+            if first_cell is None:
+                continue
+            uniform_rowspan = first_cell.rowspan
 
-                # Check if the cell falls within the row's vertical range
-                if (cell_top < row_bottom and cell_bottom > row_top):
-                    current_row.append(cell)
+            # Check if all non-None cells in the row have the same rowspan
+            is_uniform_rowspan = all(
+                cell is not None and cell.rowspan == uniform_rowspan
+                for cell in self.grid[row]
+            )
 
-                    # Update the row range to include this cell's vertical extent
-                    row_top = min(row_top, cell_top)
-                    row_bottom = max(row_bottom, cell_bottom)
+            # If uniform, set rowspan to None for all non-None cells in the row
+            if is_uniform_rowspan:
+                for cell in self.grid[row]:
+                    if cell is not None:
+                        cell.rowspan = None
 
-            # Add the sorted row to rows and remove processed cells
-            current_row = sorted(current_row, key=lambda c: c.bbox[0])
-            rows.append(current_row)
-            unprocessed_cells -= set(current_row)
+        # Normalize colspan for columns
+        for col in range(len(self.grid[0])):
+            # Find the first non-None cell in the column
+            first_cell = next((self.grid[row][col] for row in range(len(self.grid)) if self.grid[row][col] is not None), None)
+            if first_cell is None:
+                continue
+            uniform_colspan = first_cell.colspan
 
-        # Step 4: Build graph connections between cells
-        for row in rows:
-            for i, cell in enumerate(row):
-                # Connect horizontally (left and right)
-                if i > 0:
-                    cell.left = row[i - 1]
-                    row[i - 1].right = cell
+            # Check if all non-None cells in the column have the same colspan
+            is_uniform_colspan = all(
+                self.grid[row][col] is not None and self.grid[row][col].colspan == uniform_colspan
+                for row in range(len(self.grid))
+            )
 
-                # Connect vertically (above and below)
-                for other_row in rows:
-                    if other_row == row:
-                        continue
-                    for other_cell in other_row:
-                        if cell.is_vertically_aligned_with(other_cell):
-                            if other_cell.bbox[1] < cell.bbox[1]:
-                                cell.above = other_cell
-                                other_cell.below = cell
-                            elif other_cell.bbox[1] > cell.bbox[1]:
-                                cell.below = other_cell
-                                other_cell.above = cell
-
-        return rows
+            # If uniform, set colspan to None for all non-None cells in the column
+            if is_uniform_colspan:
+                for row in range(len(self.grid)):
+                    cell = self.grid[row][col]
+                    if cell is not None:
+                        cell.colspan = None
 
     def to_html(self):
         """
-        Converts the TableGraph into an HTML table structure and renders it.
+        Converts the TableGraph into an HTML table structure using the grid attribute,
+        ensuring proper placement of spanning cells across rows and columns.
         """
-        if self.is_empty or self.single_celled:
+        if self.single_row or self.single_column or self.is_empty or self.mostly_empty:
+            print(f'Failed to generate table: {"Single Row" if self.single_row else ""} {"Single Column" if self.single_column else ""} {"Is Empty" if self.is_empty else ""} {"Mostly Empty" if self.mostly_empty else ""}')
+            self.draw_grid()
             return None
         
-        # Create the root table element
         table = Table(props={'border': 1})
-        
-        # Separate header and body cells
-        headers = [cell for cell in self.cells if cell.is_header]
-        body_cells = [cell for cell in self.cells if not cell.is_header]
-    
-        # Create thead and tbody
         thead = THead()
         tbody = TBody()
-    
-        # Add rows to thead
-        if headers:
-            header_rows = {}
-            for header in headers:
-                props={"rowspan": header.rowspan if header.rowspan > 1 else None, "colspan": header.colspan if header.colspan > 1 else None}
-                row_idx = header.bbox[1]  # Use the top coordinate as the row identifier
-                if row_idx not in header_rows:
-                    header_rows[row_idx] = TR()
-                th = TH(bbox=header.bbox, content=header.content, props=props)
-                header_rows[row_idx].add_child(th)
-            for row in sorted(header_rows.keys()):  # Sort rows by vertical position
-                thead.add_child(header_rows[row])
-    
-        # Add rows to tbody
-        if body_cells:
-            body_rows = {}
-            for cell in body_cells:
-                props={"rowspan": cell.rowspan if cell.rowspan > 1 else None, "colspan": cell.colspan if cell.colspan > 1 else None}
-                row_idx = cell.bbox[1]  # Use the top coordinate as the row identifier
-                if row_idx not in body_rows:
-                    body_rows[row_idx] = TR()
-                td = TD(bbox=cell.bbox, content=cell.content, props=props)
-                body_rows[row_idx].add_child(td)
-            for row in sorted(body_rows.keys()):  # Sort rows by vertical position
-                tbody.add_child(body_rows[row])
-    
+        
+        visited = set()  # Track visited cells to avoid duplicate rendering
+        
+        for row_idx, row in enumerate(self.grid):
+            tr = TR()
+            for col_idx, cell in enumerate(row):
+                if cell and (cell not in visited):
+                    props = {}
+                    
+                    if cell.rowspan and cell.rowspan > 1:
+                        props['rowspan'] = cell.rowspan
+                    if cell.colspan and cell.colspan > 1:
+                        props['colspan'] = cell.colspan
+                    
+                    # Mark spanned cells as visited
+                    for r in range(row_idx, row_idx + (cell.rowspan or 1)):
+                        for c in range(col_idx, col_idx + (cell.colspan or 1)):
+                            visited.add(self.grid[r][c])
+                    
+                    cell_tag = TH if cell.is_header else TD
+                    tr.add_child(cell_tag(content=cell.content, props=props))
+            
+            # Add row to the appropriate section
+            if any(cell and cell.is_header for cell in row):
+                thead.add_child(tr)
+            else:
+                tbody.add_child(tr)
+        
         # Assemble the table
-        table.add_child(thead)
+        if thead.children:
+            table.add_child(thead)
         table.add_child(tbody)
-    
-        # Render and return the HTML
+        
         return table.render()
 
-
-class Cell:
-    threshold = 5
-    
-    @staticmethod
-    def is_adjacent(coord1, coord2):
-        return abs(float(coord1) - float(coord2)) <= Cell.threshold
-    
+class Cell:    
     def __init__(self, ID=None, bbox=[], content="", is_header=False):
         if ID is None:
             raise ValueError('ID cannot be none')
@@ -282,66 +319,9 @@ class Cell:
         self.content = content
         self.is_header = is_header
         
-        self.up = []
-        self.right = []
-        self.down = []
-        self.left = []
+        self.height = bbox[3] - bbox[1]
+        self.width = bbox[2] - bbox[0]
         
-        self.rowspan = 1
-        self.colspan = 1
-        
-    def add_above(self, cell):
-        # Add to the "up" array, sorted by left-to-right order (bbox[0])
-        index = next((i for i, c in enumerate(self.up) if c.bbox[0] > cell.bbox[0]), len(self.up))
-        self.up.insert(index, cell)
-    
-    def add_right(self, cell):
-        # Add to the "right" array, sorted by top-to-bottom order (bbox[1])
-        index = next((i for i, c in enumerate(self.right) if c.bbox[1] > cell.bbox[1]), len(self.right))
-        self.right.insert(index, cell)
-    
-    def add_below(self, cell):
-        # Add to the "down" array, sorted by left-to-right order (bbox[0])
-        index = next((i for i, c in enumerate(self.down) if c.bbox[0] > cell.bbox[0]), len(self.down))
-        self.down.insert(index, cell)
-    
-    def add_left(self, cell):
-        # Add to the "left" array, sorted by top-to-bottom order (bbox[1])
-        index = next((i for i, c in enumerate(self.left) if c.bbox[1] > cell.bbox[1]), len(self.left))
-        self.left.insert(index, cell)
-
-        
-    def height(self):
-        return self.bbox[3] - self.bbox[1]
-        
-    def width(self):
-        return self.bbox[2] - self.bbox[0]
-    
-    
-    def is_vertically_aligned_with(self, other):
-        """Check if this cell is vertically aligned with another cell."""
-        return not (self.bbox[2] <= other.bbox[0] or self.bbox[0] >= other.bbox[2])
-
-    def is_horizontally_aligned_with(self, other):
-        """Check if this cell is vertically aligned with another cell."""
-        return not (self.bbox[3] <= other.bbox[1] or self.bbox[1] >= other.bbox[3])
-
-    
-    def is_left_adjacent(self, cell):
-        return Cell.is_adjacent(self.bbox[0], cell.bbox[2])
-    
-    def is_top_adjacent(self, cell):
-        return Cell.is_adjacent(self.bbox[1], cell.bbox[3])
-    
-    def is_right_adjacent(self, cell):
-        return Cell.is_adjacent(self.bbox[2], cell.bbox[0])
-    
-    def is_bottom_adjacent(self, cell):
-        return Cell.is_adjacent(self.bbox[3], cell.bbox[1])
-    
-    def is_x_adjacent(self, cell):
-        return self.is_left_adjacent(cell) or self.is_right_adjacent(cell)
-    
-    def is_y_adjacent(self, cell):
-        return self.is_top_adjacent(cell) or self.is_bottom_adjacent(cell)
+        self.rowspan = None
+        self.colspan = None
     
