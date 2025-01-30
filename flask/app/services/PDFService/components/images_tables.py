@@ -30,9 +30,12 @@ def find_caption(page, bbox, margin=30):
     """
     # Define search regions
     x0, y0, x1, y1 = bbox
-    page_height = page.rect.height
-    above_box = pymupdf.Rect(x0, max(0, y0 - margin), x1, y0)  # Ensure y0-margin is not negative
-    below_box = pymupdf.Rect(x0, y1, x1, min(page_height, y1 + margin))
+    nx0 = max(0, x0 - margin)
+    ny0 = max(0, y0 - margin)
+    nx1 = min(page.rect.width, x1 + margin)
+    ny1 = min(page.rect.height, y1 + margin)
+    above_box = pymupdf.Rect(nx0, ny0, nx1, y0)
+    below_box = pymupdf.Rect(nx0, y1, nx1, ny1)
 
     # Helper function to extract and filter text
     def extract_and_filter_text(region):
