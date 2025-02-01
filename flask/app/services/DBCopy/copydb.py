@@ -1,6 +1,3 @@
-import logging
-logger = logging.getLogger(__name__)
-
 import mysql.connector
 import re
 
@@ -36,7 +33,7 @@ def get_db_connection():
 def get_existing_parameters():
     connection = get_db_connection()
     if connection is None:
-        logger.error("Couldn't establish database connection")
+        print("Couldn't establish database connection")
         return []
     
     try:
@@ -48,7 +45,7 @@ def get_existing_parameters():
         return parameters
     except Exception as e:
         connection.rollback()
-        logger.error(f"An error occured while fetching existing parameters: {e}")
+        print(f"An error occured while fetching existing parameters: {e}")
         return []
     finally:
         cursor.close()
@@ -57,7 +54,7 @@ def get_existing_parameters():
 def get_existing_expressions():
     connection = get_db_connection()
     if connection is None:
-        logger.error("Couldn't establish database connection")
+        print("Couldn't establish database connection")
         return []
     
     try:
@@ -69,7 +66,7 @@ def get_existing_expressions():
         return expressions
     except Exception as e:
         connection.rollback()
-        logger.error(f"An error occured while fetching existing expression: {e}")
+        print(f"An error occured while fetching existing expression: {e}")
         return []
     finally:
         cursor.close()
@@ -79,7 +76,7 @@ def fetch_table_names(database):
     """Fetch all table names in a given database."""
     connection = get_db_connection()
     if connection is None:
-        logger.error("Couldn't establish database connection")
+        print("Couldn't establish database connection")
         return []
     
     try:
@@ -89,7 +86,7 @@ def fetch_table_names(database):
         return [table[0] for table in cursor.fetchall()]
     except Exception as e:
         connection.rollback()
-        logger.error(f"An error occured while fetching table names: {e}")
+        print(f"An error occured while fetching table names: {e}")
         return []
     finally:
         cursor.close()
@@ -105,8 +102,8 @@ def execute_queries(connection, queries):
         execute_query(connection, query)
     
 def execute_query(connection, query):
-    logger.info("Now executing:")
-    logger.info(f"\n {query}")
+    print("Now executing:")
+    print(f"\n {query}")
     cursor = connection.cursor()
     cursor.execute(query)
     cursor.close()
@@ -363,38 +360,38 @@ def get_copy_source_data_to_target_queries(target):
     return queries
 
 def logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_delete, init_queries, copy_queries):
-    logger.debug("Target DB: ", target)
+    print("Target DB: ", target)
     
-    logger.debug("expressions: ")
+    print("expressions: ")
     for exp in expressions:
-        logger.debug(f"EXP: {exp}")
+        print(f"EXP: {exp}")
         
-    logger.debug("parameters: ")
+    print("parameters: ")
     for param in parameters:
-        logger.debug(f"PARAM: {param}")
+        print(f"PARAM: {param}")
         
-    logger.debug("expressions_map: ", expressions_map)
-    logger.debug("parameters_map: ", parameters_map)
-    logger.debug("desired_tables: ", desired_tables)
-    logger.debug("existing_tables: ", existing_tables)
-    logger.debug("tables_to_create: ", repr(tables_to_create))
-    logger.debug("tables_to_delete: ", repr(tables_to_delete))
+    print("expressions_map: ", expressions_map)
+    print("parameters_map: ", parameters_map)
+    print("desired_tables: ", desired_tables)
+    print("existing_tables: ", existing_tables)
+    print("tables_to_create: ", repr(tables_to_create))
+    print("tables_to_delete: ", repr(tables_to_delete))
     
-    logger.debug("=================================== ")
-    logger.debug("======== START ALL QUERIES ======== ")
-    logger.debug("=================================== ")
+    print("=================================== ")
+    print("======== START ALL QUERIES ======== ")
+    print("=================================== ")
     
     for query in [*init_queries, *copy_queries]:
-        logger.debug(f"\n {query}")
+        print(f"\n {query}")
         
-    logger.debug("================================= ")
-    logger.debug("======== END ALL QUERIES ======== ")
-    logger.debug("================================= ")
+    print("================================= ")
+    print("======== END ALL QUERIES ======== ")
+    print("================================= ")
     
 def sync_databases(target):
     connection = get_db_connection()
     if connection is None:
-        logger.error("Couldn't establish database connection")
+        print("Couldn't establish database connection")
         return []
     
     # collect required data
@@ -403,7 +400,8 @@ def sync_databases(target):
     expressions_map = {expression['variable_name']: expression for expression in expressions}
     parameters_map = {parameter['variable_name']: parameter for parameter in parameters}
     desired_tables = set([elem['variable_name'] for elem in [*expressions, *parameters]])
-    existing_tables = set(fetch_table_names(target)) - set(['reports', 'parameters', 'expressions'])
+    permanent_tables = set(['reports', 'parameters', 'expressions', 'parameter_results', 'expression_results'])
+    existing_tables = set(fetch_table_names(target)) - permanent_tables
     
     # tranform into useful data
     tables_to_create = desired_tables - existing_tables
@@ -424,7 +422,7 @@ def sync_databases(target):
         connection.commit()
     except Exception as e:
         connection.rollback()
-        logger.error(f"Failed to execute querries: {e}")
+        print(f"Failed to execute querries: {e}")
     finally:
         connection.close()
         
