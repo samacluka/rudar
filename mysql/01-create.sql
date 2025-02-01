@@ -349,7 +349,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `last_completed_step_id` tinyint(3) unsigned DEFAULT NULL,
   `task_status_id` tinyint(3) unsigned NOT NULL,
   `reviewed` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `error_notes` tinytext DEFAULT NULL,
+  `error_notes` text DEFAULT NULL,
   `processing_milliseconds` int(10) unsigned DEFAULT NULL,
   `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
