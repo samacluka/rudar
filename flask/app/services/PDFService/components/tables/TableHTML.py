@@ -1,49 +1,17 @@
 class BaseElem:
     def __init__(self, tag=None, bbox=None, props=None, children=None):
-        self._tag = tag
-        self._bbox = bbox or []
-        self._props = props or {}
-        self._children = children or []
-    
-    @property
-    def tag(self):
-        return self._tag
-    
-    @tag.setter
-    def tag(self, val):
-        self._tag = val
-        
-    @property
-    def bbox(self):
-        return self._bbox
-    
-    @bbox.setter
-    def bbox(self, val):
-        self._bbox = val
-    
-    @property
-    def props(self):
-        return self._props
-    
-    @props.setter
-    def props(self, val):
-        self._props = val
-        
-    @property
-    def children(self):
-        return self._children
-    
-    @children.setter
-    def children(self, val):
-        self._children = val
+        self.tag = tag
+        self.bbox = bbox or []
+        self.props = props or {}
+        self.children = children or []
 
     def add_child(self, child):
-        self._children.append(child)
+        self.children.append(child)
 
     def render(self, content=None):
-        tag = self._tag
-        content = content or "".join(child.render() for child in self._children)
-        props = " ".join(f'{key}="{val}"' if key is not None and val is not None else '' for key, val in self._props.items()).strip()
+        tag = self.tag
+        content = content or "".join(child.render() for child in self.children)
+        props = " ".join(f'{key}="{val}"' if key is not None and val is not None else '' for key, val in self.props.items()).strip()
         props = f' {props}' if len(props) > 0 else ""
         return f"<{tag}{props}>{content}</{tag}>"
 
@@ -86,7 +54,7 @@ class TH(BaseElem):
         return super().render(self.content)
 
 
-class TableGraph:
+class Grid:
     def __init__(self, dict_cells=[]):
         # Initialize cells
         dict_cells = sorted(dict_cells, key=lambda cell: (cell['bbox'][1], cell['bbox'][0]))
