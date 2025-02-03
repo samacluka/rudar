@@ -1,156 +1,129 @@
 import logging
 logger = logging.getLogger(__name__)
 
+import os
 import pymupdf
-from collections import Counter
-from app.services.PDFService.utils.globals import get_stopwords
-from app.services.EmbeddingService import get_text_similarity
+import cv2
+import numpy as np
+from pdf2image import convert_from_path, pdfinfo_from_path
 
-STOP_WORDS = get_stopwords()
+def get_masks(pdf_path, dpi=300, sample_start_percent=0.35, sample_end_percent=0.65, min_sample=60):
+    """Compute a grayscale mask highlighting persistent headers, footers, and margins across pages."""
+    pdf_info = pdfinfo_from_path(pdf_path)
+    total_num_pages = pdf_info["Pages"]
 
-def is_numeric(s):
-    try:
-        float(s)
-        return True
-    except ValueError:
-        return False
+    num_sample_pages = 0
+    while True:
+        first_page = max(1, int(total_num_pages * sample_start_percent))
+        last_page = min(total_num_pages, int(total_num_pages * sample_end_percent))
+        num_sample_pages = last_page - first_page
+        
+        if num_sample_pages >= min_sample or total_num_pages < min_sample:
+            print(f"Sampling: {num_sample_pages} pages")
+            break
+        
+        sample_start_percent -= 0.025
+        sample_end_percent += 0.025
 
-def get_text_y_bounds(page):
-    """
-    Helper function to get the Y-axis bounds of text on a page.
-    """
-    text_y_bounds = []
-    blocks = page.get_text("blocks")
-    for block in blocks:
-        _, y0, _, y1, text, _, _ = block
-        text_y_bounds.append((y0, y1, text))
-    return text_y_bounds
+    images = convert_from_path(pdf_path, first_page=first_page, last_page=last_page, dpi=dpi, grayscale=True)
 
-def is_text_similar(text1, text2, threshold=0.5):
-    """
-    Determines if two texts are similar using cosine similarity.
+    portrait_base, landscape_base = None, None
+    portrait_count, landscape_count = 0, 0
 
-    :param text1: First text to compare.
-    :param text2: Second text to compare.
-    :param threshold: Similarity threshold to determine if texts are similar.
-    :return: Boolean indicating if texts are similar.
-    """
-    text1 = text1.strip()
-    text2 = text2.strip()
+    for image in images:
+        gray = np.array(image)
+        height, width = gray.shape
 
-    if not text1 or not text2:
-        return False
-    
-    if all(word in STOP_WORDS for word in text1.split()) or all(word in STOP_WORDS for word in text2.split()):
-        return False
-    
-    if is_numeric(text1) or is_numeric(text2):
-        return False
-    
-    try:
-        return get_text_similarity(text1, text2) > threshold
-    except ValueError:
-        return False
+        if height > width:  # Portrait
+            if portrait_base is None:
+                portrait_base = gray
+            else:
+                portrait_base = cv2.min(portrait_base, gray)  # Preserve only persistent elements
+            portrait_count += 1
+        else:  # Landscape
+            if landscape_base is None:
+                landscape_base = gray
+            else:
+                landscape_base = cv2.min(landscape_base, gray)
+            landscape_count += 1
 
-def get_header_footer_heights(pdf_document: pymupdf.Document, page_number: int) -> tuple:
-    """
-    Determines the heights of the header and footer on a page based on analysis of neighboring pages.
+    portrait_base = portrait_base if portrait_count > 1 else None
+    landscape_base = landscape_base if landscape_count > 1 else None
 
-    :param pdf_document: A PyMuPDF Document object to analyze.
-    :param page_number: The page number to analyze.
-    :return: A tuple (header_height, footer_height).
-    """
-    # Load the current page and neighboring pages
-    current_page = pdf_document.load_page(page_number)
-    num_pages = pdf_document.page_count
-    page_height = current_page.rect.height
-    default_height = page_height * 0.05
-    
-    neighboring_pages = []
-    if page_number > 0:
-        neighboring_pages.append(pdf_document.load_page(page_number - 1))
-    if page_number < num_pages - 1:
-        neighboring_pages.append(pdf_document.load_page(page_number + 1))
-    
-    # Get the bounds of text for the current page and neighboring pages
-    current_page_bounds = get_text_y_bounds(current_page)
-    neighboring_bounds = []
-    for neighboring_page in neighboring_pages:
-        neighboring_bounds.extend(get_text_y_bounds(neighboring_page))
-    
-    if not neighboring_bounds:
-        return (default_height, default_height)  # Return default heights if no neighboring bounds found
-    
-        # Define the region to examine for headers and footers using 15%
-    header_threshold = page_height * 0.15
-    footer_threshold = page_height * 0.85
+    return portrait_base, landscape_base
 
-    # Filter text blocks within the top 15% for headers and bottom 15% for footers
-    current_page_header_bounds = [(y0, y1, text) for (y0, y1, text) in current_page_bounds if y1 <= header_threshold]
-    current_page_footer_bounds = [(y0, y1, text) for (y0, y1, text) in current_page_bounds if y0 >= footer_threshold]
+def get_active_body_bbox(img):
+    """Identify the bounding box of the main content area, either by detecting the black region or by isolating headers/footers."""
+    if img is None:
+        return (0.0, 0.0, 1.0, 1.0)  # No valid pages detected
 
-    neighboring_header_bounds = [(y0, y1, text) for (y0, y1, text) in neighboring_bounds if y1 <= header_threshold]
-    neighboring_footer_bounds = [(y0, y1, text) for (y0, y1, text) in neighboring_bounds if y0 >= footer_threshold]
+    height, width = img.shape
 
-    # Find the lowest Y-coordinate of similar header text blocks
-    header_min_y = page_height
-    for y0, y1, text in current_page_header_bounds:
-        if any(is_text_similar(text, neighbor_text, 0.7) for _, _, neighbor_text in neighboring_header_bounds):
-            header_min_y = min(header_min_y, y0)
+    # Binarize to detect the black region (main content area)
+    _, binary = cv2.threshold(img, 10, 255, cv2.THRESH_BINARY)  # Black areas become 0
 
-    # Find the highest Y-coordinate of similar footer text blocks
-    footer_max_y = 0
-    for y0, y1, text in current_page_footer_bounds:
-        if any(is_text_similar(text, neighbor_text, 0.7) for _, _, neighbor_text in neighboring_footer_bounds):
-            footer_max_y = max(footer_max_y, y1)
+    # Find contours of the black region
+    contours, _ = cv2.findContours(255 - binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
-    header_height = header_min_y if header_min_y < page_height else default_height
-    footer_height = page_height - footer_max_y if footer_max_y > 0 else default_height
+    # If we find a large black region, assume it's the page body
+    if contours:
+        largest_contour = max(contours, key=cv2.contourArea)
+        x, y, w, h = cv2.boundingRect(largest_contour)
 
-    return (header_height, footer_height)
+        if w > width * 0.5 and h > height * 0.5:  # Ensure it's a meaningful area
+            return (x / width, y / height, (x + w) / width, (y + h) / height)
 
-def most_likely_header_footer_size(pdf_document: pymupdf.Document) -> tuple:
-    """
-    Samples the first 100 pages (or fewer) of the PDF document to determine the most likely header and footer sizes.
+    # **Fallback:** Isolate headers/footers
+    margin_threshold = int(width * 0.15)  # Left/right margins
+    gap_threshold = int(height * 0.15)  # Header/footer margins
 
-    :param pdf_document: A PyMuPDF Document object to analyze.
-    :return: A tuple (most_likely_header_height, most_likely_footer_height).
-    """
-    num_pages = min(pdf_document.page_count, 100)
-    header_heights = []
-    footer_heights = []
-    
-    for page_number in range(num_pages):
-        header_height, footer_height = get_header_footer_heights(pdf_document, page_number)
-        if header_height > 0:
-            header_heights.append(header_height)
-        if footer_height > 0:
-            footer_heights.append(footer_height)
-    
-    # Use Counter to find the most common header and footer heights
-    most_common_header = Counter(header_heights).most_common(1)
-    most_common_footer = Counter(footer_heights).most_common(1)
-    
-    most_likely_header_height = most_common_header[0][0] if most_common_header else pdf_document.load_page(0).rect.height * 0.05
-    most_likely_footer_height = most_common_footer[0][0] if most_common_footer else pdf_document.load_page(0).rect.height * 0.05
-    
-    return (most_likely_header_height, most_likely_footer_height)
+    row_sums = np.sum(binary > 0, axis=1)
+    content_rows = np.where(row_sums > np.percentile(row_sums, 25))[0]
 
-def get_page_body_rect(page, header_height, footer_height):
-    page_rect = page.rect
-    top = header_height
-    bottom = page_rect.height - footer_height
-    body_rect = pymupdf.Rect(0, top, page_rect.width, bottom)
-    return body_rect
+    col_sums = np.sum(binary > 0, axis=0)
+    content_cols = np.where(col_sums > np.percentile(col_sums, 25))[0]
 
-def remove_headers_and_footers(pdf_document, page_offset):
-    header_height, footer_height = most_likely_header_footer_size(pdf_document)
+    if len(content_rows) == 0 or len(content_cols) == 0:
+        return (0.0, 0.0, 1.0, 1.0)
+
+    row_gaps = np.where(np.diff(content_rows) > gap_threshold)[0]
+    y0 = content_rows[row_gaps[0]] if len(row_gaps) > 0 else content_rows[0]
+    y1 = content_rows[row_gaps[-1] + 1] if len(row_gaps) > 0 else content_rows[-1]
+
+    col_gaps = np.where(np.diff(content_cols) > margin_threshold)[0]
+    x0 = content_cols[col_gaps[0]] if len(col_gaps) > 0 else content_cols[0]
+    x1 = content_cols[col_gaps[-1] + 1] if len(col_gaps) > 0 else content_cols[-1]
+
+    return (x0 / width, y0 / height, x1 / width, y1 / height)
+
+def add_percentage_based_padding(bbox, padding):
+    return (bbox[0]-padding[0], bbox[1]-padding[1], bbox[2]+padding[0], bbox[3]+padding[1])
+
+def calculate_absolute_bbox(height, width, bbox):
+    return (int(width * bbox[0]), int(height * bbox[1]), int(width * bbox[2]), int(height * bbox[3]))
+
+def get_bboxes(pdf_path):
+    portrait_mask, landscape_mask = get_masks(pdf_path)
+
+    portrait_bbox = get_active_body_bbox(portrait_mask)
+    landscape_bbox = get_active_body_bbox(landscape_mask)
+
+    portrait_bbox = add_percentage_based_padding(portrait_bbox, (0.05, 0.02))
+    landscape_bbox = add_percentage_based_padding(landscape_bbox, (0.02, 0.05))
+
+    return portrait_bbox, landscape_bbox
+
+def remove_headers_and_footers(pdf_document, page_offset):    
+    abs_path = os.path.abspath(pdf_document.name)
+    portrait_bbox, landscape_bbox = get_bboxes(abs_path)
     
     for page_num in range(pdf_document.page_count):
         try:
             page = pdf_document.load_page(page_num)
-            rect = get_page_body_rect(page, header_height, footer_height)
-            page.set_cropbox(rect)
+            bbox = portrait_bbox if page.rect.height > page.rect.width else landscape_bbox
+            bbox = calculate_absolute_bbox(page.rect.height, page.rect.width, bbox)
+            body_rect = pymupdf.Rect(*bbox)
+            page.set_cropbox(body_rect)
         except ValueError:
             logger.error(f'page {page_offset + page_num} not cropped')
         
