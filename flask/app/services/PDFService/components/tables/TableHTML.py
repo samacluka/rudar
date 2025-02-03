@@ -1,3 +1,6 @@
+import numpy as np
+import cv2
+
 class BaseElem:
     def __init__(self, tag=None, bbox=None, props=None, children=None):
         self.tag = tag
@@ -53,7 +56,6 @@ class TH(BaseElem):
     def render(self):
         return super().render(self.content)
 
-
 class Grid:
     def __init__(self, dict_cells=[]):
         # Initialize cells
@@ -72,10 +74,9 @@ class Grid:
         
         num_populated_cells = sum(1 for cell in self.cells if len(cell.content.strip()) > 0)
         num_total_cells = len(self.cells)
-        self.is_empty = num_populated_cells <= 1
         self.mostly_empty = (num_populated_cells / num_total_cells) < 0.25
                     
-    def _draw_grid(self):
+    def _print_grid(self):
         """Visually represent the table's grid structure."""
         if not hasattr(self, 'grid') or not self.grid:
             print("Grid structure has not been calculated.")
@@ -107,6 +108,56 @@ class Grid:
         print("Grid Structure:")
         print(f"\n\n{grid_representation}\n\n")
 
+    def _draw_bboxes(self, save_path, color=0, thickness=2):
+        """
+        Draws bounding boxes for each cell's bbox and saves the image.
+        Also draws the text within each bbox representing the cell's content.
+        
+        :param cells: List of Cell objects, each with a bbox attribute [x0, y0, x1, y1] and a content attribute.
+        :param save_path: Path to save the generated image.
+        :param color: Color of the bounding box and text (grayscale intensity).
+        :param thickness: Thickness of the bounding box lines.
+        """
+        if not self.cells:
+            return
+        
+        # scale image
+        scale = 1000
+        bbox_map = lambda bbox: [int(b * scale) for b in bbox] if isinstance(bbox, (list, tuple)) else bbox
+        
+        # Determine image size based on max bbox dimensions
+        max_width = 0
+        max_height = 0
+        for cell in self.cells:
+            bbox = bbox_map(cell.bbox)
+            if max_width < bbox[2]:
+                max_width = int(bbox[2] * 1.1)
+            if max_height < bbox[3]:
+                max_height = int(bbox[3] * 1.1)
+        
+        # Create a blank grayscale image
+        image = np.ones((max_height, max_width), dtype=np.uint8) * 255
+        
+        for cell in self.cells:
+            try:
+                x0, y0, x1, y1 = bbox_map(cell.bbox)
+                cv2.rectangle(image, (x0, y0), (x1, y1), color, thickness)
+                
+                # Put the text inside the bbox
+                text = str(cell.content)
+                font = cv2.FONT_HERSHEY_SIMPLEX
+                font_scale = 0.25
+                text_thickness = 1
+                text_size = cv2.getTextSize(text, font, font_scale, text_thickness)[0]
+                text_x = x0 + int((x1-x0)*0.1)
+                text_y = y0 + int((y1-y0)*0.1 + text_size[1]) 
+                cv2.putText(image, text, (text_x, text_y), font, font_scale, color, text_thickness)
+            except Exception as e:
+                print()
+        
+        # Save the image
+        cv2.imwrite(save_path, image)
+
     def calculate_grid_structure(self):
         """Calculate the grid structure of the table with overlap handling using dynamic thresholds."""
         # Calculate average cell height and width for dynamic thresholds
@@ -116,8 +167,8 @@ class Grid:
         avg_width = total_width / len(self.cells)
 
         # Define dynamic thresholds based on average cell sizes
-        y_threshold = avg_height * 0.25  # % of average cell height
-        x_threshold = avg_width * 0.25   # % of average cell width
+        y_threshold = avg_height * 0.1  # % of average cell height
+        x_threshold = avg_width * 0.1   # % of average cell width
 
         # Extract and normalize unique y-coordinates (rows) and x-coordinates (columns)
         y_coords = sorted(set(coord for cell in self.cells for coord in (cell.bbox[1], cell.bbox[3])))
@@ -153,7 +204,7 @@ class Grid:
     def normalize_spans(self):
         """
         Normalize the grid structure by removing redundant rows or columns that are identical to their adjacent counterparts.
-        This ensures that true spanning situations are preserved while simplifying the grid.
+        This ensures that True spanning situations are preserved while simplifying the grid.
         """
         if not hasattr(self, 'grid') or not self.grid:
             return
@@ -218,9 +269,9 @@ class Grid:
         Converts the TableGraph into an HTML table structure using the grid attribute,
         ensuring proper placement of spanning cells across rows and columns.
         """
-        if self.single_row or self.single_column or self.is_empty or self.mostly_empty:
-            print(f'Failed to generate table: {"Single Row" if self.single_row else ""} {"Single Column" if self.single_column else ""} {"Is Empty" if self.is_empty else ""} {"Mostly Empty" if self.mostly_empty else ""}')
-            self._draw_grid()
+        if self.single_row or self.single_column or self.mostly_empty:
+            print(f'Failed to generate table: {"Single Row" if self.single_row else ""} {"Single Column" if self.single_column else ""} {"Mostly Empty" if self.mostly_empty else ""}')
+            self._print_grid()
             return None
         
         table = Table(props={'border': 1})
@@ -276,4 +327,3 @@ class Cell:
         
         self.rowspan = None
         self.colspan = None
-    

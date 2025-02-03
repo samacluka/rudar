@@ -3,12 +3,12 @@ import xml.etree.ElementTree as ET
 import torch
 from torchvision import transforms
 from PIL import Image
+import cv2
 from pymupdf import Rect
 import pymupdf
 import numpy as np
 import pandas as pd
-from app.services.PDFService.components.tables.TableHTML import TableGraph
-
+from app.services.PDFService.components.tables.TableHTML import Grid
 from app.services.PDFService.components.tables import postprocess
 
 class MaxResize(object):
@@ -65,6 +65,31 @@ structure_class_thresholds = {
     "table spanning cell": 0.6,
     "no object": 10
 }
+
+def cv2_to_pil(img: np.ndarray) -> Image:
+    return Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+
+def pil_to_cv2(img: Image) -> np.ndarray:
+    return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
+
+def noise_removal(image):
+    kernel = np.ones((1, 1), np.uint8)
+    image = cv2.dilate(image, kernel, iterations=1)
+    kernel = np.ones((1, 1), np.uint8)
+    image = cv2.erode(image, kernel, iterations=1)
+    image = cv2.morphologyEx(image, cv2.MORPH_CLOSE, kernel)
+    image = cv2.medianBlur(image, 3)
+    return (image)
+
+def enhance_image(image):
+    img = pil_to_cv2(image)
+    
+    img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    img = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2)
+    img = noise_removal(img)
+    
+    return cv2_to_pil(img)
+
 # for output bounding box post-processing
 def box_cxcywh_to_xyxy(x):
     x_c, y_c, w, h = x.unbind(-1)
@@ -521,9 +546,8 @@ def cells_to_html(cells):
 
     return str(ET.tostring(table, encoding="unicode", short_empty_elements=False))
 
-def cells_to_graph_to_html(cells):
-    graph = TableGraph(cells)
-    return graph.to_html()
+def cells_to_grid_to_html(cells):
+    return Grid(cells).to_html()
 
 class TableExtractionPipeline(object):
     def __init__(self, det_device=None, str_device=None, det_model=None, str_model=None, zoom=1):
@@ -550,8 +574,9 @@ class TableExtractionPipeline(object):
 
     def create_document_page_image(self, pdf_page): 
         mat = pymupdf.Matrix(self.zoom, self.zoom)
-        pix = pdf_page.get_pixmap(matrix = mat, alpha = False)
-        return Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+        pix = pdf_page.get_pixmap(matrix=mat, alpha=False)
+        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
+        return enhance_image(img)
 
     def detect(self, img, tokens=None, out_objects=True, out_crops=False, crop_padding=10):
         out_formats = {}
@@ -617,18 +642,16 @@ class TableExtractionPipeline(object):
         if len(tables_cells) == 0 or len(tables_cells[0]) == 0:
             return out_formats
         
-        # if len(pdf_page.get_text(clip=[coord/self.zoom for coord in bbox]).strip()) > 0:
         for cell in tables_cells[0]:
             textbbox = [bbox[0]+cell['bbox'][0], bbox[1]+cell['bbox'][1], bbox[0]+cell['bbox'][2], bbox[1]+cell['bbox'][3]]
             textbbox = [coord/self.zoom for coord in textbbox]
-            text = pdf_page.get_textbox(textbbox)
-            cell['cell text'] = text
+            cell['cell text'] = pdf_page.get_textbox(textbbox)
             
         # Convert cells to HTML
         if out_html:
             # tables_htmls = [cells_to_html(cells) for cells in tables_cells]
             # out_formats['html'] = tables_htmls
-            out_formats['html'] = cells_to_graph_to_html(tables_cells[0])
+            out_formats['html'] = cells_to_grid_to_html(tables_cells[0])
         
         # Convert cells to CSV, including flattening multi-row column headers to a single row 
         if out_csv:
