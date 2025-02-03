@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 from pdf2image import convert_from_path, pdfinfo_from_path
 
-def get_masks(pdf_path, dpi=300, sample_start_percent=0.35, sample_end_percent=0.65, min_sample=60):
+def get_masks(pdf_path, dpi=300, sample_start_percent=0.15, sample_end_percent=0.85, min_sample=60):
     """Compute a grayscale mask highlighting persistent headers, footers, and margins across pages."""
     pdf_info = pdfinfo_from_path(pdf_path)
     total_num_pages = pdf_info["Pages"]
@@ -99,8 +99,11 @@ def get_active_body_bbox(img):
 def add_percentage_based_padding(bbox, padding):
     return (bbox[0]-padding[0], bbox[1]-padding[1], bbox[2]+padding[0], bbox[3]+padding[1])
 
-def calculate_absolute_bbox(height, width, bbox):
-    return (int(width * bbox[0]), int(height * bbox[1]), int(width * bbox[2]), int(height * bbox[3]))
+def calculate_absolute_bbox(width, height, bbox):
+    return (max(int(width * bbox[0]), 0),
+            max(int(height * bbox[1]), 0),
+            min(int(width * bbox[2]), int(width)),
+            min(int(height * bbox[3]), int(height)))
 
 def get_bboxes(pdf_path):
     portrait_mask, landscape_mask = get_masks(pdf_path)
@@ -108,8 +111,8 @@ def get_bboxes(pdf_path):
     portrait_bbox = get_active_body_bbox(portrait_mask)
     landscape_bbox = get_active_body_bbox(landscape_mask)
 
-    portrait_bbox = add_percentage_based_padding(portrait_bbox, (0.05, 0.02))
-    landscape_bbox = add_percentage_based_padding(landscape_bbox, (0.02, 0.05))
+    portrait_bbox = add_percentage_based_padding(portrait_bbox, (0.01, 0))
+    landscape_bbox = add_percentage_based_padding(landscape_bbox, (0.025, 0.02))
 
     return portrait_bbox, landscape_bbox
 
@@ -121,10 +124,10 @@ def remove_headers_and_footers(pdf_document, page_offset):
         try:
             page = pdf_document.load_page(page_num)
             bbox = portrait_bbox if page.rect.height > page.rect.width else landscape_bbox
-            bbox = calculate_absolute_bbox(page.rect.height, page.rect.width, bbox)
+            bbox = calculate_absolute_bbox(page.rect.width, page.rect.height, bbox)
             body_rect = pymupdf.Rect(*bbox)
             page.set_cropbox(body_rect)
-        except ValueError:
-            logger.error(f'page {page_offset + page_num} not cropped')
+        except ValueError as e:
+            logger.error(f'page {page_offset + page_num} not cropped: {str(e)}')
         
     return pdf_document
