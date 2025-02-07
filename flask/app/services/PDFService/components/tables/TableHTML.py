@@ -65,21 +65,23 @@ class Grid:
             for i, dc in enumerate(dict_cells)
         ]
         
-        self.calculate_grid_structure()
-        self.normalize_spans()
-        self.calculate_spans()
-        
-        self.single_row = len(self.grid) == 1
-        self.single_column = len(self.grid) > 0 and len(self.grid[0]) == 1
-        
         num_populated_cells = sum(1 for cell in self.cells if len(cell.content.strip()) > 0)
         num_total_cells = len(self.cells)
         self.mostly_empty = (num_populated_cells / num_total_cells) < 0.25
+        self.single_row = False
+        self.single_column = False
+        
+        if not self.mostly_empty:
+            self.calculate_grid_structure()
+            self.normalize_spans()
+            self.calculate_spans()
+        
+            self.single_row = len(self.grid) == 1
+            self.single_column = len(self.grid) > 0 and len(self.grid[0]) == 1
                     
     def _print_grid(self):
         """Visually represent the table's grid structure."""
         if not hasattr(self, 'grid') or not self.grid:
-            print("Grid structure has not been calculated.")
             return
 
         # Get the number of rows and columns in the grid
@@ -118,7 +120,7 @@ class Grid:
         :param color: Color of the bounding box and text (grayscale intensity).
         :param thickness: Thickness of the bounding box lines.
         """
-        if not self.cells:
+        if not hasattr(self, 'cells') or not self.cells:
             return
         
         # scale image
