@@ -4,6 +4,9 @@ class Config:
     ENVIRONMENT                     = os.getenv('ENVIRONMENT', 'dev')
     SECRET_KEY                      = os.getenv('SECRET_KEY')
     
+    CHUNKING_STRATEGY               = os.getenv('CHUNKING_STRATEGY', 'BERT')
+    NLP_MAX_LENGTH                  = int(os.getenv('NLP_MAX_LENGTH', 2_000_000))
+    
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
     OPENAI_API_KEY                  = os.getenv('OPENAI_API_KEY')
     LLM_STANDARD_MODEL              = os.getenv('LLM_STANDARD_MODEL', 'gpt-3.5-turbo')
@@ -15,8 +18,8 @@ class Config:
     MYSQL_USER                      = os.getenv('MYSQL_USER')
     MYSQL_PASSWORD                  = os.getenv('MYSQL_PASSWORD')
     
-    NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY')
-    FILE_STORAGE_LOCATION           = os.getenv('FILE_STORAGE_LOCATION')
+    NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY', '/usr/share/nltk_data')
+    FILE_STORAGE_LOCATION           = os.getenv('FILE_STORAGE_LOCATION', '/data/pdfs')
     
     RABBITMQ_HOST                   = os.getenv('RABBITMQ_HOST', 'localhost')
     RABBITMQ_PORT                   = int(os.getenv('RABBITMQ_PORT', 5672))
