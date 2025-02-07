@@ -12,7 +12,6 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
 import { AgGridModule } from 'ag-grid-angular';
 import { Router } from '@angular/router';
-import { environment } from "../../../../environments/environment";
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
