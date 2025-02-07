@@ -179,7 +179,7 @@ export class ReportResultsComponent {
           onCellClicked: (event: CellClickedEvent) => {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
               data: {
-                title: `Page: ${event.data.block?.pageNumber} | Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
+                title: (event.data.block?.pageNumber ? `Page: ${event.data.block?.pageNumber} | ` : '') + `Relatedness: ${Math.round((event.data.relatedness ?? 0) * 100)}%`,
                 message: event.data.block?.text,
                 confirm: false,
                 cancel: false
@@ -218,7 +218,7 @@ export class ReportResultsComponent {
           onCellClicked: (event: CellClickedEvent) => {
             this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
               data: {
-                title: `Page: ${event.data.pageNumber}`,
+                title: event.data.pageNumber ? `Page: ${event.data.pageNumber}` : '',
                 message: event.data.text,
                 confirm: false,
                 cancel: false
