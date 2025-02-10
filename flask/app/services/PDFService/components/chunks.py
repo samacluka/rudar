@@ -124,7 +124,6 @@ def extract_text_from_pdf(doc):
     
     for page_num in range(len(doc)):
         page = doc.load_page(page_num)
-        rect = page.cropbox  # Restrict to cropbox area
         page_map = {}
         current_index = 0
         
