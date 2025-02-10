@@ -160,6 +160,7 @@ def isolate_persistent_areas(image, threshold=0.95, min_crop_percentage=0.05):
     
     return bbox
 
+from PIL import Image
 def remove_headers_and_footers(pdf_document: pymupdf.Document, page_offset: int):
     path = os.path.abspath(pdf_document.name)
     

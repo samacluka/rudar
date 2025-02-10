@@ -12,7 +12,7 @@ def to_pil(img) -> Image:
     Convert an OpenCV image (BGR or Grayscale) to a PIL image.
     """
     if isinstance(img, Image.Image):
-        return img
+        return img        
     
     if isinstance(img, np.ndarray):
         if len(img.shape) == 2:  # Grayscale image
@@ -27,10 +27,7 @@ def to_pil(img) -> Image:
 def to_cv2(img) -> np.ndarray:
     """
     Convert a PIL image (RGB or Grayscale) to an OpenCV image.
-    """
-    if isinstance(img, np.ndarray):
-        return img
-    
+    """    
     if isinstance(img, Image.Image):
         img_array = np.array(img)
         if len(img_array.shape) == 2:  # Grayscale image
@@ -39,8 +36,9 @@ def to_cv2(img) -> np.ndarray:
             return cv2.cvtColor(img_array, cv2.COLOR_RGB2BGR)
         else:
             raise ValueError("Unsupported image format")
-    else:
-        raise TypeError("Expected input type is PIL.Image.Image")
+        
+    return img
+    
 
 def to_color(img):
     if isinstance(img, np.ndarray):  # OpenCV image (np.ndarray)
@@ -169,14 +167,22 @@ def _noise_removal(image):
     image = cv2.medianBlur(image, 3)
     return (image)
 
-def _enhance_image(image):
+def add_padding(image, left, top=None, right=None, bottom=None):
+    image = to_cv2(image)
+    
+    if top is None and right is None and bottom is None:
+        top, right, bottom = [left] * 3
+    
+    return cv2.copyMakeBorder(image, top, bottom, left, right, cv2.BORDER_CONSTANT, value=[255, 255, 255])
+
+def enhance_image(image):
     img = to_cv2(image)
     img = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2)
     img = _noise_removal(img)
-    return to_pil(img)
+    return img
 
 def fitz_page_to_image(page: pymupdf.Page, zoom=1, dpi=None, clip=None, colorspace="GRAY", alpha=False):
     mat = pymupdf.Matrix(zoom, zoom)
     pix = page.get_pixmap(matrix=mat, dpi=dpi, clip=clip, colorspace=colorspace, alpha=alpha)
     img = Image.frombytes("L", [pix.width, pix.height], pix.samples)
-    return _enhance_image(img)
+    return enhance_image(img)

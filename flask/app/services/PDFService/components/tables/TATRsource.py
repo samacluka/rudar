@@ -2,14 +2,13 @@ from collections import OrderedDict, defaultdict
 import xml.etree.ElementTree as ET
 import torch
 from torchvision import transforms
-from PIL import Image
-import cv2
 from pymupdf import Rect
-import pymupdf
+import pytesseract
 import numpy as np
 import pandas as pd
 from app.services.PDFService.components.tables.TableHTML import Grid
 from app.services.PDFService.components.tables import postprocess
+from app.services.PDFService.utils.images import fitz_page_to_image, to_color, to_cv2, to_pil, ensure_black_on_white, enhance_image, add_padding
 
 class MaxResize(object):
     def __init__(self, max_size=800):
@@ -65,30 +64,6 @@ structure_class_thresholds = {
     "table spanning cell": 0.6,
     "no object": 10
 }
-
-def cv2_to_pil(img: np.ndarray) -> Image:
-    return Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-
-def pil_to_cv2(img: Image) -> np.ndarray:
-    return cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
-
-def noise_removal(image):
-    kernel = np.ones((1, 1), np.uint8)
-    image = cv2.dilate(image, kernel, iterations=1)
-    kernel = np.ones((1, 1), np.uint8)
-    image = cv2.erode(image, kernel, iterations=1)
-    image = cv2.morphologyEx(image, cv2.MORPH_CLOSE, kernel)
-    image = cv2.medianBlur(image, 3)
-    return (image)
-
-def enhance_image(image):
-    img = pil_to_cv2(image)
-    
-    img = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    img = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C, cv2.THRESH_BINARY, 11, 2)
-    img = noise_removal(img)
-    
-    return cv2_to_pil(img)
 
 # for output bounding box post-processing
 def box_cxcywh_to_xyxy(x):
@@ -549,7 +524,10 @@ def cells_to_html(cells):
 def cells_to_grid_to_html(cells):
     return Grid(cells).to_html()
 
-class TableExtractionPipeline(object):
+
+import cv2
+
+class TableExtractionPipeline(object):    
     def __init__(self, det_device=None, str_device=None, det_model=None, str_model=None, zoom=1):
 
         self.det_device = det_device
@@ -573,10 +551,9 @@ class TableExtractionPipeline(object):
         return self.extract(self, pdf_page, page_tokens)
 
     def create_document_page_image(self, pdf_page): 
-        mat = pymupdf.Matrix(self.zoom, self.zoom)
-        pix = pdf_page.get_pixmap(matrix=mat, alpha=False)
-        img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-        return enhance_image(img)
+        img = fitz_page_to_image(pdf_page, zoom=self.zoom)
+        img = to_pil(img) # Must be PIL for the above algorithm to work
+        return to_color(img) # add channels - still B&W
 
     def detect(self, img, tokens=None, out_objects=True, out_crops=False, crop_padding=10):
         out_formats = {}
@@ -645,7 +622,20 @@ class TableExtractionPipeline(object):
         for cell in tables_cells[0]:
             textbbox = [bbox[0]+cell['bbox'][0], bbox[1]+cell['bbox'][1], bbox[0]+cell['bbox'][2], bbox[1]+cell['bbox'][3]]
             textbbox = [coord/self.zoom for coord in textbbox]
-            cell['cell text'] = pdf_page.get_textbox(textbbox)
+            text = pdf_page.get_textbox(textbbox)
+            if not text.strip():
+                try:
+                    cvimg = to_cv2(img)
+                    cvimg = cvimg[int(cell['bbox'][1]):int(cell['bbox'][3]), int(cell['bbox'][0]):int(cell['bbox'][2])]
+                    cvimg = ensure_black_on_white(cvimg)
+                    cvimg = enhance_image(cvimg)
+                    cvimg = add_padding(cvimg, 150)
+                    text = pytesseract.image_to_string(to_pil(cvimg), lang="eng", config="--psm 6 --oem 1")
+                except Exception as e:
+                    print(f"Failed to OCR cell: {e}")
+                    text = ''
+                
+            cell['cell text'] = text
             
         # Convert cells to HTML
         if out_html:
