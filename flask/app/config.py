@@ -4,7 +4,7 @@ class Config:
     ENVIRONMENT                     = os.getenv('ENVIRONMENT', 'dev')
     SECRET_KEY                      = os.getenv('SECRET_KEY')
     
-    CHUNKING_STRATEGY               = os.getenv('CHUNKING_STRATEGY', 'SENTENCE')
+    CHUNKING_STRATEGY               = os.getenv('CHUNKING_STRATEGY', 'SENTENCES')
     NLP_MAX_LENGTH                  = int(os.getenv('NLP_MAX_LENGTH', 2_000_000))
     
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')

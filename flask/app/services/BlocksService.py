@@ -3,6 +3,8 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 import time
+import numpy as np
+
 from app.models import Block, Report, Task
 from app.services.PDFService.PDFService import get_blocks_by_report
 from app.services.EmbeddingService import generate_embeddings
@@ -65,6 +67,7 @@ class BlocksService:
             task.save_error_note(f"Failed to generate embeddings: {e}")
             return []
         
+        blocksDf = blocksDf.replace({np.nan: None}) # convert any NaN cells to None cells 
         return Block.from_dataframe(blocksDf)
 
     @staticmethod
