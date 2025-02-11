@@ -95,10 +95,17 @@ export class BatchesOverviewComponent {
       this.gridApi?.applyTransaction({update: this.overview?.tasks?.listData});
 
       let progress = 100 * ((batchOverview.cancelled + batchOverview.completed + batchOverview.failed) / batchOverview.total);
-      this.progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
+      progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
+      this.progress = this.roundToPrecision(progress, 2);
 
       setTimeout(() => this.overviewLoaded = true);
     });
+  }
+
+  roundToPrecision(value: number, precision: number, base: number = 10): number {
+    const denominator: number = Math.pow(base, precision);
+    const numerator: number = value * denominator;
+    return Math.round(numerator) / denominator;
   }
 
   paginate(event){
