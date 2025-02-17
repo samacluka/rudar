@@ -136,6 +136,7 @@ export class RunBatchDialogComponent implements OnInit {
           headerName: 'Order',
           field: 'orderNumber',
           headerCheckboxSelection: true,
+          headerCheckboxSelectionFilteredOnly: true,
           checkboxSelection: true,
           filter: 'agNumberColumnFilter',
           minWidth: 130
