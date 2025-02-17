@@ -23,10 +23,7 @@ services:
       restart_policy:
         condition: on-failure
         max_attempts: 5
-    environment:
-      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME}
-      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
-      RABBITMQ_HEARTBEAT: ${RABBITMQ_HEARTBEAT}
+    env_file: "dev.env"
     volumes:
       - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
@@ -45,6 +42,8 @@ services:
     build:
       context: ./flask
       dockerfile: Dockerfile
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL}
     restart: on-failure
     deploy:
       restart_policy:
@@ -52,9 +51,9 @@ services:
         max_attempts: 5
       resources:
         limits:
-          memory: 3g
+          memory: 12g
         reservations:
-          memory: 2g
+          memory: 12g
           devices:
             - driver: nvidia
               count: all
