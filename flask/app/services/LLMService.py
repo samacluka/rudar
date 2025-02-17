@@ -10,7 +10,7 @@ from app import Config
 from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM, Task
 from app.services.ReportParametersService import parse_and_save_json
 
-not_found_message = '!IDK!'
+not_found_message = "I Do Not Know!"
 
 usd_per_million_tokens = {
     'gpt-3.5-turbo':          0.5, 
@@ -18,14 +18,19 @@ usd_per_million_tokens = {
     'gpt-4o-mini-2024-07-18': 0.15,
     'gpt-4o':                 5,   
     'gpt-4o-2024-08-06':      2.5, 
-    'gpt-4o-2024-05-13':      5   
+    'gpt-4o-2024-05-13':      5,
+    'deepseek-chat':          0.27,
+    'deepseek-reasoner':      0.55
 }
 
 def get_cost(token_count, model):
     return usd_per_million_tokens.get(model) * float(token_count) / 1000000.0
 
 def get_num_tokens(text, model):
-    encoding = tiktoken.encoding_for_model(model)
+    try:
+        encoding = tiktoken.encoding_for_model(model)
+    except KeyError:
+        encoding = tiktoken.encoding_for_model('gpt-4o')
     return len(encoding.encode(text))
 
 def build_message(prompt: Prompt, similarities: List[Similarity], introduction: str, model: str):
@@ -55,14 +60,16 @@ def get_messages(prompt: Prompt, model: str):
     introduction = get_introduction()
     message = build_message(prompt.llm_prompt, prompt.similarities, introduction, model)
     
-    system_message = "You are an expert on Canadian NI 43-101 mining reports."
-    if has_params:
-        system_message = "You are an expert at structured data extraction on Canadian NI 43-101 mining reports. You will be given unstructured text from a Canadian NI 43-101 mining report and should convert it into the given structure."
+    messages = []
     
-    messages = [
-        {"role": "system", "content": system_message},
-        {"role": "user", "content": message}
-    ]
+    if not model.startswith('deepseek'):
+        system_message = "You are an expert on Canadian NI 43-101 mining reports."
+        if has_params:
+            system_message = "You are an expert at structured data extraction on Canadian NI 43-101 mining reports. You will be given unstructured text from a Canadian NI 43-101 mining report and should convert it into the given structure."
+        
+        messages.append({"role": "system", "content": system_message})
+    
+    messages.append({"role": "user", "content": message})
     
     return messages
 
@@ -143,7 +150,7 @@ def ask_structured(client, prompt: Prompt, report: Report, task: Task, batch_id:
     response_format = generate_json(prompt.parameters)
     
     try:
-        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format)
+        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, response_format=response_format, stream=False)
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
         task.save_error_note(f"Failed to get OpenAI response: {e}")
@@ -157,12 +164,12 @@ def ask_structured(client, prompt: Prompt, report: Report, task: Task, batch_id:
     
 def ask_unstructure(client, prompt: Prompt, report: Report, task: Task, batch_id: int):
     model = Config.LLM_STANDARD_MODEL
-    temperature = 0.5
+    temperature = 0
     messages = get_messages(prompt, model)
     
     answer_message = None
     try:
-        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature)
+        response = client.chat.completions.create(model=model, messages=messages, temperature=temperature, stream=False)
         answer_message = response.choices[0].message.content
     except Exception as e:
         logger.error(f"Failed to get OpenAI response: {e}")
@@ -189,7 +196,7 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
     
     logger.info(f"Getting answer for prompt '{prompt.name}' and report {report.name}")
     
-    client = OpenAI(api_key=Config.OPENAI_API_KEY)
+    client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
     
     cost = 0
     if prompt.parameters is not None and len(prompt.parameters) > 0:

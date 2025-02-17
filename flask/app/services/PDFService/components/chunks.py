@@ -1,6 +1,5 @@
 import re
 import math
-import tiktoken
 import torch
 import numpy as np
 
@@ -10,8 +9,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.cluster import KMeans
 from transformers import BertTokenizer, BertModel
 
+from app.services.LLMService import get_num_tokens
+from app.services.EmbeddingService import get_fast_text_similarity
 from app.services.PDFService.utils.globals import download_punkt, download_stopwords, get_nlp_pipeline
-from app.services.PDFService.utils.images import fitz_page_to_image, deskew, to_cv2
+from app.services.PDFService.utils.images import fitz_page_to_image, deskew
 from app.config import Config
 
 ####################################################################################
@@ -26,9 +27,8 @@ nlp = get_nlp_pipeline()
 ################################### HELPERS ###########################################
 #######################################################################################
 
-encoding = tiktoken.encoding_for_model(Config.LLM_STANDARD_MODEL)
 def _get_num_tokens(text):
-    return len(encoding.encode(text))
+    return get_num_tokens(text, Config.LLM_STANDARD_MODEL)
 
 def _calculate_num_clusters(text, max_clusters=150, min_clusters=10, words_per_cluster=500):
     """
@@ -267,7 +267,7 @@ def chunk_text_semantic_textrank(text, max_tokens=512):
     
     return final_chunks
 
-def chunk_text_sentence(text, page_map, max_tokens=512, page_offset=0):
+def chunk_text_fixed_token_size(text, page_map, max_tokens=512, page_offset=0):
     """
     Chunks the text into smaller segments using NLTK's sentence tokenizer, ensuring logical coherence.
     
@@ -310,9 +310,163 @@ def chunk_text_sentence(text, page_map, max_tokens=512, page_offset=0):
     
     return chunks
 
+########################################################################################
+#################################### NATURAL ###########################################
+########################################################################################
+
+def _is_incomplete_sentence(text):
+    """
+    Determines if a text fragment ends in an incomplete sentence.
+    """
+    sentences = sent_tokenize(text)
+    if not sentences:
+        return False
+    last_sentence = sentences[-1]
+    return not last_sentence.endswith(('.', '!', '?'))
+
+def _remove_single_newlines(text):
+    """
+    Removes unwanted newlines that are not true paragraph breaks.
+    """
+    return re.sub(r'(?<!\n)\n(?!\n)', '', text)  # Replace single newlines with space
+
+def _should_merge_paragraphs(prev_paragraph, next_paragraph, similarity_threshold=0.65):
+    """
+    Determines if two paragraphs should be merged based on similarity and sentence structure.
+    """
+    similarity = get_fast_text_similarity(prev_paragraph, next_paragraph)
+    
+    # Increase similarity score if the previous paragraph ends in an incomplete sentence
+    # or the next paragraph starts with a lowercase letter
+    if _is_incomplete_sentence(prev_paragraph) and (next_paragraph and next_paragraph[0].islower()):
+        similarity += 0.3
+    
+    return similarity > similarity_threshold
+
+def _filter_meaningless_blocks(text_blocks, min_length=10):
+    """
+    Filters text blocks by removing incomplete or meaningless text
+
+    Args:
+        text_blocks (list): A list of dictionaries with "text" and "page_number" keys.
+        min_length (int, optional): Minimum character length. Defaults to 10.
+    """
+    def is_meaningful(text):
+        """Checks if text is meaningful using NLP heuristics."""
+        doc = nlp(text)
+        return any(token.is_alpha for token in doc)  # Ensure there's at least one word
+    
+    return [block for block in text_blocks if len(block["text"]) >= min_length and is_meaningful(block["text"])]
+
+def _add_overlap_to_blocks(text_blocks, overlap_sentences=0):
+    """
+    Processing text blocks by creating sentence overlaps between neighboring blocks.
+    
+    Args:
+        text_blocks (list): A list of dictionaries with "text" and "page_number" keys.
+        overlap_sentences (int): Number of sentences to use for overlap.
+    
+    Returns:
+        list: A processed list of text blocks with filtering and overlap applied.
+    """
+    if not overlap_sentences or overlap_sentences <= 0:
+        return text_blocks
+    
+    processed_blocks = []
+    
+    for i, block in enumerate(text_blocks):
+        sentences = sent_tokenize(block["text"])
+        
+        if i > 0:
+            prev_sentences = sent_tokenize(text_blocks[i - 1]["text"])
+            sentences = prev_sentences[-overlap_sentences:] + sentences
+        
+        if i < len(text_blocks) - 1:
+            next_sentences = sent_tokenize(text_blocks[i + 1]["text"])
+            sentences += next_sentences[:overlap_sentences]
+        
+        processed_text = " ".join(sentences)
+        processed_blocks.append({"text": processed_text, "page_number": block["page_number"]})
+    
+    return processed_blocks
+
+def chunk_text_natural(doc):
+    """
+    Extracts text from a PyMuPDF document while preserving the document's natural structure as closely as possible.
+    
+    Args:
+        doc (fitz.Document): A PyMuPDF document object.
+    
+    Returns:
+        list: A list of dictionaries with "text" and "page_number" keys, representing paragraphs.
+    """
+    text_blocks = []
+    prev_paragraph = None
+    prev_page_num = None
+    
+    for page_num, page in enumerate(doc):
+        # Extract text blocks with their bounding boxes
+        blocks = page.get_text("blocks")
+        
+        # Clean and process each block
+        clean_blocks = []
+        for block in blocks:
+            x0, y0, x1, y1, text, block_no, block_type = block
+            if block_type == 0:  # Block type 0 is text
+                text = _remove_single_newlines(text.strip())  # Clean up the text
+                if text:  # Only process non-empty text
+                    clean_blocks.append(text)
+        
+        # If there are no blocks on this page, skip to the next page
+        if not clean_blocks:
+            continue
+        
+        # Compare the last block of the previous page with the first block of the current page
+        if prev_paragraph is not None:
+            first_block_current_page = clean_blocks[0]
+            if _should_merge_paragraphs(prev_paragraph, first_block_current_page):
+                # Merge the last block of the previous page with the first block of the current page
+                prev_paragraph += " " + first_block_current_page
+                # Remove the first block of the current page since it's now part of the previous paragraph
+                clean_blocks.pop(0)
+            else:
+                # Add the previous paragraph to the list
+                text_blocks.append({"text": prev_paragraph, "page_number": prev_page_num})
+                prev_paragraph = None
+                prev_page_num = None
+        
+        # Add all blocks on the current page to the text_blocks list
+        for i, block in enumerate(clean_blocks):
+            if i == len(clean_blocks) - 1:
+                # Save the last block of the current page for comparison with the next page
+                prev_paragraph = block
+                prev_page_num = page_num
+            else:
+                # Add all other blocks as separate paragraphs
+                text_blocks.append({"text": block, "page_number": page_num})
+    
+    # Add the last remaining paragraph
+    if prev_paragraph:
+        text_blocks.append({"text": prev_paragraph, "page_number": prev_page_num})
+    
+    return text_blocks
+
+#####################################################################################
+#################################### MAIN ###########################################
+#####################################################################################
+
 def get_doc_text_chunked(doc, page_offset, max_tokens=512):
-    raw_text, page_map = extract_text_from_pdf(doc)
-    cleaned_text = clean_text(raw_text)
+    if Config.CHUNKING_STRATEGY.upper() == 'NATURAL':
+        blocks = chunk_text_natural(doc)
+        blocks = _filter_meaningless_blocks(blocks)
+        blocks = _add_overlap_to_blocks(blocks, Config.OVERLAP_SENTENCES)
+        return blocks
+    
+    if Config.CHUNKING_STRATEGY.upper() in ['BERT', 'TEXTRANK', 'TFIDF', 'SENTENCE']:
+        raw_text, page_map = extract_text_from_pdf(doc)
+        cleaned_text = clean_text(raw_text)
+    else:
+        raise ValueError("Invalid Chunking Strategy")
     
     if Config.CHUNKING_STRATEGY.upper() == 'BERT':
         return chunk_text_semantic_bert(cleaned_text, max_tokens)
@@ -320,5 +474,7 @@ def get_doc_text_chunked(doc, page_offset, max_tokens=512):
         return chunk_text_semantic_textrank(cleaned_text, max_tokens)
     elif Config.CHUNKING_STRATEGY.upper() == 'TFIDF':
         return chunk_text_tfidf(cleaned_text, max_tokens)
-
-    return chunk_text_sentence(cleaned_text, page_map, max_tokens, page_offset)
+    elif Config.CHUNKING_STRATEGY.upper() == 'FIXED_TOKEN_SIZE':
+        return chunk_text_fixed_token_size(cleaned_text, page_map, max_tokens, page_offset)
+    else:
+        raise ValueError("Invalid Chunking Strategy")

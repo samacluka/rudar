@@ -22,6 +22,7 @@ else:
 # all-MiniLM-L6-v2  --> small
 # all-mpnet-base-v2  --> medium
 # avsolatorio/GIST-large-Embedding-v0  --> large
+# Linq-AI-Research/Linq-Embed-Mistral  --> extra large
 embedding_model = SentenceTransformer(Config.EMBEDDING_MODEL, revision=None, device=device)
 
 def cleanup():
@@ -84,14 +85,11 @@ def get_top_search_results(
     objs = [{**row, 'relatedness': f} for row, f in objs_and_relatednesses]
     return objs[:top_n]
 
-# Load the pre-trained Sentence Transformer model for paraphrase detection and sentence similarity. (header detection)
-paraphrase_model = SentenceTransformer('paraphrase-MiniLM-L6-v2', device=device)
-
-def get_text_similarity(text1, text2):
-        try:
-            # Calculate cosine similarity between the two embeddings
-            embeddings = paraphrase_model.encode([text1, text2])
-            return util.pytorch_cos_sim(embeddings[0], embeddings[1]).item()
-        except Exception as e:
-            logger.error(e)
-            return 0
+fast_embedding_model = SentenceTransformer("all-MiniLM-L6-v2")
+def get_fast_text_similarity(text1, text2):
+    try:
+        embeddings = fast_embedding_model.encode([text1, text2], convert_to_tensor=True)
+        return util.pytorch_cos_sim(embeddings[0], embeddings[1]).item()
+    except Exception as e:
+        logger.error(e)
+        return 0
