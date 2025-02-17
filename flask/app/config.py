@@ -4,11 +4,13 @@ class Config:
     ENVIRONMENT                     = os.getenv('ENVIRONMENT', 'dev')
     SECRET_KEY                      = os.getenv('SECRET_KEY')
     
-    CHUNKING_STRATEGY               = os.getenv('CHUNKING_STRATEGY', 'SENTENCES')
+    CHUNKING_STRATEGY               = os.getenv('CHUNKING_STRATEGY', 'NATURAL')
+    OVERLAP_SENTENCES               = int(os.getenv('OVERLAP_SENTENCES', 2))
     NLP_MAX_LENGTH                  = int(os.getenv('NLP_MAX_LENGTH', 2_000_000))
     
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
     OPENAI_API_KEY                  = os.getenv('OPENAI_API_KEY')
+    OPENAI_API_BASE_URL             = os.getenv('OPENAI_API_BASE_URL')
     LLM_STANDARD_MODEL              = os.getenv('LLM_STANDARD_MODEL', 'gpt-3.5-turbo')
     LLM_STRUCTURED_OUTPUT_MODEL     = os.getenv('LLM_STRUCTURED_OUTPUT_MODEL', 'gpt-4o-mini')
     

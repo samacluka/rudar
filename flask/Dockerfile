@@ -21,7 +21,7 @@ RUN mkdir -p /usr/share/nltk_data && \
     python -m nltk.downloader -d /usr/share/nltk_data stopwords && \
     python -m nltk.downloader -d /usr/share/nltk_data tokenizers && \
     python -m spacy download en_core_web_sm && \
-    python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('avsolatorio/GIST-large-Embedding-v0'); SentenceTransformer('paraphrase-MiniLM-L6-v2')" && \
+    python -c "import os; from sentence_transformers import SentenceTransformer; SentenceTransformer(os.environ.get('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')); SentenceTransformer('all-MiniLM-L6-v2');" && \
     python -c "from transformers import AutoModelForSequenceClassification; \
                model = AutoModelForSequenceClassification.from_pretrained('bert-base-uncased')" && \
     python -c "from transformers import TableTransformerForObjectDetection, AutoModelForObjectDetection; \
