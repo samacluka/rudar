@@ -46,8 +46,8 @@ The system has five main components.
 - `RABBITMQ_HOST`: localhost | rabbitmqapp
 - `RABBITMQ_PORT`: 5672
 - `RABBITMQ_MANAGEMENT_PORT`: 15672
-- `RABBITMQ_USERNAME`: \<management user\>
-- `RABBITMQ_PASSWORD`: \<management password\>
+- `RABBITMQ_DEFAULT_USER`: \<management user\>
+- `RABBITMQ_DEFAULT_PASS`: \<management password\>
 - `RABBITMQ_HEARTBEAT`: 300
 - `RABBITMQ_CONNECTION_TIMEOUT`: 1800
 
