@@ -2,6 +2,7 @@ FROM pytorch/pytorch:2.6.0-cuda11.8-cudnn9-runtime
 
 ARG EMBEDDING_MODEL
 ENV HF_HUB_DOWNLOAD_TIMEOUT=600
+ENV GIT_PYTHON_REFRESH=quiet
 
 WORKDIR /app
 
