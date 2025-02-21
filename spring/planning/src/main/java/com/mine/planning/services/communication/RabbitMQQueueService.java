@@ -52,7 +52,7 @@ public class RabbitMQQueueService {
         if(name == null || !name.startsWith("celery_")) return null;
 
         String[] parts = getNameParts(name);
-        String presentationName = parts[0].replace("celery_", "");
+        String presentationName = parts[0].replace("celery_", "").replace("_", "");
         String queryString = parts[1];
 
         Map<Integer, Boolean> allowedSteps = getAllowedSteps(queryString);
