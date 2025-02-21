@@ -30,7 +30,7 @@ def setup_celery_logging(logger, *args, **kwargs):
     print("RabbitMQLogHandler attached to Celery logger")
     
 allowed_steps = [
-    f"{step}{'T' if allowed.lower() == 'true' else 'F'}" for step, allowed in enumerate([
+    f"{step}{'T' if allowed else 'F'}" for step, allowed in enumerate([
         Config.ALLOW_STEP_1,
         Config.ALLOW_STEP_2, 
         Config.ALLOW_STEP_3, 
