@@ -1,0 +1,48 @@
+services:
+  celeryapp:
+    build:
+      context: ./flask
+      dockerfile: Dockerfile
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL}
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+      resources:
+        limits:
+          memory: 12g
+        reservations:
+          memory: 12g
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    depends_on:
+      - rabbitmqapp
+    env_file: "dev.env"
+    environment:
+      NVIDIA_VISIBLE_DEVICES: all
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+      NLTK_DIRECTORY: /usr/share/nltk_data
+      FILE_STORAGE_LOCATION: /data/pdfs
+    volumes:
+      - nltk_vol:/usr/share/nltk_data
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
+      start_period: 120s
+      interval: 120s
+      timeout: 30s
+      retries: 5
+
+volumes:
+  rabbitmq_vol:
+    driver: local
+  nltk_vol:
+    driver: local
+  logs_vol:
+    driver: local
+  static_vol:
+    driver: local
