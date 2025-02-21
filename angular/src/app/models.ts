@@ -184,8 +184,7 @@ export interface User {
 }
 
 export interface SystemSettings {
-    isDiskEnabled: boolean,
-    allowedSteps: { [key: number]: boolean }
+    isDiskEnabled: boolean
 }
 
 export interface Batch {
@@ -224,6 +223,14 @@ export interface BatchOverviewResponse {
     remaining: number,
     total: number,
     tasks: ListResponse<Task>
+}
+
+export interface Worker {
+    name: string,
+    presentationName: string,
+    node: string,
+    active: boolean,
+    allowedSteps: { [key: number]: boolean }
 }
 
 // ENUM

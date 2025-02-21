@@ -2,10 +2,36 @@
     
 <div mat-dialog-content class="body">
     <mat-grid-list cols="2" rowHeight="45px">
-        <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-            <mat-form-field style="width: 95%">
+        <mat-grid-tile colspan="2" rowspan="2">
+            <mat-form-field class="w-975">
                 <mat-label>Batch Name</mat-label>
                 <input matInput type="text" [(ngModel)]="batchName">
+            </mat-form-field>
+        </mat-grid-tile>
+        <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
+            <mat-form-field class="w-95">
+                <mat-label>Worker</mat-label>
+                <mat-select [(ngModel)]="selectedWorker" name="worker" [panelWidth]="isSmallScreen ? null : 'auto'">
+                    @for(worker of workers; track worker){
+                        <mat-option [value]="worker" [disabled]="!worker.active">
+                            @if(worker.active){
+                                <mat-icon style="color: green;" inline="true" matTooltip="Online">check_circle_outline</mat-icon>
+                            }
+                            @else {
+                                <mat-icon style="color: red;" inline="true">remove_circle_outline</mat-icon>
+                            }
+
+                            {{ worker.presentationName }}
+
+                            @if(worker.node){
+                                <small style="color: #727272;">({{ worker.node }})</small>
+                            }
+                        </mat-option>
+                    }
+                </mat-select>
+                @if(!workers?.length){
+                    <mat-hint>No workers found</mat-hint>
+                }
             </mat-form-field>
         </mat-grid-tile>
         <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
@@ -16,9 +42,9 @@
             </mat-radio-group>
         </mat-grid-tile>
         <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-            <mat-form-field style="width: 95%">
+            <mat-form-field class="w-95">
                 <mat-label>Start Step</mat-label>
-                <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'">
+                <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'" [disabled]="!selectedWorker">
                     @for(step of steps; track step){
                         <mat-option [value]="step" [disabled]="(endStep && step.orderNumber > endStep.orderNumber) || disallowedByConfig(step)">
                             {{ step.orderNumber }}. {{ step.name }}
@@ -31,9 +57,9 @@
             </mat-form-field>   
         </mat-grid-tile>
         <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-            <mat-form-field style="width: 95%">
+            <mat-form-field class="w-95">
                 <mat-label>End Step</mat-label>
-                <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'">
+                <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'"  [disabled]="!selectedWorker">
                     @for(step of steps; track step){
                         <mat-option [value]="step" [disabled]="(startStep && step.orderNumber < startStep.orderNumber) || disallowedByConfig(step)">
                             {{ step.orderNumber }}. {{ step.name }}

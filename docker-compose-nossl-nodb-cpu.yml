@@ -6,7 +6,7 @@ services:
       restart_policy:
         condition: on-failure
         max_attempts: 5
-    env_file: "dev.env"
+    env_file: ".env"
     volumes:
       - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
@@ -37,7 +37,7 @@ services:
           memory: 2g
     depends_on:
       - rabbitmqapp
-    env_file: "dev.env"
+    env_file: ".env"
     environment:
       NLTK_DIRECTORY: /usr/share/nltk_data
       FILE_STORAGE_LOCATION: /data/pdfs
@@ -66,7 +66,7 @@ services:
         max_attempts: 5
     depends_on:
       - rabbitmqapp
-    env_file: "dev.env"
+    env_file: ".env"
     environment:
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:

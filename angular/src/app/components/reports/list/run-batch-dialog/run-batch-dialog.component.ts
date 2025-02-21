@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Batch, Parameter, Prompt, PromptGroup, STEP, Step, SystemSettings } from '../../../../models';
+import { Batch, Parameter, Prompt, PromptGroup, STEP, Step, SystemSettings, Worker } from '../../../../models';
 import { ToastrService } from 'ngx-toastr';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,11 +17,12 @@ import { GridOptions, ValueFormatterParams, ValueGetterParams, GetRowIdParams, G
 import { AgGridModule } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
   selector: 'app-run-batch-dialog',
   standalone: true,
-  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatGridListModule, MatFormFieldModule, ReactiveFormsModule, FormsModule, MatRadioModule, MatSelectModule, MatInputModule, AgGridModule],
+  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatGridListModule, MatFormFieldModule, ReactiveFormsModule, FormsModule, MatRadioModule, MatSelectModule, MatInputModule, MatTooltipModule, AgGridModule],
   templateUrl: './run-batch-dialog.component.html',
   styleUrl: './run-batch-dialog.component.scss'
 })
@@ -34,6 +35,7 @@ export class RunBatchDialogComponent implements OnInit {
   batchStyle: number;
   startStep: Step;
   endStep: Step;
+  selectedWorker: Worker;
   selectedPromptIds: Set<number> = new Set();
 
   promptGroupNames: Map<number, string>;
@@ -41,7 +43,7 @@ export class RunBatchDialogComponent implements OnInit {
   parameters: Parameter[];
   steps: Step[];
   parametersMap: Map<number, Parameter>;
-  systemSettings: SystemSettings;
+  workers: Worker[];
 
   gridApi: GridApi;
 
@@ -51,7 +53,7 @@ export class RunBatchDialogComponent implements OnInit {
   getPromptGroupsSubscription: Subscription;
   httpGetPromptsSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
-  getSystemSettingSubscription: Subscription;
+  getQueuesSubscription: Subscription;
   httpRunBatchSubscription: Subscription;
 
   constructor(private httpService: HttpService, private toastr: ToastrService, private router: Router, private breakpointObserver: BreakpointObserver, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
@@ -71,8 +73,8 @@ export class RunBatchDialogComponent implements OnInit {
       this.steps = steps;
     });
 
-    this.getSystemSettingSubscription = this.httpService.getSystemSettings().subscribe((systemSettings: SystemSettings) => {
-      this.systemSettings = systemSettings;
+    this.getQueuesSubscription = this.httpService.getWorkers().subscribe((workers: Worker[]) => {
+      this.workers = workers;
     });
 
     this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe(result => {
@@ -85,13 +87,7 @@ export class RunBatchDialogComponent implements OnInit {
   }
 
   disallowedByConfig(step: Step): boolean {
-    if(step.id === STEP.REPORT_DISSECTION){
-      return !this.systemSettings.isDiskEnabled;
-    }
-    else if(this.systemSettings.allowedSteps[step.id] !== undefined && this.systemSettings.allowedSteps[step.id] !== null){
-      return !this.systemSettings.allowedSteps[step.id];
-    }
-    return true;
+    return !this.selectedWorker?.allowedSteps?.[step.id];
   }
 
   
@@ -116,8 +112,9 @@ export class RunBatchDialogComponent implements OnInit {
     const hasName = !!this.batchName;
     const validPromptSelection = !this.requiresPrompts() || this.selectedPromptIds.size !== 0;
     const stepsDefined = !!this.startStep && !!this.endStep;
+    const workerSelected = !!this.selectedWorker;
 
-    const basics = hasName && validPromptSelection && stepsDefined;
+    const basics = hasName && validPromptSelection && stepsDefined && workerSelected;
 
     if(this.batchStyle == this.STYLE_SELECTED){
       return this.data.anySelected && basics;
@@ -195,7 +192,8 @@ export class RunBatchDialogComponent implements OnInit {
       name: this.batchName,
       promptIds: [...this.selectedPromptIds],
       startStepId: this.startStep.id,
-      endStepId: this.endStep.id
+      endStepId: this.endStep.id,
+      workerName: this.selectedWorker?.name
     };
 
     if(this.batchStyle == this.STYLE_SELECTED){
@@ -226,7 +224,7 @@ export class RunBatchDialogComponent implements OnInit {
   ngOnDestroy(): void {
     if(this.httpGetPromptsSubscription) this.httpGetPromptsSubscription.unsubscribe();
     if(this.httpGetStepsSubscription) this.httpGetStepsSubscription.unsubscribe();
-    if(this.getSystemSettingSubscription) this.getSystemSettingSubscription.unsubscribe();
+    if(this.getQueuesSubscription) this.getQueuesSubscription.unsubscribe();
     if(this.httpRunBatchSubscription) this.httpRunBatchSubscription.unsubscribe();
   }
 

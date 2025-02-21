@@ -6,6 +6,7 @@ import com.mine.planning.models.entities.base.BaseModel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -35,5 +36,8 @@ public class Batch extends BaseModel {
 
     @Column(name="end_step_id", nullable=false)
     private Integer endStepId;
+
+    @Transient
+    private String workerName;
 
 }

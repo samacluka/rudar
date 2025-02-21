@@ -70,7 +70,7 @@ public class RabbitMQSender {
         if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
         Message message = new Message(messageBodyJson.getBytes(), messageProperties);
 
-        rabbitTemplate.convertAndSend("celery", message);
+        rabbitTemplate.convertAndSend(batch.getWorkerName(), message);
     }
 
     public void rescanDrive() {
@@ -97,7 +97,7 @@ public class RabbitMQSender {
         if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
         Message message = new Message(messageBodyJson.getBytes(), messageProperties);
 
-        rabbitTemplate.convertAndSend("celery", message);
+        rabbitTemplate.convertAndSend("default_task_queue", message);
     }
 
     public void copyDB(String target) {
@@ -127,6 +127,6 @@ public class RabbitMQSender {
         if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
         Message message = new Message(messageBodyJson.getBytes(), messageProperties);
 
-        rabbitTemplate.convertAndSend("celery", message);
+        rabbitTemplate.convertAndSend("default_task_queue", message);
     }
 }
