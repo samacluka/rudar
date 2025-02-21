@@ -23,9 +23,18 @@ class Config:
     NLTK_DIRECTORY                  = os.getenv('NLTK_DIRECTORY', '/usr/share/nltk_data')
     FILE_STORAGE_LOCATION           = os.getenv('FILE_STORAGE_LOCATION', '/data/pdfs')
     
+    CELERY_WORKER_NAME              = os.getenv('CELERY_WORKER_NAME', "").replace(" ", "")
+    IS_DEFAULT_WORKER               = os.getenv("IS_DEFAULT_WORKER", "FALSE").upper() == "TRUE"
+    
     RABBITMQ_HOST                   = os.getenv('RABBITMQ_HOST', 'localhost')
     RABBITMQ_PORT                   = int(os.getenv('RABBITMQ_PORT', 5672))
     RABBITMQ_USERNAME               = os.getenv('RABBITMQ_DEFAULT_USER', 'guest')
     RABBITMQ_PASSWORD               = os.getenv('RABBITMQ_DEFAULT_PASS', 'guest')
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 300))
     RABBITMQ_CONNECTION_TIMEOUT     = int(os.getenv('RABBITMQ_CONNECTION_TIMEOUT', 1800))
+    
+    ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "false")
+    ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "false")
+    ALLOW_STEP_3                    = os.getenv("ALLOW_STEP_3", "false")
+    ALLOW_STEP_4                    = os.getenv("ALLOW_STEP_4", "false")
+    ALLOW_STEP_5                    = os.getenv("ALLOW_STEP_5", "false")

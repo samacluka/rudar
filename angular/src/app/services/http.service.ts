@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import {environment} from "../../environments/environment";
 import {HttpClient, HttpHeaders} from "@angular/common/http";
 import {Observable, tap} from "rxjs";
-import { Block, Prompt, Report, Answer, MathData, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType} from "../models";
+import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker } from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -497,6 +497,11 @@ export class HttpService {
     return this.http.get<SystemSettings>(url).pipe(tap(systemSettings => {
       this.staticService.setSystemSettings(systemSettings);
     }));
+  }
+
+  public getWorkers(): Observable<Worker[]> {
+    const url: string = HttpService.prepareURL(`/api/system/workers`);
+    return this.http.get<Worker[]>(url);
   }
 
   /* *** ********************** *** */

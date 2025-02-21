@@ -28,11 +28,31 @@ def setup_celery_logging(logger, *args, **kwargs):
     log_handler.setFormatter(formatter)
     logger.addHandler(log_handler)
     print("RabbitMQLogHandler attached to Celery logger")
+    
+allowed_steps = [
+    f"{step}{'T' if allowed.lower() == 'true' else 'F'}" for step, allowed in enumerate([
+        Config.ALLOW_STEP_1,
+        Config.ALLOW_STEP_2, 
+        Config.ALLOW_STEP_3, 
+        Config.ALLOW_STEP_4, 
+        Config.ALLOW_STEP_5
+    ], start=1)
+]
+
+queues = []
+if Config.CELERY_WORKER_NAME:
+    steps = ".".join(allowed_steps) or ""
+    queue_name = f"celery_{Config.CELERY_WORKER_NAME}:{steps}"
+    queues.append(Queue(queue_name, Exchange('celery', delivery_mode=2), routing_key=queue_name, durable=True))
+
+if Config.IS_DEFAULT_WORKER:
+    queues.append(Queue('default_task_queue', Exchange('celery', delivery_mode=2), routing_key='default_task_queue', queue_arguments={'x-max-priority': 10}, durable=True, exclusive=True))
+        
+if len(queues) == 0:
+    raise ValueError("No queues to subscribe to. Set either CELERY_WORKER_NAME or IS_DEFAULT_WORKER")
 
 celery_app.conf.update(
-    task_queues=[
-        Queue('celery', Exchange('celery', delivery_mode=2), routing_key='celery', durable=True, queue_arguments={'x-max-priority': 10})
-    ],
+    task_queues=queues,
     task_serializer='json',
     accept_content=['json'],
     result_serializer='json',

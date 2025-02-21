@@ -198,6 +198,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         batch.setName(runBatchRequest.getName());
         batch.setStartStepId(runBatchRequest.getStartStepId());
         batch.setEndStepId(runBatchRequest.getEndStepId());
+        batch.setWorkerName(runBatchRequest.getWorkerName());
         batch.setRequestJson(JSON.stringify(runBatchRequest));
         batch = save(batch);
 

@@ -29,5 +29,6 @@ public class RunBatchRequest {
 
     private Integer startStepId;
     private Integer endStepId;
+    private String workerName;
 
 }

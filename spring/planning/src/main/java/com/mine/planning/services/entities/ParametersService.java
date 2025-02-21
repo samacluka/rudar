@@ -1,7 +1,6 @@
 package com.mine.planning.services.entities;
 
 import com.mine.planning.mappers.ParameterRowMapper;
-import com.mine.planning.mappers.PromptRowMapper;
 import com.mine.planning.models.entities.Parameter;
 import com.mine.planning.repositories.ParametersRepository;
 import com.mine.planning.services.entities.base.BaseServiceImpl;
