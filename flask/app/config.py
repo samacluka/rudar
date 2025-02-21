@@ -10,7 +10,7 @@ class Config:
     
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
     OPENAI_API_KEY                  = os.getenv('OPENAI_API_KEY')
-    OPENAI_API_BASE_URL             = os.getenv('OPENAI_API_BASE_URL')
+    OPENAI_API_BASE_URL             = os.getenv('OPENAI_API_BASE_URL', 'https://api.openai.com/v1/')
     LLM_STANDARD_MODEL              = os.getenv('LLM_STANDARD_MODEL', 'gpt-3.5-turbo')
     LLM_STRUCTURED_OUTPUT_MODEL     = os.getenv('LLM_STRUCTURED_OUTPUT_MODEL', 'gpt-4o-mini')
     
@@ -33,8 +33,8 @@ class Config:
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 300))
     RABBITMQ_CONNECTION_TIMEOUT     = int(os.getenv('RABBITMQ_CONNECTION_TIMEOUT', 1800))
     
-    ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "false")
-    ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "false")
-    ALLOW_STEP_3                    = os.getenv("ALLOW_STEP_3", "false")
-    ALLOW_STEP_4                    = os.getenv("ALLOW_STEP_4", "false")
-    ALLOW_STEP_5                    = os.getenv("ALLOW_STEP_5", "false")
+    ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "FALSE").upper() == "TRUE"
+    ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "FALSE").upper() == "TRUE"
+    ALLOW_STEP_3                    = os.getenv("ALLOW_STEP_3", "FALSE").upper() == "TRUE"
+    ALLOW_STEP_4                    = os.getenv("ALLOW_STEP_4", "FALSE").upper() == "TRUE"
+    ALLOW_STEP_5                    = os.getenv("ALLOW_STEP_5", "FALSE").upper() == "TRUE"
