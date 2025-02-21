@@ -3,11 +3,13 @@ FROM pytorch/pytorch:2.6.0-cuda11.8-cudnn9-runtime
 ARG EMBEDDING_MODEL
 ENV HF_HUB_DOWNLOAD_TIMEOUT=600
 ENV GIT_PYTHON_REFRESH=quiet
+ENV CA_CERT_PATH=/etc/ssl/certs/ca-certificates.crt
 
 WORKDIR /app
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
+    ca-certificates \
     poppler-utils \
     tesseract-ocr \
     libgl1-mesa-glx \
@@ -31,6 +33,10 @@ RUN python -c "from transformers import TableTransformerForObjectDetection, Auto
                AutoModelForObjectDetection.from_pretrained('microsoft/table-transformer-detection', revision='no_timm'); \
                TableTransformerForObjectDetection.from_pretrained('microsoft/table-structure-recognition-v1.1-all')"
 
+RUN mkdir -p /etc/ssl/certs
+RUN openssl req -x509 -newkey rsa:4096 -keyout ${CA_CERT_PATH} \
+    -out /etc/ssl/certs/ca-cert.pem -days 365 -nodes \
+    -subj "/CN=MyCA/O=RUDAR/C=US"
 
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
 
