@@ -75,6 +75,7 @@ export class RunBatchDialogComponent implements OnInit {
 
     this.getQueuesSubscription = this.httpService.getWorkers().subscribe((workers: Worker[]) => {
       this.workers = workers;
+      if(workers?.length) this.selectedWorker = workers[0];
     });
 
     this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe(result => {
