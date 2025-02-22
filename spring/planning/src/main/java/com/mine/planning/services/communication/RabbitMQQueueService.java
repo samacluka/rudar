@@ -57,15 +57,11 @@ public class RabbitMQQueueService {
 
         Map<Integer, Boolean> allowedSteps = getAllowedSteps(queryString);
 
-        String node = (String) map.get("node");
-        if(node != null) node = node.replace("rabbit@", "");
-
         Integer numConsumers = (Integer) map.get("consumers");
 
         Worker worker = new Worker();
         worker.setName(name);
         worker.setPresentationName(presentationName);
-        worker.setNode(node);
         worker.setActive(numConsumers != null && numConsumers > 0);
         worker.setAllowedSteps(allowedSteps);
 

@@ -12,7 +12,6 @@ import java.util.Map;
 public class Worker {
     private String name;
     private String presentationName;
-    private String node;
     private Boolean active;
     private Map<Integer, Boolean> allowedSteps;
 }
