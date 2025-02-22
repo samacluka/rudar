@@ -14,13 +14,6 @@
             </button>
             <button mat-mini-fab
                 color="primary"
-                (click)="connectLogs()"
-                matTooltip="Establish Log Connection"
-                [disabled]="!!logs$">
-                    <mat-icon>featured_play_list</mat-icon>
-            </button>
-            <button mat-mini-fab
-                color="primary"
                 (click)="getOverview()"
                 matTooltip="Resync Data">
                     <mat-icon>sync</mat-icon>
@@ -85,19 +78,14 @@
             }
         </mat-grid-tile>
 
-        @if (logs$ | async; as logs) {
+        @if (progress < 100) {
             <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" rowspan="5">
                 <div class="section">
                     <h3 class="section-title" [style]="(isSmallScreen ? 'width: 80%; margin: 0 auto;' : '')">Logs</h3>
                     <div class="logs" #logsContainer>
                         <ul>
-                            @for(log of logs; track log) {
+                            @for(log of logs$ | async; track log) {
                                 <li>{{ log }}</li>
-                            }
-                            @if(progress < 100){
-                                <li class="query">
-                                    <mat-progress-bar mode="query" color="warn" style="width: 10%"></mat-progress-bar>
-                                </li>
                             }
                         </ul>
                     </div>

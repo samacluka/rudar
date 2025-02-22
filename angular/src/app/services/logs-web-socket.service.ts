@@ -14,8 +14,8 @@ export class LogsWebSocketService {
 
   constructor(private authService: AuthService) {}
 
-  connect(): void {
-    if(this.socket$) return;
+  connect(): boolean {
+    if(this.socket$) return false;
 
     const secure: boolean = window.location.protocol === "https:";
 
@@ -31,6 +31,8 @@ export class LogsWebSocketService {
       error: (err) => { /* DNGN */ },
       complete: () => { /* DNGN */ }
     });
+
+    return true;
   }
 
   getLogs(): Observable<string> {
