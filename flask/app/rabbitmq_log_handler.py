@@ -2,8 +2,6 @@ import logging
 import pika
 import time
 import threading
-import ssl
-import os
 
 from app import Config
 
@@ -39,24 +37,12 @@ class RabbitMQLogHandler(logging.Handler):
         url_parameters.retry_delay = 5
         url_parameters.connection_attempts = 5
 
-        exchange_name = 'logs'
-        queue_name = 'logs_queue'
+        self.exchange_name = 'logs'
 
         print("Connecting/Declaring Logs Queue")
         self.connection = pika.BlockingConnection(url_parameters)
         self.channel = self.connection.channel()
-        self.channel.exchange_declare(exchange=exchange_name, exchange_type='fanout', durable=True)
-        
-        try:
-            self.channel.queue_declare(queue=queue_name, passive=True)
-            logging.info(f"Queue '{queue_name}' already exists. Skipping declaration.")
-        except pika.exceptions.ChannelClosedByBroker as e:
-            if "NOT_FOUND" in str(e):
-                logging.info(f"Queue '{queue_name}' does not exist. Declaring it with TTL.")
-                self.channel.queue_declare(queue=queue_name, durable=True, arguments={ 'x-message-ttl': 24 * 60 * 60 * 1000 })
-                self.channel.queue_bind(exchange=exchange_name, queue=queue_name)
-            else:
-                raise e
+        self.channel.exchange_declare(exchange=self.exchange_name, exchange_type='fanout', durable=True)
         
         self.addFilter(LogFilter())
         
@@ -85,7 +71,7 @@ class RabbitMQLogHandler(logging.Handler):
                 return
 
             try:
-                self.channel.basic_publish(exchange='logs', routing_key='', body=log_message)
+                self.channel.basic_publish(exchange=self.exchange_name, routing_key='', body=log_message)
             except Exception as e:
                 print(f"[ERROR] Failed to publish RabbitMQ Message: {str(e)}")
                 return                

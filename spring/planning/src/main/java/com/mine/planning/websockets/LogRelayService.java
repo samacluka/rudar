@@ -1,6 +1,5 @@
 package com.mine.planning.websockets;
 
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,7 @@ public class LogRelayService {
 
         for (WebSocketSession session : sessions) {
             try {
-                LOG.info("Sending message to WebSocket client: " + session.getId());
+                LOG.debug("Sending message to WebSocket client: " + session.getId());
                 session.sendMessage(new TextMessage(message));
             } catch (IOException e) {
                 LOG.error(e.getMessage());
