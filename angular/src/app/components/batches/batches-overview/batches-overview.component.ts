@@ -98,6 +98,8 @@ export class BatchesOverviewComponent {
       progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
       this.progress = this.roundToPrecision(progress, 2);
 
+      if(progress < 100) this.connectLogs();
+
       setTimeout(() => this.overviewLoaded = true);
     });
   }
@@ -161,7 +163,8 @@ export class BatchesOverviewComponent {
   }
 
   connectLogs(): void {
-    this.logsService.connect();
+    const connected: boolean = this.logsService.connect();
+    if(!connected) return;
     this.logs$ = this.logsService.getLogs().pipe(
       scan((acc: string[], log: string) => {
         if(acc.length > 1000) acc.unshift();
