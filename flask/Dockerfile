@@ -33,11 +33,6 @@ RUN python -c "from transformers import TableTransformerForObjectDetection, Auto
                AutoModelForObjectDetection.from_pretrained('microsoft/table-transformer-detection', revision='no_timm'); \
                TableTransformerForObjectDetection.from_pretrained('microsoft/table-structure-recognition-v1.1-all')"
 
-RUN mkdir -p /etc/ssl/certs
-RUN openssl req -x509 -newkey rsa:4096 -keyout ${CA_CERT_PATH} \
-    -out /etc/ssl/certs/ca-cert.pem -days 365 -nodes \
-    -subj "/CN=MyCA/O=RUDAR/C=US"
-
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
 
 CMD ["celery", "-A", "celery_app", "worker", "--loglevel=info", "--concurrency=1", "--pool=solo"]
