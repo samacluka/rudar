@@ -22,7 +22,8 @@ class RabbitMQLogHandler(logging.Handler):
         return cls._instance
     
     def __init__(self):
-        if self._initialized:
+        if hasattr(self, '_initialized') and self._initialized:
+            print("Already initialized RabbitMQLogHandler")
             return
         
         super().__init__()
@@ -38,16 +39,30 @@ class RabbitMQLogHandler(logging.Handler):
         url_parameters.retry_delay = 5
         url_parameters.connection_attempts = 5
 
+        exchange_name = 'logs'
+        queue_name = 'logs_queue'
+
+        print("Connecting/Declaring Logs Queue")
         self.connection = pika.BlockingConnection(url_parameters)
         self.channel = self.connection.channel()
-        self.channel.exchange_declare(exchange='logs', exchange_type='fanout', durable=True)
-        self.channel.queue_declare(queue='logs_queue', durable=True)
-        self.channel.queue_bind(exchange='logs', queue='logs_queue')
+        self.channel.exchange_declare(exchange=exchange_name, exchange_type='fanout', durable=True)
+        
+        try:
+            self.channel.queue_declare(queue=queue_name, passive=True)
+            logging.info(f"Queue '{queue_name}' already exists. Skipping declaration.")
+        except pika.exceptions.ChannelClosedByBroker as e:
+            if "NOT_FOUND" in str(e):
+                logging.info(f"Queue '{queue_name}' does not exist. Declaring it with TTL.")
+                self.channel.queue_declare(queue=queue_name, durable=True, arguments={ 'x-message-ttl': 24 * 60 * 60 * 1000 })
+                self.channel.queue_bind(exchange=exchange_name, queue=queue_name)
+            else:
+                raise e
         
         self.addFilter(LogFilter())
         
         self.start_heartbeat_thread()        
         self._initialized = True
+        print("Initialized RabbitMQLogHandler")
         
     def start_heartbeat_thread(self):
         def send_heartbeat():
