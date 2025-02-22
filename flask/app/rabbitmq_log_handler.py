@@ -27,32 +27,18 @@ class RabbitMQLogHandler(logging.Handler):
         
         super().__init__()
         
-        ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")
-        ssl_context = ssl.create_default_context(cafile=f"{os.getenv('CA_CERT_PATH')}/ca-cert.pem")
-        if ssl_required:
-            ssl_context.verify_mode = ssl.CERT_REQUIRED
-            ssl_context.check_hostname = True
-        else:
-            ssl_context.verify_mode = ssl.CERT_NONE
-            ssl_context.check_hostname = False
-
-        ssl_options = pika.SSLOptions(ssl_context, Config.RABBITMQ_HOST)
+        ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")        
+        protocol = "amqps" if ssl_required else "amqp"
+        vhost = "%2f"
+        url = f'{protocol}://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}/{vhost}'
         
-        self.connection = pika.BlockingConnection(
-            pika.ConnectionParameters(
-                host=Config.RABBITMQ_HOST,
-                port=Config.RABBITMQ_PORT,
-                ssl_options=ssl_options,
-                heartbeat=Config.RABBITMQ_HEARTBEAT,
-                blocked_connection_timeout=Config.RABBITMQ_CONNECTION_TIMEOUT,
-                retry_delay=5,
-                connection_attempts=5,
-                credentials=pika.PlainCredentials(
-                    username=Config.RABBITMQ_USERNAME,
-                    password=Config.RABBITMQ_PASSWORD
-                )
-            )
-        )
+        url_parameters = pika.URLParameters(url)
+        url_parameters.heartbeat = Config.RABBITMQ_HEARTBEAT
+        url_parameters.blocked_connection_timeout = Config.RABBITMQ_CONNECTION_TIMEOUT
+        url_parameters.retry_delay = 5
+        url_parameters.connection_attempts = 5
+
+        self.connection = pika.BlockingConnection(url_parameters)
         self.channel = self.connection.channel()
         self.channel.exchange_declare(exchange='logs', exchange_type='fanout', durable=True)
         self.channel.queue_declare(queue='logs_queue', durable=True)
