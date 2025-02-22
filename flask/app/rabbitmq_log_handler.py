@@ -28,11 +28,13 @@ class RabbitMQLogHandler(logging.Handler):
         super().__init__()
         
         ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")
-        ssl_context = None
+        ssl_context = ssl.create_default_context(cafile=f"{os.getenv('CA_CERT_PATH')}/ca-cert.pem")
         if ssl_required:
-            ssl.create_default_context(cafile=f"{os.getenv('CA_CERT_PATH')}/ca-cert.pem")
             ssl_context.verify_mode = ssl.CERT_REQUIRED
             ssl_context.check_hostname = True
+        else:
+            ssl_context.verify_mode = ssl.CERT_NONE
+            ssl_context.check_hostname = False
 
         ssl_options = pika.SSLOptions(ssl_context, Config.RABBITMQ_HOST) if ssl_context else None
         

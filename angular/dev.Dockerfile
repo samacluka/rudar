@@ -21,6 +21,6 @@ COPY --from=build /app/dist/mining/browser /usr/share/nginx/html/mc
 
 COPY nginx-dev.conf /etc/nginx/nginx.conf
 
-EXPOSE 80
+EXPOSE 80 5672
 
 CMD ["nginx", "-g", "daemon off;"]

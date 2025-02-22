@@ -20,6 +20,6 @@ COPY --from=build /app/dist/mining/browser /usr/share/nginx/html/mc
 
 COPY nginx.conf /etc/nginx/nginx.conf
 
-EXPOSE 80 443
+EXPOSE 80 443 5672
 
 CMD ["nginx", "-g", "daemon off;"]
