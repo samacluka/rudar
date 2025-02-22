@@ -3,6 +3,7 @@ FROM python:3.11-slim
 ARG EMBEDDING_MODEL
 ENV HF_HUB_DOWNLOAD_TIMEOUT=600
 ENV GIT_PYTHON_REFRESH=quiet
+ENV CA_CERT_PATH=/etc/ssl/certs/ca-certificates.crt
 
 WORKDIR /app
 

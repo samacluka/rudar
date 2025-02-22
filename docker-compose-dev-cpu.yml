@@ -28,6 +28,7 @@ services:
       - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
     ports:
+      - "${RABBITMQ_PORT}:5672"
       - "${RABBITMQ_MANAGEMENT_PORT}:15672"
     networks:
       - mine-network
@@ -61,8 +62,6 @@ services:
     environment:
       NLTK_DIRECTORY: /usr/share/nltk_data
       FILE_STORAGE_LOCATION: /data/pdfs
-    ports:
-      - "${RABBITMQ_PORT}:5672"
     volumes:
       - nltk_vol:/usr/share/nltk_data
       - ${FILE_STORAGE_LOCATION}:/data/pdfs:z

@@ -27,18 +27,15 @@ class RabbitMQLogHandler(logging.Handler):
         super().__init__()
         
         ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")
+        ssl_context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-cert.pem")
         if not ssl_required:
-            ssl_context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-cert.pem")
             ssl_context.check_hostname = False
             ssl_context.verify_mode = ssl.CERT_NONE
-        else:
-            ssl_context=None
         
         self.connection = pika.BlockingConnection(
             pika.ConnectionParameters(
                 host=Config.RABBITMQ_HOST,
                 port=Config.RABBITMQ_PORT,
-                ssl=ssl_required,
                 ssl_options=ssl_context,
                 heartbeat=Config.RABBITMQ_HEARTBEAT,
                 blocked_connection_timeout=Config.RABBITMQ_CONNECTION_TIMEOUT,
