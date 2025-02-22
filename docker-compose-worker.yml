@@ -19,8 +19,6 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
-    depends_on:
-      - rabbitmqapp
     env_file: "dev.env"
     environment:
       NVIDIA_VISIBLE_DEVICES: all
