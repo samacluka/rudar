@@ -36,7 +36,7 @@ class RabbitMQLogHandler(logging.Handler):
             ssl_context.verify_mode = ssl.CERT_NONE
             ssl_context.check_hostname = False
 
-        ssl_options = pika.SSLOptions(ssl_context, Config.RABBITMQ_HOST) if ssl_context else None
+        ssl_options = pika.SSLOptions(ssl_context, Config.RABBITMQ_HOST)
         
         self.connection = pika.BlockingConnection(
             pika.ConnectionParameters(
