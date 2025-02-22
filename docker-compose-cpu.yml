@@ -1,6 +1,6 @@
 services:
   rabbitmqapp:
-    image: rabbitmq:3.13.7-management
+    image: rabbitmq:4.0.6-management
     restart: on-failure
     deploy:
       restart_policy:

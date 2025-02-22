@@ -1,5 +1,8 @@
 package com.mine.planning.config;
 
+import java.util.HashMap;
+import java.util.Map;
+
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
@@ -30,7 +33,9 @@ public class RabbitMQConfig {
 
     @Bean
     public Queue toFlask() {
-        return new Queue("logs_queue", true);
+        Map<String, Object> args = new HashMap<>();
+        args.put("x-message-ttl", 24 * 60 * 60 * 1000);
+        return new Queue("logs_queue", true, false, false, args);
     }
 
 }
