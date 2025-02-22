@@ -14,9 +14,12 @@ from app.services import BatchService
 from app.services.ReportService import rescan_drive
 from app.services.DBCopy.copydb import sync_databases
 
+ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")
+protocol = "amqps" if ssl_required else "amqp"
+
 celery_app = Celery(
     'tasks',
-    broker=f'amqp://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}//',
+    broker=f'{protocol}://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}//',
     broker_connection_retry_on_startup=True
 )
 
