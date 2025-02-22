@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Batch, Parameter, Prompt, PromptGroup, STEP, Step, SystemSettings, Worker } from '../../../../models';
+import { Batch, Parameter, Prompt, PromptGroup, STEP, Step, Worker } from '../../../../models';
 import { ToastrService } from 'ngx-toastr';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';

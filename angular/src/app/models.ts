@@ -228,7 +228,6 @@ export interface BatchOverviewResponse {
 export interface Worker {
     name: string,
     presentationName: string,
-    node: string,
     active: boolean,
     allowedSteps: { [key: number]: boolean }
 }
