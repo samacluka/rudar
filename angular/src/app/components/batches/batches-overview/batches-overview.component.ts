@@ -67,6 +67,8 @@ export class BatchesOverviewComponent {
   httpGetStepsSubscription: Subscription;
   httpToggleReviewedSubscription: Subscription;
 
+  private specialOperations: Map<string, Function> = new Map([['#$&100', this.getOverview.bind(this)]]);
+
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngAfterViewChecked() {
@@ -78,11 +80,6 @@ export class BatchesOverviewComponent {
   ngOnInit(): void {
     this.batchId = new Number(this.route.snapshot.params['id']).valueOf();
     this.getOverview();
-
-    let iid = setInterval(() => {
-      this.getOverview();
-      if(this.progress == 100) clearInterval(iid);
-    }, 60000)
 
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.stepsMap = new Map( steps.map(s => [s.id, s]) );
@@ -176,9 +173,17 @@ export class BatchesOverviewComponent {
     this.socket$ = this.logsService.connect(this.batchId);
     this.logs$ = this.socket$.asObservable().pipe(
       scan((acc: string[], log: string) => {
+        const key: string = log.slice(-6);
+        if(this.specialOperations.has(key)){
+          this.specialOperations.get(key).call(undefined);
+          return acc;
+        }
+
         if(acc.length > 1000) acc.unshift();
         acc.push(log);
+
         this.setAutoscroll();
+        
         return acc;
       }, []),
       shareReplay(1),
