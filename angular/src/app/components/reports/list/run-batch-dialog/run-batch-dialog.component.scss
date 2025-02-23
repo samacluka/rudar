@@ -13,6 +13,12 @@
     align-items: center;
   }
 
-  .w-975 { width: 97.5%; }
-  .w-95 { width: 95%; }
+  .w-100 {
+    width: 100%;
+  }
+  
+  .mx-1 { 
+    margin-left: 0.15rem;
+    margin-right: 0.15rem;
+   }
 }
