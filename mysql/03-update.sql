@@ -20,3 +20,8 @@ ALTER TABLE `prompts`
 
 ALTER TABLE `tasks`
 	ADD COLUMN `reviewed` TINYINT(1) UNSIGNED NOT NULL DEFAULT 0 AFTER `task_status_id`;
+
+
+--------------------------------------------------------------------------------------------
+ALTER TABLE `filters` DROP COLUMN `hash`;
+ALTER TABLE `blocks` DROP COLUMN `hash`;

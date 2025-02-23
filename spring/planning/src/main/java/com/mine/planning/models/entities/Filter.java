@@ -5,7 +5,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
 import com.mine.planning.models.filters.ListQuery;
-import com.mine.planning.utils.CryptoUtil;
 import com.mine.planning.utils.JSON;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -38,10 +37,6 @@ public class Filter extends BaseModel {
     @Transient
     private ListQuery request;
 
-    @Getter(AccessLevel.NONE)
-    @Column(name="hash", length=64)
-    private String hash;
-
     @Column(name="favourite", nullable=false)
     private Boolean favourite;
 
@@ -66,17 +61,6 @@ public class Filter extends BaseModel {
 
     public void setRequest(ListQuery request){
         this.requestJson = JSON.stringify(request);
-        this.hash = CryptoUtil.SHA256(this.requestJson);
         this.request = request;
-    }
-
-    public String getHash(){
-        if(this.hash == null && this.requestJson != null && !this.requestJson.isBlank()){
-            this.hash = CryptoUtil.SHA256(this.requestJson);
-        } else if(this.hash == null && this.request != null) {
-            this.requestJson = JSON.stringify(this.request);
-            this.hash = CryptoUtil.SHA256(this.requestJson);
-        }
-        return this.hash;
     }
 }

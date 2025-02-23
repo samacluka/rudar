@@ -16,7 +16,6 @@ public class BlockRowMapper implements RowMapper<Block> {
         block.setReportId(getLong(rs,"report_id"));
         block.setPageNumber(getInt(rs,"page_number"));
         block.setText(getString(rs,"text"));
-        block.setHash(getString(rs,"hash"));
         block.setHasEmbedding(getBoolean(rs,"has_embedding"));
 
         return block;

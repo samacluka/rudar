@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.UUID;
 
 import static com.mine.planning.utils.StringUtil.leftPad;
-import static com.mine.planning.utils.StringUtil.removeWhiteSpace;
 
 @Service
 public class RabbitMQSender {

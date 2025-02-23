@@ -71,7 +71,6 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   `report_id` bigint(20) unsigned NOT NULL,
   `page_number` int(10) unsigned DEFAULT NULL,
   `text` mediumtext DEFAULT NULL,
-  `hash` varchar(64) DEFAULT NULL,
   `embedding` mediumblob DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `report_id` (`report_id`),
@@ -176,7 +175,6 @@ CREATE TABLE IF NOT EXISTS `filters` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `name` varchar(200) DEFAULT NULL,
   `request_json` text DEFAULT NULL,
-  `hash` varchar(64) DEFAULT NULL,
   `favourite` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

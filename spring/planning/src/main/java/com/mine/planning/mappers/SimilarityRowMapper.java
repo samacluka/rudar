@@ -25,7 +25,6 @@ public class SimilarityRowMapper implements RowMapper<Similarity> {
             block.setReportId(getLong(rs, "report_id"));
             block.setPageNumber(getInt(rs, "block_page_number"));
             block.setText(getString(rs, "block_text"));
-            block.setHash(getString(rs, "block_hash"));
 
             similarity.setBlock(block);
         } catch (Exception e){

@@ -7,17 +7,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
 import java.util.List;
 
 @Service
 public class FiltersService extends BaseServiceImpl<Filter, FiltersRepository> {
 
     private static final Logger LOG = LoggerFactory.getLogger(FiltersService.class);
-
-    public void toggleFavourite(Long id){
-        toggleFavourites(Collections.singletonList(id));
-    }
 
     public List<Filter> findAllOrderedAndNotDeleted(){
         return this.repository.findAllByDeletedAtIsNullOrderByFavouriteDesc();

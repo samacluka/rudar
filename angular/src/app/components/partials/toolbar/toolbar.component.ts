@@ -14,12 +14,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Subscription } from 'rxjs';
-import { AgSelectComponent } from "../ag-select/ag-select.component";
 
 @Component({
   selector: 'app-toolbar',
   standalone: true,
-  imports: [CommonModule, MatToolbarModule, MatButtonModule, RouterLink, MatMenuModule, MatDividerModule, MatIconModule, MatSidenavModule, AgSelectComponent],
+  imports: [CommonModule, MatToolbarModule, MatButtonModule, RouterLink, MatMenuModule, MatDividerModule, MatIconModule, MatSidenavModule],
   templateUrl: './toolbar.component.html',
   styleUrl: './toolbar.component.scss'
 })

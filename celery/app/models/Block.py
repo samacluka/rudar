@@ -3,14 +3,13 @@ logger = logging.getLogger(__name__)
 
 from app.models.base import Base, Column
 from app.utils.db_util import is_packed, pack, unpack
-from app.utils.crypto_util import sha256
 
 class Block(Base):
     __tablename__ = 'blocks'
 
     report_id: int = Column('report_id')
     page_number: int = Column('page_number')
-    _text: str = Column('text', 'text')
+    text: str = Column('text')
     hash: str = Column('hash')
     
     _embedding = None
@@ -18,18 +17,11 @@ class Block(Base):
 
     report = None
 
-    def __init__(self, id=None, deleted_at=None, report_id=None, page_number=None, text=None, hash=None, embedding=None, embedding_blob=None): 
+    def __init__(self, id=None, deleted_at=None, report_id=None, page_number=None, text=None, embedding=None, embedding_blob=None): 
         super().__init__(id, deleted_at)
         self.report_id = report_id
         self.page_number = page_number
-        
-        if text is not None:
-            self.text = text
-        elif hash is not None:
-            self.hash = hash
-        else:
-            self._text = None
-            self.hash = None
+        self.text = text
         
         if embedding is not None:
             self.embedding = embedding
@@ -75,15 +67,6 @@ class Block(Base):
         else:
             self._embedding = value
             self._embedding_blob = pack(value)
-            
-    @property
-    def text(self):
-        return self._text
-
-    @text.setter
-    def text(self, value):
-        self._text = value
-        self.hash = sha256(value)
 
     @classmethod
     def beforeInsertHook(cls, connection, insert_instances):
