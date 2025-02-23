@@ -30,7 +30,7 @@ def get_number_types_by_report_id_with_parameters(report_id):
                 p.order_number AS parameter_order_number
             FROM report_parameters rp
             LEFT JOIN parameters p ON rp.parameter_id = p.id
-            WHERE rp.deleted_at IS NULL AND rp.report_id = %s
+            WHERE rp.is_deleted = 0 AND rp.report_id = %s
         """
 
         cursor = connection.cursor(dictionary=True)

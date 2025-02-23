@@ -17,7 +17,7 @@ public class UOMsService extends BaseServiceImpl<UOM, UOMsRepository> {
 
     @Override
     public List<UOM> findAll(){
-        return this.repository.findAllByDeletedAtIsNullOrderByDimensionIdAsc();
+        return this.repository.findAllByIsDeletedFalseOrderByDimensionIdAsc();
     }
 
     @Override

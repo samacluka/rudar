@@ -19,7 +19,7 @@ public class AuthUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = usersRepository.findByUserNameAndDeletedAtIsNull(username)
+        User user = usersRepository.findByUserNameAndIsDeletedFalse(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
         return new org.springframework.security.core.userdetails.User(user.getUserName(), user.getPasswordHash(),
                 Collections.singleton(new SimpleGrantedAuthority(user.getRole().getName())));

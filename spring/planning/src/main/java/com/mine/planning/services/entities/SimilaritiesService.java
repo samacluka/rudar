@@ -29,9 +29,9 @@ public class SimilaritiesService extends BTRServiceImpl<Similarity, Similarities
                 b.page_number AS block_page_number,
                 b.text AS block_text
             FROM similarities s
-            LEFT JOIN blocks b ON s.block_id = b.id AND b.deleted_at IS NULL
+            LEFT JOIN blocks b ON s.block_id = b.id AND b.is_deleted = 0
             LEFT JOIN prompts p ON s.prompt_id = p.id
-            WHERE s.deleted_at IS NULL AND s.prompt_id = ? AND b.report_id = ?
+            WHERE s.is_deleted = 0 AND s.prompt_id = ? AND b.report_id = ?
             ORDER BY p.order_number, s.relatedness DESC
         """;
 

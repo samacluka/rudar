@@ -84,7 +84,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             String countSQL = """
                     SELECT COUNT(t.id)
                     FROM tasks t
-                    WHERE t.deleted_at IS NULL AND t.batch_id = ?
+                    WHERE t.is_deleted = 0 AND t.batch_id = ?
                     """;
 
             String sql = """
@@ -95,7 +95,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                     FROM tasks t
                     LEFT JOIN reports r ON t.report_id = r.id
                     LEFT JOIN task_statuses ts ON t.task_status_id = ts.id
-                    WHERE t.deleted_at IS NULL AND t.batch_id = ?
+                    WHERE t.is_deleted = 0 AND t.batch_id = ?
                     LIMIT ?
                     OFFSET ?
                     """;
@@ -129,7 +129,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
                         COUNT(DISTINCT CASE WHEN t.task_status_id IN (:queued, :executing) THEN t.id END) AS remaining,
                         COUNT(DISTINCT t.id) AS total
                     FROM batches b
-                    LEFT JOIN tasks t ON t.batch_id = b.id AND t.deleted_at IS NULL
+                    LEFT JOIN tasks t ON t.batch_id = b.id AND t.is_deleted = 0
                     WHERE b.id = :batchId
                     GROUP BY b.id;
                     """;
@@ -163,13 +163,13 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
             String countSQL = """
                     SELECT COUNT(b.id)
                     FROM batches b
-                    WHERE b.deleted_at IS NULL
+                    WHERE b.is_deleted = 0
                     """;
 
             String listDataSQL = """
                     SELECT b.*
                     FROM batches b
-                    WHERE b.deleted_at IS NULL
+                    WHERE b.is_deleted = 0
                     GROUP BY b.id
                     ORDER BY b.id DESC
                     LIMIT :limit

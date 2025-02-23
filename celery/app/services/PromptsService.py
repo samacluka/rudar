@@ -26,7 +26,7 @@ class PromptsService:
                             FROM answers a 
                             WHERE a.prompt_id = p.id 
                             AND a.report_id = %s 
-                            AND a.deleted_at IS NULL 
+                            AND a.is_deleted = 0 
                             AND a.verified = 1
                         ),
                         1,
@@ -36,7 +36,7 @@ class PromptsService:
                                 FROM report_parameters rp 
                                 WHERE rp.prompt_id = p.id 
                                 AND rp.report_id = %s 
-                                AND rp.deleted_at IS NULL
+                                AND rp.is_deleted = 0
                             ),
                             IF(
                                 NOT EXISTS (
@@ -44,7 +44,7 @@ class PromptsService:
                                     FROM report_parameters rp 
                                     WHERE rp.prompt_id = p.id 
                                     AND rp.report_id = %s 
-                                    AND rp.deleted_at IS NULL 
+                                    AND rp.is_deleted = 0 
                                     AND rp.verified != 1
                                 ), 
                                 1, 
@@ -54,7 +54,7 @@ class PromptsService:
                         )
                     ) AS all_verified
                 FROM prompts p 
-                WHERE p.deleted_at IS NULL
+                WHERE p.is_deleted = 0
             """
 
             params = [report_id] * 3

@@ -11,7 +11,7 @@ import java.util.List;
 
 public interface FiltersRepository extends BaseRepository<Filter> {
 
-    List<Filter> findAllByDeletedAtIsNullOrderByFavouriteDesc();
+    List<Filter> findAllByIsDeletedFalseOrderByFavouriteDesc();
 
     @Transactional
     @Modifying

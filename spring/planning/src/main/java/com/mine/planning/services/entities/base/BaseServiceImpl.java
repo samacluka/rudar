@@ -20,7 +20,7 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
 
     @Override
     public List<T> findAllWhereNotDeleted(){
-        return repository.findByDeletedAtIsNull();
+        return repository.findByIsDeletedFalse();
     }
 
     @Override

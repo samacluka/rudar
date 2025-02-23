@@ -32,7 +32,7 @@ class Dimension(Base):
 
         try:
             cursor = connection.cursor(dictionary=True)
-            query = f"SELECT * FROM uoms WHERE dimension_id = %s AND deleted_at IS NULL"
+            query = f"SELECT * FROM uoms WHERE dimension_id = %s AND is_deleted = 0"
             cursor.execute(query, (id,))
             siblings = cursor.fetchall()
             return UOM.from_mysql_dict_list(siblings)

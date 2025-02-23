@@ -18,7 +18,7 @@ public abstract class BTRServiceImpl<T extends BTRModel, R extends BTRRepository
     }
 
     public List<T> getNonDeletedByReportId(Long reportId){
-        return this.repository.findByReportIdAndDeletedAtIsNull(reportId);
+        return this.repository.findByReportIdAndIsDeletedFalse(reportId);
     }
 
     public List<T> getByReportIds(List<Long> reportIds){
@@ -26,7 +26,7 @@ public abstract class BTRServiceImpl<T extends BTRModel, R extends BTRRepository
     }
 
     public List<T> getNonDeletedByReportIds(List<Long> reportIds){
-        return this.repository.findByReportIdInAndDeletedAtIsNull(reportIds);
+        return this.repository.findByReportIdInAndIsDeletedFalse(reportIds);
     }
 
     public List<T> getAllNonDeletedByReportId(Long reportId){

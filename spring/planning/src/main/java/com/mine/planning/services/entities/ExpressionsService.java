@@ -28,7 +28,7 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
                     ex.*,
                     NOT EXISTS (SELECT 1 FROM evaluations e WHERE e.expression_id = ex.id) AS updatable
                 FROM expressions ex
-                WHERE ex.deleted_at IS NULL
+                WHERE ex.is_deleted = 0
                 GROUP BY ex.id
                 """;
         return db.query(sql, new ExpressionRowMapper());

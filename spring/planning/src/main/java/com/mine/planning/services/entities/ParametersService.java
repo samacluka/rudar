@@ -39,7 +39,7 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
                     NOT EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.parameter_id = pa.id) AS updatable
                 FROM parameters pa
                 LEFT JOIN prompts pr ON pr.id = pa.prompt_id
-                WHERE pa.deleted_at IS NULL %s
+                WHERE pa.is_deleted = 0 %s
                 GROUP BY pa.id
                 """, whereCondition);
 

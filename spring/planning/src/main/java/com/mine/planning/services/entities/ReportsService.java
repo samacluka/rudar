@@ -70,7 +70,7 @@ public class ReportsService {
         String sql = """
                 SELECT *
                 FROM reports
-                WHERE path = ? AND name = ? AND deleted_at IS NULL
+                WHERE path = ? AND name = ? AND is_deleted = 0
                 """;
 
         try {
@@ -92,7 +92,7 @@ public class ReportsService {
         String sql = """
                 SELECT *
                 FROM reports
-                WHERE name IN (:names) AND deleted_at IS NULL
+                WHERE name IN (:names) AND is_deleted = 0
                 """;
 
         Map<String, Object> params = new HashMap<>();
@@ -114,7 +114,7 @@ public class ReportsService {
                     FROM reports r
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
-                    WHERE r.deleted_at IS NULL %s
+                    WHERE r.is_deleted = 0 %s
                     GROUP BY r.id
                     ORDER BY %s
                     LIMIT :collision_proof_limit_param
@@ -142,7 +142,7 @@ public class ReportsService {
                     FROM reports r
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
-                    WHERE r.deleted_at IS NULL %s
+                    WHERE r.is_deleted = 0 %s
                     """, queryConditions.getWhereClause());
 
             String reportListSQL = String.format("""
@@ -150,7 +150,7 @@ public class ReportsService {
                     FROM reports r
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
-                    WHERE r.deleted_at IS NULL %s
+                    WHERE r.is_deleted = 0 %s
                     GROUP BY r.id
                     ORDER BY %s
                     LIMIT :collision_proof_limit_param

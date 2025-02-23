@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface BaseRepository<T extends BaseModel> extends JpaRepository<T, Long> {
 
     Optional<List<T>> findByIdIn(List<Long> ids);
-    List<T> findByDeletedAtIsNull();
+    List<T> findByIsDeletedFalse();
 
     // Method to set deleted_at field to NOW() for a single entity
     @Transactional

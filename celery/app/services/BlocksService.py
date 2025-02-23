@@ -34,7 +34,7 @@ class BlocksService:
                 query = f"""
                     SELECT {column_names}
                     FROM {Block.__tablename__}
-                    WHERE deleted_at IS NULL AND report_id = %s
+                    WHERE is_deleted = 0 AND report_id = %s
                     LIMIT {Block._batch_size}
                     OFFSET {offset}
                 """
