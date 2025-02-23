@@ -12,7 +12,6 @@ export interface Block {
     id: number,
     pageNumber: number,
     text: string,
-    hash: string,
     hasEmbedding: boolean
 }
 
@@ -166,7 +165,6 @@ export interface Filter {
     id: number;
     name: string;
     request: ListQuery;
-    hash: string;
     favourite: boolean;
 }
 
