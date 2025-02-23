@@ -42,7 +42,7 @@ services:
 
   celeryapp:
     build:
-      context: ./flask
+      context: ./celery
       dockerfile: Dockerfile
       args:
         EMBEDDING_MODEL: ${EMBEDDING_MODEL}
