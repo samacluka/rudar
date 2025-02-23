@@ -41,6 +41,7 @@ export class BatchesOverviewComponent {
   @ViewChild('logsContainer') private logsContainer?: ElementRef;
   autoScroll: boolean = true;
   logs$: Observable<string[]>;
+  progressAtStartLessThan100;
   private socket$: WebSocketSubject<any>;
   private destroyLog$ = new Subject<void>();
 
@@ -102,7 +103,10 @@ export class BatchesOverviewComponent {
       progress = progress > 100 ? 100 : (progress < 0 ? 0 : progress);
       this.progress = this.roundToPrecision(progress, 2);
 
-      if(progress < 100) this.connectLogs();
+      if(this.progressAtStartLessThan100 === undefined) {
+        if(progress < 100) this.connectLogs();
+        this.progressAtStartLessThan100 = (progress < 100);
+      }
 
       setTimeout(() => this.overviewLoaded = true);
     });
