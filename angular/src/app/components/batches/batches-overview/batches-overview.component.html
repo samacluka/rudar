@@ -78,7 +78,7 @@
             }
         </mat-grid-tile>
 
-        @if (progress < 100) {
+        @if (progressAtStartLessThan100) {
             <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" rowspan="5">
                 <div class="section">
                     <h3 class="section-title" [style]="(isSmallScreen ? 'width: 80%; margin: 0 auto;' : '')">Logs</h3>
