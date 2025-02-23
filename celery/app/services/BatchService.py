@@ -6,6 +6,7 @@ import traceback
 
 from app.models import Batch, Step, TaskStatus
 from app.services.TaskService import TaskService
+from app.utils.specials_logs import trigger_overview_query
 
 class BatchService:
     
@@ -42,6 +43,7 @@ class BatchService:
         
         self.task_service.set_execution_time(execution_time_ms)
         self.task_service.task.save()
+        trigger_overview_query()
         
     def orchestrate(self):
         must_run_blocks_step            = self.batch.start_step_id <= Step.REPORT_DISSECTION        and self.batch.end_step_id >= Step.REPORT_DISSECTION
@@ -62,6 +64,7 @@ class BatchService:
                 logger.info('=== Getting Report Dissection From Database ===')
                 task_cancelled = self.task_service.run_blocks_step(False)
             
+            trigger_overview_query()
             if task_cancelled:
                 return
                 
@@ -74,6 +77,7 @@ class BatchService:
                 logger.info('=== Auto-Generating Missing Embeddings ===')
                 task_cancelled = self.task_service.run_embeddings_step()
 
+            trigger_overview_query()
             if task_cancelled:
                 return
                     
@@ -84,6 +88,7 @@ class BatchService:
                 logger.info('=== Getting Similarities From Database ===')
                 task_cancelled = self.task_service.run_similarities_step(False)
             
+            trigger_overview_query()
             if task_cancelled:
                 return
             
@@ -91,6 +96,7 @@ class BatchService:
                 logger.info('=== Answers Extraction ===')
                 task_cancelled = self.task_service.run_answers_step(self.batch.id)
 
+            trigger_overview_query()
             if task_cancelled:
                 return
                 
@@ -103,5 +109,6 @@ class BatchService:
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
             self.task_service.dump_state()
             logger.error(str(e))
+            trigger_overview_query()
             print(traceback.format_exc())
         
