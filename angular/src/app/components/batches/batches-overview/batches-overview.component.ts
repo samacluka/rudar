@@ -1,10 +1,10 @@
-import { Component, ElementRef, ViewChild, NgZone } from '@angular/core';
+import { Component, ElementRef, ViewChild } from '@angular/core';
 import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpService } from '../../../services/http.service';
-import { Observable, scan, Subscription } from 'rxjs';
+import { Observable, scan, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
 import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -21,6 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { BooleanFilter } from '../../../utils/ag-grid-utils';
 import { CheckboxCellComponent } from '../../partials/checkbox-cell.component';
+import { WebSocketSubject } from 'rxjs/webSocket';
 
 @Component({
   selector: 'app-batches-overview',
@@ -40,6 +41,8 @@ export class BatchesOverviewComponent {
   @ViewChild('logsContainer') private logsContainer?: ElementRef;
   autoScroll: boolean = true;
   logs$: Observable<string[]>;
+  private socket$: WebSocketSubject<any>;
+  private destroyLog$ = new Subject<void>();
 
   stepsMap: Map<number, Step>;
   stepsLoaded: boolean = false;
@@ -54,15 +57,16 @@ export class BatchesOverviewComponent {
 
   isSmallScreen: boolean;
 
-  breakpointObserverSubscription: Subscription;
   wsLogsSubscription: Subscription;
+  socketSubscription: Subscription;
+  breakpointObserverSubscription: Subscription;
   httpBatchOverviewSubscription: Subscription;
   httpCancelBatchSubscription: Subscription;
   httpCancelTasksSubscription: Subscription;
   httpGetStepsSubscription: Subscription;
   httpToggleReviewedSubscription: Subscription;
 
-  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private zone: NgZone, private breakpointObserver: BreakpointObserver){}
+  constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngAfterViewChecked() {
     if (this.autoScroll) {
@@ -163,16 +167,22 @@ export class BatchesOverviewComponent {
   }
 
   connectLogs(): void {
-    const connected: boolean = this.logsService.connect();
-    if(!connected) return;
-    this.logs$ = this.logsService.getLogs().pipe(
+    if(this.logs$) return;
+
+    this.socket$ = this.logsService.connect(this.batchId);
+    this.logs$ = this.socket$.asObservable().pipe(
       scan((acc: string[], log: string) => {
         if(acc.length > 1000) acc.unshift();
-        this.zone.run(() => acc.push(log));
+        acc.push(log);
         this.setAutoscroll();
         return acc;
-      }, [])
+      }, []),
+      shareReplay(1),
+      takeUntil(this.destroyLog$)
     );
+
+    // Subscribe to activate
+    this.socketSubscription = this.logs$.subscribe(() => { /* DNGN */ });
   }
 
   private scrollToBottom(): void {
@@ -352,10 +362,24 @@ export class BatchesOverviewComponent {
     } as GridOptions;
   }
 
+  closeWS(): void {
+    if(this.destroyLog$ && !this.destroyLog$.closed){
+      this.destroyLog$.next();
+      this.destroyLog$.complete();
+    }
+
+    if(this.socket$ && !this.socket$.closed){
+      this.socket$.complete();
+      this.socket$ = null;
+    }
+
+    if(this.wsLogsSubscription && !this.wsLogsSubscription.closed) this.wsLogsSubscription.unsubscribe();
+    if(this.socketSubscription && !this.socketSubscription.closed) this.socketSubscription.unsubscribe();
+  }
+
   ngOnDestroy(): void {
-    this.logsService.close();
+    this.closeWS();
     if(this.breakpointObserverSubscription) this.breakpointObserverSubscription.unsubscribe();
-    if(this.wsLogsSubscription) this.wsLogsSubscription.unsubscribe();
     if(this.httpBatchOverviewSubscription) this.httpBatchOverviewSubscription.unsubscribe();
     if(this.httpCancelBatchSubscription) this.httpCancelBatchSubscription.unsubscribe();
     if(this.httpCancelTasksSubscription) this.httpCancelTasksSubscription.unsubscribe();

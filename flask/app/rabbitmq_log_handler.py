@@ -3,6 +3,7 @@ import pika
 import time
 import threading
 
+from celery import current_task
 from app import Config
 
 class LogFilter(logging.Filter):
@@ -42,7 +43,7 @@ class RabbitMQLogHandler(logging.Handler):
         print("Connecting/Declaring Logs Queue")
         self.connection = pika.BlockingConnection(url_parameters)
         self.channel = self.connection.channel()
-        self.channel.exchange_declare(exchange=self.exchange_name, exchange_type='fanout', durable=True)
+        self.channel.exchange_declare(exchange=self.exchange_name, exchange_type='direct', durable=True)
         
         self.addFilter(LogFilter())
         
@@ -71,7 +72,9 @@ class RabbitMQLogHandler(logging.Handler):
                 return
 
             try:
-                self.channel.basic_publish(exchange=self.exchange_name, routing_key='', body=log_message)
+                batch_id = getattr(current_task, 'batch_id', None)
+                if batch_id is not None:
+                    self.channel.basic_publish(exchange=self.exchange_name, routing_key=f"B{batch_id}", body=log_message)
             except Exception as e:
                 print(f"[ERROR] Failed to publish RabbitMQ Message: {str(e)}")
                 return                

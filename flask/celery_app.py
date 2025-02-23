@@ -6,7 +6,7 @@ load_dotenv(verbose=True)
 import logging
 logger = logging.getLogger(__name__)
 
-from celery import Celery
+from celery import Celery, current_task
 from celery.signals import after_setup_logger
 from kombu import Queue, Exchange
 from app import Config, RabbitMQLogHandler
@@ -72,8 +72,14 @@ celery_app.conf.broker_connection_timeout = Config.RABBITMQ_CONNECTION_TIMEOUT
 def process_report(batch_id=None, task_id=None):
     if batch_id is None or task_id is None:
         logger.error("Failed to run task. Batch ID or Task ID is/are null")
+        return
+    
+    current_task.batch_id = batch_id
+    
     batch_service = BatchService(batch_id, task_id)
     batch_service.execute()
+    
+    current_task.batch_id = None
     
 @celery_app.task(name='rescan_drive')
 def rescan():
