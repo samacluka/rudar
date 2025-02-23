@@ -101,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `constants` (
 
 -- Dumping structure for table mine.data_types
 CREATE TABLE IF NOT EXISTS `data_types` (
-  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -190,7 +190,7 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   `variable_name` varchar(75) DEFAULT NULL,
   `display_name` varchar(100) DEFAULT NULL,
   `short_description` varchar(250) DEFAULT NULL,
-  `data_type_id` bigint(20) unsigned NOT NULL,
+  `data_type_id` tinyint(3) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned DEFAULT NULL,
   `uom_id` bigint(20) unsigned DEFAULT NULL,
   `dimension_id` bigint(20) unsigned DEFAULT NULL,
