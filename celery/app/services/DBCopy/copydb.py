@@ -256,7 +256,7 @@ def get_copy_source_data_to_target_queries(target):
         INSERT INTO `{target}`.`reports`
         SELECT `id`, `name` 
         FROM `{source}`.`reports` AS r
-        WHERE r.`deleted_at` IS NULL
+        WHERE r.`is_deleted` = 0
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `name` = VALUES(`name`);
@@ -277,7 +277,7 @@ def get_copy_source_data_to_target_queries(target):
         LEFT JOIN `{source}`.`data_types` AS sdt ON sdt.id = sp.data_type_id
         LEFT JOIN `{source}`.`uoms` AS su ON su.id = sp.uom_id
         LEFT JOIN `{source}`.`dimensions` AS sd ON sd.id = sp.dimension_id
-        WHERE sp.`deleted_at` IS NULL
+        WHERE sp.`is_deleted` = 0
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `variable_name` = VALUES(`variable_name`),
@@ -301,7 +301,7 @@ def get_copy_source_data_to_target_queries(target):
             su.symbol AS unit_symbol
         FROM `{source}`.`expressions` AS se
         LEFT JOIN `{source}`.`uoms` AS su ON su.id = se.uom_id
-        WHERE se.`deleted_at` IS NULL
+        WHERE se.`is_deleted` = 0
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `variable_name` = VALUES(`variable_name`),
@@ -324,7 +324,7 @@ def get_copy_source_data_to_target_queries(target):
             srp.`boolean_value`
         FROM `{source}`.`report_parameters` AS srp
         LEFT JOIN `{source}`.`parameters` AS sp ON sp.id = srp.parameter_id
-        WHERE srp.`deleted_at` IS NULL AND srp.`verified` = 1
+        WHERE srp.`is_deleted` = 0 AND srp.`verified` = 1
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `report_id` = VALUES(`report_id`),
@@ -343,7 +343,7 @@ def get_copy_source_data_to_target_queries(target):
             se.`expression_id`,
             se.`value`
         FROM `{source}`.`evaluations` AS se
-        WHERE se.`deleted_at` IS NULL AND se.`verified` = 1
+        WHERE se.`is_deleted` = 0 AND se.`verified` = 1
         ON DUPLICATE KEY UPDATE
             `id` = VALUES(`id`),
             `report_id` = VALUES(`report_id`),

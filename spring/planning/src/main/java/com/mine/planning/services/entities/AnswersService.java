@@ -32,7 +32,7 @@ public class AnswersService extends BTRServiceImpl<Answer, AnswersRepository> {
                 SELECT a.*
                 FROM answers a
                 LEFT JOIN prompts p ON p.id = a.prompt_id
-                WHERE a.deleted_at IS NULL AND a.report_id = ? %s
+                WHERE a.is_deleted = 0 AND a.report_id = ? %s
                 """, whereCondition);
 
         if(whereCondition.contains("?")) return db.query(sql, new AnswerRowMapper(), reportId, promptGroupId);

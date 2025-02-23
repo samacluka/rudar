@@ -25,7 +25,7 @@ class ParametersService:
                 SELECT p.*
                 FROM parameters p
                 LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.report_id = %s
-                WHERE p.deleted_at IS NULL
+                WHERE p.is_deleted = 0
                 AND (rp.id IS NULL OR rp.verified = 0)
                 AND p.prompt_id IN ({placeholders})
             """

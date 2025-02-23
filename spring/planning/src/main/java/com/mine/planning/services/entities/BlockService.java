@@ -29,7 +29,7 @@ public class BlockService extends BTRServiceImpl<Block, BlocksRepository>  {
             SELECT b.*,
             b.embedding IS NOT NULL AS has_embedding
             FROM blocks b
-            WHERE b.report_id = ? AND b.deleted_at IS NULL
+            WHERE b.report_id = ? AND b.is_deleted = 0
             ORDER BY b.page_number ASC
             """;
 

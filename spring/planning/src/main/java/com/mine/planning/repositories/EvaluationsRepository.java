@@ -10,8 +10,6 @@ import java.util.List;
 
 public interface EvaluationsRepository extends BTRRepository<Evaluation> {
 
-    List<Evaluation> findAllByReportIdInAndDeletedAtIsNullOrderByOrderNumberAsc(List<Long> reportIds);
-
     @Transactional
     @Modifying
     @Query("DELETE FROM Evaluation e WHERE e.expressionId IN :expressionIds")

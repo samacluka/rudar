@@ -31,7 +31,7 @@ public class ReportParametersService extends BTRServiceImpl<ReportParameter, Rep
                 SELECT rp.*
                 FROM report_parameters rp
                 LEFT JOIN prompts p ON p.id = rp.prompt_id
-                WHERE rp.deleted_at IS NULL AND rp.report_id = ? %s
+                WHERE rp.is_deleted = 0 AND rp.report_id = ? %s
                 """, whereCondition);
 
         if(whereCondition.contains("?")) return db.query(sql, new ReportParameterRowMapper(), reportId, promptGroupId);

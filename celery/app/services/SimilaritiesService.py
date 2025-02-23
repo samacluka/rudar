@@ -29,7 +29,7 @@ def get_similarities_by_report_and_prompt_ids(prompt_ids: List[int], report_id: 
         query = f"""
             SELECT {column_names} 
             FROM similarities
-            WHERE deleted_at IS NULL
+            WHERE is_deleted = 0
             AND report_id = %s
             AND prompt_id IN ({placeholders})
         """

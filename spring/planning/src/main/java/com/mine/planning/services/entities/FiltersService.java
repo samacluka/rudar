@@ -15,7 +15,7 @@ public class FiltersService extends BaseServiceImpl<Filter, FiltersRepository> {
     private static final Logger LOG = LoggerFactory.getLogger(FiltersService.class);
 
     public List<Filter> findAllOrderedAndNotDeleted(){
-        return this.repository.findAllByDeletedAtIsNullOrderByFavouriteDesc();
+        return this.repository.findAllByIsDeletedFalseOrderByFavouriteDesc();
     }
 
     public void toggleFavourites(List<Long> ids) {

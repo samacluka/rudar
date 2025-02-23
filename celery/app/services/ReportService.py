@@ -20,7 +20,7 @@ def get_files_in_db(limit, offset):
         query = f"""
             SELECT path, name
             FROM reports
-            WHERE deleted_at IS NULL
+            WHERE is_deleted = 0
             LIMIT %s
             OFFSET %s
         """

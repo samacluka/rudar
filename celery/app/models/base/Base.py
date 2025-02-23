@@ -93,7 +93,7 @@ class Base:
                 query = f"""
                     SELECT {column_names} 
                     FROM {cls.__tablename__}
-                    { "WHERE deleted_at IS NULL" if excludeDeleted else "" }
+                    { "WHERE is_deleted = 0" if excludeDeleted else "" }
                     LIMIT {cls._batch_size} OFFSET {offset}
                 """
                 cursor.execute(query)
@@ -208,9 +208,9 @@ class Base:
                 batch = ids[i:i + cls._batch_size]
                 placeholders = ', '.join(['%s'] * len(batch))
                 if hard:
-                    query = f"DELETE FROM {cls.__tablename__} WHERE id IN ({placeholders}) AND deleted_at IS NULL"
+                    query = f"DELETE FROM {cls.__tablename__} WHERE id IN ({placeholders}) AND is_deleted = 0"
                 else:
-                    query = f"UPDATE {cls.__tablename__} SET deleted_at = CURRENT_TIMESTAMP() WHERE id IN ({placeholders}) AND deleted_at IS NULL"
+                    query = f"UPDATE {cls.__tablename__} SET deleted_at = CURRENT_TIMESTAMP() WHERE id IN ({placeholders}) AND is_deleted = 0"
                 cursor.execute(query, tuple(batch))
             connection.commit()
         except Exception as e:

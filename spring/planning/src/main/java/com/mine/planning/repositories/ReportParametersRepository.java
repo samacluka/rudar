@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface ReportParametersRepository extends BTRRepository<ReportParameter> {
 
-    List<ReportParameter> findAllByReportIdInAndDeletedAtIsNullOrderByParameterIdAsc(List<Long> reportIds);
+    List<ReportParameter> findAllByReportIdInAndIsDeletedFalseOrderByParameterIdAsc(List<Long> reportIds);
 
     @Transactional
     @Modifying

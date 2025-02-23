@@ -44,7 +44,7 @@ public class AuthController {
                     new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
             );
 
-            final User user = usersRepository.findByUserNameAndDeletedAtIsNull(request.getUsername()).orElseThrow(() -> new IllegalStateException("User authenticated, but subsequently not found"));
+            final User user = usersRepository.findByUserNameAndIsDeletedFalse(request.getUsername()).orElseThrow(() -> new IllegalStateException("User authenticated, but subsequently not found"));
             final String token = jwtService.generateToken(user.getUserName());
             final Date tokenExpiryDate = jwtService.getExpiry(token);
             final long millisecondsToExpiry = Math.abs((new Date().getTime()) - (tokenExpiryDate != null ? tokenExpiryDate.getTime() : 0));
@@ -57,7 +57,7 @@ public class AuthController {
     @Secured("ADMIN")
     @GetMapping("users")
     public ResponseEntity<List<User>> getAllUsers(){
-        return ResponseEntity.ok(usersRepository.findByDeletedAtIsNull());
+        return ResponseEntity.ok(usersRepository.findByIsDeletedFalse());
     }
 
     @Secured("ADMIN")

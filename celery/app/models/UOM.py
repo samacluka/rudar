@@ -48,7 +48,7 @@ class UOM(Base):
             query = f"""SELECT * 
                         FROM uoms 
                         WHERE dimension_id = (SELECT dimension_id FROM uoms WHERE id = %s)
-                        AND deleted_at IS NULL
+                        AND is_deleted = 0
                         """
             cursor.execute(query, (id,))
             siblings = cursor.fetchall()

@@ -18,4 +18,7 @@ public abstract class BaseModel {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
+    @Column(name = "isDeleted")
+    private Boolean isDeleted;
+
 }

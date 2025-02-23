@@ -48,8 +48,8 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
                     OR EXISTS (SELECT 1 FROM answers a WHERE a.prompt_id = p.id)
                     OR EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.prompt_id = p.id)) AS updatable
                 FROM prompts p
-                LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.deleted_at IS NULL
-                WHERE p.deleted_at IS NULL %s
+                LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.is_deleted = 0
+                WHERE p.is_deleted = 0 %s
                 GROUP BY p.id
                 ORDER BY p.order_number
                 """, whereCondition);
@@ -91,9 +91,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
     public boolean deletePromptOutputsByReport(long reportId, long promptId){
         try {
-            db.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL", reportId, promptId);
-            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL AND verified = 0", reportId, promptId);
-            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND deleted_at IS NULL AND verified = 0", reportId, promptId);
+            db.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND is_deleted = 0", reportId, promptId);
+            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND is_deleted = 0 AND verified = 0", reportId, promptId);
+            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND is_deleted = 0 AND verified = 0", reportId, promptId);
             return true;
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
@@ -107,9 +107,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         params.put("ids", promptIds);
         try {
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-            namedParameterJdbcTemplate.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL", params);
-            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL AND verified = 0", params);
-            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND deleted_at IS NULL AND verified = 0", params);
+            namedParameterJdbcTemplate.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND is_deleted = 0", params);
+            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND is_deleted = 0 AND verified = 0", params);
+            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND is_deleted = 0 AND verified = 0", params);
             return true;
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
