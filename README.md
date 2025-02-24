@@ -70,15 +70,9 @@ There are six (6) different docker compose configurations, and of course the pos
     - GPU is available on the host 
 2. `docker-compose-cpu.yml`: 
     - The same as `1` but no GPU.
-3. `docker-compose-dev.yml`: 
-    - Bundled database service
-    - No SSL in nginx
-    - GPU is available on the host
-4. `docker-compose-dev-cpu.yml`:
-    - The same as `3` but no GPU.
-5. `docker-compose-nossl-nodb.yml`:
+3. `docker-compose-worker.yml`:
     - No database service
     - No SSL in nginx
     - GPU is available on the host
-6. `docker-compose-nossl-nodb-cpu.yml`:
-    - Same as `5` but no GPU.
+4. `docker-compose-worker-cpu.yml`:
+    - Same as `3` but no GPU.

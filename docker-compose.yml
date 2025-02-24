@@ -1,4 +1,21 @@
 services:
+  mysqlapp:
+    build:
+      context: ./mysql
+      dockerfile: Dockerfile
+    restart: on-failure
+    deploy:
+      restart_policy:
+        condition: on-failure
+        max_attempts: 5
+    env_file: ".env"
+    volumes:
+      - db_vol:/var/lib/mysql
+    ports:
+      - "${MYSQL_PORT}:3306"
+    networks:
+      - mine-network
+
   rabbitmqapp:
     image: rabbitmq:4.0.6-management
     restart: on-failure
