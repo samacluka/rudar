@@ -5,6 +5,7 @@ import threading
 
 from celery import current_task
 from app import Config
+from app.utils.url_util import get_rabbit_url
 
 class LogFilter(logging.Filter):
     def filter(self, record):
@@ -27,11 +28,7 @@ class RabbitMQLogHandler(logging.Handler):
         
         super().__init__()
         
-        ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")        
-        protocol = "amqps" if ssl_required else "amqp"
-        vhost = "%2f"
-        url = f'{protocol}://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}/{vhost}'
-        
+        url = get_rabbit_url(True)
         url_parameters = pika.URLParameters(url)
         url_parameters.heartbeat = Config.RABBITMQ_HEARTBEAT
         url_parameters.blocked_connection_timeout = Config.RABBITMQ_CONNECTION_TIMEOUT

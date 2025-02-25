@@ -13,13 +13,11 @@ from app import Config, RabbitMQLogHandler
 from app.services import BatchService
 from app.services.ReportService import rescan_drive
 from app.services.DBCopy.copydb import sync_databases
-
-ssl_required = (Config.RABBITMQ_HOST != "localhost" and Config.RABBITMQ_HOST != "rabbitmqapp")
-protocol = "amqps" if ssl_required else "amqp"
+from app.utils.url_util import get_rabbit_url
 
 celery_app = Celery(
     'tasks',
-    broker=f'{protocol}://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}//',
+    broker=get_rabbit_url(),
     broker_connection_retry_on_startup=True
 )
 
@@ -31,19 +29,18 @@ def setup_celery_logging(logger, *args, **kwargs):
     log_handler.setFormatter(formatter)
     logger.addHandler(log_handler)
     print("RabbitMQLogHandler attached to Celery logger")
-    
-allowed_steps = [
-    f"{step}{'T' if allowed else 'F'}" for step, allowed in enumerate([
-        Config.ALLOW_STEP_1,
-        Config.ALLOW_STEP_2, 
-        Config.ALLOW_STEP_3, 
-        Config.ALLOW_STEP_4, 
-        Config.ALLOW_STEP_5
-    ], start=1)
-]
 
 queues = []
 if Config.CELERY_WORKER_NAME:
+    allowed_steps = [
+        f"{step}{'T' if allowed else 'F'}" for step, allowed in enumerate([
+            Config.ALLOW_STEP_1,
+            Config.ALLOW_STEP_2, 
+            Config.ALLOW_STEP_3, 
+            Config.ALLOW_STEP_4, 
+            Config.ALLOW_STEP_5
+        ], start=1)
+    ]
     steps = ".".join(allowed_steps) or ""
     queue_name = f"celery_{Config.CELERY_WORKER_NAME}:{steps}"
     queues.append(Queue(queue_name, Exchange('celery', delivery_mode=2), routing_key=queue_name, durable=True))
