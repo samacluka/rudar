@@ -10,7 +10,6 @@ class Block(Base):
     report_id: int = Column('report_id')
     page_number: int = Column('page_number')
     text: str = Column('text')
-    hash: str = Column('hash')
     
     _embedding = None
     _embedding_blob = Column('embedding', 'embedding_blob')
@@ -32,7 +31,7 @@ class Block(Base):
             self._embedding_blob = None
             
     def __repr__(self):
-        return f"Block(report_id={self.report_id}, page_number={self.page_number}, text={self.text}, hash={self.hash}, embedding.length={len(self.embedding)})"
+        return f"Block(report_id={self.report_id}, page_number={self.page_number}, text={self.text}, embedding.length={len(self.embedding) if self.embedding else 0})"
 
     @property
     def embedding(self):
