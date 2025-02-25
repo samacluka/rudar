@@ -19,11 +19,7 @@ else:
     device = torch.device("cpu")
     print("CUDA is not available. Using CPU.")
 
-# all-MiniLM-L6-v2  --> small
-# all-mpnet-base-v2  --> medium
-# avsolatorio/GIST-large-Embedding-v0  --> large
-# Linq-AI-Research/Linq-Embed-Mistral  --> extra large
-embedding_model = SentenceTransformer(Config.EMBEDDING_MODEL, revision=None, device=device)
+embedding_model = SentenceTransformer(Config.EMBEDDING_MODEL, revision=None, device=device, trust_remote_code=True)
 
 def cleanup():
     if torch.cuda.is_available():
