@@ -18,16 +18,16 @@ def get_expressions():
         expression_alias = "ex"
         expression_prefix = "expression_"
         expression_columns = Expression.get_columns()
-        expression_columns_sql = [f"{expression_alias}.{db_col} AS {expression_prefix}{db_col}" for db_col in expression_columns.values()]
+        expression_columns_sql = [f"{expression_alias}.{column.db_column_name} AS {expression_prefix}{column.db_column_name}" for column in expression_columns.values()]
         expression_columns_sql = ', '.join(expression_columns_sql)
-        expression_fieldmap = {f"{expression_prefix}{db_col}": attr for attr, db_col in expression_columns.items()}
+        expression_fieldmap = {f"{expression_prefix}{column.db_column_name}": column.model_attr for column in expression_columns.values()}
         
         evaluation_alias = "ev"
         evaluation_prefix = "evaluation_"
         evaluation_columns = Evaluation.get_columns()
-        evaluation_columns_sql = [f"{evaluation_alias}.{db_col} AS {evaluation_prefix}{db_col}" for db_col in evaluation_columns.values()]
+        evaluation_columns_sql = [f"{evaluation_alias}.{column.db_column_name} AS {evaluation_prefix}{column.db_column_name}" for column in evaluation_columns.values()]
         evaluation_columns_sql = ', '.join(evaluation_columns_sql)
-        evaluation_fieldmap = {f"{evaluation_prefix}{db_col}": attr for attr, db_col in evaluation_columns.items()}
+        evaluation_fieldmap = {f"{evaluation_prefix}{column.db_column_name}": column.model_attr for column in evaluation_columns.values()}
         
         query = f"""
             SELECT {expression_columns_sql}, {evaluation_columns_sql}
@@ -61,8 +61,9 @@ def get_expressions():
         logger.error(f"An error occured while getting Expressions and Evaluations: {e}")
         return []
     finally:
-        cursor.close()
-        connection.close()
+        if connection.is_connected():
+            cursor.close()
+            connection.close()
 
 def evaluate_expressions(report: Report, task: Task) -> List[Evaluation]:
     variables = {}

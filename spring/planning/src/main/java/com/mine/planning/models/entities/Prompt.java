@@ -1,6 +1,5 @@
 package com.mine.planning.models.entities;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.mine.planning.models.entities.base.BaseModel;
@@ -30,10 +29,6 @@ public class Prompt extends BaseModel {
 
     @Column(name="search_prompt")
     private String searchPrompt;
-
-    @JsonIgnore
-    @Column(name="search_embedding")
-    private transient double[] searchEmbedding;
 
     @Column(name="llm_prompt")
     private String llmPrompt;

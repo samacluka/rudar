@@ -3,7 +3,7 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 
-from app.models import Batch, Block, Report, Similarity, Parameter, Task, TaskStatus, Step
+from app.models import Batch, Block, Report, Parameter, Task, TaskStatus, Step
 from app.services import BlocksService, AnswersService
 from app.services.ParametersService import ParametersService
 from app.services.PromptsService import PromptsService
@@ -79,10 +79,9 @@ class TaskService:
             raise ValueError("Missing input(s) to similarities comparison")
         
         if fresh:
-            self.similarities = generate_similarities(self.blocks, self.prompts, self.report)
-            Similarity.saveAll(self.similarities)
-        else:
-            self.similarities = get_similarities_by_report_and_prompt_ids(self.prompt_ids, self.report_id)
+            generate_similarities(self.prompts, self.report)
+
+        self.similarities = get_similarities_by_report_and_prompt_ids(self.prompt_ids, self.report_id)
             
         for similarty in self.similarities:
             similarty.block = self.blocks_map.get(similarty.block_id)
@@ -154,7 +153,7 @@ class TaskService:
     
     def is_task_cancelled(self, last_completed_step_id):
         task, _ = self.load_task_and_report(self.task_id)
-        if task.cancelled_at is not None:
+        if task and task.cancelled_at is not None:
             self.task.task_status_id = TaskStatus.COMPLETED if self.batch.end_step_id == last_completed_step_id else task.task_status_id
             self.task.cancelled_at = task.cancelled_at
             return True
@@ -183,16 +182,16 @@ class TaskService:
             task_alias = "t"
             task_prefix = "task_"
             task_columns = Task.get_columns()
-            task_columns_sql = [f"{task_alias}.{db_col} AS {task_prefix}{db_col}" for db_col in task_columns.values()]
+            task_columns_sql = [f"{task_alias}.{column.db_column_name} AS {task_prefix}{column.db_column_name}" for column in task_columns.values()]
             task_columns_sql = ', '.join(task_columns_sql)
-            task_fieldmap = {f"{task_prefix}{db_col}": attr for attr, db_col in task_columns.items()}
+            task_fieldmap = {f"{task_prefix}{column.db_column_name}": column.model_attr for column in task_columns.values()}
             
             report_alias = "r"
             report_prefix = "report_"
             report_columns = Report.get_columns()
-            report_columns_sql = [f"{report_alias}.{db_col} AS {report_prefix}{db_col}" for db_col in report_columns.values()]
+            report_columns_sql = [f"{report_alias}.{column.db_column_name} AS {report_prefix}{column.db_column_name}" for column in report_columns.values()]
             report_columns_sql = ', '.join(report_columns_sql)
-            report_fieldmap = {f"{report_prefix}{db_col}": attr for attr, db_col in report_columns.items()}
+            report_fieldmap = {f"{report_prefix}{column.db_column_name}": column.model_attr for column in report_columns.values()}
             
             query = f"""
                 SELECT {task_columns_sql}, {report_columns_sql}
@@ -219,5 +218,6 @@ class TaskService:
             logger.error(f"An error occurred while loading task and report: {e}")
             return None, None
         finally:
-            cursor.close()
-            connection.close()
+            if connection.is_connected():
+                cursor.close()
+                connection.close()
