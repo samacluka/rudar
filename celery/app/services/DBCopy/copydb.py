@@ -31,66 +31,63 @@ def get_db_connection():
         return None
 
 def get_existing_parameters():
-    connection = get_db_connection()
-    if connection is None:
-        print("Couldn't establish database connection")
-        return []
-    
-    try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(f"SELECT * FROM `{source}`.`parameters`")
-        parameters = cursor.fetchall()
-        for parameter in parameters:
-            parameter["variable_name"] = camel_to_snake(parameter["variable_name"])
-        return parameters
-    except Exception as e:
-        connection.rollback()
-        print(f"An error occured while fetching existing parameters: {e}")
-        return []
-    finally:
-        cursor.close()
-        connection.close()
+    with get_db_connection() as connection:
+        if connection is None:
+            print("Couldn't establish database connection")
+            return []
+        
+        try:
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(f"SELECT * FROM `{source}`.`parameters`")
+            parameters = cursor.fetchall()
+            for parameter in parameters:
+                parameter["variable_name"] = camel_to_snake(parameter["variable_name"])
+            return parameters
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while fetching existing parameters: {e}")
+            return []
+        finally:
+            cursor.close()
 
 def get_existing_expressions():
-    connection = get_db_connection()
-    if connection is None:
-        print("Couldn't establish database connection")
-        return []
-    
-    try:
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(f"SELECT * FROM `{source}`.`expressions`")
-        expressions = cursor.fetchall()
-        for expression in expressions:
-            expression["variable_name"] = camel_to_snake(expression["variable_name"])
-        return expressions
-    except Exception as e:
-        connection.rollback()
-        print(f"An error occured while fetching existing expression: {e}")
-        return []
-    finally:
-        cursor.close()
-        connection.close()
+    with get_db_connection() as connection:
+        if connection is None:
+            print("Couldn't establish database connection")
+            return []
+        
+        try:
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(f"SELECT * FROM `{source}`.`expressions`")
+            expressions = cursor.fetchall()
+            for expression in expressions:
+                expression["variable_name"] = camel_to_snake(expression["variable_name"])
+            return expressions
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while fetching existing expression: {e}")
+            return []
+        finally:
+            cursor.close()
 
 def fetch_table_names(database):
     """Fetch all table names in a given database."""
-    connection = get_db_connection()
-    if connection is None:
-        print("Couldn't establish database connection")
-        return []
-    
-    try:
-        cursor = connection.cursor()
-        cursor.execute(f"USE {database}")
-        cursor.execute("SHOW TABLES")
-        return [table[0] for table in cursor.fetchall()]
-    except Exception as e:
-        connection.rollback()
-        print(f"An error occured while fetching table names: {e}")
-        return []
-    finally:
-        cursor.close()
-        connection.close()
+    with get_db_connection() as connection:
+        if connection is None:
+            print("Couldn't establish database connection")
+            return []
+        
+        try:
+            cursor = connection.cursor()
+            cursor.execute(f"USE {database}")
+            cursor.execute("SHOW TABLES")
+            return [table[0] for table in cursor.fetchall()]
+        except Exception as e:
+            connection.rollback()
+            print(f"An error occured while fetching table names: {e}")
+            return []
+        finally:
+            cursor.close()
 
 def camel_to_snake(camel_str):
     """ Insert underscores before uppercase letters, then convert the whole string to lowercase """
@@ -389,40 +386,38 @@ def logg(target, expressions, parameters, expressions_map, parameters_map, desir
     print("================================= ")
     
 def sync_databases(target):
-    connection = get_db_connection()
-    if connection is None:
-        print("Couldn't establish database connection")
-        return []
-    
-    # collect required data
-    expressions = get_existing_expressions()
-    parameters = get_existing_parameters()
-    expressions_map = {expression['variable_name']: expression for expression in expressions}
-    parameters_map = {parameter['variable_name']: parameter for parameter in parameters}
-    desired_tables = set([elem['variable_name'] for elem in [*expressions, *parameters]])
-    permanent_tables = set(['reports', 'parameters', 'expressions', 'parameter_results', 'expression_results'])
-    existing_tables = set(fetch_table_names(target)) - permanent_tables
-    
-    # tranform into useful data
-    tables_to_create = desired_tables - existing_tables
-    tables_to_update = desired_tables & existing_tables
-    tables_to_delete = existing_tables - desired_tables
-    
-    # build queries
-    init_queries = get_init_target_database_queries(target, tables_to_create, tables_to_delete, parameters_map, expressions_map)
-    copy_queries = get_copy_source_data_to_target_queries(target)
-    
-    # debug
-    logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_delete, init_queries, copy_queries)
-    
-    # execute queries in order
-    try:
-        execute_queries(connection, init_queries)
-        execute_queries(connection, copy_queries)
-        connection.commit()
-    except Exception as e:
-        connection.rollback()
-        print(f"Failed to execute querries: {e}")
-    finally:
-        connection.close()
+    with get_db_connection() as connection:
+        if connection is None:
+            print("Couldn't establish database connection")
+            return []
+        
+        # collect required data
+        expressions = get_existing_expressions()
+        parameters = get_existing_parameters()
+        expressions_map = {expression['variable_name']: expression for expression in expressions}
+        parameters_map = {parameter['variable_name']: parameter for parameter in parameters}
+        desired_tables = set([elem['variable_name'] for elem in [*expressions, *parameters]])
+        permanent_tables = set(['reports', 'parameters', 'expressions', 'parameter_results', 'expression_results'])
+        existing_tables = set(fetch_table_names(target)) - permanent_tables
+        
+        # tranform into useful data
+        tables_to_create = desired_tables - existing_tables
+        tables_to_update = desired_tables & existing_tables
+        tables_to_delete = existing_tables - desired_tables
+        
+        # build queries
+        init_queries = get_init_target_database_queries(target, tables_to_create, tables_to_delete, parameters_map, expressions_map)
+        copy_queries = get_copy_source_data_to_target_queries(target)
+        
+        # debug
+        logg(target, expressions, parameters, expressions_map, parameters_map, desired_tables, existing_tables, tables_to_create, tables_to_delete, init_queries, copy_queries)
+        
+        # execute queries in order
+        try:
+            execute_queries(connection, init_queries)
+            execute_queries(connection, copy_queries)
+            connection.commit()
+        except Exception as e:
+            connection.rollback()
+            print(f"Failed to execute querries: {e}")
         

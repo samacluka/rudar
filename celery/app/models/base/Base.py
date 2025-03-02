@@ -62,27 +62,25 @@ class Base:
         """
         Helper method to execute a SQL query and return the results.
         """
-        connection = get_db_connection()
-        if not connection:
-            raise ConnectionError("Failed to connect to the database.")
-        
-        query = query.replace('$columns$', cls._get_columns_str()) \
-                     .replace('$table_name$', cls.__tablename__)
-        
-        try:
-            cursor = connection.cursor(dictionary=True)
-            cursor.execute(query, params)
-            result = cursor.fetchall()
-            if raw:
-                return result
-            else:
-                return cls.from_mysql_dict_list(result)
-        except Error as e:
-            logger.error(f"Error executing query: {e}")
-        finally:
-            if connection.is_connected():
+        with get_db_connection() as connection:
+            if not connection:
+                raise ConnectionError("Failed to connect to the database.")
+            
+            query = query.replace('$columns$', cls._get_columns_str()) \
+                        .replace('$table_name$', cls.__tablename__)
+            
+            try:
+                cursor = connection.cursor(dictionary=True)
+                cursor.execute(query, params)
+                result = cursor.fetchall()
+                if raw:
+                    return result
+                else:
+                    return cls.from_mysql_dict_list(result)
+            except Error as e:
+                logger.error(f"Error executing query: {e}")
+            finally:
                 cursor.close()
-                connection.close()
 
     @classmethod
     def execute_select_query_in_batches(cls, query_template: str, params: List[Any]) -> List['Base']:
@@ -95,39 +93,37 @@ class Base:
         :return: A list of dictionaries representing all query results.
         """
         
-        connection = get_db_connection()
-        if not connection:
-            raise ConnectionError("Failed to connect to the database.")
-        
-        cursor = connection.cursor(dictionary=True)
-        
-        results = []
-        offset = 0
-        
-        try:
-            while True:
-                # Substitute placeholders in the query template
-                query = query_template.replace('$columns$', cls._get_columns_str()) \
-                                    .replace('$table_name$', cls.__tablename__) \
-                                    .replace('$limit$', str(cls._batch_size)) \
-                                    .replace('$offset$', str(offset))
-                
-                # Execute the query
-                cursor.execute(query, params)
-                batch_results = cursor.fetchall()
-                if not batch_results:
-                    break  # No more results, exit the loop
-                
-                results.extend(batch_results)
-                offset += cls._batch_size  # Increment the offset for the next batch
-        except Error as e:
-            logger.error(f"Error executing query: {e}")
-        finally:
-            if connection.is_connected():
+        with get_db_connection() as connection:
+            if not connection:
+                raise ConnectionError("Failed to connect to the database.")
+            
+            cursor = connection.cursor(dictionary=True)
+            
+            results = []
+            offset = 0
+            
+            try:
+                while True:
+                    # Substitute placeholders in the query template
+                    query = query_template.replace('$columns$', cls._get_columns_str()) \
+                                        .replace('$table_name$', cls.__tablename__) \
+                                        .replace('$limit$', str(cls._batch_size)) \
+                                        .replace('$offset$', str(offset))
+                    
+                    # Execute the query
+                    cursor.execute(query, params)
+                    batch_results = cursor.fetchall()
+                    if not batch_results:
+                        break  # No more results, exit the loop
+                    
+                    results.extend(batch_results)
+                    offset += cls._batch_size  # Increment the offset for the next batch
+            except Error as e:
+                logger.error(f"Error executing query: {e}")
+            finally:
                 cursor.close()
-                connection.close()
-        
-        return cls.from_mysql_dict_list(results)
+            
+            return cls.from_mysql_dict_list(results)
 
     @classmethod
     def getById(cls, id):
@@ -188,72 +184,70 @@ class Base:
         if not instances:
             return []  # Nothing to save
 
-        connection = get_db_connection()
-        if not connection:
-            logger.error("Failed to get database connection")
-            return False
+        with get_db_connection() as connection:
+            if not connection:
+                logger.error("Failed to get database connection")
+                return False
 
-        cursor = connection.cursor()
-        try:
-            connection.start_transaction()
-            
-            columns = cls.get_columns(include_transient=False)
-            
-            if hasattr(cls, 'beforeInsertHook'):
-                all_insert_instances = [inst for inst in instances if inst.id is None]
-                if len(all_insert_instances) > 0:
-                    cls.beforeInsertHook(connection, all_insert_instances)
+            cursor = connection.cursor()
+            try:
+                connection.start_transaction()
+                
+                columns = cls.get_columns(include_transient=False)
+                
+                if hasattr(cls, 'beforeInsertHook'):
+                    all_insert_instances = [inst for inst in instances if inst.id is None]
+                    if len(all_insert_instances) > 0:
+                        cls.beforeInsertHook(connection, all_insert_instances)
 
-            for instance in instances:
-                if instance.id is None:
-                    # Insert
-                    column_names = []
-                    placeholders = []
-                    values = []
-                    for attr, column in columns.items():
-                        if attr == 'id':
-                            continue  # Skip id for insert
-                        value = getattr(instance, attr)
-                        if value is None and getattr(column, 'nullable', False):
-                            continue  # Skip NULL values for nullable columns
-                        column_names.append(column.db_column_name)
-                        placeholders.append(column.to_db_placeholder())
-                        values.append(column.to_db_mapper(value))
+                for instance in instances:
+                    if instance.id is None:
+                        # Insert
+                        column_names = []
+                        placeholders = []
+                        values = []
+                        for attr, column in columns.items():
+                            if attr == 'id':
+                                continue  # Skip id for insert
+                            value = getattr(instance, attr)
+                            if value is None and getattr(column, 'nullable', False):
+                                continue  # Skip NULL values for nullable columns
+                            column_names.append(column.db_column_name)
+                            placeholders.append(column.to_db_placeholder())
+                            values.append(column.to_db_mapper(value))
 
-                    sql = f"INSERT INTO {cls.__tablename__} ({', '.join(column_names)}) VALUES ({', '.join(placeholders)})"
-                    cursor.execute(sql, values)
-                    instance.id = cursor.lastrowid  # Set the generated id
-                else:
-                    # Update
-                    updates = []
-                    values = []
-                    for attr, column in columns.items():
-                        if attr == 'id':
-                            continue  # Skip id for update
-                        value = getattr(instance, attr)
-                        if value is None and getattr(column, 'nullable', False):
-                            continue  # Skip NULL values for nullable columns
-                        updates.append(f"{column.db_column_name} = {column.to_db_placeholder()}")
-                        values.append(column.to_db_mapper(value))
-
-                    if updates:  # Only proceed if there are updates to make
-                        sql = f"UPDATE {cls.__tablename__} SET {', '.join(updates)} WHERE id = %s"
-                        values.append(instance.id)
+                        sql = f"INSERT INTO {cls.__tablename__} ({', '.join(column_names)}) VALUES ({', '.join(placeholders)})"
                         cursor.execute(sql, values)
+                        instance.id = cursor.lastrowid  # Set the generated id
+                    else:
+                        # Update
+                        updates = []
+                        values = []
+                        for attr, column in columns.items():
+                            if attr == 'id':
+                                continue  # Skip id for update
+                            value = getattr(instance, attr)
+                            if value is None and getattr(column, 'nullable', False):
+                                continue  # Skip NULL values for nullable columns
+                            updates.append(f"{column.db_column_name} = {column.to_db_placeholder()}")
+                            values.append(column.to_db_mapper(value))
 
-            connection.commit()
-            return instances
+                        if updates:  # Only proceed if there are updates to make
+                            sql = f"UPDATE {cls.__tablename__} SET {', '.join(updates)} WHERE id = %s"
+                            values.append(instance.id)
+                            cursor.execute(sql, values)
 
-        except Error as e:
-            logger.error(f"An error occurred while saving to table {cls.__tablename__}: {e}")
-            logger.error(f"Columns: {columns}")
-            logger.error(f"Current instance: {instance}")
-            connection.rollback()
-            return instances
-        finally:
-            if connection.is_connected():
+                connection.commit()
+                return instances
+
+            except Error as e:
+                logger.error(f"An error occurred while saving to table {cls.__tablename__}: {e}")
+                logger.error(f"Columns: {columns}")
+                logger.error(f"Current instance: {instance}")
+                connection.rollback()
+                return instances
+            finally:
                 cursor.close()
-                connection.close()
 
     def delete(self, hard=True):
         self.__class__.deleteById(self.id, hard)
