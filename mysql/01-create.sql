@@ -74,7 +74,9 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   `report_id` bigint(20) unsigned NOT NULL,
   `page_number` int(10) unsigned DEFAULT NULL,
   `text` mediumtext DEFAULT NULL,
-  `embedding` mediumblob DEFAULT NULL,
+  `embedding_768` vector(768) NULL DEFAULT NULL,
+	`embedding_1024` vector(1024) NULL DEFAULT NULL,
+	`embedding_4096` vector(4096) NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `report_id` (`report_id`),
   CONSTRAINT `FK_block_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
@@ -229,8 +231,10 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   `name` varchar(100) DEFAULT NULL,
   `prompt_group_id` bigint(20) unsigned DEFAULT NULL,
   `search_prompt` text DEFAULT NULL,
-  `search_embedding` mediumblob DEFAULT NULL,
   `llm_prompt` text DEFAULT NULL,
+  `embedding_768` vector(768) NULL DEFAULT NULL,
+	`embedding_1024` vector(1024) NULL DEFAULT NULL,
+	`embedding_4096` vector(4096) NULL DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`),
   KEY `prompt_group_id` (`prompt_group_id`),
@@ -513,6 +517,77 @@ BEGIN
 END//
 DELIMITER ;
 
+-- Dumping structure for procedure mine._generate_similarities_by_report_and_prompt
+DELIMITER //
+CREATE PROCEDURE `_generate_similarities_by_report_and_prompt`(
+	IN `reportId` BIGINT,
+	IN `promptId` BIGINT,
+	IN `topN` INT
+)
+BEGIN
+
+	-- Declare variables for embeddings
+    DECLARE prompt_embedding_768 VECTOR(768);
+    DECLARE prompt_embedding_1024 VECTOR(1024);
+    DECLARE prompt_embedding_4096 VECTOR(4096);
+
+    -- Fetch embeddings from the prompts table
+    SET prompt_embedding_768 = (SELECT embedding_768 FROM prompts WHERE id = promptId);
+    SET prompt_embedding_1024 = (SELECT embedding_1024 FROM prompts WHERE id = promptId);
+    SET prompt_embedding_4096 = (SELECT embedding_4096 FROM prompts WHERE id = promptId);
+
+    -- Create a temporary table to store similarity results
+    CREATE TEMPORARY TABLE temp_similarities (
+        report_id BIGINT,
+        block_id BIGINT,
+        prompt_id BIGINT,
+        relatedness FLOAT,
+        embedding_type VARCHAR(10)
+    );
+
+    -- Insert results from the 768-dimensional embedding query (if not NULL)
+    IF prompt_embedding_768 IS NOT NULL THEN
+        INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
+        SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_768, prompt_embedding_768) AS relatedness, '768'
+        FROM blocks AS b
+        WHERE b.report_id = reportId
+        ORDER BY relatedness DESC
+        LIMIT topN;
+    END IF;
+
+    -- Insert results from the 1024-dimensional embedding query (if not NULL)
+    IF prompt_embedding_1024 IS NOT NULL THEN
+        INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
+        SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_1024, prompt_embedding_1024) AS relatedness, '1024'
+        FROM blocks AS b
+        WHERE b.report_id = reportId
+        ORDER BY relatedness DESC
+        LIMIT topN;
+    END IF;
+
+    -- Insert results from the 4096-dimensional embedding query (if not NULL)
+    IF prompt_embedding_4096 IS NOT NULL THEN
+        INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
+        SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_4096, prompt_embedding_4096) AS relatedness, '4096'
+        FROM blocks AS b
+        WHERE b.report_id = reportId
+        ORDER BY relatedness DESC
+        LIMIT topN;
+    END IF;
+
+    -- Select the top N results from the temporary table
+    INSERT INTO similarities (report_id, block_id, prompt_id, relatedness)
+    SELECT report_id, block_id, prompt_id, relatedness
+    FROM temp_similarities
+    ORDER BY relatedness DESC
+    LIMIT topN;
+
+    -- Drop the temporary table
+    DROP TEMPORARY TABLE IF EXISTS temp_similarities;
+
+END//
+DELIMITER ;
+
 -- Dumping structure for trigger mine._before_insert_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
@@ -540,7 +615,7 @@ SET SQL_MODE=@OLDTMP_SQL_MODE;
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_dimensions` BEFORE UPDATE ON `dimensions` FOR EACH ROW BEGIN
-    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+    IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
         UPDATE uoms
         SET deleted_at = CURRENT_TIMESTAMP
         WHERE dimension_id = NEW.id AND deleted_at IS NULL;
@@ -554,7 +629,7 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
     -- cascading soft deletes
-   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
       UPDATE evaluations
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE expression_id = NEW.id AND deleted_at IS NULL;
@@ -580,7 +655,7 @@ CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EAC
 	END IF;
 
     -- cascading soft deletes
-	IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+	IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
 		UPDATE report_parameters
 		SET deleted_at = CURRENT_TIMESTAMP
 		WHERE parameter_id = NEW.id AND deleted_at IS NULL;
@@ -594,7 +669,7 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
 	-- soft delete cascading
-   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
       UPDATE similarities
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE prompt_id = NEW.id AND deleted_at IS NULL;
@@ -616,7 +691,7 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
    -- If the parent is being soft deleted
-   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
       -- Soft delete corresponding child rows in answers
       UPDATE answers
       SET deleted_at = CURRENT_TIMESTAMP
@@ -651,7 +726,7 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
     -- If the parent is being soft deleted
-   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
+   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
       -- Set corresponding foreign key in constants to NULL
       UPDATE constants
       SET uom_id = NULL

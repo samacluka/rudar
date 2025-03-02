@@ -10,6 +10,11 @@ from app.services.PDFService.components.chunks import get_doc_text_chunked
 from app.models import Block, Report
 
 def get_blocks_by_report(report: Report):
+    return [
+        Block(report_id=report.id, text="The project name is Luka", page_number=1),
+        Block(report_id=report.id, text="The project is an open pit project", page_number=2)
+    ]
+    
     pdf_document = get_pdf_document(report.path, report.name)
     # logger.info('Removing useless pages')
     # page_offset, pdf_document = remove_useless_pages(pdf_document)
