@@ -36,26 +36,24 @@ def generate_similarities(prompts: List[Prompt], report: Report):
         modifiedPrompts = PromptsService.generate_and_save_prompt_embeddings(prompts_to_generate_embeddings_for)
         prompts = unModifiedPrompts + modifiedPrompts
     
-    connection = get_db_connection()
-    if connection is None:
-        logger.error("Couldn't establish database connection")
-        return []
-    
-    try:
-        cursor = connection.cursor()
-        connection.start_transaction()
-        for prompt in prompts:
-            if prompt is not None:
-                logger.info(f"Generating similarities for prompt: {prompt.name}.")
-                
-            cursor.execute(f"CALL _delete_similarities_by_report_and_prompt(%s, %s);", (report.id, prompt.id))
-            cursor.execute(f"CALL _generate_similarities_by_report_and_prompt(%s, %s, %s);", (report.id, prompt.id, 10))
+    with get_db_connection() as connection:
+        if connection is None:
+            logger.error("Couldn't establish database connection")
+            return []
         
-        connection.commit()
-    except Exception as e:
-        logger.error(f"Failed to generate similarities: {e}")
-        connection.rollback()
-    finally:
-        if connection.is_connected():
+        try:
+            cursor = connection.cursor()
+            connection.start_transaction()
+            for prompt in prompts:
+                if prompt is not None:
+                    logger.info(f"Generating similarities for prompt: {prompt.name}.")
+                    
+                cursor.execute(f"CALL _delete_similarities_by_report_and_prompt(%s, %s);", (report.id, prompt.id))
+                cursor.execute(f"CALL _generate_similarities_by_report_and_prompt(%s, %s, %s);", (report.id, prompt.id, 10))
+            
+            connection.commit()
+        except Exception as e:
+            logger.error(f"Failed to generate similarities: {e}")
+            connection.rollback()
+        finally:
             cursor.close()
-            connection.close()

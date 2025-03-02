@@ -12,64 +12,63 @@ from app.utils.db_util import get_db_connection
 def get_number_types_by_report_id_with_parameters(report_id):
     logger.info(f"Getting parameters with number types for report {report_id}")
     
-    connection = get_db_connection()
-    if connection is None:
-        logger.error("Couldn't establish database connection")
-        return []
-    
-    try:
-        sql = """
-            SELECT
-                rp.*,
-                p.variable_name AS parameter_variable_name,
-                p.display_name AS parameter_display_name,
-                p.short_description AS parameter_short_description,
-                p.data_type_id AS parameter_data_type_id,
-                p.uom_id AS parameter_uom_id,
-                p.prompt_id AS parameter_prompt_id,
-                p.order_number AS parameter_order_number
-            FROM report_parameters rp
-            LEFT JOIN parameters p ON rp.parameter_id = p.id
-            WHERE rp.is_deleted = 0 AND rp.report_id = %s
-        """
+    with get_db_connection() as connection:
+        if connection is None:
+            logger.error("Couldn't establish database connection")
+            return []
+        
+        try:
+            sql = """
+                SELECT
+                    rp.*,
+                    p.variable_name AS parameter_variable_name,
+                    p.display_name AS parameter_display_name,
+                    p.short_description AS parameter_short_description,
+                    p.data_type_id AS parameter_data_type_id,
+                    p.uom_id AS parameter_uom_id,
+                    p.prompt_id AS parameter_prompt_id,
+                    p.order_number AS parameter_order_number
+                FROM report_parameters rp
+                LEFT JOIN parameters p ON rp.parameter_id = p.id
+                WHERE rp.is_deleted = 0 AND rp.report_id = %s
+            """
 
-        cursor = connection.cursor(dictionary=True)
-        cursor.execute(sql, (report_id,))
-        results = cursor.fetchall()
+            cursor = connection.cursor(dictionary=True)
+            cursor.execute(sql, (report_id,))
+            results = cursor.fetchall()
 
-        report_parameters = []
-        for row in results:
-            parameter = Parameter()
-            parameter.id = row['parameter_id']
-            parameter.variable_name = row['parameter_variable_name']
-            parameter.display_name = row['parameter_display_name']
-            parameter.short_description = row['parameter_short_description']
-            parameter.data_type_id = row['parameter_data_type_id']
-            parameter.uom_id = row['parameter_uom_id']
-            parameter.prompt_id = row['parameter_prompt_id']
-            parameter.order_number = row['parameter_order_number']
-            
-            report_parameter = ReportParameter()
-            report_parameter.id = row['id']
-            report_parameter.report_id = row['report_id']
-            report_parameter.parameter_id = row['parameter_id']
-            report_parameter.error_notes = row['error_notes']
-            report_parameter.date_value = row['date_value']
-            report_parameter.string_value = row['string_value']
-            report_parameter.number_value = row['number_value']
-            report_parameter.boolean_value = row['boolean_value']
-            
-            report_parameter.parameter = parameter
-            
-            report_parameters.append(report_parameter)
+            report_parameters = []
+            for row in results:
+                parameter = Parameter()
+                parameter.id = row['parameter_id']
+                parameter.variable_name = row['parameter_variable_name']
+                parameter.display_name = row['parameter_display_name']
+                parameter.short_description = row['parameter_short_description']
+                parameter.data_type_id = row['parameter_data_type_id']
+                parameter.uom_id = row['parameter_uom_id']
+                parameter.prompt_id = row['parameter_prompt_id']
+                parameter.order_number = row['parameter_order_number']
+                
+                report_parameter = ReportParameter()
+                report_parameter.id = row['id']
+                report_parameter.report_id = row['report_id']
+                report_parameter.parameter_id = row['parameter_id']
+                report_parameter.error_notes = row['error_notes']
+                report_parameter.date_value = row['date_value']
+                report_parameter.string_value = row['string_value']
+                report_parameter.number_value = row['number_value']
+                report_parameter.boolean_value = row['boolean_value']
+                
+                report_parameter.parameter = parameter
+                
+                report_parameters.append(report_parameter)
 
-        return report_parameters
-    except Exception as e:
-        logger.error(f"Error fetching report parameters: {e}")
-        return []
-    finally:
-        cursor.close()
-        connection.close()
+            return report_parameters
+        except Exception as e:
+            logger.error(f"Error fetching report parameters: {e}")
+            return []
+        finally:
+            cursor.close()
 
 def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], report: Report, task: Task, batch_id: int, processing_cost: float) -> List[ReportParameter]:
     report_parameters = []

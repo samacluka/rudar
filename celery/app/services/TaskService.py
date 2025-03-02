@@ -172,52 +172,50 @@ class TaskService:
         
     @staticmethod
     def load_task_and_report(task_id):
-        connection = get_db_connection()
-        if connection is None:
-            return None, None
-
-        try:
-            cursor = connection.cursor(dictionary=True)
-            
-            task_alias = "t"
-            task_prefix = "task_"
-            task_columns = Task.get_columns()
-            task_columns_sql = [f"{task_alias}.{column.db_column_name} AS {task_prefix}{column.db_column_name}" for column in task_columns.values()]
-            task_columns_sql = ', '.join(task_columns_sql)
-            task_fieldmap = {f"{task_prefix}{column.db_column_name}": column.model_attr for column in task_columns.values()}
-            
-            report_alias = "r"
-            report_prefix = "report_"
-            report_columns = Report.get_columns()
-            report_columns_sql = [f"{report_alias}.{column.db_column_name} AS {report_prefix}{column.db_column_name}" for column in report_columns.values()]
-            report_columns_sql = ', '.join(report_columns_sql)
-            report_fieldmap = {f"{report_prefix}{column.db_column_name}": column.model_attr for column in report_columns.values()}
-            
-            query = f"""
-                SELECT {task_columns_sql}, {report_columns_sql}
-                FROM tasks AS {task_alias}
-                LEFT JOIN reports AS {report_alias} ON {task_alias}.report_id = {report_alias}.id
-                WHERE {task_alias}.id = %s
-            """
-            cursor.execute(query, (task_id,))
-            row = cursor.fetchone()
-            
-            if row is None:
+        with get_db_connection() as connection:
+            if connection is None:
                 return None, None
-            
-            task_data = {task_fieldmap[col]: val for col, val in row.items() if col.startswith(task_prefix)}
-            report_data = {report_fieldmap[col]: val for col, val in row.items() if col.startswith(report_prefix)}
-            
-            task = Task(**task_data)
-            report = Report(**report_data)
-            
-            return task, report
 
-        except Exception as e:
-            connection.rollback()
-            logger.error(f"An error occurred while loading task and report: {e}")
-            return None, None
-        finally:
-            if connection.is_connected():
+            try:
+                cursor = connection.cursor(dictionary=True)
+                
+                task_alias = "t"
+                task_prefix = "task_"
+                task_columns = Task.get_columns()
+                task_columns_sql = [f"{task_alias}.{column.db_column_name} AS {task_prefix}{column.db_column_name}" for column in task_columns.values()]
+                task_columns_sql = ', '.join(task_columns_sql)
+                task_fieldmap = {f"{task_prefix}{column.db_column_name}": column.model_attr for column in task_columns.values()}
+                
+                report_alias = "r"
+                report_prefix = "report_"
+                report_columns = Report.get_columns()
+                report_columns_sql = [f"{report_alias}.{column.db_column_name} AS {report_prefix}{column.db_column_name}" for column in report_columns.values()]
+                report_columns_sql = ', '.join(report_columns_sql)
+                report_fieldmap = {f"{report_prefix}{column.db_column_name}": column.model_attr for column in report_columns.values()}
+                
+                query = f"""
+                    SELECT {task_columns_sql}, {report_columns_sql}
+                    FROM tasks AS {task_alias}
+                    LEFT JOIN reports AS {report_alias} ON {task_alias}.report_id = {report_alias}.id
+                    WHERE {task_alias}.id = %s
+                """
+                cursor.execute(query, (task_id,))
+                row = cursor.fetchone()
+                
+                if row is None:
+                    return None, None
+                
+                task_data = {task_fieldmap[col]: val for col, val in row.items() if col.startswith(task_prefix)}
+                report_data = {report_fieldmap[col]: val for col, val in row.items() if col.startswith(report_prefix)}
+                
+                task = Task(**task_data)
+                report = Report(**report_data)
+                
+                return task, report
+
+            except Exception as e:
+                connection.rollback()
+                logger.error(f"An error occurred while loading task and report: {e}")
+                return None, None
+            finally:
                 cursor.close()
-                connection.close()

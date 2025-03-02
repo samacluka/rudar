@@ -9,35 +9,34 @@ from app.services.StorageService import for_each_pdf
 from app.utils.db_util import get_db_connection
 
 def get_files_in_db(limit, offset):
-    connection = get_db_connection()
-    if connection is None:
-        return None
+    with get_db_connection() as connection:
+        if connection is None:
+            return None
 
-    try:
-        cursor = connection.cursor(dictionary=True)
-        files_in_db = defaultdict(set)
-        
-        query = f"""
-            SELECT path, name
-            FROM reports
-            WHERE is_deleted = 0
-            LIMIT %s
-            OFFSET %s
-        """
-        cursor.execute(query, (limit, offset))
-        rows = cursor.fetchall()
-        
-        for row in rows:
-            files_in_db[row['path']].add(row['name'])
-        
-        return files_in_db
-    except Exception as e:
-        connection.rollback()
-        logging.error(f"An error occured while getting file paths and names from DB: {e}")
-        return None
-    finally:
-        cursor.close()
-        connection.close()
+        try:
+            cursor = connection.cursor(dictionary=True)
+            files_in_db = defaultdict(set)
+            
+            query = f"""
+                SELECT path, name
+                FROM reports
+                WHERE is_deleted = 0
+                LIMIT %s
+                OFFSET %s
+            """
+            cursor.execute(query, (limit, offset))
+            rows = cursor.fetchall()
+            
+            for row in rows:
+                files_in_db[row['path']].add(row['name'])
+            
+            return files_in_db
+        except Exception as e:
+            connection.rollback()
+            logging.error(f"An error occured while getting file paths and names from DB: {e}")
+            return None
+        finally:
+            cursor.close()
 
 def rescan_drive():
     limit = 10_000 # This code will not work properly if there are more than <limit> files
