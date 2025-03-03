@@ -18,9 +18,6 @@ class PromptsService:
                 p.name,
                 p.search_prompt,
                 p.llm_prompt,
-                VEC_ToText(p.embedding_768) AS embedding_768,
-                VEC_ToText(p.embedding_1024) AS embedding_1024,
-                VEC_ToText(p.embedding_4096) AS embedding_4096,
                 p.order_number,
                 IF(
                     EXISTS (
