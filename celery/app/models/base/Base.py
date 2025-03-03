@@ -83,7 +83,7 @@ class Base:
                 cursor.close()
 
     @classmethod
-    def execute_select_query_in_batches(cls, query_template: str, params: List[Any]) -> List['Base']:
+    def execute_select_query_in_batches(cls, query_template: str, params: List[Any], raw: bool = False, forEach: callable = None) -> List['Base']:
         """
         Executes a SQL query in batches using the class's `_batch_size` for the limit.
         The method loops until no more results are returned, incrementing the offset each time.
@@ -112,18 +112,26 @@ class Base:
                     
                     # Execute the query
                     cursor.execute(query, params)
-                    batch_results = cursor.fetchall()
-                    if not batch_results:
+                    batch = cursor.fetchall()
+                    if not batch:
                         break  # No more results, exit the loop
                     
-                    results.extend(batch_results)
+                    if raw:
+                        results.extend(batch)
+                    else:
+                        batch = cls.from_mysql_dict_list(batch)
+                        results.extend(batch)
+                        
+                    if forEach is not None:
+                        forEach(batch)
+                    
                     offset += cls._batch_size  # Increment the offset for the next batch
             except Error as e:
                 logger.error(f"Error executing query: {e}")
             finally:
                 cursor.close()
             
-            return cls.from_mysql_dict_list(results)
+            return results
 
     @classmethod
     def getById(cls, id):
@@ -202,7 +210,6 @@ class Base:
 
                 for instance in instances:
                     if instance.id is None:
-                        # Insert
                         column_names = []
                         placeholders = []
                         values = []
@@ -298,7 +305,6 @@ class Base:
         for column in cls.get_columns().values():
             db_value = data.get(column.model_attr)
             if db_value is not None:
-                # Apply the from_db_mapper if it exists
                 setattr(instance, column.model_attr, column.from_db_mapper(db_value))
         
         return instance
