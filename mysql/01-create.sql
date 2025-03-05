@@ -446,9 +446,9 @@ CREATE PROCEDURE `_delete_answers_by_report_and_prompt`(
 BEGIN
 
 	DELETE FROM answers
-   WHERE report_id = reportId
-   AND prompt_id = promptId
-   AND deleted_at IS NULL
+  WHERE report_id = reportId
+  AND prompt_id = promptId
+  AND NOT(is_deleted)
 	AND verified = 0;
    
 END//
@@ -462,8 +462,8 @@ CREATE PROCEDURE `_delete_blocks_by_report`(
 BEGIN
 
 	DELETE FROM blocks
-   WHERE report_id = reportId
-   AND deleted_at IS NULL;
+  WHERE report_id = reportId
+  AND NOT(is_deleted);
    
 END//
 DELIMITER ;
@@ -477,9 +477,9 @@ CREATE PROCEDURE `_delete_evaluations_by_report_and_expression`(
 BEGIN
 	
 	DELETE FROM evaluations
-   WHERE report_id = reportId
-   AND expression_id = expressionId
-   AND deleted_at IS NULL;
+  WHERE report_id = reportId
+  AND expression_id = expressionId
+  AND NOT(is_deleted);
 
 END//
 DELIMITER ;
@@ -492,10 +492,10 @@ CREATE PROCEDURE `_delete_report_parameters_by_report_and_parameter`(
 )
 BEGIN
 
-   DELETE FROM report_parameters
-   WHERE report_id = reportId
-   AND parameter_id = parameterId
-   AND deleted_at IS NULL
+  DELETE FROM report_parameters
+  WHERE report_id = reportId
+  AND parameter_id = parameterId
+  AND NOT(is_deleted)
 	AND verified = 0;
 
 END//
@@ -510,9 +510,9 @@ CREATE PROCEDURE `_delete_similarities_by_report_and_prompt`(
 BEGIN
 
 	DELETE FROM similarities
-   WHERE report_id = reportId
-   AND prompt_id = promptId
-   AND deleted_at IS NULL;
+  WHERE report_id = reportId
+  AND prompt_id = promptId
+  AND NOT(is_deleted);
 
 END//
 DELIMITER ;
@@ -532,9 +532,9 @@ BEGIN
     DECLARE prompt_embedding_4096 VECTOR(4096);
 
     -- Fetch embeddings from the prompts table
-    SET prompt_embedding_768 = (SELECT embedding_768 FROM prompts WHERE id = promptId);
-    SET prompt_embedding_1024 = (SELECT embedding_1024 FROM prompts WHERE id = promptId);
-    SET prompt_embedding_4096 = (SELECT embedding_4096 FROM prompts WHERE id = promptId);
+    SET prompt_embedding_768 = (SELECT embedding_768 FROM prompts WHERE id = promptId AND NOT(is_deleted));
+    SET prompt_embedding_1024 = (SELECT embedding_1024 FROM prompts WHERE id = promptId AND NOT(is_deleted));
+    SET prompt_embedding_4096 = (SELECT embedding_4096 FROM prompts WHERE id = promptId AND NOT(is_deleted));
 
     -- Create a temporary table to store similarity results
     CREATE TEMPORARY TABLE temp_similarities (
@@ -550,7 +550,7 @@ BEGIN
         INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
         SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_768, prompt_embedding_768) AS relatedness, '768'
         FROM blocks AS b
-        WHERE b.report_id = reportId
+        WHERE b.report_id = reportId AND NOT(b.is_deleted)
         ORDER BY relatedness DESC
         LIMIT topN;
     END IF;
@@ -560,7 +560,7 @@ BEGIN
         INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
         SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_1024, prompt_embedding_1024) AS relatedness, '1024'
         FROM blocks AS b
-        WHERE b.report_id = reportId
+        WHERE b.report_id = reportId AND NOT(b.is_deleted)
         ORDER BY relatedness DESC
         LIMIT topN;
     END IF;
@@ -570,7 +570,7 @@ BEGIN
         INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
         SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_4096, prompt_embedding_4096) AS relatedness, '4096'
         FROM blocks AS b
-        WHERE b.report_id = reportId
+        WHERE b.report_id = reportId AND NOT(b.is_deleted)
         ORDER BY relatedness DESC
         LIMIT topN;
     END IF;
@@ -615,10 +615,10 @@ SET SQL_MODE=@OLDTMP_SQL_MODE;
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_dimensions` BEFORE UPDATE ON `dimensions` FOR EACH ROW BEGIN
-    IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
+    IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
         UPDATE uoms
         SET deleted_at = CURRENT_TIMESTAMP
-        WHERE dimension_id = NEW.id AND deleted_at IS NULL;
+        WHERE dimension_id = NEW.id AND NOT(is_deleted);
     END IF;
 END//
 DELIMITER ;
@@ -629,10 +629,10 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
     -- cascading soft deletes
-   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       UPDATE evaluations
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE expression_id = NEW.id AND deleted_at IS NULL;
+      WHERE expression_id = NEW.id AND NOT(is_deleted);
    END IF;
 END//
 DELIMITER ;
@@ -655,10 +655,10 @@ CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EAC
 	END IF;
 
     -- cascading soft deletes
-	IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
+	IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
 		UPDATE report_parameters
 		SET deleted_at = CURRENT_TIMESTAMP
-		WHERE parameter_id = NEW.id AND deleted_at IS NULL;
+		WHERE parameter_id = NEW.id AND NOT(is_deleted);
 	END IF;
 END//
 DELIMITER ;
@@ -669,14 +669,14 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
 	-- soft delete cascading
-   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       UPDATE similarities
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE prompt_id = NEW.id AND deleted_at IS NULL;
+      WHERE prompt_id = NEW.id AND NOT(is_deleted);
 
       UPDATE answers
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE prompt_id = NEW.id AND deleted_at IS NULL;
+      WHERE prompt_id = NEW.id AND NOT(is_deleted);
 
       UPDATE parameters
       SET prompt_id = NULL
@@ -691,31 +691,31 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
    -- If the parent is being soft deleted
-   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       -- Soft delete corresponding child rows in answers
       UPDATE answers
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE report_id = NEW.id AND deleted_at IS NULL;
+      WHERE report_id = NEW.id AND NOT(is_deleted);
 
       -- Soft delete corresponding child rows in blocks
       UPDATE blocks
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE report_id = NEW.id AND deleted_at IS NULL;
+      WHERE report_id = NEW.id AND NOT(is_deleted);
 
       -- Soft delete corresponding child rows in similarities
       UPDATE similarities
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE report_id = NEW.id AND deleted_at IS NULL;
+      WHERE report_id = NEW.id AND NOT(is_deleted);
 
       -- Soft delete corresponding child rows in report_parameters
       UPDATE report_parameters
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE report_id = NEW.id AND deleted_at IS NULL;
+      WHERE report_id = NEW.id AND NOT(is_deleted);
 
       -- Soft delete corresponding child rows in evaluations
       UPDATE evaluations
       SET deleted_at = CURRENT_TIMESTAMP
-      WHERE report_id = NEW.id AND deleted_at IS NULL;
+      WHERE report_id = NEW.id AND NOT(is_deleted);
    END IF;
 END//
 DELIMITER ;
@@ -726,7 +726,7 @@ SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGIN
 DELIMITER //
 CREATE TRIGGER `_before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
     -- If the parent is being soft deleted
-   IF NEW.is_deleted = 1 AND OLD.is_deleted = 0 THEN
+   IF NEW.deleted_at IS NOT NULL AND OLD.deleted_at IS NULL THEN
       -- Set corresponding foreign key in constants to NULL
       UPDATE constants
       SET uom_id = NULL
