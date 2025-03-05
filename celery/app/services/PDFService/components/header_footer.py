@@ -41,6 +41,9 @@ def get_page_span(pdf_path, sample_start_percent=0.35, sample_end_percent=0.65, 
 
 # Function to crop an image
 def crop_image(image: np.ndarray, crop_percentage: float, edge: str) -> np.ndarray:
+    if image is None:
+        return None
+    
     height, width = image.shape[:2]
     
     if edge == 'top':
@@ -73,7 +76,7 @@ def process_batch(image_batch):
         return None
 
     # Preprocess all images and ensure they have the same shape (use minimal dimensions)
-    processed = [preprocess_and_invert(img) for img in image_batch]
+    processed = [preprocess_and_invert(img) for img in image_batch if img is not None]
     heights = [img.shape[0] for img in processed]
     widths = [img.shape[1] for img in processed]
     min_h, min_w = min(heights), min(widths)
