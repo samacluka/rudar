@@ -3,6 +3,7 @@ package com.mine.planning.models.entities.base;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 
 import java.time.LocalDateTime;
 
@@ -18,7 +19,7 @@ public abstract class BaseModel {
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 
-    @Column(name = "isDeleted")
+    @Formula("(deleted_at IS NOT NULL)")
     private Boolean isDeleted;
 
 }
