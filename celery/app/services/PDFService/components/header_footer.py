@@ -129,6 +129,9 @@ def get_black_percentage(img):
 
 # Main function to isolate headers, footers, and margins
 def isolate_persistent_areas(image, threshold=0.95, min_crop_percentage=0.05):
+    if image is None:
+        return (0, 0, 1, 1)
+    
     edges = ['top', 'bottom'] #, 'left', 'right'
     results = {'left': 0, 'top': 0, 'right': 0, 'bottom': 0}
 
@@ -141,7 +144,6 @@ def isolate_persistent_areas(image, threshold=0.95, min_crop_percentage=0.05):
             print(f"Testing crop percentage: {crop_percentage:.2f}")
             
             cropped = crop_image(image, crop_percentage, edge)
-            cv2.imwrite(r"C:\Users\Luka\Documents\Repos\luka\mining\data\pdfs\NI43101Reports-PickedMH\imgs" + f"\\cropped{crop_percentage:.2f}.png", cropped)
             percentage_black = get_black_percentage(cropped)
 
             if percentage_black >= threshold:
