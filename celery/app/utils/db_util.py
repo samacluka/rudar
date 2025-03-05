@@ -3,8 +3,6 @@ logger = logging.getLogger(__name__)
 
 from contextlib import contextmanager
 import mysql.connector.pooling
-import mysql.connector
-from mysql.connector import Error
 from app import Config
 
 dbconfig = {
