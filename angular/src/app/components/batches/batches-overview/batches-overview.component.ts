@@ -22,6 +22,7 @@ import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { BooleanFilter } from '../../../utils/ag-grid-utils';
 import { CheckboxCellComponent } from '../../partials/checkbox-cell.component';
 import { WebSocketSubject } from 'rxjs/webSocket';
+import { GeneralUtil } from '../../../utils/general-util';
 
 @Component({
   selector: 'app-batches-overview',
@@ -67,7 +68,7 @@ export class BatchesOverviewComponent {
   httpGetStepsSubscription: Subscription;
   httpToggleReviewedSubscription: Subscription;
 
-  private specialOperations: Map<string, Function> = new Map([['#$&100', this.getOverview.bind(this)]]);
+  private specialOperations: Map<string, Function> = new Map([['#$&100', GeneralUtil.debounce(this.getOverview.bind(this), 15 * 1000)]]);
 
   constructor(private route: ActivatedRoute, private httpService: HttpService, private toastr: ToastrService, private router: Router, private logsService: LogsWebSocketService,  protected dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
