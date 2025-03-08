@@ -8,22 +8,16 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 
 @Configuration
 @ConfigurationProperties(prefix = "spring.datasource")
 public class DBConfig {
 
-    @Bean
-    public Connection connection(DataSourceProperties dataSourceProperties){
+    static {
         try {
-            Connection connection = DriverManager.getConnection(dataSourceProperties.getUrl(), dataSourceProperties.getUsername(), dataSourceProperties.getPassword());
-            connection.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
-            return connection;
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+            Class.forName("org.mariadb.jdbc.Driver");
+        } catch (ClassNotFoundException e) {
+            throw new RuntimeException("Failed to load MariaDB JDBC driver", e);
         }
     }
 
