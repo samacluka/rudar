@@ -13,14 +13,6 @@ import javax.sql.DataSource;
 @ConfigurationProperties(prefix = "spring.datasource")
 public class DBConfig {
 
-    static {
-        try {
-            Class.forName("org.mariadb.jdbc.Driver");
-        } catch (ClassNotFoundException e) {
-            throw new RuntimeException("Failed to load MariaDB JDBC driver", e);
-        }
-    }
-
     @Bean
     public DataSource dataSource(DataSourceProperties dataSourceProperties) {
         return dataSourceProperties.initializeDataSourceBuilder().build();
