@@ -7,6 +7,7 @@ from app import Config
 
 dbconfig = {
     "host":     Config.MYSQL_HOST,
+    "port":     Config.MYSQL_PORT,
     "database": Config.MYSQL_DATABASE,
     "user":     Config.MYSQL_USER,
     "password": Config.MYSQL_PASSWORD

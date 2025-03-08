@@ -11,8 +11,8 @@ services:
     env_file: ".env"
     volumes:
       - db_vol:/var/lib/mysql
-    ports:
-      - "${MYSQL_PORT}:3306"
+    expose:
+      - "${MYSQL_PORT}"
     networks:
       - mine-network
 
@@ -29,6 +29,7 @@ services:
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
     expose:
       - "${RABBITMQ_PORT}"
+      - "${RABBITMQ_MANAGEMENT_PORT}"
     ports:
       - "${RABBITMQ_MANAGEMENT_PORT}:15672"
     networks:
