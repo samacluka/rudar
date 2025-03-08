@@ -134,6 +134,7 @@ services:
       - "${ANGULAR_PORT}:80"
       - "${ANGULAR_PORT_HTTPS}:443"
       - "5672:5672"
+      - "3306:3306"
     volumes:
       - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - /home/luka/data/logs/nginx:/var/log/nginx
