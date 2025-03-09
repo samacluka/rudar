@@ -11,8 +11,6 @@ RUN apt-get update && \
 RUN chmod +x /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/replace_env_vars.sh
 
-RUN /usr/local/bin/replace_env_vars.sh /etc/my.cnf
-
 RUN chown mysql:mysql /etc/my.cnf
 RUN chmod 644 /etc/my.cnf
 
