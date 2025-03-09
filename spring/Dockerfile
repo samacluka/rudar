@@ -19,8 +19,6 @@ WORKDIR /app
 
 COPY --from=build /app/target/planning.jar app.jar
 
-EXPOSE 8080
-
 VOLUME ["/data/pdfs"]
 
 ENTRYPOINT ["tini", "--", "java", "-jar", "app.jar"]
