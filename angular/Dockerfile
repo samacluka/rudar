@@ -20,4 +20,9 @@ COPY --from=build /app/dist/mining/browser /usr/share/nginx/html/mc
 
 COPY nginx.conf /etc/nginx/nginx.conf
 
+RUN apk add --no-cache bash
+COPY ../replace_env_vars.sh /usr/local/bin/replace_env_vars.sh
+RUN chmod +x /usr/local/bin/replace_env_vars.sh
+RUN /usr/local/bin/replace_env_vars.sh /etc/nginx/nginx.conf
+
 CMD ["nginx", "-g", "daemon off;"]
