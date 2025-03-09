@@ -1,7 +1,13 @@
 FROM mariadb:11.8.1-rc
 
 COPY *.sql /docker-entrypoint-initdb.d/
+
 COPY ./my.cnf /etc/my.cnf
+
+RUN apk add --no-cache bash
+COPY ../replace_env_vars.sh /usr/local/bin/replace_env_vars.sh
+RUN chmod +x /usr/local/bin/replace_env_vars.sh
+RUN /usr/local/bin/replace_env_vars.sh /etc/my.cnf
 
 RUN chown mysql:mysql /etc/my.cnf
 RUN chmod 644 /etc/my.cnf

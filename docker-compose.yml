@@ -127,10 +127,10 @@ services:
       - rabbitmqapp
       - mysqlapp
     ports:
-      - "${ANGULAR_PORT}:${ANGULAR_PORT}"
-      - "${ANGULAR_PORT_HTTPS}:${ANGULAR_PORT_HTTPS}"
-      - "${RABBITMQ_PORT}:${RABBITMQ_PORT}"
-      - "${MYSQL_PORT}:${MYSQL_PORT}"
+      - "80:80"
+      - "443:443"
+      - "5672:5672"
+      - "5762:5762"
     volumes:
       - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - /home/luka/data/logs/nginx:/var/log/nginx
