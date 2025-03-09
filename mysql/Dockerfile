@@ -15,4 +15,4 @@ RUN chown mysql:mysql /etc/my.cnf
 RUN chmod 644 /etc/my.cnf
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
-CMD ["mysqld"]
+CMD ["mariadbd"]
