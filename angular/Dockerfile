@@ -20,10 +20,11 @@ COPY --from=build /app/dist/mining/browser /usr/share/nginx/html/mc
 
 COPY ./angular/nginx.conf /etc/nginx/nginx.conf
 
-COPY ./replace_env_vars.sh /usr/local/bin/replace_env_vars.sh
 COPY ./angular/entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY ./replace_env_vars.sh /usr/local/bin/replace_env_vars.sh
 
 RUN apk add --no-cache bash
+RUN chmod +x /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/replace_env_vars.sh
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
