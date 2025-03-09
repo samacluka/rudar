@@ -1,8 +1,8 @@
 services:
   mysqlapp:
     build:
-      context: ./mysql
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: mysql/Dockerfile
     restart: on-failure
     deploy:
       restart_policy:
@@ -106,8 +106,8 @@ services:
 
   angularapp:
     build:
-      context: ./angular
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: angular/Dockerfile
     restart: on-failure
     deploy:
       restart_policy:
