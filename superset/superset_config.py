@@ -19,7 +19,7 @@ superset_meta_user = os.environ.get("SUPERSET_META_USER")
 superset_meta_password = os.environ.get("SUPERSET_META_PASSWORD")
 superset_meta_db = os.environ.get('SUPERSET_META_DB')
 
-SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}/{superset_meta_db}"
+SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}/{superset_meta_db}?ssl_mode=DISABLED"
 
 # Connection pool size for SQLAlchemy
 SQLALCHEMY_ENGINE_OPTIONS = {
