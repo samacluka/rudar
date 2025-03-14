@@ -19,6 +19,7 @@ RUN mkdir -p /usr/share/nginx/html/root
 COPY --from=build /app/dist/mining/browser /usr/share/nginx/html/mc
 
 COPY ./angular/nginx.conf /etc/nginx/nginx.conf
+COPY ./angular/error502.html /usr/share/nginx/html/
 
 COPY ./angular/entrypoint.sh /usr/local/bin/entrypoint.sh
 COPY ./replace_env_vars.sh /usr/local/bin/replace_env_vars.sh
