@@ -15,7 +15,7 @@ services:
       - db_vol:/var/lib/mysql
       - /home/luka/data/ssl/mc:/etc/mysql/certs:ro
     networks:
-      - mine-network
+      - rudarnet
 
   rabbitmqapp:
     image: rabbitmq:4.0.6-management
@@ -29,7 +29,7 @@ services:
       - rabbitmq_vol:/var/lib/rabbitmq
       - ./rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf
     networks:
-      - mine-network
+      - rudarnet
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "ping"]
       start_period: 120s
@@ -57,7 +57,7 @@ services:
     volumes:
       - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
     networks:
-      - mine-network
+      - rudarnet
     healthcheck:
       test: ["CMD", "curl", "-f", "http://$(hostname):8080/actuator/health"]
       start_period: 120s
@@ -93,7 +93,7 @@ services:
       - /home/luka/data/logs/nginx:/var/log/nginx
       - /home/luka/data/static/root:/usr/share/nginx/html/root:ro
     networks:
-      - mine-network
+      - rudarnet
 
 volumes:
   db_vol:
@@ -104,5 +104,5 @@ volumes:
     driver: local
 
 networks:
-  mine-network:
+  rudarnet:
     driver: bridge
