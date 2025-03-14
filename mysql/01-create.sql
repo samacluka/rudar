@@ -15,11 +15,11 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 
--- Dumping database structure for mine
-CREATE DATABASE IF NOT EXISTS `mine` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
-USE `mine`;
+-- Dumping database structure for rudar
+CREATE DATABASE IF NOT EXISTS `rudar` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+USE `rudar`;
 
--- Dumping structure for table mine.answers
+-- Dumping structure for table rudar.answers
 CREATE TABLE IF NOT EXISTS `answers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS `answers` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.batches
+-- Dumping structure for table rudar.batches
 CREATE TABLE IF NOT EXISTS `batches` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -64,7 +64,7 @@ CREATE TABLE IF NOT EXISTS `batches` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.blocks
+-- Dumping structure for table rudar.blocks
 CREATE TABLE IF NOT EXISTS `blocks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -84,7 +84,7 @@ CREATE TABLE IF NOT EXISTS `blocks` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.constants
+-- Dumping structure for table rudar.constants
 CREATE TABLE IF NOT EXISTS `constants` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -105,7 +105,7 @@ CREATE TABLE IF NOT EXISTS `constants` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.data_types
+-- Dumping structure for table rudar.data_types
 CREATE TABLE IF NOT EXISTS `data_types` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -118,7 +118,7 @@ CREATE TABLE IF NOT EXISTS `data_types` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.dimensions
+-- Dumping structure for table rudar.dimensions
 CREATE TABLE IF NOT EXISTS `dimensions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -133,7 +133,7 @@ CREATE TABLE IF NOT EXISTS `dimensions` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.evaluations
+-- Dumping structure for table rudar.evaluations
 CREATE TABLE IF NOT EXISTS `evaluations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -156,7 +156,7 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.expressions
+-- Dumping structure for table rudar.expressions
 CREATE TABLE IF NOT EXISTS `expressions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -177,7 +177,7 @@ CREATE TABLE IF NOT EXISTS `expressions` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.filters
+-- Dumping structure for table rudar.filters
 CREATE TABLE IF NOT EXISTS `filters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -192,7 +192,7 @@ CREATE TABLE IF NOT EXISTS `filters` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.parameters
+-- Dumping structure for table rudar.parameters
 CREATE TABLE IF NOT EXISTS `parameters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -221,7 +221,7 @@ CREATE TABLE IF NOT EXISTS `parameters` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.prompts
+-- Dumping structure for table rudar.prompts
 CREATE TABLE IF NOT EXISTS `prompts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -243,7 +243,7 @@ CREATE TABLE IF NOT EXISTS `prompts` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.prompt_groups
+-- Dumping structure for table rudar.prompt_groups
 CREATE TABLE IF NOT EXISTS `prompt_groups` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -257,7 +257,7 @@ CREATE TABLE IF NOT EXISTS `prompt_groups` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.reports
+-- Dumping structure for table rudar.reports
 CREATE TABLE IF NOT EXISTS `reports` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -275,7 +275,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.report_parameters
+-- Dumping structure for table rudar.report_parameters
 CREATE TABLE IF NOT EXISTS `report_parameters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -310,7 +310,7 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.roles
+-- Dumping structure for table rudar.roles
 CREATE TABLE IF NOT EXISTS `roles` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -321,7 +321,7 @@ CREATE TABLE IF NOT EXISTS `roles` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.similarities
+-- Dumping structure for table rudar.similarities
 CREATE TABLE IF NOT EXISTS `similarities` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -343,7 +343,7 @@ CREATE TABLE IF NOT EXISTS `similarities` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.steps
+-- Dumping structure for table rudar.steps
 CREATE TABLE IF NOT EXISTS `steps` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -356,7 +356,7 @@ CREATE TABLE IF NOT EXISTS `steps` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.tasks
+-- Dumping structure for table rudar.tasks
 CREATE TABLE IF NOT EXISTS `tasks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -385,7 +385,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.task_statuses
+-- Dumping structure for table rudar.task_statuses
 CREATE TABLE IF NOT EXISTS `task_statuses` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -397,7 +397,7 @@ CREATE TABLE IF NOT EXISTS `task_statuses` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.uoms
+-- Dumping structure for table rudar.uoms
 CREATE TABLE IF NOT EXISTS `uoms` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -417,7 +417,7 @@ CREATE TABLE IF NOT EXISTS `uoms` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for table mine.users
+-- Dumping structure for table rudar.users
 CREATE TABLE IF NOT EXISTS `users` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -437,7 +437,7 @@ CREATE TABLE IF NOT EXISTS `users` (
 
 -- Data exporting was unselected.
 
--- Dumping structure for procedure mine._delete_answers_by_report_and_prompt
+-- Dumping structure for procedure rudar._delete_answers_by_report_and_prompt
 DELIMITER //
 CREATE PROCEDURE `_delete_answers_by_report_and_prompt`(
 	IN `reportId` BIGINT,
@@ -454,7 +454,7 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._delete_blocks_by_report
+-- Dumping structure for procedure rudar._delete_blocks_by_report
 DELIMITER //
 CREATE PROCEDURE `_delete_blocks_by_report`(
 	IN `reportId` BIGINT
@@ -468,7 +468,7 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._delete_evaluations_by_report_and_expression
+-- Dumping structure for procedure rudar._delete_evaluations_by_report_and_expression
 DELIMITER //
 CREATE PROCEDURE `_delete_evaluations_by_report_and_expression`(
 	IN `reportId` BIGINT,
@@ -484,7 +484,7 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._delete_report_parameters_by_report_and_parameter
+-- Dumping structure for procedure rudar._delete_report_parameters_by_report_and_parameter
 DELIMITER //
 CREATE PROCEDURE `_delete_report_parameters_by_report_and_parameter`(
 	IN `reportId` BIGINT,
@@ -501,7 +501,7 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._delete_similarities_by_report_and_prompt
+-- Dumping structure for procedure rudar._delete_similarities_by_report_and_prompt
 DELIMITER //
 CREATE PROCEDURE `_delete_similarities_by_report_and_prompt`(
 	IN `reportId` BIGINT,
@@ -517,7 +517,7 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure mine._generate_similarities_by_report_and_prompt
+-- Dumping structure for procedure rudar._generate_similarities_by_report_and_prompt
 DELIMITER //
 CREATE PROCEDURE `_generate_similarities_by_report_and_prompt`(
 	IN `reportId` BIGINT,
@@ -588,7 +588,7 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for trigger mine._before_insert_parameters
+-- Dumping structure for trigger rudar._before_insert_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_insert_parameters`
@@ -611,7 +611,7 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine._before_update_dimensions
+-- Dumping structure for trigger rudar._before_update_dimensions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_dimensions` BEFORE UPDATE ON `dimensions` FOR EACH ROW BEGIN
@@ -624,7 +624,7 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine._before_update_expressions
+-- Dumping structure for trigger rudar._before_update_expressions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
@@ -638,7 +638,7 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine._before_update_parameters
+-- Dumping structure for trigger rudar._before_update_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN
@@ -664,7 +664,7 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine._before_update_prompts
+-- Dumping structure for trigger rudar._before_update_prompts
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
@@ -686,7 +686,7 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine._before_update_reports
+-- Dumping structure for trigger rudar._before_update_reports
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
@@ -721,7 +721,7 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger mine._before_update_uoms
+-- Dumping structure for trigger rudar._before_update_uoms
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
