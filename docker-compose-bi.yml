@@ -1,0 +1,35 @@
+services:
+  supersetapp:
+    build:
+      context: ./superset
+      dockerfile: Dockerfile
+    restart: on-failure
+    deploy:
+      restart_policy:
+          condition: on-failure
+          max_attempts: 5
+    env_file: ".env"
+    environment:
+      SUPERSET_ENV: production
+      SUPERSET_SECRET_KEY: ${SECRET_KEY}
+      SUPERSET_META_DB: ${SUPERSET_META_DB}
+      SUPERSET_REDIS_URL: redis://redisapp:6379/0
+      SUPERSET_HOME: /app/superset_home
+      SUPERSET_CONFIG_PATH: /app/superset_home/superset_config.py
+    volumes:
+      - ${SUPERSET_HOME_DIR}:/app/superset_home
+    depends_on:
+      - redisapp
+    networks:
+      - mine-network
+
+  redisapp:
+    image: redis:latest
+    container_name: redisapp
+    restart: on-failure
+    networks:
+      - mine-network
+
+networks:
+  mine-network:
+    driver: bridge

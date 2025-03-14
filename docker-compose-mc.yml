@@ -42,43 +42,6 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  celeryapp:
-    build:
-      context: ./celery
-      dockerfile: cpu.Dockerfile
-      args:
-        EMBEDDING_MODEL: ${EMBEDDING_MODEL}
-    restart: on-failure
-    deploy:
-      resources:
-        limits:
-          memory: 3g
-        reservations:
-          memory: 2g
-    depends_on:
-      - rabbitmqapp
-    env_file: ".env"
-    environment:
-      NLTK_DIRECTORY: /usr/share/nltk_data
-      FILE_STORAGE_LOCATION: /data/pdfs
-    volumes:
-      - /home/luka/data/ssl:/etc/nginx/ssl:ro
-      - nltk_vol:/usr/share/nltk_data
-      - pdf_vol:/data/pdfs:z
-    networks:
-      - mine-network
-    healthcheck:
-      test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
-      start_period: 120s
-      interval: 120s
-      timeout: 30s
-      retries: 5
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
   springapp:
     build:
       context: ./spring
@@ -92,7 +55,7 @@ services:
       - rabbitmqapp
     env_file: ".env"
     volumes:
-      - pdf_vol:/data/pdfs:z
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
     networks:
       - mine-network
     healthcheck:
@@ -132,44 +95,12 @@ services:
     networks:
       - mine-network
 
-  superset:
-    build:
-      context: ./superset
-      dockerfile: Dockerfile
-    restart: on-failure
-    deploy:
-      restart_policy:
-          condition: on-failure
-          max_attempts: 5
-    env_file: ".env"
-    environment:
-      SUPERSET_ENV: production
-      SUPERSET_SECRET_KEY: ${SECRET_KEY}
-      SUPERSET_META_DB: ${SUPERSET_META_DB}
-      SUPERSET_REDIS_URL: redis://redisapp:6379/0
-      SUPERSET_HOME: /app/superset_home
-      SUPERSET_CONFIG_PATH: /app/superset_home/superset_config.py
-    volumes:
-      - ${SUPERSET_HOME_DIR}:/app/superset_home
-    depends_on:
-      - redisapp
-    networks:
-      - mine-network
-
-  redisapp:
-    image: redis:latest
-    restart: on-failure
-    networks:
-      - mine-network
-
 volumes:
   db_vol:
     driver: local
   rabbitmq_vol:
     driver: local
   nltk_vol:
-    driver: local
-  pdf_vol:
     driver: local
 
 networks:
