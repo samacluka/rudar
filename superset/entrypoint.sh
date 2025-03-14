@@ -1,0 +1,29 @@
+#!/bin/bash
+set -e
+
+# Upgrade the database
+echo "Running database migrations..."
+superset db upgrade
+
+# Check if an admin user exists, if not, create one
+echo "Creating an admin user if not exists..."
+superset fab create-admin \
+    --username admin \
+    --firstname Superset \
+    --lastname Admin \
+    --email admin@example.com \
+    --password admin || true
+
+# Load example data (optional)
+if [ "$SUPERSET_LOAD_EXAMPLES" = "true" ]; then
+  echo "Loading example data..."
+  superset load_examples
+fi
+
+# Initialize roles and permissions
+echo "Initializing roles and permissions..."
+superset init
+
+# Execute the CMD passed to the container
+echo "Starting Superset..."
+exec "$@"

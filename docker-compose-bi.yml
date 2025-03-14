@@ -1,8 +1,8 @@
 services:
   supersetapp:
     build:
-      context: ./superset
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: superset/Dockerfile
     restart: on-failure
     deploy:
       restart_policy:
