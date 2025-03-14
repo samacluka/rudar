@@ -33,6 +33,6 @@ services:
 
 networks:
   rudarnet:
-    name: "rudarnet"
+    name: "rudar_rudarnet"
     driver: bridge
     external: true
