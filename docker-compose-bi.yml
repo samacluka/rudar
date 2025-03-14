@@ -18,7 +18,6 @@ services:
       SUPERSET_CONFIG_PATH: /app/superset_home/superset_config.py
     volumes:
       - ${SUPERSET_HOME_DIR}:/app/superset_home
-      - /home/luka/data/ssl/mc:/app/superset_home/certs:ro
     depends_on:
       - redisapp
     networks:
