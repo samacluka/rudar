@@ -22,7 +22,7 @@ services:
       - nltk_vol:/usr/share/nltk_data
       - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
     networks:
-      - mine-network
+      - rudarnet
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
       start_period: 120s
@@ -40,5 +40,5 @@ volumes:
     driver: local
 
 networks:
-  mine-network:
+  rudarnet:
     driver: bridge

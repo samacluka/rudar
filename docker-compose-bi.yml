@@ -21,15 +21,15 @@ services:
     depends_on:
       - redisapp
     networks:
-      - mine-network
+      - rudarnet
 
   redisapp:
     image: redis:latest
     container_name: redisapp
     restart: on-failure
     networks:
-      - mine-network
+      - rudarnet
 
 networks:
-  mine-network:
+  rudarnet:
     driver: bridge
