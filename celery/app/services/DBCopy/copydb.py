@@ -114,7 +114,7 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
             `id` bigint(20) unsigned NOT NULL,
             `name` varchar(100) NOT NULL,
         PRIMARY KEY (`id`)
-        ) ENGINE=ColumnStore DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
     create_parameters_table = f"""
@@ -129,7 +129,7 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
             `dimension_name` varchar(100) DEFAULT NULL,
         PRIMARY KEY (`id`) USING BTREE,
         UNIQUE KEY `variable_name` (`variable_name`) USING BTREE
-        ) ENGINE=ColumnStore DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
     create_expressions_table = f"""
@@ -143,7 +143,7 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
             `unit_symbol` varchar(50) DEFAULT NULL,
         PRIMARY KEY (`id`) USING BTREE,
         UNIQUE KEY `variable_name` (`variable_name`) USING BTREE
-        ) ENGINE=ColumnStore DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
     create_paramater_results_table = f"""
@@ -164,7 +164,7 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
         INDEX `boolean_value` (`boolean_value`) USING BTREE,
         CONSTRAINT `FK_parameter_results_parameter` FOREIGN KEY (`parameter_id`) REFERENCES `parameters` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
         CONSTRAINT `FK_parameter_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
-        ) ENGINE=ColumnStore DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
     create_expression_results_table = f"""
@@ -179,7 +179,7 @@ def get_init_target_database_queries(target, tables_to_create, tables_to_delete,
         KEY `value` (`value`),
         CONSTRAINT `FK_expression_results_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
         CONSTRAINT `FK_expression_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
-        ) ENGINE=ColumnStore DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
     """
     
     partial_string_value = "`string_value` AS `value`"
