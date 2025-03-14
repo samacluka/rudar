@@ -108,7 +108,7 @@
                 </configuration>
             </plugin>
         </plugins>
-        <finalName>planning</finalName>
+        <finalName>missioncontrol</finalName>
     </build>
 
 </project>
