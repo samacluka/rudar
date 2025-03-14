@@ -42,3 +42,4 @@ volumes:
 networks:
   rudarnet:
     driver: bridge
+    external: true
