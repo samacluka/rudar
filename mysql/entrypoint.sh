@@ -16,4 +16,4 @@ if [ -f "/etc/mysql/conf.d/my.cnf" ]; then
 fi
 
 # Execute the command passed to the container
-exec gosu mysql "$@"
+exec /usr/local/bin/docker-entrypoint.sh "$@"
