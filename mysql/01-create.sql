@@ -16,8 +16,9 @@
 
 
 -- Dumping database structure for rudar
-CREATE DATABASE IF NOT EXISTS `rudar` /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
-USE `rudar`;
+CREATE DATABASE IF NOT EXISTS `${SUPERSET_META_DB}`; /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+CREATE DATABASE IF NOT EXISTS `${MYSQL_DATABASE}`; /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+USE `${MYSQL_DATABASE}`;
 
 -- Dumping structure for table rudar.answers
 CREATE TABLE IF NOT EXISTS `answers` (
