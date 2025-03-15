@@ -1,4 +1,5 @@
 import os
+import ssl
 
 # Enable logging
 LOG_LEVEL = "INFO"
@@ -19,21 +20,10 @@ superset_meta_user = os.environ.get("SUPERSET_META_USER")
 superset_meta_password = os.environ.get("SUPERSET_META_PASSWORD")
 superset_meta_db = os.environ.get('SUPERSET_META_DB')
 
-IS_DOCKER_INTERNAL = superset_meta_host in ["mysqlapp", "localhost", "127.0.0.1"]
-SSL_ARGS = {}
-if not IS_DOCKER_INTERNAL:
-    # External connection: enforce SSL with certificate verification
-    SSL_ARGS = {
-        "ssl_verify_cert": True,
-        "sslmode": "require",
-        "sslrootcert": "/etc/ssl/certs/ca-certificates.crt"
-    }
-else:
-    # Docker-internal connection: disable SSL
-    SSL_ARGS = {
-        "ssl_verify_cert": False,
-        "sslmode": "disabled"
-    }
+IS_DB_CONN_INTERNAL = superset_meta_host in ["mysqlapp", "localhost", "127.0.0.1"]
+ssl_context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
+ssl_context.verify_mode = ssl.CERT_NONE if IS_DB_CONN_INTERNAL else ssl.CERT_REQUIRED
+connect_args = {"ssl": ssl_context}
     
 SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}/{superset_meta_db}"
 
@@ -41,7 +31,7 @@ SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{superset_meta_user}:{superset_meta_
 SQLALCHEMY_ENGINE_OPTIONS = {
     "pool_pre_ping": True,
     "pool_recycle": 1800,
-    "connect_args": SSL_ARGS
+    "connect_args": connect_args
 }
 
 # CSRF Protection
