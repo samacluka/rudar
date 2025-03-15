@@ -16,6 +16,7 @@ RUN apt-get update && \
 RUN update-ca-certificates
 RUN pip install pymysql mysqlclient
 
+COPY ./superset/superset_config.py /app/superset_config.py
 COPY ./superset/assets/*.svg /app/superset/static/assets/images/
 COPY ./superset/entrypoint.sh /app/entrypoint.sh
 
