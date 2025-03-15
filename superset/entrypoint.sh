@@ -1,6 +1,23 @@
 #!/bin/bash
 set -e
 
+# Wait for database to be ready
+echo "Waiting for database at $SUPERSET_META_HOST:$SUPERSET_META_PORT..."
+counter=0
+max_retries=60
+while ! (echo > /dev/tcp/$SUPERSET_META_HOST/$SUPERSET_META_PORT) 2>/dev/null; do
+  counter=$((counter+1))
+  echo "Database is down. #$counter"
+
+  if [ "$counter" -ge "$max_retries" ]; then
+    echo "ERROR: Database did not start within $max_retries seconds. Exiting..."
+    exit 1
+  fi
+
+  sleep 1
+done
+echo "Database is up."
+
 # Upgrade the database
 echo "Running database migrations..."
 superset db upgrade
