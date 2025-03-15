@@ -5,6 +5,7 @@ USER root
 RUN apt-get update && \
     apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
+        ca-certificates \
         python3-dev \
         default-libmysqlclient-dev \
         pkg-config \
@@ -12,6 +13,7 @@ RUN apt-get update && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+RUN update-ca-certificates
 RUN pip install pymysql mysqlclient
 
 COPY ./superset/assets/*.svg /app/superset/static/assets/images/
