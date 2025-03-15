@@ -24,15 +24,18 @@ SSL_ARGS = {}
 if not IS_DOCKER_INTERNAL:
     # External connection: enforce SSL with certificate verification
     SSL_ARGS = {
+        "ssl_verify_cert": True,
         "ssl": {
-            "ca": "/etc/ssl/certs/ca-certificates.crt",  # Mounted LE CA cert
-            "check_hostname": True,  # Verify certificate matches hostname
-            "disabled": False
+            "sslmode": "require",
+            "sslrootcert": "/etc/ssl/certs/ca-certificates.crt"
         }
     }
 else:
     # Docker-internal connection: disable SSL
-    SSL_ARGS = {"ssl": {"disabled": True}}  # PyMySQL-specific flag
+    SSL_ARGS = {
+        "ssl_verify_cert": False,
+        "ssl": { "sslmode": "disabled" }
+    }
     
 SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}/{superset_meta_db}"
 
