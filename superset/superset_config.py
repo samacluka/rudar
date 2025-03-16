@@ -22,8 +22,8 @@ superset_meta_db = os.environ.get('SUPERSET_META_DB')
 
 IS_DB_CONN_INTERNAL = superset_meta_host in ["mysqlapp", "localhost", "127.0.0.1"]
 ssl_context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
-ssl_context.verify_mode = ssl.CERT_NONE if IS_DB_CONN_INTERNAL else ssl.CERT_REQUIRED
 ssl_context.check_hostname = not IS_DB_CONN_INTERNAL
+ssl_context.verify_mode = ssl.CERT_NONE if IS_DB_CONN_INTERNAL else ssl.CERT_REQUIRED
 connect_args = {"ssl": ssl_context}
 
 if IS_DB_CONN_INTERNAL:
