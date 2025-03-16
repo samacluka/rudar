@@ -12,8 +12,6 @@ services:
           memory: 3g
         reservations:
           memory: 2g
-    depends_on:
-      - rabbitmqapp
     env_file: ".env"
     environment:
       NLTK_DIRECTORY: /usr/share/nltk_data
