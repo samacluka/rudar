@@ -11,14 +11,21 @@ LOGO_TARGET_PATH = '/'
 FAVICONS = [{"href": "/static/assets/images/favicon.svg"}]
 
 # Flask app secret key (update to a secure, random value)
-SECRET_KEY = os.environ.get("SUPERSET_SECRET_KEY")
+SECRET_KEY = os.getenv("SUPERSET_SECRET_KEY")
+
+# REDIS 
+redis_host = os.getenv("REDIS_HOST")
+redis_port = int(os.getenv("REDIS_PORT", 6379))
+redis_db = int(os.getenv("REDIS_DB"), 0)
+
+RATELIMIT_STORAGE_URI = f"redis://${redis_host}:${redis_port}/${redis_db}"
 
 # Database connection string for metadata
-superset_meta_host = os.environ.get("SUPERSET_META_HOST")
-superset_meta_port = os.environ.get("SUPERSET_META_PORT")
-superset_meta_user = os.environ.get("SUPERSET_META_USER")
-superset_meta_password = os.environ.get("SUPERSET_META_PASSWORD")
-superset_meta_db = os.environ.get('SUPERSET_META_DB')
+superset_meta_host = os.getenv("SUPERSET_META_HOST")
+superset_meta_port = os.getenv("SUPERSET_META_PORT")
+superset_meta_user = os.getenv("SUPERSET_META_USER")
+superset_meta_password = os.getenv("SUPERSET_META_PASSWORD")
+superset_meta_db = os.getenv('SUPERSET_META_DB')
 
 is_db_conn_unsecure = superset_meta_host in ["mysqlapp", "localhost", "127.0.0.1"]
 ssl_context = ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt")
@@ -56,9 +63,9 @@ CACHE_CONFIG = {
     "CACHE_TYPE": "RedisCache",
     "CACHE_DEFAULT_TIMEOUT": 300,
     "CACHE_KEY_PREFIX": "superset_",
-    "CACHE_REDIS_HOST": "redisapp",  # Change to Redis hostname if hosted elsewhere
-    "CACHE_REDIS_PORT": 6379,
-    "CACHE_REDIS_DB": 0,
+    "CACHE_REDIS_HOST": redis_host,
+    "CACHE_REDIS_PORT": redis_port,
+    "CACHE_REDIS_DB": redis_db,
 }
 
 # E-mail configuration for notifications
@@ -89,8 +96,8 @@ APP_DEFAULT_SECURE_HEADERS = {
 
 # Celery Configuration (Optional for asynchronous tasks)
 class CeleryConfig:
-    broker_url = "redis://redisapp:6379/0"
-    result_backend = "redis://redisapp:6379/0"
+    broker_url = f"redis://${redis_host}:${redis_port}/${redis_db}"
+    result_backend = f"redis://${redis_host}:${redis_port}/${redis_db}"
     imports = ("superset.sql_lab",)
 
 CELERY_CONFIG = CeleryConfig
