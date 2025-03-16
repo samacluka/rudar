@@ -36,6 +36,11 @@ services:
       interval: 120s
       timeout: 30s
       retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   nltk_vol:
