@@ -43,4 +43,5 @@ superset init
 
 # Execute the CMD passed to the container
 echo "Starting Superset..."
-exec "$@"
+SUPERSET_PORT=${SUPERSET_PORT:-8088}
+exec gunicorn -w 1 -b 0.0.0.0:$SUPERSET_PORT --timeout 60 superset.app:create_app()
