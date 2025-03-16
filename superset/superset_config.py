@@ -18,7 +18,7 @@ redis_host = os.getenv("REDIS_HOST")
 redis_port = int(os.getenv("REDIS_PORT", 6379))
 redis_db = int(os.getenv("REDIS_DB"), 0)
 
-RATELIMIT_STORAGE_URI = f"redis://${redis_host}:${redis_port}/${redis_db}"
+RATELIMIT_STORAGE_URI = f"redis://{redis_host}:{redis_port}/{redis_db}"
 
 # Database connection string for metadata
 superset_meta_host = os.getenv("SUPERSET_META_HOST")
@@ -96,8 +96,8 @@ APP_DEFAULT_SECURE_HEADERS = {
 
 # Celery Configuration (Optional for asynchronous tasks)
 class CeleryConfig:
-    broker_url = f"redis://${redis_host}:${redis_port}/${redis_db}"
-    result_backend = f"redis://${redis_host}:${redis_port}/${redis_db}"
+    broker_url = f"redis://{redis_host}:{redis_port}/{redis_db}"
+    result_backend = f"redis://{redis_host}:{redis_port}/{redis_db}"
     imports = ("superset.sql_lab",)
 
 CELERY_CONFIG = CeleryConfig

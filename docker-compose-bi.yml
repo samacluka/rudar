@@ -15,7 +15,7 @@ services:
       SUPERSET_ENV: production
       SUPERSET_SECRET_KEY: ${SECRET_KEY}
       SUPERSET_META_DB: ${SUPERSET_META_DB}
-      SUPERSET_REDIS_URL: redis://redisapp:6379/0
+      SUPERSET_REDIS_URL: redis://${REDIS_HOST}:${REDIS_PORT}/${REDIS_DB}
       SUPERSET_HOME: /app/superset_home
       SUPERSET_CONFIG_PATH: /app/superset_config.py
     volumes:
