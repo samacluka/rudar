@@ -44,8 +44,8 @@ services:
 
   springapp:
     build:
-      context: ./spring
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: spring/Dockerfile
     restart: on-failure
     deploy:
       restart_policy:

@@ -14,12 +14,12 @@ RUN apt-get update && \
     libglib2.0-0 && \
     rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY ./celery/requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app/ app/
-COPY celery_app.py .
+COPY ./celery/app/ app/
+COPY ./celery/celery_app.py .
 
 RUN mkdir -p /usr/share/nltk_data
 RUN python -m spacy download en_core_web_sm
