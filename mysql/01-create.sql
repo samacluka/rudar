@@ -1,10 +1,3 @@
--- --------------------------------------------------------
--- Host:                         127.0.0.1
--- Server version:               10.4.24-MariaDB - mariadb.org binary distribution
--- Server OS:                    Win64
--- HeidiSQL Version:             12.8.0.6945
--- --------------------------------------------------------
-
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
@@ -14,18 +7,15 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
-
--- Dumping database structure for rudar
-CREATE DATABASE IF NOT EXISTS `${SUPERSET_META_DB}`; /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+CREATE DATABASE IF NOT EXISTS `${SUPERSET_META_DB}`;
 
 CREATE USER IF NOT EXISTS '${SUPERSET_META_USER}'@'%' IDENTIFIED BY '${SUPERSET_META_PASSWORD}';
 GRANT ALL PRIVILEGES ON ${SUPERSET_META_DB}.* TO '${SUPERSET_META_USER}'@'%';
 ALTER USER '${SUPERSET_META_USER}'@'%' REQUIRE NONE;
 
-CREATE DATABASE IF NOT EXISTS `${MYSQL_DATABASE}`; /*!40100 DEFAULT CHARACTER SET utf8mb4 */;
+CREATE DATABASE IF NOT EXISTS `${MYSQL_DATABASE}`;
 USE `${MYSQL_DATABASE}`;
 
--- Dumping structure for table rudar.answers
 CREATE TABLE IF NOT EXISTS `answers` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -47,9 +37,6 @@ CREATE TABLE IF NOT EXISTS `answers` (
   CONSTRAINT `FK_llm_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.batches
 CREATE TABLE IF NOT EXISTS `batches` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -68,9 +55,6 @@ CREATE TABLE IF NOT EXISTS `batches` (
   CONSTRAINT `FK_start_step` FOREIGN KEY (`start_step_id`) REFERENCES `steps` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.blocks
 CREATE TABLE IF NOT EXISTS `blocks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -88,9 +72,6 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   CONSTRAINT `FK_block_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.constants
 CREATE TABLE IF NOT EXISTS `constants` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -109,9 +90,6 @@ CREATE TABLE IF NOT EXISTS `constants` (
   CONSTRAINT `FK_constant_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.data_types
 CREATE TABLE IF NOT EXISTS `data_types` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -122,9 +100,6 @@ CREATE TABLE IF NOT EXISTS `data_types` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.dimensions
 CREATE TABLE IF NOT EXISTS `dimensions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -137,9 +112,6 @@ CREATE TABLE IF NOT EXISTS `dimensions` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.evaluations
 CREATE TABLE IF NOT EXISTS `evaluations` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -160,9 +132,6 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.expressions
 CREATE TABLE IF NOT EXISTS `expressions` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -181,9 +150,6 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.filters
 CREATE TABLE IF NOT EXISTS `filters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -196,9 +162,6 @@ CREATE TABLE IF NOT EXISTS `filters` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.parameters
 CREATE TABLE IF NOT EXISTS `parameters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -225,9 +188,6 @@ CREATE TABLE IF NOT EXISTS `parameters` (
   CONSTRAINT `FK_parameter_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.prompts
 CREATE TABLE IF NOT EXISTS `prompts` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -247,9 +207,6 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   CONSTRAINT `FK_prompt_prompt_group` FOREIGN KEY (`prompt_group_id`) REFERENCES `prompt_groups` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.prompt_groups
 CREATE TABLE IF NOT EXISTS `prompt_groups` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -261,9 +218,6 @@ CREATE TABLE IF NOT EXISTS `prompt_groups` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.reports
 CREATE TABLE IF NOT EXISTS `reports` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -279,9 +233,6 @@ CREATE TABLE IF NOT EXISTS `reports` (
   KEY `report_notes` (`notes`(100)) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.report_parameters
 CREATE TABLE IF NOT EXISTS `report_parameters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -314,9 +265,6 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   CONSTRAINT `FK_report_paramter_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.roles
 CREATE TABLE IF NOT EXISTS `roles` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -325,9 +273,6 @@ CREATE TABLE IF NOT EXISTS `roles` (
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.similarities
 CREATE TABLE IF NOT EXISTS `similarities` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -347,9 +292,6 @@ CREATE TABLE IF NOT EXISTS `similarities` (
   CONSTRAINT `FK_similarities_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.steps
 CREATE TABLE IF NOT EXISTS `steps` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -360,9 +302,6 @@ CREATE TABLE IF NOT EXISTS `steps` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.tasks
 CREATE TABLE IF NOT EXISTS `tasks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -389,9 +328,6 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   CONSTRAINT `FK_task_status` FOREIGN KEY (`task_status_id`) REFERENCES `task_statuses` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.task_statuses
 CREATE TABLE IF NOT EXISTS `task_statuses` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `deleted_at` timestamp NULL DEFAULT NULL,
@@ -401,9 +337,6 @@ CREATE TABLE IF NOT EXISTS `task_statuses` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.uoms
 CREATE TABLE IF NOT EXISTS `uoms` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -421,9 +354,6 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   CONSTRAINT `FK_uom_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for table rudar.users
 CREATE TABLE IF NOT EXISTS `users` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -441,9 +371,6 @@ CREATE TABLE IF NOT EXISTS `users` (
   CONSTRAINT `FK_user_roles` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
--- Data exporting was unselected.
-
--- Dumping structure for procedure rudar._delete_answers_by_report_and_prompt
 DELIMITER //
 CREATE PROCEDURE `_delete_answers_by_report_and_prompt`(
 	IN `reportId` BIGINT,
@@ -460,7 +387,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure rudar._delete_blocks_by_report
 DELIMITER //
 CREATE PROCEDURE `_delete_blocks_by_report`(
 	IN `reportId` BIGINT
@@ -474,7 +400,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure rudar._delete_evaluations_by_report_and_expression
 DELIMITER //
 CREATE PROCEDURE `_delete_evaluations_by_report_and_expression`(
 	IN `reportId` BIGINT,
@@ -490,7 +415,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure rudar._delete_report_parameters_by_report_and_parameter
 DELIMITER //
 CREATE PROCEDURE `_delete_report_parameters_by_report_and_parameter`(
 	IN `reportId` BIGINT,
@@ -507,7 +431,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure rudar._delete_similarities_by_report_and_prompt
 DELIMITER //
 CREATE PROCEDURE `_delete_similarities_by_report_and_prompt`(
 	IN `reportId` BIGINT,
@@ -523,7 +446,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for procedure rudar._generate_similarities_by_report_and_prompt
 DELIMITER //
 CREATE PROCEDURE `_generate_similarities_by_report_and_prompt`(
 	IN `reportId` BIGINT,
@@ -594,7 +516,6 @@ BEGIN
 END//
 DELIMITER ;
 
--- Dumping structure for trigger rudar._before_insert_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_insert_parameters`
@@ -617,7 +538,6 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger rudar._before_update_dimensions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_dimensions` BEFORE UPDATE ON `dimensions` FOR EACH ROW BEGIN
@@ -630,7 +550,6 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger rudar._before_update_expressions
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_expressions` BEFORE UPDATE ON `expressions` FOR EACH ROW BEGIN
@@ -644,7 +563,6 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger rudar._before_update_parameters
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_parameters` BEFORE UPDATE ON `parameters` FOR EACH ROW BEGIN
@@ -670,7 +588,6 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger rudar._before_update_prompts
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW BEGIN
@@ -692,7 +609,6 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger rudar._before_update_reports
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_reports` BEFORE UPDATE ON `reports` FOR EACH ROW BEGIN
@@ -727,7 +643,6 @@ END//
 DELIMITER ;
 SET SQL_MODE=@OLDTMP_SQL_MODE;
 
--- Dumping structure for trigger rudar._before_update_uoms
 SET @OLDTMP_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION';
 DELIMITER //
 CREATE TRIGGER `_before_update_uoms` BEFORE UPDATE ON `uoms` FOR EACH ROW BEGIN
