@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: superset/Dockerfile
+      args:
+        - SUPERSET_PORT: ${SUPERSET_PORT}
     restart: on-failure
     deploy:
       restart_policy:
