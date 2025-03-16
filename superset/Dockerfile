@@ -1,5 +1,7 @@
 FROM apache/superset:latest
 
+ARG SUPERSET_PORT
+
 USER root
 
 RUN apt-get update && \
@@ -25,4 +27,4 @@ RUN chmod +x /app/entrypoint.sh
 USER superset
 
 ENTRYPOINT ["/app/entrypoint.sh"]
-CMD ["gunicorn", "-w", "1", "-b", "0.0.0.0:${SUPERSET_PORT}", "--timeout", "60", "superset.app:create_app()"]
+CMD ["gunicorn", "-w", "1", "-b", "0.0.0.0:$SUPERSET_PORT", "--timeout", "60", "superset.app:create_app()"]
