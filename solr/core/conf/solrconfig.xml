@@ -1,0 +1,56 @@
+<config>
+  <!-- Request Handlers -->
+  <requestHandler name="/select" class="solr.SearchHandler">
+    <lst name="defaults">
+      <str name="echoParams">explicit</str>
+    </lst>
+  </requestHandler>
+
+  <requestHandler name="/update/extract" class="solr.handler.extraction.ExtractingRequestHandler">
+    <lst name="defaults">
+      <str name="fmap.content">content</str>
+      <str name="fmap.Author">author</str>
+      <str name="fmap.Title">title</str>
+      <str name="fmap.Keywords">keywords</str>
+      <str name="fmap.dc:description">description</str>
+      <str name="fmap.Last-Modified">last_modified</str>
+      <str name="fmap.Content-Type">content_type</str>
+    </lst>
+
+    <requestParsers enableRemoteStreaming="true" 
+                multipartUploadLimitInKB="2048000"
+                formdataUploadLimitInKB="2048"
+                addHttpRequestToContext="false">
+      <parseMultipartFormData>
+        <maxFileSize>209715200</maxFileSize>  <!-- 200MB -->
+        <maxFileCount>1000</maxFileCount>
+        <memoryThreshold>65536</memoryThreshold>
+        <tmpUploadDir>/tmp/solr-upload</tmpUploadDir>
+      </parseMultipartFormData>
+    </requestParsers>
+  </requestHandler>
+
+  <!-- Caching -->
+  <filterCache class="solr.FastLRUCache" size="512" initialSize="512" autowarmCount="0"/>
+  <queryResultCache class="solr.FastLRUCache" size="512" initialSize="512" autowarmCount="0"/>
+
+  <!-- Index Configuration -->
+  <indexConfig>
+    <lockType>native</lockType>
+    <mergePolicy class="org.apache.solr.index.TieredMergePolicy"/>
+  </indexConfig>
+
+  <!-- Update Processors -->
+  <updateRequestProcessorChain name="add-timestamp">
+    <processor class="solr.TimestampUpdateProcessorFactory"/>
+  </updateRequestProcessorChain>
+
+  <!-- Auto Commit -->
+  <autoCommit>
+    <maxTime>15000</maxTime>
+    <openSearcher>true</openSearcher>
+  </autoCommit>
+
+  <!-- Admin Handlers -->
+  <requestHandler name="/admin/" class="solr.admin.AdminHandlers"/>
+</config>

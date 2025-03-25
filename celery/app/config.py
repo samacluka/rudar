@@ -34,6 +34,13 @@ class Config:
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 300))
     RABBITMQ_CONNECTION_TIMEOUT     = int(os.getenv('RABBITMQ_CONNECTION_TIMEOUT', 1800))
     
+    SOLR_HOST                       = os.getenv('SOLR_HOST', 'localhost')
+    SOLR_PORT                       = int(os.getenv('SOLR_PORT', 8983))
+    SOLR_CORE                       = os.getenv('SOLR_CORE', "rudar_core")
+    
+    TIKA_HOST                       = os.getenv('TIKA_HOST', 'localhost')
+    TIKA_PORT                       = int(os.getenv('TIKA_PORT', 9998))
+    
     ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "FALSE").upper() == "TRUE"
     ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "FALSE").upper() == "TRUE"
     ALLOW_STEP_3                    = os.getenv("ALLOW_STEP_3", "FALSE").upper() == "TRUE"
