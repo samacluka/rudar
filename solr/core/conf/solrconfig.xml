@@ -1,4 +1,12 @@
 <config>
+  <requestParsers 
+    enableRemoteStreaming="false"
+    handleSelect="true"
+    multipartUploadLimitInKB="2048000"
+    formdataUploadLimitInKB="2048000"
+    addHttpRequestToContext="false"
+  />
+
   <!-- Request Handlers -->
   <requestHandler name="/select" class="solr.SearchHandler">
     <lst name="defaults">
@@ -6,28 +14,30 @@
     </lst>
   </requestHandler>
 
-  <requestHandler name="/update/extract" class="solr.handler.extraction.ExtractingRequestHandler">
+  <requestHandler name="/update/extract" class="org.apache.solr.handler.extraction.ExtractingRequestHandler">
     <lst name="defaults">
-      <str name="fmap.content">content</str>
-      <str name="fmap.Author">author</str>
-      <str name="fmap.Title">title</str>
-      <str name="fmap.Keywords">keywords</str>
-      <str name="fmap.dc:description">description</str>
-      <str name="fmap.Last-Modified">last_modified</str>
-      <str name="fmap.Content-Type">content_type</str>
-    </lst>
+      <!-- Core Settings -->
+      <str name="fmap.content">content</str>  <!-- PDF text goes here -->
+      <str name="lowernames">true</str>       <!-- Normalize metadata names -->
+      <str name="uprefix">meta_</str>         <!-- Prefix for metadata fields -->
 
-    <requestParsers enableRemoteStreaming="true" 
-                multipartUploadLimitInKB="2048000"
-                formdataUploadLimitInKB="2048"
-                addHttpRequestToContext="false">
-      <parseMultipartFormData>
-        <maxFileSize>209715200</maxFileSize>  <!-- 200MB -->
-        <maxFileCount>1000</maxFileCount>
-        <memoryThreshold>65536</memoryThreshold>
-        <tmpUploadDir>/tmp/solr-upload</tmpUploadDir>
-      </parseMultipartFormData>
-    </requestParsers>
+      <!-- Jetty multipart config -->
+      <str name="multipart">true</str>        <!-- Enable multipart handling -->
+      <str name="wt">json</str>               <!-- Response format -->
+      <str name="echoHandler">true</str>      <!-- For debugging -->
+      <str name="stream.file">true</str>
+      <str name="writeFiles">true</str>
+      <str name="tempDir">/tmp</str>
+
+      <!-- Metadata Extraction -->
+      <str name="captureAttr">true</str>      <!-- Capture XHTML attributes -->
+      <str name="fmap.a">links</str>          <!-- Capture links separately -->
+      <str name="fmap.div">ignored_</str>     <!-- Ignore div elements -->
+      
+      <!-- Extract EVERYTHING Tika finds -->
+      <str name="capture">*</str>             <!-- Capture all elements -->
+      <str name="defaultField">ignored_</str> <!-- Ignore unmatched fields -->
+    </lst>
   </requestHandler>
 
   <!-- Caching -->

@@ -10,7 +10,3 @@ def get_rabbit_url(encodeVhost=False):
 def get_solr_url():
     protocol = "https" if Config.SOLR_PORT == 443 else "http"
     return f'{protocol}://{Config.SOLR_HOST}:{Config.SOLR_PORT}'
-
-def get_tika_url():
-    protocol = "https" if Config.TIKA_PORT == 443 else "http"
-    return f'{protocol}://{Config.TIKA_HOST}:{Config.TIKA_PORT}'

@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure_10_0.dtd">
+<Configure class="org.eclipse.jetty.server.Server">
+  <Call name="addBean">
+    <New class="org.eclipse.jetty.server.MultiPartFormDataConfiguration">
+      <Set name="location">/tmp/solr-upload</Set>
+      <Set name="maxFileSize">2147483647</Set>
+      <Set name="maxRequestSize">2147483647</Set>
+      <Set name="fileOutputBufferSize">32768</Set>
+      <Set name="deleteOnExit">true</Set>
+    </New>
+  </Call>
+</Configure>
