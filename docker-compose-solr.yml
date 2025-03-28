@@ -22,32 +22,6 @@ services:
         max-size: "10m"
         max-file: "3"
 
-  tikaapp:
-    build:
-      context: .
-      dockerfile: tika/Dockerfile
-    env_file: ".env"
-    environment:
-      JAVA_OPTS: "-Xmx8g -Djava.awt.headless=true"
-    ports:
-      - "${TIKA_PORT}:9998"
-    volumes:
-      - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
-    command: 
-      - "--config=/tika-config.xml"
-      - "--ocrTimeoutSeconds=300"
-      - "--server"
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9998/version"]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-    logging:
-      driver: "json-file"
-      options:
-        max-size: "10m"
-        max-file: "3"
-
 volumes:
   solr_data:
     driver: local

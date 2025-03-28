@@ -38,9 +38,6 @@ class Config:
     SOLR_PORT                       = int(os.getenv('SOLR_PORT', 8983))
     SOLR_CORE                       = os.getenv('SOLR_CORE', "rudar_core")
     
-    TIKA_HOST                       = os.getenv('TIKA_HOST', 'localhost')
-    TIKA_PORT                       = int(os.getenv('TIKA_PORT', 9998))
-    
     ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "FALSE").upper() == "TRUE"
     ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "FALSE").upper() == "TRUE"
     ALLOW_STEP_3                    = os.getenv("ALLOW_STEP_3", "FALSE").upper() == "TRUE"
