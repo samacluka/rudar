@@ -3,6 +3,7 @@ package com.rudar.missioncontrol.mappers;
 import com.rudar.missioncontrol.models.entities.Block;
 import com.rudar.missioncontrol.models.entities.Similarity;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.NonNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -11,7 +12,7 @@ import static com.rudar.missioncontrol.utils.RowMapperUtil.*;
 
 public class SimilarityRowMapper implements RowMapper<Similarity> {
     @Override
-    public Similarity mapRow(ResultSet rs, int rowNum) throws SQLException {
+    public Similarity mapRow(@NonNull ResultSet rs, int rowNum) throws SQLException {
         Similarity similarity = new Similarity();
         similarity.setId(getLong(rs,"id"));
         similarity.setReportId(getLong(rs, "report_id"));

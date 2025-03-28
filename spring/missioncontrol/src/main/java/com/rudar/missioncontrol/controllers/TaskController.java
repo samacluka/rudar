@@ -20,7 +20,7 @@ public class TaskController extends BTRController<Task> {
     @PostMapping("/toggleReviewed")
     public ResponseEntity<Boolean> toggleVerified(@RequestBody Long id) {
         if(id == null) return ResponseEntity.badRequest().build();
-        Boolean success = tasksService.toggleVerified(id);
+        Boolean success = tasksService.toggleReviewed(id);
         return ResponseEntity.ok(success);
     }
 

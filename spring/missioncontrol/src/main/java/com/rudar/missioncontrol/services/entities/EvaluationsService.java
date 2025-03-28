@@ -6,6 +6,7 @@ import com.rudar.missioncontrol.services.entities.base.BTRServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,12 @@ public class EvaluationsService extends BTRServiceImpl<Evaluation, EvaluationsRe
     }
 
     public Boolean toggleVerified(long id) {
-        return db.update("UPDATE evaluations SET verified = NOT verified WHERE id = ?", id) > 0;
+        try {
+            return db.update("UPDATE evaluations SET verified = NOT verified WHERE id = ?", id) > 0;
+        } catch(DataAccessException e) {
+            LOG.error("Failed to toggle evaluation.verified", e);
+            return Boolean.FALSE;
+        }
     }
 
 }

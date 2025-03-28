@@ -2,6 +2,7 @@ package com.rudar.missioncontrol.mappers;
 
 import com.rudar.missioncontrol.models.entities.Prompt;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.NonNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -13,7 +14,7 @@ import static com.rudar.missioncontrol.utils.RowMapperUtil.*;
 
 public class PromptRowMapper implements RowMapper<Prompt> {
     @Override
-    public Prompt mapRow(ResultSet rs, int rowNum) throws SQLException {
+    public Prompt mapRow(@NonNull ResultSet rs, int rowNum) throws SQLException {
         Prompt prompt = new Prompt();
         prompt.setId(getLong(rs,"id"));
         prompt.setName(getString(rs,"name"));

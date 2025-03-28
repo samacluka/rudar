@@ -8,9 +8,11 @@ import com.rudar.missioncontrol.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -31,7 +33,12 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
                 WHERE ex.is_deleted = 0
                 GROUP BY ex.id
                 """;
-        return db.query(sql, new ExpressionRowMapper());
+        try {
+            return db.query(sql, new ExpressionRowMapper());
+        } catch(DataAccessException e) {
+            LOG.error("Failed to get non-deleted expressions", e);
+            return Collections.emptyList();
+        }
     }
 
     @Override

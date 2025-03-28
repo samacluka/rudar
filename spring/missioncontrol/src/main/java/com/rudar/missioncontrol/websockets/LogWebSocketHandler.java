@@ -6,6 +6,7 @@ import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.listener.SimpleMessageListenerContainer;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
@@ -32,7 +33,7 @@ public class LogWebSocketHandler extends TextWebSocketHandler {
     private DirectExchange logsExchange;
 
     @Override
-    public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+    public void afterConnectionEstablished(@NonNull WebSocketSession session) throws Exception {
         LOG.info("WebSocket connection established: " + session.getId());
 
         String batchId = extractBatchIdFromUri(session.getUri());
@@ -47,13 +48,13 @@ public class LogWebSocketHandler extends TextWebSocketHandler {
     }
 
     @Override
-    public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
+    public void afterConnectionClosed(@NonNull WebSocketSession session, @NonNull CloseStatus status) {
         LOG.info("WebSocket connection closed: {}. With status {}", session.getId(), status.getReason());
         unsubscribeFromQueue(session.getId());
     }
 
     @Override
-    public void handleTransportError(WebSocketSession session, Throwable exception) {
+    public void handleTransportError(@NonNull WebSocketSession session, @NonNull Throwable exception) {
         LOG.error("WebSocket transport error: " + session.getId(), exception);
 
         if (!session.isOpen()) {

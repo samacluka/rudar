@@ -37,7 +37,7 @@ public class ReportController {
         if(appProperties.getFileStorageLocation() == null) return ResponseEntity.badRequest().build();
 
         Report report = reportsService.downloadPDF(id);
-        if(report == null) ResponseEntity.notFound().build();
+        if(report == null) return ResponseEntity.notFound().build();
 
         // Set content type as PDF
         HttpHeaders headers = new HttpHeaders();

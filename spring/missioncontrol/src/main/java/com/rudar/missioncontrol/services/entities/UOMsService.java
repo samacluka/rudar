@@ -4,16 +4,12 @@ import com.rudar.missioncontrol.models.entities.UOM;
 import com.rudar.missioncontrol.repositories.UOMsRepository;
 import com.rudar.missioncontrol.services.entities.base.BaseServiceImpl;
 import com.rudar.missioncontrol.utils.StringUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
 public class UOMsService extends BaseServiceImpl<UOM, UOMsRepository> {
-
-    private static final Logger LOG = LoggerFactory.getLogger(UOMsService.class);
 
     @Override
     public List<UOM> findAll(){

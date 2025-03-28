@@ -10,9 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/uoms")
 public class UOMController extends BaseController<UOM> {
 
-
-    private UOMsService uomsService;
-
     UOMController(UOMsService uomsService){
         super(uomsService);
     }
