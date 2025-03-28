@@ -3,7 +3,6 @@ package com.rudar.missioncontrol.services.entities;
 import com.rudar.missioncontrol.mappers.PromptRowMapper;
 import com.rudar.missioncontrol.models.entities.Prompt;
 import com.rudar.missioncontrol.repositories.PromptsRepository;
-import com.rudar.missioncontrol.services.communication.RabbitMQSender;
 import com.rudar.missioncontrol.services.entities.base.BaseServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -23,15 +22,6 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
 
     @Autowired
     private JdbcTemplate db;
-
-    @Autowired
-    private RabbitMQSender rabbitMQSender;
-
-    @Autowired
-    private ReportsService reportsService;
-
-    @Autowired
-    private ParametersService parametersService;
 
     public List<Prompt> findAllNotDeletedWithParameterIds(Long promptGroupId) {
         String whereCondition;
@@ -54,8 +44,14 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
                 ORDER BY p.order_number
                 """, whereCondition);
 
-        if(!whereCondition.contains("?")) return db.query(sql, new PromptRowMapper());
-        else return db.query(sql, new PromptRowMapper(), promptGroupId);
+        try {
+            if(!whereCondition.contains("?")) return db.query(sql, new PromptRowMapper());
+            else return db.query(sql, new PromptRowMapper(), promptGroupId);
+        } catch(DataAccessException e) {
+            LOG.error("Failed to find non-deleted parameters", e);
+            return Collections.emptyList();
+        }
+        
     }
 
     /*

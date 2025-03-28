@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.sql.Types;
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -25,7 +26,9 @@ public class BlockService extends BTRServiceImpl<Block, BlocksRepository> {
     public List<Block> getNonDeletedByReportId(Long reportId){
         String sql = """
             SELECT b.*,
-            b.embedding IS NOT NULL AS has_embedding
+            (b.embedding_768 IS NOT NULL 
+            OR b.embedding_1024 IS NOT NULL
+            OR b.embedding_4096 IS NOT NULL) AS has_embedding
             FROM blocks b
             WHERE b.report_id = ? AND b.is_deleted = 0
             ORDER BY b.page_number ASC
@@ -35,7 +38,7 @@ public class BlockService extends BTRServiceImpl<Block, BlocksRepository> {
             return db.query(sql, new Object[]{reportId}, new int[]{Types.BIGINT}, new BlockRowMapper());
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
-            return null;
+            return Collections.emptyList();
         }
     }
 

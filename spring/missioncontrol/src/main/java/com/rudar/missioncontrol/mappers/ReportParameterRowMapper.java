@@ -2,6 +2,7 @@ package com.rudar.missioncontrol.mappers;
 
 import com.rudar.missioncontrol.models.entities.ReportParameter;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.NonNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -10,7 +11,7 @@ import static com.rudar.missioncontrol.utils.RowMapperUtil.*;
 
 public class ReportParameterRowMapper implements RowMapper<ReportParameter> {
     @Override
-    public ReportParameter mapRow(ResultSet rs, int rowNum) throws SQLException {
+    public ReportParameter mapRow(@NonNull ResultSet rs, int rowNum) throws SQLException {
         ReportParameter reportParameter = new ReportParameter();
         reportParameter.setId(getLong(rs,"id"));
         reportParameter.setParameterId(getLong(rs,"parameter_id"));

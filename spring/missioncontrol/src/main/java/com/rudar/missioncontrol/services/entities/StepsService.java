@@ -3,13 +3,9 @@ package com.rudar.missioncontrol.services.entities;
 import com.rudar.missioncontrol.models.entities.Step;
 import com.rudar.missioncontrol.repositories.StepsRepository;
 import com.rudar.missioncontrol.services.entities.base.BaseServiceImpl;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 @Service
 public class StepsService extends BaseServiceImpl<Step, StepsRepository> {
-
-    private static final Logger LOG = LoggerFactory.getLogger(StepsService.class);
 
 }

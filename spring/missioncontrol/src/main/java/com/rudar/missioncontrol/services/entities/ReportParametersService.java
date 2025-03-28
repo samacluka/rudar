@@ -7,9 +7,11 @@ import com.rudar.missioncontrol.services.entities.base.BTRServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -34,8 +36,13 @@ public class ReportParametersService extends BTRServiceImpl<ReportParameter, Rep
                 WHERE rp.is_deleted = 0 AND rp.report_id = ? %s
                 """, whereCondition);
 
-        if(whereCondition.contains("?")) return db.query(sql, new ReportParameterRowMapper(), reportId, promptGroupId);
-        else return db.query(sql, new ReportParameterRowMapper(), reportId);
+        try {
+            if(whereCondition.contains("?")) return db.query(sql, new ReportParameterRowMapper(), reportId, promptGroupId);
+            else return db.query(sql, new ReportParameterRowMapper(), reportId);
+        } catch(DataAccessException e){
+            LOG.error("Failed to find report parameters", e);
+            return Collections.emptyList();
+        }
     }
 
     public List<ReportParameter> save(List<ReportParameter> reportParameters) {
@@ -50,7 +57,12 @@ public class ReportParametersService extends BTRServiceImpl<ReportParameter, Rep
     }
 
     public Boolean toggleVerified(long id) {
-        return db.update("UPDATE report_parameters SET verified = NOT verified WHERE id = ?", id) > 0;
+        try {
+            return db.update("UPDATE report_parameters SET verified = NOT verified WHERE id = ?", id) > 0;
+        } catch(DataAccessException e){
+            LOG.error("Failed to toggle reportParamer.verified", e);
+            return Boolean.FALSE;
+        }
     }
 
 }

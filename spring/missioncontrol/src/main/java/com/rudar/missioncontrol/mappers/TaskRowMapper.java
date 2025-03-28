@@ -2,6 +2,7 @@ package com.rudar.missioncontrol.mappers;
 
 import com.rudar.missioncontrol.models.entities.Task;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.NonNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -12,7 +13,7 @@ import static com.rudar.missioncontrol.utils.RowMapperUtil.*;
 
 public class TaskRowMapper implements RowMapper<Task> {
     @Override
-    public Task mapRow(ResultSet rs, int rowNum) throws SQLException {
+    public Task mapRow(@NonNull ResultSet rs, int rowNum) throws SQLException {
         Task task = new Task();
         task.setId(getLong(rs,"id"));
         task.setCancelledAt(getLocalDateTime(rs,"cancelled_at"));

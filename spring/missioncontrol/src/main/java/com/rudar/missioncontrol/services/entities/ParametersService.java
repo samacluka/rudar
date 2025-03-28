@@ -8,9 +8,11 @@ import com.rudar.missioncontrol.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
 import java.util.List;
 
 @Service
@@ -43,8 +45,13 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
                 GROUP BY pa.id
                 """, whereCondition);
 
-        if(!whereCondition.contains("?")) return db.query(sql, new ParameterRowMapper());
-        else return db.query(sql, new ParameterRowMapper(), promptGroupId);
+        try {
+            if(!whereCondition.contains("?")) return db.query(sql, new ParameterRowMapper());
+            else return db.query(sql, new ParameterRowMapper(), promptGroupId);
+        } catch(DataAccessException e){
+            LOG.error("Failed to find non-deleted parameters", e);
+            return Collections.emptyList();
+        }
     }
 
     public List<Parameter> save(List<Parameter> parameters) {

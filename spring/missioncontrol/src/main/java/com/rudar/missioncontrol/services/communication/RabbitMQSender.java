@@ -19,8 +19,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import static com.rudar.missioncontrol.utils.StringUtil.leftPad;
-
 @Service
 public class RabbitMQSender {
 

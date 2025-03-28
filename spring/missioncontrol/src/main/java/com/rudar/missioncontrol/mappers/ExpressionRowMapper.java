@@ -2,6 +2,7 @@ package com.rudar.missioncontrol.mappers;
 
 import com.rudar.missioncontrol.models.entities.Expression;
 import org.springframework.jdbc.core.RowMapper;
+import org.springframework.lang.NonNull;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -10,7 +11,7 @@ import static com.rudar.missioncontrol.utils.RowMapperUtil.*;
 
 public class ExpressionRowMapper implements RowMapper<Expression> {
     @Override
-    public Expression mapRow(ResultSet rs, int rowNum) throws SQLException {
+    public Expression mapRow(@NonNull ResultSet rs, int rowNum) throws SQLException {
         Expression expression = new Expression();
         expression.setId(getLong(rs,"id"));
         expression.setVariableName(getString(rs, "variable_name"));

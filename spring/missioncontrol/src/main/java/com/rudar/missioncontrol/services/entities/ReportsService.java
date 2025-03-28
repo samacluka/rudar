@@ -38,9 +38,6 @@ public class ReportsService {
     private AppProperties appProperties;
 
     @Autowired
-    private BlockService blockService;
-
-    @Autowired
     private EvaluationsService evaluationsService;
 
     @Autowired
