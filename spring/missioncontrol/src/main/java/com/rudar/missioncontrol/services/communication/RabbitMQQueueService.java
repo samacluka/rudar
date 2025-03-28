@@ -29,6 +29,8 @@ public class RabbitMQQueueService {
         try (HttpClient client = HttpClient.newHttpClient()) {
             HttpRequest request = getRequest("/api/queues");
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            
+            @SuppressWarnings("unchecked")
             List<HashMap<String, Object>> parsed = JSON.parse(response.body(), List.class);
 
             if(parsed == null) return Collections.emptyList();
