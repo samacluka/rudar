@@ -10,7 +10,7 @@ import org.apache.lucene.analysis.standard.StandardAnalyzer;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FSDirectory;
 
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.TaskExecutor;
@@ -20,13 +20,13 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Configuration
 @EnableAsync
 public class LuceneConfig {
-    
-    @Value("${lucene.index.path:lucene-index}")
-    private String indexPath;
+
+    @Autowired
+    AppProperties appProperties;
 
     @Bean
     public Directory directory() throws IOException {
-        Path path = Paths.get(indexPath);
+        Path path = Paths.get(appProperties.getLuceneIndexPath());
         Files.createDirectories(path);
         return FSDirectory.open(path);
     }

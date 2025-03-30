@@ -7,6 +7,6 @@ def get_rabbit_url(encodeVhost=False):
     vhost = quote(Config.RABBITMQ_VHOST, safe=[]) if encodeVhost else Config.RABBITMQ_VHOST
     return f'{protocol}://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}/{vhost}'
 
-def get_solr_url():
-    protocol = "https" if Config.SOLR_PORT == 443 else "http"
-    return f'{protocol}://{Config.SOLR_HOST}:{Config.SOLR_PORT}'
+def get_spring_url():
+    protocol = "https" if Config.SPRING_PORT == 443 else "http"
+    return f'{protocol}://{Config.SPRING_HOST}:{Config.SPRING_PORT}'

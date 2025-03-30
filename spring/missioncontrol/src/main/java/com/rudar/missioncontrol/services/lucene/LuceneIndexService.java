@@ -80,7 +80,7 @@ public class LuceneIndexService {
                 writer.commit();
             }
         }catch (Exception e) {
-            LOG.error("Indexing failed for report: " + reportId, e);
+            LOG.error("Indexing failed for report: {}", reportId, e);
         } finally {
             indexLock.unlock();
         }
@@ -97,7 +97,7 @@ public class LuceneIndexService {
                 writer.commit();
             }
         } catch (Exception e) {
-            LOG.error("Faield to optimize lucene index", e);
+            LOG.error("Failed to optimize lucene index", e);
         } finally {
             indexLock.unlock();
         }
