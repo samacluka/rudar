@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 from typing import List
 
 from app.models import Batch, Block, Report, Parameter, Task, TaskStatus, Step
-from app.services import BlocksService, AnswersService
+from app.services import BlocksService, AnswersService, SearchService
 from app.services.ParametersService import ParametersService
 from app.services.PromptsService import PromptsService
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids, generate_similarities
@@ -49,6 +49,7 @@ class TaskService:
         if fresh:
             self.blocks = BlocksService.extract_blocks(self.report)
             self.blocks = Block.saveAll(self.blocks)
+            SearchService.index_pdf(self.report.id)
         else:
             self.blocks = BlocksService.get_blocks_by_report_id(self.report_id)
             

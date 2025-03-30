@@ -1,5 +1,6 @@
 package com.rudar.missioncontrol.authentication;
 
+import com.rudar.missioncontrol.config.AppProperties;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,11 +26,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthUserDetailsService authUserDetailsService, JwtService jwtService) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthUserDetailsService authUserDetailsService, JwtService jwtService, AppProperties appProperties) throws Exception {
+        // Permit all access to /api/auth
+        // + all websocket routes - websocket security handled separately
+        // + health check routes
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/ws/**", "/actuator/health").permitAll() // Permit all access to /api/auth + all websocket routes - websocket security handled seperately
+                .requestMatchers("/api/auth/**", "/ws/**", "/actuator/**").permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exception -> exception
@@ -40,7 +44,7 @@ public class SecurityConfig {
                     response.sendError(HttpServletResponse.SC_FORBIDDEN, "Access Denied");
                 })
             )
-            .addFilterBefore(new JwtAuthenticationFilter(authUserDetailsService, jwtService), UsernamePasswordAuthenticationFilter.class);
+            .addFilterBefore(new JwtAuthenticationFilter(authUserDetailsService, jwtService, appProperties), UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }
 

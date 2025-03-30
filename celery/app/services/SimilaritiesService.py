@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 from typing import List
 
 from app.models import Prompt, Similarity, Report
-from app.services.PromptsService import PromptsService
+from app.services import PromptsService, SearchService
 
 from app.utils.db_util import get_db_connection
 
@@ -50,6 +50,7 @@ def generate_similarities(prompts: List[Prompt], report: Report):
                     
                 cursor.execute(f"CALL _delete_similarities_by_report_and_prompt(%s, %s);", (report.id, prompt.id))
                 cursor.execute(f"CALL _generate_similarities_by_report_and_prompt(%s, %s, %s);", (report.id, prompt.id, 10))
+                _generate_semantic_similarities(prompt, report)
             
             connection.commit()
         except Exception as e:
@@ -57,3 +58,9 @@ def generate_similarities(prompts: List[Prompt], report: Report):
             connection.rollback()
         finally:
             cursor.close()
+            
+def _generate_semantic_similarities(prompt: Prompt, report: Report):
+    search = SearchService()
+    results = search.query(prompt.search_prompt, size=5)
+    similarities = [Similarity(report_id=report.id, prompt_id=prompt.id, block_id=res["blockId"], relatedness=-1) for res in results]
+    Similarity.saveAll(similarities)

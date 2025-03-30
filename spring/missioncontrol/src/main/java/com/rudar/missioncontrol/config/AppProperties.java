@@ -1,10 +1,13 @@
 package com.rudar.missioncontrol.config;
 
+import com.rudar.missioncontrol.authentication.JwtAuthenticationFilter;
 import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
 import lombok.Data;
 import lombok.Getter;
 import lombok.Setter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.core.env.Environment;
@@ -19,15 +22,20 @@ import java.util.Optional;
 @EnableConfigurationProperties
 public class AppProperties {
 
+    private static final Logger LOG = LoggerFactory.getLogger(AppProperties.class);
+
     @Getter(AccessLevel.NONE)
     @Setter(AccessLevel.NONE)
     private final Environment environment;
 
-    @Value("#{'${spring.profiles.active}'.trim()}")
-    private String activeProfile;
-
     @Value("#{'${spring.auth.secretkey}'.trim()}")
     private String secretKey;
+
+    @Value("#{'${api.security.key}'.trim()}")
+    private String apiKey;
+
+    @Value("#{'${lucene.index.path:lucene-index}'.trim()}")
+    private String luceneIndexPath;
 
     @Value("#{'${spring.application.name}'.trim()}")
     private String appName;
@@ -56,7 +64,12 @@ public class AppProperties {
     private void init() {
         this.targetDatabases = Arrays.stream(
             Optional.ofNullable(environment.getProperty("cron.copy.database.targets")).orElse("").split(",")
-        ).filter(t -> !t.isBlank()).toList();
+        ).filter(t -> !t.isBlank()).map(String::trim).toList();
+
+        if(this.apiKey != null && this.apiKey.length() < 50){
+            LOG.error("!!! SPRING API KEY Must be at least 50 characters !!!");
+            System.exit(1);
+        }
     }
 
 }
