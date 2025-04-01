@@ -1,6 +1,5 @@
 package com.rudar.missioncontrol.config;
 
-import com.rudar.missioncontrol.authentication.JwtAuthenticationFilter;
 import jakarta.annotation.PostConstruct;
 import lombok.AccessLevel;
 import lombok.Data;
