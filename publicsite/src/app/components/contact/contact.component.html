@@ -1,0 +1,18 @@
+<div class="content">
+    <div #text class="text half fade-in" [class.active]="textVisible">
+        <h1 class="title fade-in slide-in-left" [class.active]="textVisible">Get in touch</h1>
+        <div class="socials">
+            @for(social of socials; track social; let i = $index){
+                <a class="social fade-in slide-in-right"
+                    [class.active]="textVisible"
+                    [href]="social.url">
+                        <img [src]="social.svg" alt="social">
+                </a>
+            }
+        </div>
+    </div>
+
+    <div #img class="img half fade-in" [class.active]="imgVisible">
+        <img class="splash zoom-in" [class.active]="imgVisible" src="/assets/imgs/backdrops/mountain.jpg" alt="splash">
+    </div>
+</div>

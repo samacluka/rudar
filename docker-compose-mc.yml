@@ -91,7 +91,6 @@ services:
     volumes:
       - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - /home/luka/data/logs/nginx:/var/log/nginx
-      - /home/luka/data/static/root:/usr/share/nginx/html/root:ro
     networks:
       - rudarnet
 

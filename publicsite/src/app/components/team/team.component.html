@@ -1,0 +1,15 @@
+<div #content class="content">
+    @for(tm of teamMembers; track tm; let i = $index){
+        <div class="card"
+            [class.active]="contentVisible"
+            [style]="'width: calc(100% - 10px * (2 * ' + teamMembers.length + '))%;'"
+            [style.--delay]="(i * 0.2) + 's'">
+            <img class="profile" [src]="tm.imgUrl" alt="profile">
+            <h1 class="margin-bottom-sm text-align-center">{{ tm.firstName }} {{ tm.lastName }}</h1>
+            <h4 class="margin-top-sm">{{ tm.title }}</h4>
+            <a class="linkedin-link" [href]="tm.linkedin" target="_blank">
+                <img src="/assets/imgs/icons/linkedin.svg" alt="LinkedIn">
+            </a>
+        </div>
+    }
+</div>
