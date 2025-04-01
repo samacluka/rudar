@@ -2,8 +2,8 @@ FROM maven:3.9.8-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
-COPY planning/pom.xml ./
-COPY planning/src ./src
+COPY ./spring/missioncontrol/pom.xml ./
+COPY ./spring/missioncontrol/src ./src
 
 RUN mvn clean package
 
@@ -17,9 +17,7 @@ RUN apt-get update && \
 
 WORKDIR /app
 
-COPY --from=build /app/target/planning.jar app.jar
-
-EXPOSE 8080
+COPY --from=build /app/target/missioncontrol.jar app.jar
 
 VOLUME ["/data/pdfs"]
 

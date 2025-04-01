@@ -1,13 +1,12 @@
 services:
   celeryapp:
     build:
-      context: ./celery
-      dockerfile: cpu.Dockerfile
+      context: .
+      dockerfile: celery/cpu.Dockerfile
+      args:
+        EMBEDDING_MODEL: ${EMBEDDING_MODEL}
     restart: on-failure
     deploy:
-      restart_policy:
-        condition: on-failure
-        max_attempts: 5
       resources:
         limits:
           memory: 3g
@@ -18,22 +17,28 @@ services:
       NLTK_DIRECTORY: /usr/share/nltk_data
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
-      - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - nltk_vol:/usr/share/nltk_data
       - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
+    networks:
+      - rudarnet
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
       start_period: 120s
       interval: 120s
       timeout: 30s
       retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
-  rabbitmq_vol:
-    driver: local
   nltk_vol:
     driver: local
-  logs_vol:
-    driver: local
-  static_vol:
-    driver: local
+
+networks:
+  rudarnet:
+    name: "rudar_rudarnet"
+    driver: bridge
+    external: true

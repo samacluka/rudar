@@ -16,7 +16,7 @@ class Config:
     
     MYSQL_HOST                      = os.getenv('MYSQL_HOST', 'localhost')
     MYSQL_PORT                      = int(os.getenv('MYSQL_PORT', 3306))
-    MYSQL_DATABASE                  = os.getenv('MYSQL_DATABASE', 'mine')
+    MYSQL_DATABASE                  = os.getenv('MYSQL_DATABASE', 'rudar')
     MYSQL_USER                      = os.getenv('MYSQL_USER')
     MYSQL_PASSWORD                  = os.getenv('MYSQL_PASSWORD')
     
@@ -30,8 +30,16 @@ class Config:
     RABBITMQ_PORT                   = int(os.getenv('RABBITMQ_PORT', 5672))
     RABBITMQ_USERNAME               = os.getenv('RABBITMQ_DEFAULT_USER', 'guest')
     RABBITMQ_PASSWORD               = os.getenv('RABBITMQ_DEFAULT_PASS', 'guest')
+    RABBITMQ_VHOST                  = os.getenv('RABBITMQ_VHOST', '/')
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 300))
     RABBITMQ_CONNECTION_TIMEOUT     = int(os.getenv('RABBITMQ_CONNECTION_TIMEOUT', 1800))
+    
+    SPRING_HOST                       = os.getenv('SPRING_HOST', 'localhost')
+    SPRING_PORT                       = int(os.getenv('SPRING_PORT', 8080))
+    SPRING_API_KEY                    = os.getenv('SPRING_API_KEY')
+    
+    TOP_N_SIMILARITIES                = int(os.getenv('TOP_N_SIMILARITIES', 5))
+    TOP_N_SEMANTIC                    = int(os.getenv('TOP_N_SEMANTIC', 5))
     
     ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "FALSE").upper() == "TRUE"
     ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "FALSE").upper() == "TRUE"
