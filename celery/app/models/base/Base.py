@@ -83,7 +83,7 @@ class Base:
                 cursor.close()
 
     @classmethod
-    def execute_select_query_in_batches(cls, query_template: str, params: List[Any], raw: bool = False, forEach: callable = None) -> List['Base']:
+    def execute_select_query_in_batches(cls, query_template: str, params: List[Any], raw: bool = False) -> List['Base']:
         """
         Executes a SQL query in batches using the class's `_batch_size` for the limit.
         The method loops until no more results are returned, incrementing the offset each time.
@@ -121,9 +121,6 @@ class Base:
                     else:
                         batch = cls.from_mysql_dict_list(batch)
                         results.extend(batch)
-                        
-                    if forEach is not None:
-                        forEach(batch)
                     
                     offset += cls._batch_size  # Increment the offset for the next batch
             except Error as e:
@@ -282,6 +279,42 @@ class Base:
                 query = f"UPDATE $table_name$ SET deleted_at = CURRENT_TIMESTAMP() WHERE id IN ({placeholders}) AND is_deleted = 0"
             cls.execute_select_query(query, tuple(batch))
 
+    @classmethod
+    def for_each_in(
+        cls,
+        query_method: callable,
+        query_kwargs: dict,
+        task_method: callable,
+        task_kwargs: dict,
+        batch_size: int = -1,
+        results_kw: str = "results"
+    ):
+        if batch_size < 1:
+            batch_size = cls._batch_size
+        
+        outputs = []
+        offset = 0
+        while True:
+            # Update pagination parameters
+            query_kwargs.update({"offset": offset, "limit": batch_size})
+            
+            # Execute query
+            results = query_method(**query_kwargs)
+            if not results:  # Handles empty list/None/empty queryset
+                break
+            
+            # Pass results to task
+            task_kwargs[results_kw] = results
+            output = task_method(**task_kwargs)
+            outputs.append(output)
+            
+            # Stop if batch is smaller than limit (last page)
+            if len(results) < batch_size:
+                break
+            
+            offset += batch_size
+            
+        return outputs
     
     ###################### HELPERS ######################
     ###################### HELPERS ######################

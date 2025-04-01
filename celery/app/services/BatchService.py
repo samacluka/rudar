@@ -52,17 +52,11 @@ class BatchService:
         must_run_answers_step           = self.batch.start_step_id <= Step.ANSWERS_EXTRACTION       and self.batch.end_step_id >= Step.ANSWERS_EXTRACTION
         must_run_evaluations_step       = self.batch.start_step_id <= Step.EXPRESSION_EVALUATION    and self.batch.end_step_id >= Step.EXPRESSION_EVALUATION
         
-        implicit_run_similarities_steps = not must_run_similarities_step and must_run_answers_step
-        implicit_run_blocks_steps = not must_run_blocks_step and (must_run_embedding_step or must_run_similarities_step or implicit_run_similarities_steps)
-        
         task_cancelled = False
         try:
             if must_run_blocks_step:
                 logger.info('=== Report Dissection ===')
-                task_cancelled = self.task_service.run_blocks_step(True)
-            elif implicit_run_blocks_steps:
-                logger.info('=== Getting Report Dissection From Database ===')
-                task_cancelled = self.task_service.run_blocks_step(False)
+                task_cancelled = self.task_service.run_blocks_step()
             
             trigger_overview_query()
             if task_cancelled:
@@ -83,10 +77,7 @@ class BatchService:
                     
             if must_run_similarities_step:
                 logger.info('=== Similarities Comparison ===')
-                task_cancelled = self.task_service.run_similarities_step(True)
-            elif implicit_run_similarities_steps:
-                logger.info('=== Getting Similarities From Database ===')
-                task_cancelled = self.task_service.run_similarities_step(False)
+                task_cancelled = self.task_service.run_similarities_step()
             
             trigger_overview_query()
             if task_cancelled:
@@ -107,8 +98,8 @@ class BatchService:
             self.task_service.set_task_status_id(TaskStatus.COMPLETED)
         except Exception as e:
             self.task_service.set_task_status_id(TaskStatus.CRITICAL_FAILURE, str(e))
-            self.task_service.dump_state()
-            logger.error(str(e))
             trigger_overview_query()
+            logger.error(str(e))
             print(traceback.format_exc())
+            self.task_service.dump_state()
         

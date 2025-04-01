@@ -26,7 +26,7 @@ public class BlockService extends BTRServiceImpl<Block, BlocksRepository> {
     public List<Block> getNonDeletedByReportId(Long reportId){
         String sql = """
             SELECT b.*,
-            (b.embedding_768 IS NOT NULL 
+            (b.embedding_768 IS NOT NULL
             OR b.embedding_1024 IS NOT NULL
             OR b.embedding_4096 IS NOT NULL) AS has_embedding
             FROM blocks b

@@ -16,24 +16,33 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.util.AntPathMatcher;
 
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.util.Arrays;
 
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private static final Logger LOG = LoggerFactory.getLogger(JwtAuthenticationFilter.class);
-
-    private static final String[] PRIVATE_IP_PREFIXES = {"10.", "172.16.", "192.168."};
+    private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
 
     private final AuthUserDetailsService authUserDetailsService;
     private final JwtService jwtService;
     private final AppProperties appProperties;
 
+    @Override
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return Arrays.stream(SecurityConstants.PUBLIC_PATHS)
+                .anyMatch(pattern -> PATH_MATCHER.match(pattern, path));
+    }
+
+    @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response, @NonNull FilterChain filterChain) throws ServletException, IOException {
         try {
             if (!checkAuthorization(request) && !checkApiKey(request)) {
@@ -127,7 +136,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private boolean matchesPrivateSubnet(InetAddress address) {
         String hostAddress = address.getHostAddress();
-        for (String prefix : PRIVATE_IP_PREFIXES) {
+        for (String prefix : SecurityConstants.PRIVATE_IP_PREFIXES) {
             if (hostAddress.startsWith(prefix)) {
                 return true;
             }

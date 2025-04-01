@@ -33,7 +33,7 @@ public class SecurityConfig {
         http
             .csrf(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/ws/**", "/actuator/**").permitAll()
+                .requestMatchers(SecurityConstants.PUBLIC_PATHS).permitAll()
                 .anyRequest().authenticated()
             )
             .exceptionHandling(exception -> exception
