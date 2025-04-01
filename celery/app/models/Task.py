@@ -26,7 +26,7 @@ class Task(Base):
         self.processing_cost = processing_cost
         
     def __repr__(self):
-        return f"Task(batch_id={self.batch_id}, report_id={self.report_id}, last_completed_step_id={self.last_completed_step_id}, task_status_id={self.task_status_id}, error_notes={self.error_notes}, processing_milliseconds={self.processing_milliseconds}, processing_cost={self.processing_cost})"
+        return f"Task(cancelled_at={self.cancelled_at}, batch_id={self.batch_id}, report_id={self.report_id}, last_completed_step_id={self.last_completed_step_id}, task_status_id={self.task_status_id}, error_notes={self.error_notes}, processing_milliseconds={self.processing_milliseconds}, processing_cost={self.processing_cost})"
     
     def __add_error_note_body(self, body: str):
         if body is None:

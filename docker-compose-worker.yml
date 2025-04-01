@@ -1,8 +1,8 @@
 services:
   celeryapp:
     build:
-      context: ./celery
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: celery/Dockerfile
       args:
         EMBEDDING_MODEL: ${EMBEDDING_MODEL}
     restart: on-failure
@@ -19,29 +19,34 @@ services:
             - driver: nvidia
               count: all
               capabilities: [gpu]
-    env_file: "dev.env"
+    env_file: ".env"
     environment:
       NVIDIA_VISIBLE_DEVICES: all
       NVIDIA_DRIVER_CAPABILITIES: compute,utility
       NLTK_DIRECTORY: /usr/share/nltk_data
       FILE_STORAGE_LOCATION: /data/pdfs
     volumes:
-      - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - nltk_vol:/usr/share/nltk_data
       - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
+    networks:
+      - rudarnet
     healthcheck:
       test: ["CMD-SHELL", "/usr/local/bin/celery -A celery_app inspect ping -d celery@$(hostname) || exit 1"]
       start_period: 120s
       interval: 120s
       timeout: 30s
       retries: 5
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
-  rabbitmq_vol:
-    driver: local
   nltk_vol:
     driver: local
-  logs_vol:
-    driver: local
-  static_vol:
-    driver: local
+
+networks:
+  rudarnet:
+    name: "rudar_rudarnet"
+    driver: bridge

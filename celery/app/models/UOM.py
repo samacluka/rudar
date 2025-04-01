@@ -3,7 +3,6 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 from app.models.base import Base, Column
-from app.utils.db_util import get_db_connection
 
 class UOM(Base):
     __tablename__ = 'uoms'
@@ -38,25 +37,9 @@ class UOM(Base):
         if id is None:
             return []
         
-        connection = get_db_connection()
-        if connection is None:
-            logger.error("Couldn't establish database connection")
-            return []
-
-        try:
-            cursor = connection.cursor(dictionary=True)
-            query = f"""SELECT * 
-                        FROM uoms 
-                        WHERE dimension_id = (SELECT dimension_id FROM uoms WHERE id = %s)
-                        AND deleted_at IS NULL
-                        """
-            cursor.execute(query, (id,))
-            siblings = cursor.fetchall()
-            return UOM.from_mysql_dict_list(siblings)
-        except Exception as e:
-            connection.rollback()
-            logger.error(f"An error occured while getting the siblings of uom id:{id}: {e}")
-            return []
-        finally:
-            cursor.close()
-            connection.close()
+        query = f"""SELECT * 
+                    FROM uoms 
+                    WHERE dimension_id = (SELECT dimension_id FROM uoms WHERE id = %s)
+                    AND is_deleted = 0
+                    """
+        return UOM.execute_select_query(query, (id,))

@@ -14,17 +14,17 @@ RUN apt-get update && \
     libglib2.0-0 && \
     rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt .
+COPY ./celery/requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app/ app/
-COPY celery_app.py .
+COPY ./celery/app/ app/
+COPY ./celery/celery_app.py .
 
 RUN mkdir -p /usr/share/nltk_data
 RUN python -m spacy download en_core_web_sm
 RUN python -c "import nltk; nltk.download('stopwords', download_dir='/usr/share/nltk_data'); nltk.download('punkt', download_dir='/usr/share/nltk_data');"
-RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${EMBEDDING_MODEL}'); SentenceTransformer('all-MiniLM-L6-v2');"
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('${EMBEDDING_MODEL}', trust_remote_code=True); SentenceTransformer('all-MiniLM-L6-v2');"
 RUN python -c "from transformers import AutoModelForSequenceClassification; \
                model = AutoModelForSequenceClassification.from_pretrained('bert-base-uncased')"
 RUN python -c "from transformers import TableTransformerForObjectDetection, AutoModelForObjectDetection; \

@@ -75,7 +75,6 @@ export class ManageFiltersDialogComponent implements OnInit {
       id: null,
       name: this.name,
       request: unsaved,
-      hash: null,
       favourite: false,
     } as Filter;
 
