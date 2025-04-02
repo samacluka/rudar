@@ -73,7 +73,7 @@ services:
   angularapp:
     build:
       context: .
-      dockerfile: angular/Dockerfile
+      dockerfile: nginx/Dockerfile
     restart: on-failure
     deploy:
       restart_policy:
