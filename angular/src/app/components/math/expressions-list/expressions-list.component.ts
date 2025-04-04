@@ -27,7 +27,6 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
 
   override itemNamePlural: string = 'expressions';
   override itemNameSingular: string = 'expression';
-  override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
   override listData: Expression[] = [];
 
