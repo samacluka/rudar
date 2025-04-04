@@ -142,7 +142,7 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         if(ids.isEmpty()) return;
         params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-        namedParameterJdbcTemplate.update("UPDATE prompts SET search_embedding = NULL WHERE id IN (:ids)", params);
+        namedParameterJdbcTemplate.update("UPDATE prompts SET embedding_768 = NULL, embedding_1024 = NULL, embedding_4096 = NULL WHERE id IN (:ids)", params);
     }
 }
 
