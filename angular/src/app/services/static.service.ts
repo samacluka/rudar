@@ -15,7 +15,7 @@ export class StaticService {
   /* *** ********************** *** */
 
   private lsSetAndSync(key: string, value:any){
-    return this.lsService.set(key, value);
+    this.lsService.set(key, value);
   }
 
   private lsGetAndSync(key: string){

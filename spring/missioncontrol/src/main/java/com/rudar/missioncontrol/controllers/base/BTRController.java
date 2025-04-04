@@ -16,38 +16,35 @@ public abstract class BTRController<T extends BTRModel> extends BaseController<T
         this.btrService = btrService;
     }
 
-    @GetMapping("/byReportId/{id}")
-    public ResponseEntity<List<T>> getByReportId(@PathVariable Long id) {
-        if(id == null) return ResponseEntity.badRequest().build();
-        List<T> entity = btrService.getByReportId(id);
+    @GetMapping(params = {"deleted", "reportId", "reportIds"})
+    public ResponseEntity<List<T>> getByReportId(
+            @RequestParam(required = false) Boolean deleted,
+            @RequestParam(required = false) Long reportId,
+            @RequestParam(required = false) List<Long> reportIds) {
+        if(reportId == null && reportIds == null) return ResponseEntity.badRequest().build();
+        List<T> entity;
+
+        if(deleted == null || !deleted){
+            if(reportId != null){
+                entity = btrService.getNonDeletedByReportId(reportId);
+            } else {
+                entity = btrService.getNonDeletedByReportIds(reportIds);
+            }
+        } else {
+            if(reportId != null){
+                entity = btrService.getByReportId(reportId);
+            } else {
+                entity = btrService.getByReportIds(reportIds);
+            }
+        }
+
         return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
     }
 
-    @GetMapping("/getNonDeletedByReportId/{id}")
-    public ResponseEntity<List<T>> getNonDeletedByReportId(@PathVariable Long id) {
-        if(id == null) return ResponseEntity.badRequest().build();
-        List<T> entity = btrService.getNonDeletedByReportId(id);
-        return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
-    }
-
-    @GetMapping("/getByReportIds")
-    public ResponseEntity<List<T>> getByReportIds(@RequestParam List<Long> ids) {
-        if(ids == null) return ResponseEntity.badRequest().build();
-        List<T> entity = btrService.getByReportIds(ids);
-        return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
-    }
-
-    @GetMapping("/getNonDeletedByReportIds")
-    public ResponseEntity<List<T>> getNonDeletedByReportIds(@RequestParam List<Long> ids) {
-        if(ids == null) return ResponseEntity.badRequest().build();
-        List<T> entity = btrService.getNonDeletedByReportIds(ids);
-        return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
-    }
-
-    @DeleteMapping("/byReportId")
-    public ResponseEntity<Void> deleteByReportId(@RequestBody Long id) {
-        if(id == null) return ResponseEntity.badRequest().build();
-        btrService.deleteByReportId(id, Boolean.FALSE);
+    @DeleteMapping(params = {"reportId"})
+    public ResponseEntity<Void> deleteByReportId(@RequestParam Long reportId) {
+        if(reportId == null) return ResponseEntity.badRequest().build();
+        btrService.deleteByReportId(reportId, Boolean.FALSE);
         return ResponseEntity.noContent().build();
     }
 }

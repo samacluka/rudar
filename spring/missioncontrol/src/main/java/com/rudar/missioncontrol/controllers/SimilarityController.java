@@ -19,8 +19,9 @@ public class SimilarityController extends BTRController<Similarity> {
         this.similaritiesService = similaritiesService;
     }
 
-    @GetMapping("/getByPromptAndReportId/{promptId}/{reportId}")
-    public ResponseEntity<List<Similarity>> getNonDeletedByReportId(@PathVariable Long promptId, @PathVariable Long reportId) {
+    @GetMapping(params = {"promptId", "reportId"})
+        public ResponseEntity<List<Similarity>> getNonDeletedByReportId(@RequestParam Long promptId,
+                                                                        @RequestParam Long reportId) {
         if(promptId == null || reportId == null) return ResponseEntity.badRequest().build();
         List<Similarity> entity = similaritiesService.getNonDeletedByPromptAndReportId(promptId, reportId);
         return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();

@@ -181,6 +181,10 @@ export interface User {
     role: Role
 }
 
+export interface UserDTO extends User {
+    passwordHash: string
+}
+
 export interface SystemSettings {
     isDiskEnabled: boolean
 }
@@ -191,6 +195,16 @@ export interface Batch {
     requestJson: string,
     startStepId: number,
     endStepId: number
+}
+
+export interface RunBatchRequest {
+    name: string;
+    reports: Report[];
+    promptIds: number[];
+    listQuery: ListQuery;
+    startStepId: number;
+    endStepId: number;
+    workerName: string;
 }
 
 export interface Task {
