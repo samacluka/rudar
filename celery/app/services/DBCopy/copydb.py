@@ -259,6 +259,13 @@ def get_copy_source_data_to_target_queries(target):
             `name` = VALUES(`name`);
     """
     
+    delete_reports = f"""
+        DELETE FROM `{target}`.`reports`
+        WHERE id NOT IN (
+            SELECT id FROM `{source}`.`reports` WHERE is_deleted = 0
+        );
+    """
+    
     insert_parameters = f"""
         INSERT INTO `{target}`.`parameters`
         SELECT 
@@ -286,6 +293,13 @@ def get_copy_source_data_to_target_queries(target):
             `dimension_name` = VALUES(`dimension_name`);
     """
     
+    delete_parameters = f"""
+        DELETE FROM `{target}`.`parameters`
+        WHERE id NOT IN (
+            SELECT id FROM `{source}`.`parameters` WHERE is_deleted = 0
+        );
+    """
+    
     insert_expressions = f"""
         INSERT INTO `{target}`.`expressions`
         SELECT 
@@ -307,6 +321,13 @@ def get_copy_source_data_to_target_queries(target):
             `expression` = VALUES(`expression`),
             `unit_name` = VALUES(`unit_name`),
             `unit_symbol` = VALUES(`unit_symbol`);
+    """
+    
+    delete_expressions = f"""
+        DELETE FROM `{target}`.`expressions`
+        WHERE id NOT IN (
+            SELECT id FROM `{source}`.`expressions` WHERE is_deleted = 0
+        );
     """
     
     insert_parameter_results = f"""
@@ -332,6 +353,14 @@ def get_copy_source_data_to_target_queries(target):
             `boolean_value` = VALUES(`boolean_value`);
     """
         
+    delete_parameter_results = f"""
+        DELETE FROM `{target}`.`parameter_results`
+        WHERE id NOT IN (
+            SELECT id FROM `{source}`.`report_parameters` 
+            WHERE is_deleted = 0 AND verified = 1
+        );
+    """
+    
     insert_expression_results = f"""
         INSERT INTO `{target}`.`expression_results`
         SELECT 
@@ -348,11 +377,24 @@ def get_copy_source_data_to_target_queries(target):
             `value` = VALUES(`value`);
     """
     
+    delete_expression_results = f"""
+        DELETE FROM `{target}`.`expression_results`
+        WHERE id NOT IN (
+            SELECT id FROM `{source}`.`evaluations` 
+            WHERE is_deleted = 0 AND verified = 1
+        );
+    """
+    
     queries.append(insert_reports)
+    queries.append(delete_reports)
     queries.append(insert_parameters)
+    queries.append(delete_parameters)
     queries.append(insert_expressions)
+    queries.append(delete_expressions)
     queries.append(insert_parameter_results)
+    queries.append(delete_parameter_results)
     queries.append(insert_expression_results)
+    queries.append(delete_expression_results)
         
     return queries
 
