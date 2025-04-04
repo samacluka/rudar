@@ -1,16 +1,10 @@
-import { UOM } from "../../models";
-
-export interface UOMPlusMap {
-    uoms: UOM[]
-    uomMap: Map<number, string> 
-}
-
 export interface MathFunction {
     name: string,
     description: string
 }
 
 export const functions: Map<string, MathFunction[]> = new Map();
+
 functions.set('Trigonometric Functions', [
   {name: "sin(x)", description: "Sine of x (in radians)"},
   {name: "cos(x)", description: "Cosine of x (in radians)"},

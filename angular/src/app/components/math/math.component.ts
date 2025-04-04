@@ -9,7 +9,8 @@ import { BehaviorSubject, combineLatest, map, Observable, Subscription } from 'r
 import { UOM } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
-import { functions, MathFunction, UOMPlusMap } from './math.util';
+import { functions, MathFunction } from '../../utils/math.util';
+import { UOMPlusMap } from './base-math.component';
 
 @Component({
   selector: 'app-math',

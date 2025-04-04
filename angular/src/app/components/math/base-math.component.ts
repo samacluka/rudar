@@ -7,7 +7,11 @@ import { ChangeDetectorRef, Component, Input } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { UOM } from "../../models";
-import { UOMPlusMap } from "./math.util";
+
+export interface UOMPlusMap {
+    uoms: UOM[]
+    uomMap: Map<number, string> 
+}
 
 @Component({
     template: '',
