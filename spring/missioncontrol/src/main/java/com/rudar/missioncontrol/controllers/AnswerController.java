@@ -19,8 +19,9 @@ public class AnswerController extends BTRController<Answer> {
         this.answersService = answersService;
     }
 
-    @GetMapping("/byPromptGroupAndReportId/{promptGroupId}/{reportId}")
-    public ResponseEntity<List<Answer>> getByPromptGroup(@PathVariable Long promptGroupId, @PathVariable Long reportId) {
+    @GetMapping(params = {"promptGroupId", "reportId"})
+    public ResponseEntity<List<Answer>> getByPromptGroup(@RequestParam(required = false) Long promptGroupId,
+                                                         @RequestParam(required = false) Long reportId) {
         List<Answer> entities = answersService.getByPromptGroupAndReportId(promptGroupId, reportId);
         return ResponseEntity.ok(entities);
     }

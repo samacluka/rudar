@@ -43,7 +43,7 @@ export class PromptsComponent extends BaseEditableListComponent<Prompt> implemen
   public parametersLoaded: boolean = false;
   private httpParametersSubscription: Subscription;
 
-  override httpGet = this.httpService.getPromptList.bind(this.httpService); 
+  override httpGet = this.httpService.getPrompts.bind(this.httpService); 
   override httpSave = this.httpService.savePrompts.bind(this.httpService); 
   override httpDelete = this.httpService.deletePrompts.bind(this.httpService);
 

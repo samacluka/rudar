@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 @RestController
 @RequestMapping("/api/filters")
@@ -20,19 +21,17 @@ public class FilterController extends BaseController<Filter> {
     }
 
     @Override
-    @GetMapping
-    public ResponseEntity<List<Filter>> getAllWhereNotDeleted() {
-        List<Filter> entities = filtersService.findAllOrderedAndNotDeleted();
-        return ResponseEntity.ok(entities);
+    protected Supplier<List<Filter>> getFindAllNonDeletedMethod() {
+        return filtersService::findAllOrderedAndNotDeleted;
     }
 
     @PostMapping("/favourite")
-    public ResponseEntity<Void> toggleFavourite(@RequestBody List<Long> ids) {
+    public ResponseEntity<Boolean> toggleFavourite(@RequestBody List<Long> ids) {
         try {
             filtersService.toggleFavourites(ids);
         } catch(Exception e){
             return ResponseEntity.internalServerError().build();
         }
-        return ResponseEntity.ok().build();
+        return ResponseEntity.ok(true);
     }
 }
