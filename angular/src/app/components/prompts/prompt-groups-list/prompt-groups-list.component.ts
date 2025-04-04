@@ -9,7 +9,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
-import { BaseEditableListComponent } from '../../base/base-editable-list.component';
+import { BaseEditableListOrderNumberComponent } from '../../base/base-editable-list-order-number.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
@@ -19,11 +19,10 @@ import { BreakpointObserver } from '@angular/cdk/layout';
   templateUrl: './prompt-groups-list.component.html',
   styleUrl: './prompt-groups-list.component.scss'
 })
-export class PromptGroupsListComponent extends BaseEditableListComponent<PromptGroup> implements OnInit {
+export class PromptGroupsListComponent extends BaseEditableListOrderNumberComponent<PromptGroup> implements OnInit {
 
   override itemNameSingular: string = 'prompt group';
   override itemNamePlural: string = 'prompt groups';
-  override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = false;
   override listData: PromptGroup[];
 

@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
 import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
-import { BaseEditableListComponent } from '../base/base-editable-list.component';
+import { BaseEditableListOrderNumberComponent } from '../base/base-editable-list-order-number.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -26,11 +26,10 @@ import { PromptGroupsListComponent } from "./prompt-groups-list/prompt-groups-li
   templateUrl: './prompts.component.html',
   styleUrl: './prompts.component.scss'
 })
-export class PromptsComponent extends BaseEditableListComponent<Prompt> implements OnInit {
+export class PromptsComponent extends BaseEditableListOrderNumberComponent<Prompt> implements OnInit {
 
   override itemNameSingular: string = 'prompt';
   override itemNamePlural: string = 'prompts';
-  override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = true;
   override alwaysUpdateableFields: string[] = ['name', 'prompt_group'];
   override listData: Prompt[];

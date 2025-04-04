@@ -1,9 +1,9 @@
 import { CellClassParams, IRowNode, ValueSetterParams } from "ag-grid-community";
-import { BaseEditableListComponent } from "../base/base-editable-list.component";
+import { BaseEditableListOrderNumberComponent } from "../base/base-editable-list-order-number.component";
 import { ToastrService } from "ngx-toastr";
 import { MatDialog } from "@angular/material/dialog";
 import { BreakpointObserver } from "@angular/cdk/layout";
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from "@angular/core";
+import { ChangeDetectorRef, Component, Input } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { UOM } from "../../models";
@@ -14,7 +14,7 @@ import { UOMPlusMap } from "./math.util";
     standalone: true,
     imports: [CommonModule]
 })
-export abstract class BaseMathComponent<T extends { id: number, variableName: string }> extends BaseEditableListComponent<T> {
+export abstract class BaseMathComponent<T extends { id: number, variableName: string, orderNumber: number }> extends BaseEditableListOrderNumberComponent<T> {
 
     @Input() uom$: Observable<UOMPlusMap>;
     protected uoms: UOM[];
