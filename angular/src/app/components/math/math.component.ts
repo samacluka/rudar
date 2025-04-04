@@ -1,7 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatExpansionModule } from '@angular/material/expansion';
-import { MatListModule } from '@angular/material/list';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
@@ -9,13 +7,13 @@ import { BehaviorSubject, combineLatest, map, Observable, Subscription } from 'r
 import { UOM } from '../../models';
 import { ParametersListComponent } from './parameters-list/parameters-list.component';
 import { ExpressionsListComponent } from './expressions-list/expressions-list.component';
-import { functions, MathFunction } from '../../utils/math.util';
 import { UOMPlusMap } from './base-math.component';
+import { PythonFunctionsExpansionPanelComponent } from '../partials/python-functions-expansion-panel/python-functions-expansion-panel.component';
 
 @Component({
   selector: 'app-math',
   standalone: true,
-  imports: [CommonModule, ToolbarComponent, MatExpansionModule, MatListModule, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
+  imports: [CommonModule, ToolbarComponent, PythonFunctionsExpansionPanelComponent, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
   templateUrl: './math.component.html',
   styleUrl: './math.component.scss'
 })
@@ -24,8 +22,6 @@ export class MathComponent {
   @ViewChild(ConstantsListComponent) constantsListComponent!: ConstantsListComponent;
   @ViewChild(ParametersListComponent) parametersListComponent!: ParametersListComponent;
   @ViewChild(ExpressionsListComponent) expressionsListComponent!: ExpressionsListComponent;
-
-  functions: Map<string, MathFunction[]> = functions;
 
   constantsVariableNames: string[] = [];
   parametersVariableNames: string[] = [];
@@ -42,9 +38,7 @@ export class MathComponent {
   private variableNamesSubscription: Subscription;
   private httpGetMathDataSubscription: Subscription;
 
-  constructor(private httpService: HttpService) {
-    this.totalFunctionCount = this.getTotalFunctionCount();
-  }
+  constructor(private httpService: HttpService) {}
 
   ngOnInit(): void {
     this.uoms = this.httpService.getUOMs().pipe(map((uoms: UOM[]) => {
@@ -67,20 +61,6 @@ export class MathComponent {
       this.processVariableNames();
     });
   }
-
-  getLink(func: MathFunction){
-    const id: string = func.name.replace(/\(.*\)/, '');
-    return `https://docs.python.org/3/library/math.html#math.${id}`;
-  }
-
-  totalFunctionCount: number;
-  getTotalFunctionCount(): number {
-    let sum: number = 0;
-    for(let functions of this.functions.values()){
-      sum += functions.length;
-    }
-    return sum;
-  }  
 
   processVariableNames(){
     const allVariableNames = [

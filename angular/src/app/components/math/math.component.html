@@ -10,25 +10,8 @@
       [duplicate$]="duplicates"
   ></app-parameters-list>
 
-  @if (functions) {
-    <mat-expansion-panel style="width: 85%; margin: 3% auto;">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          Available Functions ({{ totalFunctionCount }})
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-      <mat-nav-list>
-          @for (group of functions.keys(); track group) {
-            <h2 class="function-group-title">{{ group }}</h2>
-            @for (func of functions.get(group); track func) {
-                <a mat-list-item [href]="getLink(func)" target="_blank">
-                  {{ func.name }} - {{ func.description }}
-                </a>
-            }
-          }
-      </mat-nav-list>
-    </mat-expansion-panel>
-  }
+  <app-python-functions-expansion-panel style="width: 85%; margin: 3% auto; display: block;">
+  </app-python-functions-expansion-panel>
 
   <app-expressions-list
       [uom$]="uoms"
