@@ -1,8 +1,6 @@
-import { CommonModule } from '@angular/common';
+
 import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { ColDef, IRowNode, RefreshCellsParams, RowDragEndEvent } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
@@ -11,8 +9,7 @@ import { BaseEditableListComponent } from './base-editable-list.component';
 
 @Component({
     template: '',
-    standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule]
+    standalone: true
 })
 export abstract class BaseEditableListOrderNumberComponent<T extends { id: number, orderNumber: number }> extends BaseEditableListComponent<T> implements CanComponentDeactivate {
 
