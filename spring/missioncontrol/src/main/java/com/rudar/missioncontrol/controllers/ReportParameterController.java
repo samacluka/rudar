@@ -19,8 +19,9 @@ public class ReportParameterController extends BTRController<ReportParameter> {
         this.reportParametersService = reportParametersService;
     }
 
-    @GetMapping("/byPromptGroupAndReportId/{promptGroupId}/{reportId}")
-    public ResponseEntity<List<ReportParameter>> getByPromptGroup(@PathVariable Long promptGroupId, @PathVariable Long reportId) {
+    @GetMapping(params = {"promptGroupId", "reportId"})
+    public ResponseEntity<List<ReportParameter>> getByPromptGroup(@RequestParam(required = false) Long promptGroupId,
+                                                                  @RequestParam(required = false) Long reportId) {
         List<ReportParameter> entities = reportParametersService.getByPromptGroupAndReportId(promptGroupId, reportId);
         return ResponseEntity.ok(entities);
     }

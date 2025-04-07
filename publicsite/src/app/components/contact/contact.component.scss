@@ -1,0 +1,73 @@
+@import '../../../styles/variables';
+
+:host {
+    height: 100vh;
+    width: 100vw;
+    max-width: 100vw;
+    overflow-x: hidden;
+}
+
+.content {
+    height: 100%;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    @media (min-width: $breakpoint) { & { flex-direction: row; } }
+    @media (max-width: $breakpoint) { & { flex-direction: column-reverse; } }
+
+    & > .half {
+        height: 100%;
+        overflow: hidden;
+        
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        @media (min-width: $breakpoint) { & { width: 50%; } }
+        @media (max-width: $breakpoint) { & { width: 100%; } }
+
+        &.text {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+
+            background-color: rgba(#212121, 0.5);
+            backdrop-filter: blur(10px);
+
+            .title {
+                font-size: clamp(3rem, 1vw + 1rem, 6rem);
+                margin-bottom: 0.15rem;
+            }
+
+            .socials {
+                margin-top: 0;
+                display: flex;
+                justify-content: space-evenly;
+
+                @media (min-width: $breakpoint) { & { flex-direction: row; } }
+                @media (max-width: $breakpoint) { & { flex-direction: column; } }
+
+                .social {
+                    width: 48px;
+                    margin:  0 12px;
+
+                    transition: transform 0.3s ease-in-out;
+
+                    &:hover {
+                        transform: translateY(-5px);
+                    }
+                }
+            }
+        }
+
+        img.splash {
+            height: 100% !important;
+            width: 100% !important;
+            object-fit: cover;
+            object-position: center;
+        }
+    }
+}

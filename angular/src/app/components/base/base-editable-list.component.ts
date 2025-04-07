@@ -1,8 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { MatIconModule } from '@angular/material/icon';
 import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
@@ -13,19 +10,16 @@ import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/l
 
 @Component({
     template: '',
-    standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule]
+    standalone: true
 })
 export abstract class BaseEditableListComponent<T extends { id: number }> implements CanComponentDeactivate {
 
   abstract itemNameSingular: string;
   abstract itemNamePlural: string;
-  abstract hasOrderNumber: boolean;
   abstract hasUpdateable: boolean;
   alwaysUpdateableFields: string[] = [];
   
   abstract listData: T[];
-  private listDataOrderMap: Map<number, number>;
   selectedListData: T[] = [];
   anySelected: boolean = false;
   numSelected: number;
@@ -75,46 +69,13 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     if(!this.httpGet) return;
     this.httpGetSubscription = this.httpGet().subscribe((newListData: T[]) => {
       this.listData = newListData;
-      this.initListDataOrderMap();
       if(this.httpGetCallback) this.httpGetCallback(newListData);
     });
-  }
-
-  initListDataOrderMap(): void {
-    if(!this.listData) return;
-    this.listDataOrderMap = new Map( this.listData.map((ld: T, i: number) => [ld.id, i]) );
-  }
-
-  reIndexListDataOrderMap(): T[] {
-    if(!this.listDataOrderMap){
-      this.initListDataOrderMap();
-      return this.listData;
-    }
-    
-    if(this.hasOrderNumber){
-      let listData: T[] = [];
-      this.gridApi.forEachNode((node: IRowNode, index: number) => {
-        if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
-          this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: index+1} as T);
-          node.setData(Object.assign({}, node.data, {orderNumber: index+1}));
-          this.listDataOrderMap.set(node.data.id, index);
-        }
-        listData.push(node.data);
-      });
-      this.listData = listData;
-      if(this.syncListDataCallback) this.syncListDataCallback(listData);
-      return listData;
-    }
-    
-    return this.listData;
   }
 
   syncListData(): T[] {
     let listData: T[] = [];
     this.gridApi.forEachNode((node: IRowNode, index: number) => {
-      if(this.hasOrderNumber) {
-        node.setData(Object.assign({}, node.data, {orderNumber: index+1}));
-      }
       listData.push(node.data);
     });
     this.listData = listData;
@@ -133,19 +94,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         filter: 'agNumberColumnFilter',
         valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
         minWidth: 150
-    };
-  }
-
-  getDefaultOrderNumberColDef(): ColDef {
-    return {
-      headerName: 'Order',
-      field: 'orderNumber',
-      headerCheckboxSelection: true,
-      headerCheckboxSelectionFilteredOnly: true,
-      checkboxSelection: true,
-      rowDrag: true,
-      filter: 'agNumberColumnFilter',
-      minWidth: 150
     };
   }
 
@@ -169,10 +117,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         tooltipShowDelay: 0,
         tooltipHideDelay: 3000,
         tooltipMouseTrack: true,
-        onRowDragEnd: (params: RowDragEndEvent) => {
-          this.reIndexListDataOrderMap();
-          if(this.onRowDragEndCallback) this.onRowDragEndCallback(params);
-        },
         onCellEditingStarted: (event: CellEditingStartedEvent) => {
           const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
 
@@ -263,7 +207,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   addNewRow(){
     let index: number = this.gridApi.getDisplayedRowCount();
     let newRow = { id: --this.newId } as T;
-    if(this.hasOrderNumber) newRow['orderNumber'] = index+1;
     this.applyGridTransaction({ add: [newRow], addIndex: index });
     if(this.addNewRowCallback) this.addNewRowCallback(newRow, index);
   }
@@ -278,7 +221,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       newRow = this.preInsertDuplicateRowCallback(newRow, index);
     }
     this.applyGridTransaction({ add: [newRow], addIndex: index });
-    this.reIndexListDataOrderMap();
     if(this.postInsertDuplicateRowCallback) this.postInsertDuplicateRowCallback(newRow, index);
   }
 

@@ -1,0 +1,38 @@
+    <a href="#home">
+        <img id="mini-logo" src="/assets/imgs/logos/SamoR.svg" alt="rudar logo">
+    </a>
+
+    <svg #hamburger id="hamburger" [class.open]="navOpen" (click)="toggleMenu()" viewBox="0 0 24 24" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+        <line x1="5" y1="7" x2="19" y2="7" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="5" y1="12" x2="19" y2="12" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="5" y1="12" x2="19" y2="12" stroke-width="2" stroke-linecap="round"></line>
+        <line x1="5" y1="17" x2="19" y2="17" stroke-width="2" stroke-linecap="round"></line>
+    </svg>
+
+    <nav #nav [class.open]="navOpen">
+        <ul>
+            <li><a #localLink href="#home">Home</a></li>
+            <li><a #localLink href="#about">About</a></li>
+            <li><a #localLink href="#solution">Solution</a></li>
+            <li><a #localLink href="#contact">Contact</a></li>
+            <li><a #localLink href="#team">Team</a></li>
+        </ul>
+    </nav>
+
+    <div class="content">
+        <section id="home">
+            <app-home></app-home>
+        </section>
+        <section id="about">
+            <app-about></app-about>
+        </section>
+        <section id="solution">
+            <app-solution></app-solution>
+        </section>
+        <section id="contact">
+            <app-contact></app-contact>
+        </section>
+        <section id="team">
+            <app-team></app-team>
+        </section>
+    </div>

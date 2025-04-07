@@ -20,30 +20,23 @@ public class PromptController extends BaseController<Prompt> {
         this.promptsService = promptsService;
     }
 
-    @Override
-    @GetMapping
-    public ResponseEntity<List<Prompt>> getAllWhereNotDeleted() {
-        List<Prompt> entities = promptsService.findAllNotDeletedWithParameterIds(null);
+    @GetMapping(params = {"deleted", "promptGroupId"})
+    public ResponseEntity<List<Prompt>> getAllWhereNotDeleted(@RequestParam(required = false) Boolean deleted,
+                                                              @RequestParam(required = false) Long promptGroupId) {
+        List<Prompt> entities;
+        if(deleted == null || !deleted){
+            entities = promptsService.findAllNotDeletedWithParameterIds(promptGroupId);
+        }
+        else {
+            entities = promptsService.findAll();
+        }
         return ResponseEntity.ok(entities);
-    }
-
-    @GetMapping("/byPromptGroup/{promptGroupId}")
-    public ResponseEntity<List<Prompt>> getByPromptGroup(@PathVariable Long promptGroupId) {
-        List<Prompt> entities = promptsService.findAllNotDeletedWithParameterIds(promptGroupId);
-        return ResponseEntity.ok(entities);
-    }
-
-    @DeleteMapping("/outputsByReport")
-    public ResponseEntity<Boolean> deleteOutputsByReport(@RequestBody DeletePromptOutputsByReportRequest req) {
-        if(req.getReportId() == null || req.getPromptId() == null) return ResponseEntity.badRequest().build();
-        Boolean success = promptsService.deletePromptOutputsByReport(req.getReportId(), req.getPromptId());
-        return ResponseEntity.ok(success);
     }
 
     @DeleteMapping("/outputs")
-    public ResponseEntity<Boolean> deleteOutputs(@RequestBody List<Long> promptIds) {
-        if(promptIds == null || promptIds.isEmpty()) return ResponseEntity.badRequest().build();
-        Boolean success = promptsService.deletePromptOutputs(promptIds);
+    public ResponseEntity<Boolean> deleteOutputs(@RequestBody DeletePromptOutputsByReportRequest req) {
+        if(req.getPromptIds() == null || req.getPromptIds().isEmpty()) return ResponseEntity.badRequest().build();
+        Boolean success = promptsService.deletePromptOutputs(req.getReportId(), req.getPromptIds());
         return ResponseEntity.ok(success);
     }
 

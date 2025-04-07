@@ -27,13 +27,16 @@ public class BatchController extends BaseController<Batch> {
         this.rabbitMQQueueService = rabbitMQQueueService;
     }
 
-    @GetMapping("/paginate")
-    public ResponseEntity<ListResponse<Batch>> getAllBatches(@RequestParam Integer limit, @RequestParam Integer offset){
+    @GetMapping(params = {"limit", "offset"})
+    public ResponseEntity<ListResponse<Batch>> getAllBatches(@RequestParam(defaultValue = "50") Integer limit,
+                                                             @RequestParam(defaultValue = "0") Integer offset){
         return ResponseEntity.ok( batchesService.getAllBatches(limit, offset) );
     }
 
-    @GetMapping("/overview")
-    public ResponseEntity<BatchOverviewResponse> getOverview(@RequestParam Integer batchId, @RequestParam Integer limit, @RequestParam Integer offset){
+    @GetMapping(path = "/overview", params = {"batchId", "limit", "offset"})
+    public ResponseEntity<BatchOverviewResponse> getOverview(@RequestParam Integer batchId,
+                                                             @RequestParam(defaultValue = "50") Integer limit,
+                                                             @RequestParam(defaultValue = "0") Integer offset){
         return ResponseEntity.ok( batchesService.getBatchOverview(batchId, limit, offset) );
     }
 

@@ -11,7 +11,7 @@ from celery.signals import after_setup_logger
 from kombu import Queue, Exchange
 from app import Config, RabbitMQLogHandler
 from app.services import BatchService
-from app.services.ReportService import rescan_drive
+from celery.app.services.ReportReconciliationService import ReportReconciliationService
 from app.services.DBCopy.copydb import sync_databases
 from app.utils.url_util import get_rabbit_url
 
@@ -80,7 +80,8 @@ def process_report(batch_id=None, task_id=None):
     
 @celery_app.task(name='rescan_drive')
 def rescan():
-    rescan_drive()
+    rrs = ReportReconciliationService()
+    rrs.reconcile()
     
 @celery_app.task(name='copydb')
 def rescan(target=None):

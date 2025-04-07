@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public abstract class BaseController<T extends BaseModel> {
 
@@ -22,51 +23,46 @@ public abstract class BaseController<T extends BaseModel> {
         return entity != null ? ResponseEntity.ok(entity) : ResponseEntity.notFound().build();
     }
 
-    @GetMapping("/includeDeleted")
-    public ResponseEntity<List<T>> getAll() {
-        List<T> entities = baseService.findAll();
-        return ResponseEntity.ok(entities);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<T>> getAllWhereNotDeleted() {
-        List<T> entities = baseService.findAllWhereNotDeleted();
+    @GetMapping(params = "deleted")
+    public ResponseEntity<List<T>> getList(@RequestParam(required = false) Boolean deleted) {
+        List<T> entities;
+        if(deleted == null || !deleted){
+            Supplier<List<T>> findAllNonDeletedMethod = getFindAllNonDeletedMethod();
+            entities = findAllNonDeletedMethod.get();
+        }
+        else {
+            entities = baseService.findAll();
+        }
         return ResponseEntity.ok(entities);
     }
 
     @PostMapping
-    public ResponseEntity<List<T>> saveAll(@RequestBody List<T> entities) {
+    public ResponseEntity<List<T>> saveList(@RequestBody List<T> entities) {
         if(entities == null || entities.isEmpty()) return ResponseEntity.badRequest().build();
         List<T> savedEntities = baseService.save(entities);
         return ResponseEntity.ok(savedEntities);
     }
 
-    @PostMapping("/create")
-    public ResponseEntity<T> create(@RequestBody T entity) {
-        if(entity == null) return ResponseEntity.badRequest().build();
-        T createdEntity = baseService.save(entity);
-        return ResponseEntity.ok(createdEntity);
-    }
-
     @PutMapping
-    public ResponseEntity<T> update(@RequestBody T entity) {
+    public ResponseEntity<T> save(@RequestBody T entity) {
         if(entity == null) return ResponseEntity.badRequest().build();
         T updatedEntity = baseService.save(entity);
         return updatedEntity != null ? ResponseEntity.ok(updatedEntity) : ResponseEntity.notFound().build();
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if(id == null) return ResponseEntity.badRequest().build();
-        baseService.deleteById(id, Boolean.FALSE);
-        return ResponseEntity.noContent().build();
+    @DeleteMapping
+    public ResponseEntity<Boolean> deleteList(@RequestBody List<Long> ids) {
+        if(ids == null || ids.isEmpty()) return ResponseEntity.badRequest().build();
+        try {
+            baseService.deleteById(ids, Boolean.FALSE);
+            return ResponseEntity.ok(true);
+        } catch(Exception e){
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
-    @DeleteMapping
-    public ResponseEntity<Void> delete(@RequestBody List<Long> ids) {
-        if(ids == null || ids.isEmpty()) return ResponseEntity.badRequest().build();
-        baseService.deleteById(ids, Boolean.FALSE);
-        return ResponseEntity.noContent().build();
+    protected Supplier<List<T>> getFindAllNonDeletedMethod(){
+        return baseService::findAllWhereNotDeleted;
     }
 }
 

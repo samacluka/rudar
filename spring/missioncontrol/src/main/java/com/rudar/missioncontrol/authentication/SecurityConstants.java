@@ -2,7 +2,7 @@ package com.rudar.missioncontrol.authentication;
 
 public class SecurityConstants {
     public static final String[] PUBLIC_PATHS = {
-            "/api/auth/**",
+            "/api/auth/login",
             "/ws/**",
             "/actuator/health"
     };

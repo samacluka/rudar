@@ -319,10 +319,10 @@ export class ReportResultsComponent {
     let method: (...any) => Observable<Prompt[]>;
     let args: any[];
     if(promptGroupId === null){
-      method = this.httpService.getPromptList;
+      method = this.httpService.getPrompts;
       args = [];
     } else {
-      method = this.httpService.getPromptListByPromptGroup;
+      method = this.httpService.getPrompts;
       args = [promptGroupId];
     }
 
@@ -377,7 +377,7 @@ export class ReportResultsComponent {
       method = this.httpService.getParameters;
       args = [];
     } else {
-      method = this.httpService.getParametersByPromptGroup;
+      method = this.httpService.getParameters;
       args = [promptGroupId];
     }
 

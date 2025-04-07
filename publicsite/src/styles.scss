@@ -1,0 +1,125 @@
+/* You can add global styles to this file, and also import other style files */
+
+html { 
+    scroll-behavior: smooth; 
+}
+
+html, body {
+  min-height: 100vh;
+  max-width: 100vw;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+  color: white;
+  font-family: "League Spartan", sans-serif;
+  font-optical-sizing: auto;
+  font-weight: normal;
+  font-style: normal;
+
+  background-image: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), url('/assets/imgs/backdrops/mine.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
+/* Za levo desno efekte */
+
+$fade-duration: 0.5s;
+$zoom-duration: 0.5s;
+$zoom-scale: 1.1;
+$slide-duration: 0.5s;
+$slide-distance: 35px;
+
+// Mixin for Fade In
+@mixin fade-in($duration: $fade-duration) {
+  animation: fadeIn $duration forwards;
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+// Mixin for Zoom In (no opacity)
+@mixin zoom-in($duration: $zoom-duration, $scale: $zoom-scale) {
+  animation: zoomIn $duration forwards;
+  @keyframes zoomIn {
+    from {
+      transform: scale(1);
+    }
+    to {
+      transform: scale($scale);
+    }
+  }
+}
+
+// Mixin for Slide In (from Left)
+@mixin slide-in-left($duration: $slide-duration, $distance: $slide-distance) {
+  animation: slideInLeft $duration forwards;
+  @keyframes slideInLeft {
+    from {
+      transform: translateX(calc(-1 * #{$distance}));
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+// Mixin for Slide In (from Right)
+@mixin slide-in-right($duration: $slide-duration, $distance: $slide-distance) {
+  animation: slideInRight $duration forwards;
+  @keyframes slideInRight {
+    from {
+      transform: translateX(#{$distance});
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+// Mixin for Slide In (from Up)
+@mixin slide-in-up($duration: $slide-duration, $distance: $slide-distance) {
+  animation: slideInUp $duration forwards;
+  @keyframes slideInUp {
+    from {
+      transform: translateY(#{$distance});
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+
+.fade-in {
+    &:not(.active) { opacity: 0; }
+    &.active { @include fade-in(); }
+}
+
+.zoom-in {
+    &:not(.active) { transform: scale(1); }
+    &.active { @include zoom-in(); }
+}
+
+.slide-in-left {
+    &:not(.active) { transform: translateX(calc(-1 * $slide-distance)); }
+    &.active { @include slide-in-left(); }
+}
+
+.slide-in-right {
+    &:not(.active) { transform: translateX($slide-distance); }
+    &.active { @include slide-in-right(); }
+}
+
+.slide-in-up {
+    &:not(.active) { transform: translateY($slide-distance); }
+    &.active { @include slide-in-up(); }
+}
