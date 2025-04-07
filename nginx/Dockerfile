@@ -31,7 +31,7 @@ RUN mkdir -p /usr/share/nginx/html/mc
 RUN mkdir -p /usr/share/nginx/html/root
 
 COPY --from=mcbuild /mcapp/dist/rudarmc/browser /usr/share/nginx/html/mc
-COPY --from=psbuild /psbuild/dist/rudarca/browser /usr/share/nginx/html/root
+COPY --from=psbuild /mcapp/dist/rudarca/browser /usr/share/nginx/html/root
 
 COPY ./nginx/nginx.conf /etc/nginx/nginx.conf
 COPY ./nginx/error502.html /usr/share/nginx/html/
