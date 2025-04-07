@@ -5,7 +5,7 @@ import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/materia
 import { MatIconModule } from '@angular/material/icon';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
-import { Batch, Parameter, Prompt, PromptGroup, STEP, Step, Worker } from '../../../../models';
+import { Batch, Parameter, Prompt, PromptGroup, RunBatchRequest, STEP, Step, Worker } from '../../../../models';
 import { ToastrService } from 'ngx-toastr';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -65,7 +65,7 @@ export class RunBatchDialogComponent implements OnInit {
       this.promptGroupNames = new Map(promptGroups.map(pg => [pg.id, pg.name]));
     });
 
-    this.httpGetPromptsSubscription = this.httpService.getPromptList().subscribe((prompts: Prompt[]) => {
+    this.httpGetPromptsSubscription = this.httpService.getPrompts().subscribe((prompts: Prompt[]) => {
       this.prompts = prompts;
     });
 
@@ -190,19 +190,21 @@ export class RunBatchDialogComponent implements OnInit {
   }
 
   runBatch(): void {
-    const runBatchRequest = {
+    let runBatchRequest: RunBatchRequest = {
       name: this.batchName,
       promptIds: [...this.selectedPromptIds],
       startStepId: this.startStep.id,
       endStepId: this.endStep.id,
-      workerName: this.selectedWorker?.name
+      workerName: this.selectedWorker?.name,
+      reports: null,
+      listQuery: null
     };
 
     if(this.batchStyle == this.STYLE_SELECTED){
-      runBatchRequest['reports'] = this.data.selectedReports;
+      runBatchRequest.reports = this.data.selectedReports;
     } else if(this.batchStyle == this.STYLE_FILTERED) {
       this.data.that.saveDirty();
-      runBatchRequest['listQuery'] = this.data.listQuery;
+      runBatchRequest.listQuery = this.data.listQuery;
     } else {
       console.error(`The impossible happened! - Batch style besides selected or filtered was selected.`);
       return;

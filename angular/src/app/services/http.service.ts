@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
-
-import {environment} from "../../environments/environment";
-import {HttpClient, HttpHeaders} from "@angular/common/http";
-import {Observable, tap} from "rxjs";
-import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker } from "../models";
+import { environment } from "../../environments/environment";
+import { HttpClient, HttpHeaders } from "@angular/common/http";
+import { Observable, tap } from "rxjs";
+import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker, UserDTO, RunBatchRequest } from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -12,49 +11,71 @@ import { FilterModel } from 'ag-grid-community';
 })
 export class HttpService {
 
-  constructor(private http: HttpClient, private staticService: StaticService) { }
+  constructor(private http: HttpClient, private staticService: StaticService) {}
 
-  /* *** ***************************** *** */
-  /* *** ********* ANSWERS ******* *** */
-  /* *** ***************************** *** */
-
-  public getAnswersByReportId(reportId: number): Observable<Answer[]> {
-    const url:string = HttpService.prepareURL(`/api/answers/getNonDeletedByReportId/${reportId}`);
-    return this.http.get<Answer[]>(url);
+  private get<T>(path: string, params: {[key: string]: any} = { deleted: false }): Observable<T> {
+    const url:string = HttpService.prepareURL(`/api/${path}`, params);
+    return this.http.get<T>(url);
   }
 
-  public getAnswerByPromptGroupAndReportId(promptGroupId: number, reportId: number): Observable<Answer[]> {
-    const url:string = HttpService.prepareURL(`/api/answers/byPromptGroupAndReportId/${promptGroupId}/${reportId}`);
-    return this.http.get<Answer[]>(url);
+  private getList<T>(path: string, params: {[key: string]: any} = { deleted: false }): Observable<T[]> {
+    const url:string = HttpService.prepareURL(`/api/${path}`, params);
+    return this.http.get<T[]>(url);
   }
 
-  public verifyAnswer(id: number): Observable<boolean> {
-    const url: string = HttpService.prepareURL(`/api/answers/toggleVerified`);
+  private getWithCache<T>(path: string, obs: Observable<T>, getter: Function, setter: Function, trigger: Function): Observable<T> {
+    const cached = getter();
+    if(!!cached || cached?.length){
+      setTimeout(trigger);
+      return obs;
+    }
+
+    return this.get(path).pipe(tap((vals: T) => setter(vals) ));
+  }
+
+  private save<T>(path: string, entity: T): Observable<T> {
+    const url: string = HttpService.prepareURL(`/api/${path}`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
+    return this.http.put<T>(url, JSON.stringify(entity), {headers});
   }
 
-  public saveAnswer(answer: Answer): Observable<Answer> {
-    const url: string = HttpService.prepareURL(`/api/answers`);
+  private saveList<T>(path: string, entities: T[]): Observable<T[]> {
+    const url: string = HttpService.prepareURL(`/api/${path}`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.put<Answer>(url, JSON.stringify(answer), {headers});
+    return this.http.post<T[]>(url, JSON.stringify(entities), {headers});
+  }
+
+  private deleteCustomBody(path: string, body: any): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/${path}`);
+    return this.http.delete<boolean>(url, {body});
+  }
+
+  private delete = <T extends {id: number}>(path: string, entity: T): Observable<boolean> => this.deleteCustomBody(path, entity.id);
+  private deleteList = <T extends {id: number}>(path: string, entities: T[]): Observable<boolean> => this.deleteCustomBody(path, entities?.map(e => e.id) ?? []);
+
+  private toggle(path: string, body: any): Observable<boolean> {
+    const url: string = HttpService.prepareURL(`/api/${path}`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<boolean>(url, JSON.stringify(body), {headers});
   }
 
   /* *** ***************************** *** */
-  /* *** ********* BATCHES ******* *** */
+  /* *** ********* ANSWERS *********** *** */
   /* *** ***************************** *** */
 
-  public getBatches(limit: number = 100, offset: number = 0): Observable<ListResponse<Batch>> {
-    const url: string = HttpService.prepareURL(`/api/batches/paginate`, {limit, offset});
-    return this.http.get<ListResponse<Batch>>(url);
-  }
+  public getAnswersByReportId = (reportId: number): Observable<Answer[]> => this.getList('answer', {'deleted': false, reportId});
+  public getAnswerByPromptGroupAndReportId = (promptGroupId: number, reportId: number): Observable<Answer[]> => this.getList('answer', {promptGroupId, reportId});
+  public saveAnswer = (answer: Answer): Observable<Answer> => this.save('answer', answer);
+  public verifyAnswer = (id: number): Observable<boolean> => this.toggle('answers/toggleVerified', id);
 
-  public getBatchOverview(batchId: number, limit: number = 100, offset: number = 0): Observable<BatchOverviewResponse> {
-    const url: string = HttpService.prepareURL(`/api/batches/overview`, {batchId, limit, offset});
-    return this.http.get<BatchOverviewResponse>(url);
-  }
+  /* *** ***************************** *** */
+  /* *** ********* BATCHES *********** *** */
+  /* *** ***************************** *** */
 
-  public runBatch(request: any): Observable<Batch> {
+  public getBatches = (limit: number = 100, offset: number = 0): Observable<ListResponse<Batch>> => this.get('batches', {limit, offset});
+  public getBatchOverview = (batchId: number, limit: number = 100, offset: number = 0): Observable<BatchOverviewResponse> => this.get('batches/overview', {batchId, limit, offset});
+
+  public runBatch(request: RunBatchRequest): Observable<Batch> {
     const url: string = HttpService.prepareURL(`/api/batches/run`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.post<Batch>(url, JSON.stringify(request), {headers});
@@ -74,211 +95,85 @@ export class HttpService {
   }
 
   /* *** ***************************** *** */
-  /* *** ********* BLOCKS ******* *** */
+  /* *** ********* BLOCKS ************ *** */
   /* *** ***************************** *** */
 
-  public getBlocksByReportId(reportId: number): Observable<Block[]> {
-    const url: string = HttpService.prepareURL(`/api/blocks/byReportId`, {reportId});
-    return this.http.get<Block[]>(url);
-  }
+  public getBlocksByReportId = (reportId: number): Observable<Block[]> => this.getList('blocks', {'deleted': false, reportId});
 
   /* *** ***************************** *** */
-  /* *** ********* CONSTANTS ******* *** */
+  /* *** ********* CONSTANTS ********* *** */
   /* *** ***************************** *** */
 
-  public getConstants(): Observable<Constant[]> {
-    const url: string = HttpService.prepareURL(`/api/constants`);
-    return this.http.get<Constant[]>(url);
-  }
-
-  public saveConstants(constants: Constant[]): Observable<Constant[]> {
-    const url: string = HttpService.prepareURL(`/api/constants`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Constant[]>(url, JSON.stringify(constants), {headers});
-  }
-
-  public deleteConstants(constants: Constant[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/constants`);
-    const body: number[] = constants?.map(e => e.id) ?? [];
-    return this.http.delete<void>(url, {body});
-  }
+  public getConstants = (): Observable<Constant[]> => this.getList('constants');
+  public saveConstants = (constants: Constant[]): Observable<Constant[]> => this.saveList('constants', constants);
+  public deleteConstants = (constants: Constant[]): Observable<boolean> => this.deleteList('constants', constants);
 
   /* *** ***************************** *** */
   /* *** ********** DATA TYPE ******** *** */
   /* *** ***************************** *** */
 
-  public getDataTypes(): Observable<DataType[]> {
-    const url: string = HttpService.prepareURL(`/api/dataTypes`);
-    return this.http.get<DataType[]>(url);
-  }
+  public getDataTypes = (): Observable<DataType[]> => this.getList('dataTypes');
 
   /* *** ************************** *** */
   /* *** ******* EVALUATIONS ****** *** */
   /* *** ************************** *** */
 
-  public getEvaluationByReportId(report_id: number): Observable<Evaluation[]> {
-    const url:string = HttpService.prepareURL(`/api/evaluations/getNonDeletedByReportId/${report_id}`);
-    return this.http.get<Evaluation[]>(url);
-  }
+  public getEvaluationByReportId = (reportId: number): Observable<Evaluation[]> => this.getList('evaluations', {deleted: false, reportId});
+  public saveEvaluation = (evaluation: Evaluation): Observable<Evaluation> => this.save('evaluations', evaluation);
 
-  public verifyEvaluation(id: number): Observable<boolean> {
-    const url: string = HttpService.prepareURL(`/api/evaluations/toggleVerified`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
-  }
-
-  public saveEvaluation(evaluation: Evaluation): Observable<Evaluation> {
-    const url: string = HttpService.prepareURL(`/api/evaluations`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.put<Evaluation>(url, JSON.stringify(evaluation), {headers});
-  }
+  public verifyEvaluation = (id: number): Observable<boolean> => this.toggle('evaluations/toggleVerified', id);
 
   /* *** ***************************** *** */
   /* *** ********* EXPRESSIONS ******* *** */
   /* *** ***************************** *** */
 
-  public getExpressions(): Observable<Expression[]> {
-    const url: string = HttpService.prepareURL(`/api/expressions`);
-    return this.http.get<Expression[]>(url);
-  }
-
-  public saveExpressions(expressions: Expression[]): Observable<Expression[]> {
-    const url: string = HttpService.prepareURL(`/api/expressions`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Expression[]>(url, JSON.stringify(expressions), {headers});
-  }
-
-  public deleteExpressions(expressions: Expression[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/expressions`);
-    const body: number[] = expressions?.map(e => e.id) ?? [];
-    return this.http.delete<void>(url, {body});
-  }
+  public getExpressions = (): Observable<Expression[]> => this.getList('expressions');
+  public saveExpressions = (expressions: Expression[]): Observable<Expression[]> => this.saveList('expressions', expressions);
+  public deleteExpressions = (expressions: Expression[]): Observable<boolean> => this.deleteList('expressions', expressions);
 
   /* *** ********************** *** */
   /* *** ******* FILTERS ****** *** */
   /* *** ********************** *** */
 
-  public getFilterList(): Observable<Filter[]> {
-    const url:string = HttpService.prepareURL(`/api/filters`);
-    return this.http.get<Filter[]>(url);
-  }
-
-  public saveFilters(filters: Filter[]): Observable<Filter[]> {
-    const url: string = HttpService.prepareURL(`/api/filters`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Filter[]>(url, JSON.stringify(filters), {headers});
-  }
-
-  public toggleFavourite(filters: Filter[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/filters/favourite`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    const filterIds: number[] = filters.map(filter => filter.id);
-    return this.http.post<void>(url, JSON.stringify(filterIds), {headers});
-  }
-
-  public deleteFilters(filters: Filter[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/filters`);
-    const filterIds: number[] = filters.map(filter => filter.id);
-    return this.http.delete<void>(url, {body: filterIds});
-  }
+  public getFilterList = (): Observable<Filter[]> => this.getList('filters');
+  public saveFilters = (filters: Filter[]): Observable<Filter[]> => this.saveList('filters', filters);
+  public deleteFilters = (filters: Filter[]): Observable<boolean> => this.deleteList('filters', filters);
+  public toggleFavourite = (filters: Filter[]): Observable<boolean> => this.toggle('filters/favourite', filters.map(filter => filter.id));
 
   /* *** **************************** *** */
   /* *** ********* PARAMETERS ******* *** */
   /* *** **************************** *** */
 
-  public getParameters(): Observable<Parameter[]> {
-    const url: string = HttpService.prepareURL(`/api/parameters`);
-    return this.http.get<Parameter[]>(url);
-  }
-
-  public getParametersByPromptGroup(promptGroupId: number): Observable<Parameter[]> {
-    const url: string = HttpService.prepareURL(`/api/parameters/byPromptGroup/${promptGroupId}`);
-    return this.http.get<Parameter[]>(url);
-  }
-
-  public saveParameters(parameters: Parameter[]): Observable<Parameter[]> {
-    const url: string = HttpService.prepareURL(`/api/parameters`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Parameter[]>(url, JSON.stringify(parameters), {headers});
-  }
-
-  public deleteParameters(parameters: Parameter[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/parameters`);
-    const body: number[] = parameters?.map(e => e.id) ?? [];
-    return this.http.delete<void>(url, {body});
-  }
+  public getParameters = (promptGroupId: number = null): Observable<Parameter[]> => this.getList('parameters', { deleted: false, promptGroupId });
+  public saveParameters = (parameters: Parameter[]): Observable<Parameter[]> => this.saveList('parameters', parameters); 
+  public deleteParameters = (parameters: Parameter[]): Observable<boolean> => this.deleteList('parameters', parameters);
 
   /* *** ********************** *** */
   /* *** ******* PROMPTS ****** *** */
   /* *** ********************** *** */
 
-  public getPromptList(): Observable<Prompt[]> {
-    const url:string = HttpService.prepareURL(`/api/prompts`);
-    return this.http.get<Prompt[]>(url);
-  }
-
-  public getPromptListByPromptGroup(promptGroupId: number): Observable<Prompt[]> {
-    const url:string = HttpService.prepareURL(`/api/prompts/byPromptGroup/${promptGroupId}`);
-    return this.http.get<Prompt[]>(url);
-  }
-
-  public savePrompts(prompts: Prompt[]): Observable<Prompt[]> {
-    const url: string = HttpService.prepareURL(`/api/prompts`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Prompt[]>(url, JSON.stringify(prompts), {headers});
-  }
-
-  public deletePrompts(prompts: Prompt[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/prompts`);
-    const promptIds: number[] = prompts.map(prompt => prompt.id);
-    return this.http.delete<void>(url, {body: promptIds});
-  }
-
-  public deletePromptOutputsByReport(reportId: number, promptId: number): Observable<boolean> {
-    const url: string = HttpService.prepareURL(`/api/prompts/outputsByReport`);
-    return this.http.delete<boolean>(url, {body: { reportId, promptId }});
-  }
-
-  public deletePromptOutputs(promptIds: number[]): Observable<boolean> {
-    const url: string = HttpService.prepareURL(`/api/prompts/outputs`);
-    return this.http.delete<boolean>(url, {body: promptIds});
-  }
+  public getPrompts = (promptGroupId: number = null): Observable<Prompt[]> => this.getList('prompts', { deleted: false, promptGroupId }); 
+  public savePrompts = (prompts: Prompt[]): Observable<Prompt[]> => this.saveList('prompts', prompts);
+  public deletePrompts = (prompts: Prompt[]): Observable<boolean> => this.deleteList('prompts', prompts);
+  public deletePromptOutputsByReport = (reportId: number, promptId: number): Observable<boolean> => this.deleteCustomBody('prompts/outputs', { reportId, promptIds: [promptId] });
+  public deletePromptOutputs = (promptIds: number[]): Observable<boolean> => this.deleteCustomBody('prompts/outputs', {promptIds});
 
   /* *** **************************** *** */
   /* *** ******* PROMPT GROUPS ****** *** */
   /* *** **************************** *** */
 
-  public getPromptGroups(): Observable<PromptGroup[]> {
-    const url:string = HttpService.prepareURL(`/api/promptGroups`);
-    return this.http.get<PromptGroup[]>(url);
-  }
-
-  public savePromptGroups(promptGroups: PromptGroup[]): Observable<PromptGroup[]> {
-    const url: string = HttpService.prepareURL(`/api/promptGroups`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<PromptGroup[]>(url, JSON.stringify(promptGroups), {headers});
-  }
-
-  public deletePromptGroups(promptGroups: PromptGroup[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/promptGroups`);
-    const promptIds: number[] = promptGroups.map(promptGroup => promptGroup.id);
-    return this.http.delete<void>(url, {body: promptIds});
-  }
+  public getPromptGroups = (): Observable<PromptGroup[]> => this.getList('promptGroups');
+  public savePromptGroups = (promptGroups: PromptGroup[]): Observable<PromptGroup[]> => this.saveList('promptGroups', promptGroups);
+  public deletePromptGroups = (promptGroups: PromptGroup[]): Observable<boolean> => this.deleteList('promptGroups', promptGroups);
 
   /* *** ********************** *** */
   /* *** ******* REPORTS ****** *** */
   /* *** ********************** *** */
 
-  public getReportById(report_id: number): Observable<Report> {
-    const url:string = HttpService.prepareURL(`/api/reports`, { report_id });
-    return this.http.get<Report>(url);
-  }
-
-  public getReports(filterModels: FilterModel, sortModels: AgSortModel[], limit: number, offset: number): Observable<ListResponse<Report>> {
-    const url:string = HttpService.prepareURL(`/api/reports`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<ListResponse<Report>>(url, JSON.stringify({filterModels, sortModels, offset, limit}), {headers});
-  }
+  public getReportById = (reportId: number): Observable<Report> => this.get('reports', { reportId });
+  public getReports = (filterModels: FilterModel, sortModels: AgSortModel[], limit: number, offset: number): Observable<ListResponse<Report>> => this.get('reports', {filterModels, sortModels, offset, limit});
+  public saveReports = (reports: Report[]): Observable<Report[]> => this.saveList('reports', reports);
+  public deleteReports = (reports: Report[]): Observable<boolean> => this.deleteList('reports', reports);
 
   public downloadReport(report_id: number): Observable<any> {
     const url:string = HttpService.prepareURL(`/api/reports/download`, { report_id });
@@ -290,12 +185,6 @@ export class HttpService {
     const formData = new FormData();
     formData.append('pdf', pdf);
     return this.http.post<string>(url, formData);
-  }
-
-  public saveReports(reports: Report[]): Observable<Report[]> {
-    const url: string = HttpService.prepareURL(`/api/reports/save`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Report[]>(url, JSON.stringify(reports), {headers});
   }
 
   public checkIfPDFExists(pdfNames: string[]): Observable<Report[]> {
@@ -310,109 +199,47 @@ export class HttpService {
     return this.http.post<void>(url, null, {headers});
   }
 
-  public deleteReports(reports: Report[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/reports`);
-    const reportIds: number[] = reports.map(report => report.id);
-    return this.http.delete<void>(url, {body: reportIds});
-  }
-
   /* *** ******************************** *** */
   /* *** ******* REPORT PARAMETERS ****** *** */
   /* *** ******************************** *** */
 
-  public getReportParametersByReportId(report_id: number): Observable<ReportParameter[]> {
-    const url:string = HttpService.prepareURL(`/api/reportParameters/getNonDeletedByReportId/${report_id}`);
-    return this.http.get<ReportParameter[]>(url);
-  }
-
-  public getReportParametersByPromptGroupAndReportId(promptGroupId: number, reportId: number): Observable<ReportParameter[]> {
-    const url:string = HttpService.prepareURL(`/api/reportParameters/byPromptGroupAndReportId/${promptGroupId}/${reportId}`);
-    return this.http.get<ReportParameter[]>(url);
-  }
-
-  public verifyReportParameter(id: number): Observable<boolean> {
-    const url: string = HttpService.prepareURL(`/api/reportParameters/toggleVerified`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
-  }
-
-  public saveReportParameter(reportParameters: ReportParameter[]): Observable<ReportParameter[]> {
-    const url: string = HttpService.prepareURL(`/api/reportParameters`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<ReportParameter[]>(url, JSON.stringify(reportParameters), {headers});
-  }
+  public getReportParametersByReportId = (reportId: number): Observable<ReportParameter[]> => this.getList('reportParameters', {deleted: false, reportId});
+  public getReportParametersByPromptGroupAndReportId = (promptGroupId: number, reportId: number): Observable<ReportParameter[]> => this.getList('reportParameters', {promptGroupId, reportId}); 
+  public saveReportParameter = (reportParameters: ReportParameter[]): Observable<ReportParameter[]> => this.saveList('reportParameters', reportParameters);
+  public verifyReportParameter = (id: number): Observable<boolean> => this.toggle('reportParameters/toggleVerified', id);
 
   /* *** *************************** *** */
   /* *** ******* SIMILARITIES ****** *** */
   /* *** *************************** *** */
 
-  public getSimilaritiesByReportId(promptId: number, reportId: number): Observable<Similarity[]> {
-    const url:string = HttpService.prepareURL(`/api/similarities/getByPromptAndReportId/${promptId}/${reportId}`);
-    return this.http.get<Similarity[]>(url);
-  }
+  public getSimilaritiesByReportId = (promptId: number, reportId: number): Observable<Similarity[]> => this.getList('similarities', { promptId, reportId });
 
   /* *** *************************** *** */
   /* *** ********** STEPS ********** *** */
   /* *** *************************** *** */
 
-  public getAllSteps(): Observable<Step[]> {
-    if(this.staticService?.getSteps()?.length){
-      setTimeout(() => this.staticService.triggerSteps());
-      return this.staticService.Steps;
-    }
-
-    const url: string = HttpService.prepareURL(`/api/steps`);
-    return this.http.get<Step[]>(url).pipe(tap(steps => {
-      this.staticService.setSteps(steps);
-    }));
-  }
+  public getAllSteps =(): Observable<Step[]> => this.getWithCache('steps', this.staticService.Steps, this.staticService.getSteps.bind(this.staticService), this.staticService.setSteps.bind(this.staticService), this.staticService.triggerSteps.bind(this.staticService));
 
   /* *** *************************** *** */
   /* *** ********** TASKS ********** *** */
   /* *** *************************** *** */
 
-  public toggleReviewedTask(id: number): Observable<boolean> {
-    const url: string = HttpService.prepareURL(`/api/tasks/toggleReviewed`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<boolean>(url, JSON.stringify(id), {headers});
-  }
+  public toggleReviewedTask = (id: number): Observable<boolean> => this.toggle('tasks/toggleReviewed', id);
 
   /* *** ********************************* *** */
   /* *** ********* UOM DIMENSIONS ******** *** */
   /* *** ********************************* *** */
 
-  public getDimensions(): Observable<Dimension[]> {
-    const url: string = HttpService.prepareURL(`/api/dimensions`);
-    return this.http.get<Dimension[]>(url);
-  }
-
-  public saveDimensions(dimensions: Dimension[]): Observable<Dimension[]> {
-    const url: string = HttpService.prepareURL(`/api/dimensions`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<Dimension[]>(url, JSON.stringify(dimensions), {headers});
-  }
-
-  public deleteDimensions(dimensions: Dimension[]): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/dimensions`);
-    const body = dimensions?.map(dimension => dimension.id) ?? [];
-    return this.http.delete<void>(url, {body});
-  }
+  public getDimensions = (): Observable<Dimension[]> => this.getList('dimensions');
+  public saveDimensions = (dimensions: Dimension[]): Observable<Dimension[]> => this.saveList('dimensions', dimensions);
+  public deleteDimensions = (dimensions: Dimension[]): Observable<boolean> => this.deleteList('dimensions', dimensions);
 
   /* *** *********************** *** */
   /* *** ********* UOMS ******** *** */
   /* *** *********************** *** */
 
-  public getUOMs(): Observable<UOM[]> {
-    if(this.staticService?.getUOM()?.length){
-      setTimeout(() => this.staticService.triggerUOM());
-      return this.staticService.UOM;
-    }
-
-    const url: string = HttpService.prepareURL(`/api/uoms`);
-    return this.http.get<UOM[]>(url).pipe(tap(uoms => {
-      this.staticService.setUOM(uoms);
-    }));
-  }
+  
+  public getUOMs = (): Observable<UOM[]> => this.getWithCache('uoms', this.staticService.UOM, this.staticService.getUOM.bind(this.staticService), this.staticService.setUOM.bind(this.staticService), this.staticService.triggerUOM.bind(this.staticService));
 
   public saveUOMs(uoms: UOM[]): Observable<UOM[]> {
     const url: string = HttpService.prepareURL(`/api/uoms`);
@@ -456,53 +283,23 @@ export class HttpService {
   /* *** ********* USERS ******** *** */
   /* *** ************************ *** */
 
-  public getAllUsers(): Observable<User[]> {
-    const url: string = HttpService.prepareURL(`/api/auth/users`);
-    return this.http.get<User[]>(url);
-  }
-
-  public getRoles(): Observable<Role[]> {
-    const url: string = HttpService.prepareURL(`/api/auth/roles`);
-    return this.http.get<Role[]>(url);
-  }
-
-  public saveUser(user: any): Observable<User> {
-    const url: string = HttpService.prepareURL(`/api/auth`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<User>(url, JSON.stringify(user), {headers});
-  }
-
-  public changePassword(user: any): Observable<User> {
-    const url: string = HttpService.prepareURL(`/api/auth`);
+  public getAllUsers = (): Observable<User[]> => this.getList('auth/users');
+  public getRoles = (): Observable<Role[]> => this.getList('auth/roles');
+  public saveUser = (user: any): Observable<User> => this.save('auth', user);
+  public deleteUser = (user: User): Observable<boolean> => this.deleteCustomBody('auth', user);
+  
+  public changePassword = (user: UserDTO): Observable<User> => {
+    const url: string = HttpService.prepareURL(`/api/auth/changePassword`);
     const headers = new HttpHeaders().set('Content-Type', 'application/json');
     return this.http.put<User>(url, JSON.stringify(user), {headers});
-  }
-
-  public deleteUser(user: User): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/auth`);
-    return this.http.delete<void>(url, {body: user.id});
   }
 
   /* *** ********************************** *** */
   /* *** ********* SYSTEM SETTINGS ******** *** */
   /* *** ********************************** *** */
 
-  public getSystemSettings(): Observable<SystemSettings> {
-    if(!!this.staticService?.getSystemSettings()){
-      setTimeout(() => this.staticService.triggerSystemSettings())
-      return this.staticService.SystemSettings;
-    }
-
-    const url: string = HttpService.prepareURL(`/api/system`);
-    return this.http.get<SystemSettings>(url).pipe(tap(systemSettings => {
-      this.staticService.setSystemSettings(systemSettings);
-    }));
-  }
-
-  public getWorkers(): Observable<Worker[]> {
-    const url: string = HttpService.prepareURL(`/api/system/workers`);
-    return this.http.get<Worker[]>(url);
-  }
+  public getSystemSettings = (): Observable<SystemSettings> => this.getWithCache('system', this.staticService.SystemSettings, this.staticService.getSystemSettings.bind(this.staticService), this.staticService.setSystemSettings.bind(this.staticService), this.staticService.triggerSystemSettings.bind(this.staticService));
+  public getWorkers = (): Observable<Worker[]> => this.getList('system/workers');
 
   /* *** ********************** *** */
   /* *** ******* HELPERS ****** *** */

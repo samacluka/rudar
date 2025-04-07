@@ -8,7 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
-import { Role, User } from '../../../models';
+import { Role, User, UserDTO } from '../../../models';
 import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../services/auth.service';
 
@@ -32,8 +32,7 @@ export class ChangePasswordDialogComponent {
   }
 
   commitChange(): void {
-    const currentUser = this.authService.getCurrentUser();
-    currentUser['passwordHash'] = this.password;
+    let currentUser: UserDTO = { passwordHash: this.password, ...this.authService.getCurrentUser() };
 
     this.httpChangePasswordSubscription = this.httpService.changePassword(currentUser).subscribe((user: User) => {
       this.toastr.success(`Success changed your password`);

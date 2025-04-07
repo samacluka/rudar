@@ -24,7 +24,6 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
 
   override itemNamePlural: string = 'constants';
   override itemNameSingular: string = 'constant';
-  override hasOrderNumber: boolean = true;
   override hasUpdateable: boolean = false;
   override listData: Constant[] = [];
 

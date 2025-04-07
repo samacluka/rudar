@@ -36,7 +36,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   override itemNamePlural: string = 'reports';
   override itemNameSingular: string = 'report';
-  override hasOrderNumber: boolean = false;
   override hasUpdateable: boolean = false;
   override listData: Report[];
 

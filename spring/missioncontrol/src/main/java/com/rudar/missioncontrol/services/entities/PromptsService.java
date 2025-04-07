@@ -85,27 +85,23 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         return prompts;
     }
 
-    public boolean deletePromptOutputsByReport(long reportId, long promptId){
-        try {
-            db.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND is_deleted = 0", reportId, promptId);
-            db.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND is_deleted = 0 AND verified = 0", reportId, promptId);
-            db.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE report_id = ? AND prompt_id = ? AND is_deleted = 0 AND verified = 0", reportId, promptId);
-            return true;
-        } catch(DataAccessException e) {
-            LOG.error(e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean deletePromptOutputs(List<Long> promptIds){
+    public boolean deletePromptOutputs(Long reportId, List<Long> promptIds){
         if(promptIds == null || promptIds.isEmpty()) return false;
+
         Map<String, Object> params = new HashMap<>();
         params.put("ids", promptIds);
+
+        String additionalCondition = "";
+        if(reportId == null || reportId > 0){
+            additionalCondition = "report_id = ? AND";
+            params.put("reportId", reportId);
+        }
+
         try {
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-            namedParameterJdbcTemplate.update("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND is_deleted = 0", params);
-            namedParameterJdbcTemplate.update("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND is_deleted = 0 AND verified = 0", params);
-            namedParameterJdbcTemplate.update("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id IN (:ids) AND is_deleted = 0 AND verified = 0", params);
+            namedParameterJdbcTemplate.update(String.format("UPDATE similarities SET deleted_at = CURRENT_TIMESTAMP WHERE %s prompt_id IN (:ids) AND is_deleted = 0", additionalCondition), params);
+            namedParameterJdbcTemplate.update(String.format("UPDATE answers SET deleted_at = CURRENT_TIMESTAMP WHERE %s prompt_id IN (:ids) AND is_deleted = 0 AND verified = 0", additionalCondition), params);
+            namedParameterJdbcTemplate.update(String.format("UPDATE report_parameters SET deleted_at = CURRENT_TIMESTAMP WHERE %s prompt_id IN (:ids) AND is_deleted = 0 AND verified = 0", additionalCondition), params);
             return true;
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
@@ -146,7 +142,7 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         if(ids.isEmpty()) return;
         params.put("ids", ids);
         NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-        namedParameterJdbcTemplate.update("UPDATE prompts SET search_embedding = NULL WHERE id IN (:ids)", params);
+        namedParameterJdbcTemplate.update("UPDATE prompts SET embedding_768 = NULL, embedding_1024 = NULL, embedding_4096 = NULL WHERE id IN (:ids)", params);
     }
 }
 

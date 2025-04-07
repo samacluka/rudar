@@ -4,10 +4,7 @@ import com.rudar.missioncontrol.controllers.base.BaseController;
 import com.rudar.missioncontrol.models.entities.Parameter;
 import com.rudar.missioncontrol.services.entities.ParametersService;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -22,9 +19,16 @@ public class ParameterController extends BaseController<Parameter> {
         this.parametersService = parametersService;
     }
 
-    @GetMapping("/byPromptGroup/{promptGroupId}")
-    public ResponseEntity<List<Parameter>> getByPromptGroup(@PathVariable Long promptGroupId) {
-        List<Parameter> entities = parametersService.findAllWhereNotDeleted(promptGroupId);
+    @GetMapping(params = {"deleted", "promptGroupId"})
+    public ResponseEntity<List<Parameter>> getByPromptGroup(@RequestParam(required = false) Boolean deleted,
+                                                            @RequestParam(required = false) Long promptGroupId) {
+        List<Parameter> entities;
+        if(deleted == null || !deleted){
+            entities = parametersService.findAllWhereNotDeleted(promptGroupId);
+        }
+        else {
+            entities = parametersService.findAll();
+        }
         return ResponseEntity.ok(entities);
     }
 

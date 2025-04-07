@@ -67,19 +67,18 @@ public class AuthController {
     }
 
     @Secured("ADMIN")
-    @PostMapping
+    @PutMapping
     public ResponseEntity<User> addNewUser(@RequestBody User user){
         user.setPasswordHash(passwordEncoder.encode(user.getPasswordHash()));
         return ResponseEntity.ok(usersRepository.save(user));
     }
 
     @Secured({"ADMIN", "STANDARD"})
-    @PutMapping
+    @PutMapping("changePassword")
     public ResponseEntity<User> changePassword(@RequestHeader(value="Authorization") String authHeader, @RequestBody User user){
         if(authHeader == null) return ResponseEntity.badRequest().build();
 
-        String token = authHeader.substring(7);
-        if(user.getUserName() == null || !Objects.equals(user.getUserName(), jwtService.extractUsername(token))){
+        if(!isJwtUser(authHeader, user)){
             return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         }
 
@@ -92,9 +91,22 @@ public class AuthController {
 
     @Secured("ADMIN")
     @DeleteMapping
-    public ResponseEntity<Void> deleteUserById(@RequestBody Long userId){
-        usersRepository.softDelete(userId);
-        return ResponseEntity.ok().build();
+    public ResponseEntity<Boolean> deleteUserById(@RequestHeader(value="Authorization") String authHeader, @RequestBody User user){
+        if(isJwtUser(authHeader, user)){
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+
+        usersRepository.softDelete(user.getId());
+        return ResponseEntity.ok(true);
+    }
+
+    private boolean isJwtUser(String authHeader, User user){
+        try {
+            String token = authHeader.substring(7);
+            return user.getUserName() != null && Objects.equals(user.getUserName(), jwtService.extractUsername(token));
+        } catch (Exception e){
+            return false;
+        }
     }
 }
 
