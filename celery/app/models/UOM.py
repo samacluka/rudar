@@ -10,25 +10,19 @@ class UOM(Base):
     VOID = 1
 
     name = Column('name')
-    pint_name = Column('pint_name')
     symbol = Column('symbol')
-    pint_symbol = Column('pint_symbol')
     dimension_id = Column('dimension_id')
-    from_pint = Column('from_pint')
     
     dimension = None
     
-    def __init__(self, id=None, deleted_at=None, name=None, pint_name=None, symbol=None, pint_symbol=None, dimension_id=None, from_pint=None):
+    def __init__(self, id=None, deleted_at=None, name=None, symbol=None, dimension_id=None):
         super().__init__(id, deleted_at)
         self.name = name
-        self.pint_name = pint_name
         self.symbol = symbol
-        self.pint_symbol = pint_symbol
         self.dimension_id = dimension_id
-        self.from_pint = from_pint
     
     def get_unit(self) -> str:
-        return self.pint_name or self.name or self.symbol or self.pint_symbol or None
+        return self.name or self.symbol or None
         
     @classmethod
     def get_siblings(cls, id) -> List:

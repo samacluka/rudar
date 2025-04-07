@@ -91,6 +91,22 @@ CREATE TABLE IF NOT EXISTS `constants` (
   CONSTRAINT `FK_constant_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE `conversions` (
+	`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+	`created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+	`updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+	`deleted_at` timestamp NULL DEFAULT NULL,
+	`is_deleted` tinyint(1) AS (`deleted_at` is not null) stored,
+	`from_uom_id` bigint(20) unsigned NULL DEFAULT NULL,
+	`to_uom_id` bigint(20) unsigned NULL DEFAULT NULL,
+	`expression` text NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	PRIMARY KEY (`id`) USING BTREE,
+	INDEX `FK_conversions_from_uom_id` (`from_uom_id`) USING BTREE,
+	INDEX `FK_conversions_to_uom_id` (`to_uom_id`) USING BTREE,
+	CONSTRAINT `FK_conversions_from_uom_id` FOREIGN KEY (`from_uom_id`) REFERENCES `uoms` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
+	CONSTRAINT `FK_conversions_to_uom_id` FOREIGN KEY (`to_uom_id`) REFERENCES `uoms` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `data_types` (
   `id` tinyint(3) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -108,8 +124,6 @@ CREATE TABLE IF NOT EXISTS `dimensions` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `is_deleted` tinyint(1) GENERATED ALWAYS AS (`deleted_at` IS NOT NULL) PERSISTENT,
   `name` varchar(100) DEFAULT NULL,
-  `pint_name` varchar(100) DEFAULT NULL,
-  `from_pint` tinyint(1) unsigned DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -345,10 +359,7 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   `deleted_at` timestamp NULL DEFAULT NULL,
   `is_deleted` tinyint(1) GENERATED ALWAYS AS (`deleted_at` IS NOT NULL) PERSISTENT,
   `name` varchar(100) DEFAULT NULL,
-  `pint_name` varchar(100) DEFAULT NULL,
   `symbol` varchar(50) DEFAULT NULL,
-  `pint_symbol` varchar(50) DEFAULT NULL,
-  `from_pint` tinyint(1) unsigned DEFAULT 0,
   `dimension_id` bigint(20) unsigned DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `uom_dimension_id` (`dimension_id`) USING BTREE,

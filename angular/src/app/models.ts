@@ -63,17 +63,13 @@ export interface ListResponse<T> {
 
 export interface Dimension {
     id: number,
-    name: string,
-    fromPint: boolean,
+    name: string
 }
 
 export interface UOM {
     id: number,
     name: string,
-    pintName: string,
     symbol: string,
-    pintSymbol: string,
-    fromPint: boolean,
     dimensionId: number,
     dimension: Dimension
 }
