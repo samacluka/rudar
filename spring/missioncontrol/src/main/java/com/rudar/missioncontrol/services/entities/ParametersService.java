@@ -56,7 +56,7 @@ public class ParametersService extends BaseServiceImpl<Parameter, ParametersRepo
 
     public List<Parameter> save(List<Parameter> parameters) {
         if(parameters == null || parameters.isEmpty()) return parameters;
-        parameters.forEach(p -> p.setVariableName(StringUtil.removeAndCamelCase(p.getVariableName())));
+        parameters.forEach(p -> p.setVariableName(StringUtil.alphanumericAndCamelCase(p.getVariableName())));
         return super.save(parameters);
     }
 

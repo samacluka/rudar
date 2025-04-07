@@ -44,7 +44,7 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
     @Override
     public List<Expression> save(List<Expression> expressions) {
         if(expressions == null || expressions.isEmpty()) return expressions;
-        expressions.forEach(e -> e.setVariableName(StringUtil.removeAndCamelCase(e.getVariableName())));
+        expressions.forEach(e -> e.setVariableName(StringUtil.alphanumericAndCamelCase(e.getVariableName())));
         return super.save(expressions);
     }
 

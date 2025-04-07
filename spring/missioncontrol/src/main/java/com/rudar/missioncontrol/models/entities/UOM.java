@@ -20,17 +20,8 @@ public class UOM extends BaseModel {
     @Column(name="name", length=100)
     private String name;
 
-    @Column(name="pint_name", length=100)
-    private String pintName;
-
     @Column(name="symbol", length=50)
     private String symbol;
-
-    @Column(name="pint_symbol", length=50)
-    private String pintSymbol;
-
-    @Column(name="from_pint")
-    private Boolean fromPint;
 
     @Basic
     @Column(name="dimension_id", insertable=false, updatable=false)

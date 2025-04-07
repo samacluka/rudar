@@ -21,7 +21,7 @@ public class StringUtil {
         return str.replaceAll("\\s+", "");
     }
 
-    public static String removeAndCamelCase(String str) {
+    public static String alphanumericAndCamelCase(String str) {
         // Remove all non-alphanumeric characters (excluding whitespace)
         String cleanedStr = str.replaceAll("[^a-zA-Z0-9\\s]", "").trim();
 
@@ -45,24 +45,6 @@ public class StringUtil {
         return camelCaseStr.toString();
     }
 
-    public static String singularizeString(String text) {
-        if(text == null) return null;
-        // Split the input text into words
-        String[] words = text.split("\\s+");
-
-        // Initialize a StringBuilder to build the result string
-        StringBuilder singularText = new StringBuilder();
-
-        // Singularize each word
-        for (String word : words) {
-            String singularWord = singularize(word);
-            singularText.append(singularWord).append(" ");
-        }
-
-        // Return the singularized text
-        return singularText.toString().trim();
-    }
-
     public static String leftPad(Long num){
         return leftPad(num, '0', 5);
     }
@@ -72,18 +54,4 @@ public class StringUtil {
         String numStr = String.valueOf(num);
         return String.valueOf(pad).repeat(Math.max(0, (length - numStr.length()))) + numStr;
     }
-
-    private static String singularize(String word) {
-        // Basic rules for converting plural to singular
-        if (word.endsWith("ies")) {
-            return word.substring(0, word.length() - 3) + "y";
-        } else if (word.endsWith("es") && !word.endsWith("ss") && !word.endsWith("us")) {
-            return word.substring(0, word.length() - 2);
-        } else if (word.endsWith("s") && !word.endsWith("ss")) {
-            return word.substring(0, word.length() - 1);
-        } else {
-            return word; // Return the word as-is if no rules apply
-        }
-    }
-
 }

@@ -26,12 +26,6 @@ public class Dimension extends BaseModel {
     @Column(name="name", length=100)
     private String name;
 
-    @Column(name="pint_name", length=100)
-    private String pintName;
-
-    @Column(name="from_pint")
-    private Boolean fromPint;
-
     @OneToMany(mappedBy="dimension")
     @ToString.Exclude
     @JsonIgnore
