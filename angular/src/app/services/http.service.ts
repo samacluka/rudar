@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { environment } from "../../environments/environment";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
-import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker, UserDTO, RunBatchRequest } from "../models";
+import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker, UserDTO, RunBatchRequest, Conversion } from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -107,6 +107,14 @@ export class HttpService {
   public getConstants = (): Observable<Constant[]> => this.getList('constants');
   public saveConstants = (constants: Constant[]): Observable<Constant[]> => this.saveList('constants', constants);
   public deleteConstants = (constants: Constant[]): Observable<boolean> => this.deleteList('constants', constants);
+
+  /* *** ********************************* *** */
+  /* *** *********** CONVERSIONS ********* *** */
+  /* *** ********************************* *** */
+
+  public getConversions = (): Observable<Conversion[]> => this.getList('conversions');
+  public saveConversions = (Conversions: Conversion[]): Observable<Conversion[]> => this.saveList('conversions', Conversions);
+  public deleteConversions = (Conversions: Conversion[]): Observable<boolean> => this.deleteList('conversions', Conversions);
 
   /* *** ***************************** *** */
   /* *** ********** DATA TYPE ******** *** */

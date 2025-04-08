@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,6 +24,8 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 })
 export class UomListComponent extends BaseEditableListComponent<UOM> implements OnInit {
 
+  @Output() uomsChange: EventEmitter<UOM[]> = new EventEmitter<UOM[]>();
+
   override itemNameSingular: string = 'unit';
   override itemNamePlural: string = 'units';
   override hasUpdateable: boolean = false;
@@ -31,7 +33,6 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
 
   public dimensions: Dimension[];
   @Input() dimension$: Observable<Dimension[]>;
-
   private dimensionsSubscription: Subscription;
 
   override httpGet = this.httpService.getUOMs.bind(this.httpService); 
@@ -47,6 +48,24 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
     this.dimensionsSubscription = this.dimension$.subscribe((dimensions: Dimension[]) => {
       this.dimensions = dimensions;
     });
+  }
+
+  override httpGetCallback(retrievedListData?: UOM[]): void {
+    this.uomsChange.emit(retrievedListData);
+  }
+
+  override httpSaveCallback(oldRowsToSave: UOM[], newSavedRows: UOM[]): void {
+    this.uomsChange.emit([...this.listData, ...newSavedRows]);
+  }
+
+  override httpDeleteCallback(deleted: UOM[]): void {
+    const deletedIds = new Set(deleted.map(pg => pg.id));
+    const uoms = this.listData.filter(pg => !deletedIds.has(pg.id));
+    this.uomsChange.emit(uoms);
+  }
+
+  override syncListDataCallback(allListData?: UOM[]): void {
+    this.uomsChange.emit(allListData);
   }
 
   getGridOptions(): GridOptions {

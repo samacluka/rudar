@@ -7,7 +7,14 @@
     @if (dimensionsLoaded) {
         <app-uom-list
             [dimension$]="dimensions"
+            (uomsChange)="onUomsChange($event)"
         ></app-uom-list>
+    }
+
+    @if (uomsLoaded) {
+        <app-conversions-list
+            [uom$]="uoms"
+        ></app-conversions-list>
     }
 
 </app-toolbar>

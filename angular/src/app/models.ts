@@ -145,6 +145,13 @@ export interface Constant {
     orderNumber: number
 }
 
+export interface Conversion {
+    id: number,
+    fromUomId: number,
+    toUomId: number,
+    expression: string
+}
+
 export interface AgSortModel {
     colId: string,
     sort: string
