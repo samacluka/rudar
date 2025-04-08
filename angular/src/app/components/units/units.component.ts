@@ -3,13 +3,14 @@ import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { DimensionsListComponent } from "./dimensions-list/dimensions-list.component";
 import { UomListComponent } from './uom-list/uom-list.component';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { Dimension } from '../../models';
+import { Dimension, UOM } from '../../models';
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
+import { ConversionsListComponent } from "./conversions-list/conversions-list.component";
 
 @Component({
   selector: 'app-units',
   standalone: true,
-  imports: [ToolbarComponent, DimensionsListComponent, UomListComponent],
+  imports: [ToolbarComponent, DimensionsListComponent, UomListComponent, ConversionsListComponent],
   templateUrl: './units.component.html',
   styleUrl: './units.component.scss'
 })
@@ -17,6 +18,7 @@ export class UnitsComponent implements CanComponentDeactivate {
 
   @ViewChild(DimensionsListComponent) dimensionsListComponent!: DimensionsListComponent;
   @ViewChild(UomListComponent) uomListComponent!: UomListComponent;
+  @ViewChild(ConversionsListComponent) conversionsListComponent!: ConversionsListComponent;
 
   dimensionsLoaded: boolean = false;
   private _dimensions = new BehaviorSubject<Dimension[]>([]);
@@ -27,7 +29,18 @@ export class UnitsComponent implements CanComponentDeactivate {
     this.dimensionsLoaded = true;
   }
 
+  uomsLoaded: boolean = false;
+  private _uoms = new BehaviorSubject<UOM[]>([]);
+  uoms: Observable<UOM[]> = this._uoms.asObservable();
+
+  onUomsChange(uoms: UOM[]){
+    this._uoms.next(uoms);
+    this.uomsLoaded = true;
+  }
+
   canDeactivate(): boolean {
-    return this.dimensionsListComponent.canDeactivate() && this.uomListComponent.canDeactivate();
+    return this.dimensionsListComponent.canDeactivate() 
+            && this.uomListComponent.canDeactivate()
+            && this.conversionsListComponent.canDeactivate();
   }
 }
