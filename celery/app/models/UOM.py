@@ -23,6 +23,24 @@ class UOM(Base):
     
     def get_unit(self) -> str:
         return self.name or self.symbol or None
+    
+    @classmethod
+    def get_by_name(cls, name) -> 'UOM':
+        logger.info(f"Getting UOM by name: {name}")
+        
+        if name is None:
+            return None
+        
+        query = f"""SELECT * 
+                    FROM uoms 
+                    WHERE name = %s AND is_deleted = 0
+                    """
+        list_of_one = UOM.execute_select_query(query, (name,))
+        
+        if list_of_one is not None and len(list_of_one) > 0:
+            return list_of_one[0]
+        
+        return None
         
     @classmethod
     def get_siblings(cls, id) -> List:

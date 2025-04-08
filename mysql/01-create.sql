@@ -91,7 +91,7 @@ CREATE TABLE IF NOT EXISTS `constants` (
   CONSTRAINT `FK_constant_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
-CREATE TABLE `conversions` (
+CREATE TABLE IF NOT EXISTS `conversions` (
 	`id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
 	`created_at` timestamp NOT NULL DEFAULT current_timestamp(),
 	`updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),

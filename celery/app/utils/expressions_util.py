@@ -1,4 +1,7 @@
-from typing import Dict
+import logging
+logger = logging.getLogger(__name__)
+
+from typing import Dict, List
 import re
 import math
 from app.models import Evaluation, Expression, Task
@@ -92,6 +95,21 @@ class ExpressionsUtil:
             evaluated.append(evaluation)
 
         return evaluated
+    
+    @staticmethod
+    def evaluate_conversions(value: float, expressions: List[str]):
+        if expressions is None or len(expressions) == 0:
+            return value
+
+        variables = { "x": value }
+
+        for expression in expressions:
+            try:
+                variables["x"] = ExpressionsUtil.evaluate(variables, expression.expression)
+            except Exception as e:
+                logger.error(str(e))
+
+        return variables["x"]
 
     @staticmethod
     def evaluate(variables, expression):

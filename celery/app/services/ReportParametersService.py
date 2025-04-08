@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 import datetime
 import json
 from typing import List
-from app.models import Parameter, ReportParameter, DataType, Report, Task
+from app.models import Parameter, ReportParameter, DataType, Report, Task, UOM
 from app.models.ReportParameter import ReportParameter
 from app.utils.units_util import converter
 from app.utils.db_util import get_db_connection
@@ -30,11 +30,11 @@ def get_number_types_by_report_id_with_parameters(report_id):
                     p.order_number AS parameter_order_number
                 FROM report_parameters rp
                 LEFT JOIN parameters p ON rp.parameter_id = p.id
-                WHERE rp.is_deleted = 0 AND rp.report_id = %s
+                WHERE rp.is_deleted = 0 AND rp.report_id = %s AND p.data_type_id = %s
             """
 
             cursor = connection.cursor(dictionary=True)
-            cursor.execute(sql, (report_id,))
+            cursor.execute(sql, (report_id, DataType.NUMBER))
             results = cursor.fetchall()
 
             report_parameters = []
@@ -110,8 +110,8 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                         try:
                             report_param.number_value = converter(
                                 value       = parsed_json[parameter.variable_name], 
-                                from_unit   = parsed_json[f"{parameter.variable_name}_units"], 
-                                to_unit     = parameter.uom.get_unit()
+                                from_uom   = UOM.get_by_name(parsed_json[f"{parameter.variable_name}_units"]), 
+                                to_uom     = parameter.uom.id
                             )
                         except Exception as e:
                             logger.error(f"Failed to convert units [parameter id: {parameter.id}]: {e}")

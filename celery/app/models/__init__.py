@@ -2,6 +2,7 @@ from .Answer import Answer
 from .Batch import Batch
 from .Block import Block
 from .Constant import Constant
+from .Conversion import Conversion
 from .DataType import DataType
 from .Dimension import Dimension
 from .Evaluation import Evaluation
