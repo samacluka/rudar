@@ -23,9 +23,23 @@ class Conversion(Base):
             return []
         
         query = f"""
-            SELECT *
-            FROM conversions
-            WHERE from_uom_id = %s
-                AND NOT(is_deleted)
+            WITH RECURSIVE connected_uoms(uom_id) AS (
+                SELECT id 
+                FROM uoms 
+                WHERE id = %s AND NOT(is_deleted)
+                
+                UNION
+                
+                SELECT u_to.id
+                FROM conversions c
+                JOIN connected_uoms cu ON c.from_uom_id = cu.uom_id
+                JOIN uoms u_to ON u_to.id = c.to_uom_id AND NOT(u_to.is_deleted)
+                WHERE NOT(c.is_deleted)
+            )
+            
+            SELECT c.*
+            FROM conversions c
+            WHERE NOT(c.is_deleted)
+            AND ( c.from_uom_id IN (SELECT uom_id FROM connected_uoms) OR c.to_uom_id IN (SELECT uom_id FROM connected_uoms) );
             """
         return Conversion.execute_select_query(query, (uom_id,))
