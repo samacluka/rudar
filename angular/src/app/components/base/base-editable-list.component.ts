@@ -7,6 +7,7 @@ import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/conf
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 import { StaticService } from '../../services/static.service';
 import { BreakpointObserver, Breakpoints, BreakpointState } from '@angular/cdk/layout';
+import { DATA_TYPE } from '../../models';
 
 @Component({
     template: '',
@@ -147,15 +148,22 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
           }
         },
         onCellValueChanged: (event: CellValueChangedEvent) => {
-            if(event.newValue === event.oldValue){
-              return;
+          if(event.newValue === event.oldValue){
+            return;
+          }
+          else if(event.data.id) {
+            
+            let field = event.colDef.field;
+            if(field == 'DimensionOrUomId'){
+              if(event.data.dataTypeId === DATA_TYPE.NUMBER) field = 'uomId';
+              else if(event.data.dataTypeId === DATA_TYPE.STRING) field = 'dimensionId';
             }
-            else if(event.data.id) {
-              const oldRow: T = StaticService.setNestedProperty({...event.data} as T, event.colDef.field, event.oldValue);
-              const newRow: T = StaticService.setNestedProperty({...event.data} as T, event.colDef.field, event.newValue);
-              this.setRowAsDirty(oldRow, newRow);
-            }
-            if(this.onCellValueChangedCallback) this.onCellValueChangedCallback(event);
+
+            const oldRow: T = StaticService.setNestedProperty({...event.data} as T, field, event.oldValue);
+            const newRow: T = StaticService.setNestedProperty({...event.data} as T, field, event.newValue);
+            this.setRowAsDirty(oldRow, newRow);
+          }
+          if(this.onCellValueChangedCallback) this.onCellValueChangedCallback(event);
         }
     };
   }
@@ -197,9 +205,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     }
     else if(!this.dirtyRows.has(id)) {
       const oldHash: number = StaticService.unsecureHash(oldRow);
-      this.dirtyRows.set(id, oldHash);
-      this.isGridDirty = true;
-      this.onGridDirtyChange.emit(this.isGridDirty);
+      if(oldHash !== newHash){
+        this.dirtyRows.set(id, oldHash);
+        this.isGridDirty = true;
+        this.onGridDirtyChange.emit(this.isGridDirty);
+      }
     }
   }
 

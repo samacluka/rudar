@@ -67,7 +67,8 @@ export class ConversionsListComponent extends BaseEditableListComponent<Conversi
             that: this,
             multiple: false,
             keyField: 'id',
-            dispField: 'name'
+            dispField: 'name',
+            groupField: 'dimension.name'
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.uomMap?.get(params.data.uomId) ?? '';
@@ -87,7 +88,8 @@ export class ConversionsListComponent extends BaseEditableListComponent<Conversi
             that: this,
             multiple: false,
             keyField: 'id',
-            dispField: 'name'
+            dispField: 'name',
+            groupField: 'dimension.name'
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.uomMap?.get(params.data.uomId) ?? '';

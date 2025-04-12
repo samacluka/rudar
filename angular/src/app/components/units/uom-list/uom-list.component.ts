@@ -9,11 +9,11 @@ import { Observable, Subscription } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
 import { CommonModule } from '@angular/common';
-import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { MatIconModule } from '@angular/material/icon';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 
 @Component({
   selector: 'app-uom-list',
@@ -92,9 +92,10 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
         },
         {
           headerName: 'UOM Dimension',
+          field: 'dimension',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.dimensions,
             that: this,
