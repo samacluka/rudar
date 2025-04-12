@@ -1,7 +1,53 @@
+from typing import List
 from collections import deque
 
-from app.models.Conversion import Conversion, Task
+from app.models.Conversion import Conversion, Task, UOM
 from app.utils.expressions_util import ExpressionsUtil
+
+def get_by_conversions_leading_to(id: int, clazz: str) -> List:
+    if id is None:
+        return []
+    
+    query = f"""
+        WITH RECURSIVE connected_uoms(uom_id) AS (
+            SELECT id 
+            FROM uoms 
+            WHERE id = %s AND NOT(is_deleted)
+            
+            UNION
+            
+            SELECT c.from_uom_id
+            FROM conversions c
+            JOIN connected_uoms ltu ON c.to_uom_id = ltu.uom_id
+            JOIN uoms u_from ON u_from.id = c.from_uom_id AND NOT u_from.is_deleted
+            WHERE NOT c.is_deleted
+        )
+
+        
+        """
+        
+    if clazz.lower() == 'uom':
+        query += """
+            SELECT *
+            FROM uoms
+            WHERE NOT is_deleted
+            AND id IN (SELECT uom_id FROM connected_uoms);
+        """
+        
+        return UOM.execute_select_query(query, (id,))
+    
+    elif clazz.lower() == 'conversion':
+        query += """
+            SELECT c.*
+            FROM conversions c
+            WHERE NOT(c.is_deleted)
+            AND ( c.from_uom_id IN (SELECT uom_id FROM connected_uoms) OR c.to_uom_id IN (SELECT uom_id FROM connected_uoms) );
+        """
+        
+        return Conversion.execute_select_query(query, (id,))
+    
+    else:
+        raise ValueError("clazz can be either `UOM` or `CONVERSION`")
 
 def converter(value: float, from_uom: int, to_uom: int, task: Task) -> float:
     if from_uom is None or not from_uom.id:
@@ -11,7 +57,7 @@ def converter(value: float, from_uom: int, to_uom: int, task: Task) -> float:
     elif from_uom.id == to_uom.id:
         return value
     
-    conversions = Conversion.get_conversions(from_uom.id)
+    conversions = get_by_conversions_leading_to(to_uom.id, 'CONVERSION')
     conv_path = find_conversion_path(conversions, from_uom.id, to_uom.id)
     
     if conv_path is None:

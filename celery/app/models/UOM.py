@@ -41,17 +41,3 @@ class UOM(Base):
             return list_of_one[0]
         
         return None
-        
-    @classmethod
-    def get_siblings(cls, id) -> List:
-        logger.info(f"Getting siblings for UOM with id: {id}")
-        
-        if id is None:
-            return []
-        
-        query = f"""SELECT * 
-                    FROM uoms 
-                    WHERE dimension_id = (SELECT dimension_id FROM uoms WHERE id = %s)
-                    AND is_deleted = 0
-                    """
-        return UOM.execute_select_query(query, (id,))

@@ -7,277 +7,247 @@ SELECT 4, 'Boolean'
 WHERE NOT EXISTS (SELECT 1 FROM `data_types`);
 
 -- Insert into dimensions if table is empty
-INSERT INTO `dimensions` (`id`, `name`, `pint_name`, `from_pint`)
-SELECT 1, 'Dimensionless', '[dimensionless]', 1 UNION ALL
-SELECT 2, 'Length', '[length]', 1 UNION ALL
-SELECT 3, 'Time', '[time]', 1 UNION ALL
-SELECT 4, 'Mass', '[mass]', 1 UNION ALL
-SELECT 5, 'Temperature', '[temperature]', 1 UNION ALL
-SELECT 6, 'Area', '[area]', 1 UNION ALL
-SELECT 7, 'Volume', '[volume]', 1 UNION ALL
-SELECT 8, 'Frequency', '[frequency]', 1 UNION ALL
-SELECT 9, 'Velocity', '[velocity]', 1 UNION ALL
-SELECT 10, 'Speed', '[speed]', 1 UNION ALL
-SELECT 11, 'Volumetric Flow Rate', '[volumetric_flow_rate]', 1 UNION ALL
-SELECT 12, 'Acceleration', '[acceleration]', 1 UNION ALL
-SELECT 13, 'Force', '[force]', 1 UNION ALL
-SELECT 14, 'Energy', '[energy]', 1 UNION ALL
-SELECT 15, 'Power', '[power]', 1 UNION ALL
-SELECT 16, 'Momentum', '[momentum]', 1 UNION ALL
-SELECT 17, 'Density', '[density]', 1 UNION ALL
-SELECT 18, 'Pressure', '[pressure]', 1 UNION ALL
-SELECT 19, 'Torque', '[torque]', 1 UNION ALL
-SELECT 20, 'Viscosity', '[viscosity]', 1 UNION ALL
-SELECT 21, 'Fluidity', '[fluidity]', 1 UNION ALL
-SELECT 22, 'Concentration', '[concentration]', 1 UNION ALL
-SELECT 23, 'Mass Ratio', NULL, 0
+INSERT INTO `dimensions` (`name`)
+SELECT 'Dimensionless' UNION ALL
+SELECT 'Length' UNION ALL
+SELECT 'Time' UNION ALL
+SELECT 'Mass' UNION ALL
+SELECT 'Temperature' UNION ALL
+SELECT 'Area' UNION ALL
+SELECT 'Volume' UNION ALL
+SELECT 'Frequency' UNION ALL
+SELECT 'Speed' UNION ALL
+SELECT 'Volumetric Flow Rate' UNION ALL
+SELECT 'Acceleration' UNION ALL
+SELECT 'Force' UNION ALL
+SELECT 'Energy' UNION ALL
+SELECT 'Power' UNION ALL
+SELECT 'Momentum' UNION ALL
+SELECT 'Density' UNION ALL
+SELECT 'Pressure' UNION ALL
+SELECT 'Torque' UNION ALL
+SELECT 'Viscosity' UNION ALL
+SELECT 'Fluidity' UNION ALL
+SELECT 'Concentration' UNION ALL
+SELECT 'Mass Ratio' UNION ALL
+SELECT 'Cost Frequency'
 WHERE NOT EXISTS (SELECT 1 FROM `dimensions`);
 
 -- Insert into uoms if table is empty
-INSERT INTO `uoms` (`name`, `pint_name`, `symbol`, `pint_symbol`, `from_pint`, `dimension_id`)
-SELECT 'Void', 'void', 'N/A', NULL, 1, 1 UNION ALL
-SELECT 'Percentage', 'percentage', '%', '%', 1, 1 UNION ALL
-SELECT 'Board Foot', 'board_foot', 'FBM', 'FBM', 1, 7 UNION ALL
-SELECT 'British Thermal Unit', 'british_thermal_unit', 'Btu', 'Btu', 1, 19 UNION ALL
-SELECT 'Baud', 'baud', 'Bd', 'Bd', 1, 8 UNION ALL
-SELECT 'Becquerel', 'becquerel', 'Bq', 'Bq', 1, 8 UNION ALL
-SELECT 'International British Thermal Unit', 'international_british_thermal_unit', 'Btu it', 'Btu_it', 1, 19 UNION ALL
-SELECT 'Thermochemical British Thermal Unit', 'thermochemical_british_thermal_unit', 'Btu th', 'Btu_th', 1, 19 UNION ALL
-SELECT 'Curie', 'curie', 'Ci', 'Ci', 1, 8 UNION ALL
-SELECT 'Dalton', 'dalton', 'Da', 'Da', 1, 4 UNION ALL
-SELECT 'Therm', 'therm', 'thm', 'thm', 1, 19 UNION ALL
-SELECT 'Hartree', 'hartree', 'E h', 'E_h', 1, 19 UNION ALL
-SELECT 'Galileo', 'galileo', 'Gal', 'Gal', 1, 12 UNION ALL
-SELECT 'Hertz', 'hertz', 'Hz', 'Hz', 1, 8 UNION ALL
-SELECT 'Joule', 'joule', 'J', 'J', 1, 19 UNION ALL
-SELECT 'Kelvin', 'kelvin', 'K', 'K', 1, 5 UNION ALL
-SELECT 'Kilometer Per Hour', 'kilometer_per_hour', 'kph', 'kph', 1, 10 UNION ALL
-SELECT 'Liter', 'liter', 'l', 'l', 1, 7 UNION ALL
-SELECT 'Mile Per Hour', 'mile_per_hour', 'mph', 'mph', 1, 10 UNION ALL
-SELECT 'Newton', 'newton', 'N', 'N', 1, 13 UNION ALL
-SELECT 'Rydberg', 'rydberg', 'Ry', 'Ry', 1, 19 UNION ALL
-SELECT 'Imperial Barrel', 'imperial_barrel', 'imperial bbl', 'imperial_bbl', 1, 7 UNION ALL
-SELECT 'Imperial Bushel', 'imperial_bushel', 'imperial bu', 'imperial_bu', 1, 7 UNION ALL
-SELECT 'Imperial Cup', 'imperial_cup', 'imperial cp', 'imperial_cp', 1, 7 UNION ALL
-SELECT 'UK Hundredweight', 'UK_hundredweight', 'UK cwt', 'UK_cwt', 1, 4 UNION ALL
-SELECT 'Imperial Fluid Ounce', 'imperial_fluid_ounce', 'imperial floz', 'imperial_floz', 1, 7 UNION ALL
-SELECT 'UK Force Ton', 'UK_force_ton', 'UK force ton', 'UK_force_ton', 1, 13 UNION ALL
-SELECT 'Imperial Gallon', 'imperial_gallon', 'imperial gal', 'imperial_gal', 1, 7 UNION ALL
-SELECT 'Imperial Gill', 'imperial_gill', 'imperial gi', 'imperial_gi', 1, 7 UNION ALL
-SELECT 'Horsepower', 'horsepower', 'hp', 'hp', 1, 15 UNION ALL
-SELECT 'Imperial Pint', 'imperial_pint', 'imperial pt', 'imperial_pt', 1, 7 UNION ALL
-SELECT 'Imperial Peck', 'imperial_peck', 'imperial pk', 'imperial_pk', 1, 7 UNION ALL
-SELECT 'Imperial Quart', 'imperial_quart', 'imperial qt', 'imperial_qt', 1, 7 UNION ALL
-SELECT 'UK Ton', 'UK_ton', 'UK ton', 'UK_ton', 1, 4 UNION ALL
-SELECT 'US Hundredweight', 'US_hundredweight', 'US cwt', 'US_cwt', 1, 4 UNION ALL
-SELECT 'Dry Barrel', 'dry_barrel', 'dry barrel', 'dry_barrel', 1, 7 UNION ALL
-SELECT 'Dry Gallon', 'dry_gallon', 'dgal', 'dgal', 1, 7 UNION ALL
-SELECT 'Dry Pint', 'dry_pint', 'dpi', 'dpi', 1, 7 UNION ALL
-SELECT 'Dry Quart', 'dry_quart', 'dqt', 'dqt', 1, 7 UNION ALL
-SELECT 'Fluid Dram', 'fluid_dram', 'fldr', 'fldr', 1, 7 UNION ALL
-SELECT 'Fluid Ounce', 'fluid_ounce', 'floz', 'floz', 1, 7 UNION ALL
-SELECT 'US Force Ton', 'US_force_ton', 'US force ton', 'US_force_ton', 1, 13 UNION ALL
-SELECT 'Cup', 'cup', 'cp', 'cp', 1, 7 UNION ALL
-SELECT 'Fifth', 'fifth', 'fifth', 'fifth', 1, 7 UNION ALL
-SELECT 'Gallon', 'gallon', 'gal', 'gal', 1, 7 UNION ALL
-SELECT 'Gill', 'gill', 'gi', 'gi', 1, 7 UNION ALL
-SELECT 'Quart', 'quart', 'qt', 'qt', 1, 7 UNION ALL
-SELECT 'Pint', 'pint', 'pt', 'pt', 1, 7 UNION ALL
-SELECT 'Shot', 'shot', 'jig', 'jig', 1, 7 UNION ALL
-SELECT 'US Therm', 'US_therm', 'US therm', 'US_therm', 1, 19 UNION ALL
-SELECT 'US Ton', 'US_ton', 'US ton', 'US_ton', 1, 4 UNION ALL
-SELECT 'Volt Ampere', 'volt_ampere', 'VA', 'VA', 1, 15 UNION ALL
-SELECT 'Watt', 'watt', 'W', 'W', 1, 15 UNION ALL
-SELECT 'Conventional Watt 90', 'conventional_watt_90', 'W 90', 'W_90', 1, 15 UNION ALL
-SELECT 'Watt Hour', 'watt_hour', 'Wh', 'Wh', 1, 19 UNION ALL
-SELECT 'Year', 'year', 'a', 'a', 1, 3 UNION ALL
-SELECT 'Acre', 'acre', 'acre', 'acre', 1, 6 UNION ALL
-SELECT 'Acre Foot', 'acre_foot', 'acre foot', 'acre_foot', 1, 7 UNION ALL
-SELECT 'Apothecary Dram', 'apothecary_dram', 'ap dr', 'ap_dr', 1, 4 UNION ALL
-SELECT 'Apothecary Pound', 'apothecary_pound', 'ap lb', 'ap_lb', 1, 4 UNION ALL
-SELECT 'Apothecary Ounce', 'apothecary_ounce', 'ap oz', 'ap_oz', 1, 4 UNION ALL
-SELECT 'Are', 'are', 'are', 'are', 1, 6 UNION ALL
-SELECT 'Atmosphere Liter', 'atmosphere_liter', 'atm l', 'atm_l', 1, 19 UNION ALL
-SELECT 'Dram', 'dram', 'dr', 'dr', 1, 4 UNION ALL
-SELECT 'Ounce', 'ounce', 'oz', 'oz', 1, 4 UNION ALL
-SELECT 'Pound', 'pound', 'lb', 'lb', 1, 4 UNION ALL
-SELECT 'Barn', 'barn', 'b', 'b', 1, 6 UNION ALL
-SELECT 'Bag', 'bag', 'bag', 'bag', 1, 4 UNION ALL
-SELECT 'Barrel', 'barrel', 'bbl', 'bbl', 1, 7 UNION ALL
-SELECT 'Beer Barrel', 'beer_barrel', 'beer bbl', 'beer_bbl', 1, 7 UNION ALL
-SELECT 'Point', 'point', 'pp', 'pp', 1, 2 UNION ALL
-SELECT 'Slinch', 'slinch', 'blob', 'blob', 1, 4 UNION ALL
-SELECT 'Boiler Horsepower', 'boiler_horsepower', 'boiler horsepower', 'boiler_horsepower', 1, 15 UNION ALL
-SELECT 'Bushel', 'bushel', 'bu', 'bu', 1, 7 UNION ALL
-SELECT 'Speed Of Light', 'speed_of_light', 'c', 'c', 1, 10 UNION ALL
-SELECT 'Cables Length', 'cables_length', 'cables length', 'cables_length', 1, 2 UNION ALL
-SELECT 'Calorie', 'calorie', 'cal', 'cal', 1, 19 UNION ALL
-SELECT 'Fifteen Degree Calorie', 'fifteen_degree_calorie', 'cal 15', 'cal_15', 1, 19 UNION ALL
-SELECT 'International Calorie', 'international_calorie', 'cal it', 'cal_it', 1, 19 UNION ALL
-SELECT 'Carat', 'carat', 'ct', 'ct', 1, 4 UNION ALL
-SELECT 'Cubic Centimeter', 'cubic_centimeter', 'cc', 'cc', 1, 7 UNION ALL
-SELECT 'Degree Celsius', 'degree_Celsius', '°C', '°C', 1, 5 UNION ALL
-SELECT 'Centimeter', 'centimeter', 'cm', 'cm', 1, 2 UNION ALL
-SELECT 'Century', 'century', 'century', 'century', 1, 3 UNION ALL
-SELECT 'Chain', 'chain', 'chain', 'chain', 1, 2 UNION ALL
-SELECT 'Circular Mil', 'circular_mil', 'cmil', 'cmil', 1, 6 UNION ALL
-SELECT 'Common Year', 'common_year', 'common year', 'common_year', 1, 3 UNION ALL
-SELECT 'Cooling Tower Ton', 'cooling_tower_ton', 'cooling tower ton', 'cooling_tower_ton', 1, 15 UNION ALL
-SELECT 'Counts Per Second', 'counts_per_second', 'cps', 'cps', 1, 8 UNION ALL
-SELECT 'Cubic Foot', 'cubic_foot', 'cu ft', 'cu_ft', 1, 7 UNION ALL
-SELECT 'Cubic Inch', 'cubic_inch', 'cu in', 'cu_in', 1, 7 UNION ALL
-SELECT 'Cubic Yard', 'cubic_yard', 'cu yd', 'cu_yd', 1, 7 UNION ALL
-SELECT 'Hundredweight', 'hundredweight', 'cwt', 'cwt', 1, 4 UNION ALL
-SELECT 'Day', 'day', 'd', 'd', 1, 3 UNION ALL
-SELECT 'Decibelwatt', 'decibelwatt', 'dBW', 'dBW', 1, 15 UNION ALL
-SELECT 'Decibelmilliwatt', 'decibelmilliwatt', 'dBm', 'dBm', 1, 15 UNION ALL
-SELECT 'Decibelmicrowatt', 'decibelmicrowatt', 'dBu', 'dBu', 1, 15 UNION ALL
-SELECT 'Lattice Spacing Of Si', 'lattice_spacing_of_Si', 'd 220', 'd_220', 1, 2 UNION ALL
-SELECT 'Darcy', 'darcy', 'darcy', 'darcy', 1, 6 UNION ALL
-SELECT 'Decimeter', 'decimeter', 'dm', 'dm', 1, 2 UNION ALL
-SELECT 'Degree Fahrenheit', 'degree_Fahrenheit', '°F', '°F', 1, 5 UNION ALL
-SELECT 'Degree Rankine', 'degree_Rankine', '°R', '°R', 1, 5 UNION ALL
-SELECT 'Degree Reaumur', 'degree_Reaumur', '°Re', '°Re', 1, 5 UNION ALL
-SELECT 'Delta Degree Celsius', 'delta_degree_Celsius', 'Δ°C', 'Δ°C', 1, 5 UNION ALL
-SELECT 'Delta Degree Fahrenheit', 'delta_degree_Fahrenheit', 'Δ°F', 'Δ°F', 1, 5 UNION ALL
-SELECT 'Delta Degree Reaumur', 'delta_degree_Reaumur', 'Δ°Re', 'Δ°Re', 1, 5 UNION ALL
-SELECT 'Didot', 'didot', 'didot', 'didot', 1, 2 UNION ALL
-SELECT 'Pennyweight', 'pennyweight', 'dwt', 'dwt', 1, 4 UNION ALL
-SELECT 'Dyne', 'dyne', 'dyn', 'dyn', 1, 13 UNION ALL
-SELECT 'Electrical Horsepower', 'electrical_horsepower', 'electrical horsepower', 'electrical_horsepower', 1, 15 UNION ALL
-SELECT 'Eon', 'eon', 'eon', 'eon', 1, 3 UNION ALL
-SELECT 'Fathom', 'fathom', 'fathom', 'fathom', 1, 2 UNION ALL
-SELECT 'Foot', 'foot', 'ft', 'ft', 1, 2 UNION ALL
-SELECT 'Femtometer', 'femtometer', 'fm', 'fm', 1, 2 UNION ALL
-SELECT 'Fermi', 'fermi', 'fm', 'fm', 1, 2 UNION ALL
-SELECT 'Foot Per Second', 'foot_per_second', 'fps', 'fps', 1, 10 UNION ALL
-SELECT 'Foot Pound', 'foot_pound', 'ft lb', 'ft_lb', 1, 19 UNION ALL
-SELECT 'Force Gram', 'force_gram', 'gf', 'gf', 1, 13 UNION ALL
-SELECT 'Force Kilogram', 'force_kilogram', 'kgf', 'kgf', 1, 13 UNION ALL
-SELECT 'Force Long Ton', 'force_long_ton', 'force long ton', 'force_long_ton', 1, 13 UNION ALL
-SELECT 'Force Metric Ton', 'force_metric_ton', 'tf', 'tf', 1, 13 UNION ALL
-SELECT 'Force Ounce', 'force_ounce', 'ozf', 'ozf', 1, 13 UNION ALL
-SELECT 'Force Pound', 'force_pound', 'lbf', 'lbf', 1, 13 UNION ALL
-SELECT 'Force Ton', 'force_ton', 'force ton', 'force_ton', 1, 13 UNION ALL
-SELECT 'Fortnight', 'fortnight', 'fortnight', 'fortnight', 1, 3 UNION ALL
-SELECT 'Furlong', 'furlong', 'fur', 'fur', 1, 2 UNION ALL
-SELECT 'Gram', 'gram', 'g', 'g', 1, 4 UNION ALL
-SELECT 'Standard Gravity', 'standard_gravity', 'g 0', 'g_0', 1, 12 UNION ALL
-SELECT 'Grain', 'grain', 'gr', 'gr', 1, 4 UNION ALL
-SELECT 'Gregorian Year', 'gregorian_year', 'gregorian year', 'gregorian_year', 1, 3 UNION ALL
-SELECT 'Hour', 'hour', 'h', 'h', 1, 3 UNION ALL
-SELECT 'Hectare', 'hectare', 'ha', 'ha', 1, 6 UNION ALL
-SELECT 'Hand', 'hand', 'hand', 'hand', 1, 2 UNION ALL
-SELECT 'Hogshead', 'hogshead', 'hogshead', 'hogshead', 1, 7 UNION ALL
-SELECT 'Imperial Fluid Drachm', 'imperial_fluid_drachm', 'imperial fldr', 'imperial_fldr', 1, 7 UNION ALL
-SELECT 'Imperial Fluid Scruple', 'imperial_fluid_scruple', 'imperial fluid scruple', 'imperial_fluid_scruple', 1, 7 UNION ALL
-SELECT 'Imperial Minim', 'imperial_minim', 'imperial minim', 'imperial_minim', 1, 7 UNION ALL
-SELECT 'Inch', 'inch', 'in', 'in', 1, 2 UNION ALL
-SELECT 'Knot', 'knot', 'kt', 'kt', 1, 10 UNION ALL
-SELECT 'Mile', 'mile', 'mi', 'mi', 1, 2 UNION ALL
-SELECT 'Yard', 'yard', 'yd', 'yd', 1, 2 UNION ALL
-SELECT 'Kilogram', 'kilogram', 'kg', 'kg', 1, 4 UNION ALL
-SELECT 'Kilometer', 'kilometer', 'km', 'km', 1, 2 UNION ALL
-SELECT 'Kilometer Per Second', 'kilometer_per_second', 'kmps', 'kmps', 1, 10 UNION ALL
-SELECT 'Kip', 'kip', 'kip', 'kip', 1, 13 UNION ALL
-SELECT 'Lambda', 'lambda', 'λ', 'λ', 1, 7 UNION ALL
-SELECT 'Troy Pound', 'troy_pound', 'tlb', 'tlb', 1, 4 UNION ALL
-SELECT 'League', 'league', 'league', 'league', 1, 2 UNION ALL
-SELECT 'Leap Year', 'leap_year', 'leap year', 'leap_year', 1, 3 UNION ALL
-SELECT 'Link', 'link', 'li', 'li', 1, 2 UNION ALL
-SELECT 'Light Year', 'light_year', 'ly', 'ly', 1, 2 UNION ALL
-SELECT 'Long Hundredweight', 'long_hundredweight', 'long hundredweight', 'long_hundredweight', 1, 4 UNION ALL
-SELECT 'Long Ton', 'long_ton', 'long ton', 'long_ton', 1, 4 UNION ALL
-SELECT 'Synodic Month', 'synodic_month', 'synodic month', 'synodic_month', 1, 3 UNION ALL
-SELECT 'Meter', 'meter', 'm', 'm', 1, 2 UNION ALL
-SELECT 'Meter Per Second', 'meter_per_second', 'mps', 'mps', 1, 10 UNION ALL
-SELECT 'Metric Horsepower', 'metric_horsepower', 'metric horsepower', 'metric_horsepower', 1, 15 UNION ALL
-SELECT 'Tonne', 'metric_ton', 't', 't', 1, 4 UNION ALL
-SELECT 'Kilotonne', 'kilotonne', 'kt', 'kt', 0, 4 UNION ALL
-SELECT 'Microgram', 'microgram', 'µg', 'µg', 1, 4 UNION ALL
-SELECT 'Microliter', 'microliter', 'µl', 'µl', 1, 7 UNION ALL
-SELECT 'Micrometer', 'micrometer', 'µm', 'µm', 1, 2 UNION ALL
-SELECT 'Micron', 'micron', 'µ', 'µ', 1, 2 UNION ALL
-SELECT 'Thou', 'thou', 'th', 'th', 1, 2 UNION ALL
-SELECT 'Millennium', 'millennium', 'millennium', 'millennium', 1, 3 UNION ALL
-SELECT 'Milligram', 'milligram', 'mg', 'mg', 1, 4 UNION ALL
-SELECT 'Millimeter', 'millimeter', 'mm', 'mm', 1, 2 UNION ALL
-SELECT 'Minute', 'minute', 'min', 'min', 1, 3 UNION ALL
-SELECT 'Minim', 'minim', 'minim', 'minim', 1, 7 UNION ALL
-SELECT 'Month', 'month', 'month', 'month', 1, 3 UNION ALL
-SELECT 'Nautical Mile', 'nautical_mile', 'nmi', 'nmi', 1, 2 UNION ALL
-SELECT 'Oil Barrel', 'oil_barrel', 'oil bbl', 'oil_bbl', 1, 7 UNION ALL
-SELECT 'Troy Ounce', 'troy_ounce', 'toz', 'toz', 1, 4 UNION ALL
-SELECT 'Parsec', 'parsec', 'pc', 'pc', 1, 2 UNION ALL
-SELECT 'Poundal', 'poundal', 'pdl', 'pdl', 1, 13 UNION ALL
-SELECT 'Peck', 'peck', 'pk', 'pk', 1, 7 UNION ALL
-SELECT 'Rod', 'rod', 'rd', 'rd', 1, 2 UNION ALL
-SELECT 'Pica', 'pica', 'pica', 'pica', 1, 2 UNION ALL
-SELECT 'Quadrillion Btu', 'quadrillion_Btu', 'quad', 'quad', 1, 19 UNION ALL
-SELECT 'Quarter', 'quarter', 'quarter', 'quarter', 1, 4 UNION ALL
-SELECT 'Refrigeration Ton', 'refrigeration_ton', 'refrigeration ton', 'refrigeration_ton', 1, 15 UNION ALL
-SELECT 'Revolutions Per Minute', 'revolutions_per_minute', 'rpm', 'rpm', 1, 8 UNION ALL
-SELECT 'Revolutions Per Second', 'revolutions_per_second', 'rps', 'rps', 1, 8 UNION ALL
-SELECT 'Rhe', 'rhe', 'rhe', 'rhe', 1, 21 UNION ALL
-SELECT 'Second', 'second', 's', 's', 1, 3 UNION ALL
-SELECT 'Scaled Point', 'scaled_point', 'scaled point', 'scaled_point', 1, 2 UNION ALL
-SELECT 'Scruple', 'scruple', 'scruple', 'scruple', 1, 4 UNION ALL
-SELECT 'Square Survey Mile', 'square_survey_mile', 'square survey mile', 'square_survey_mile', 1, 6 UNION ALL
-SELECT 'Survey Foot', 'survey_foot', 'sft', 'sft', 1, 2 UNION ALL
-SELECT 'Shake', 'shake', 'shake', 'shake', 1, 3 UNION ALL
-SELECT 'Ton', 'ton', 'ton', 'ton', 1, 4 UNION ALL
-SELECT 'Sidereal Day', 'sidereal_day', 'sidereal day', 'sidereal_day', 1, 3 UNION ALL
-SELECT 'Sidereal Month', 'sidereal_month', 'sidereal month', 'sidereal_month', 1, 3 UNION ALL
-SELECT 'Sidereal Year', 'sidereal_year', 'sidereal year', 'sidereal_year', 1, 3 UNION ALL
-SELECT 'Thomson Cross Section', 'thomson_cross_section', 'σ e', 'σ_e', 1, 6 UNION ALL
-SELECT 'Standard Liter Per Minute', 'standard_liter_per_minute', 'slpm', 'slpm', 1, 15 UNION ALL
-SELECT 'Slug', 'slug', 'slug', 'slug', 1, 4 UNION ALL
-SELECT 'Survey Mile', 'survey_mile', 'smi', 'smi', 1, 2 UNION ALL
-SELECT 'Square Foot', 'square_foot', 'sq ft', 'sq_ft', 1, 6 UNION ALL
-SELECT 'Square Inch', 'square_inch', 'sq in', 'sq_in', 1, 6 UNION ALL
-SELECT 'Square Mile', 'square_mile', 'sq mi', 'sq_mi', 1, 6 UNION ALL
-SELECT 'Square Rod', 'square_rod', 'sq rod', 'sq_rod', 1, 6 UNION ALL
-SELECT 'Square Yard', 'square_yard', 'sq yd', 'sq_yd', 1, 6 UNION ALL
-SELECT 'Square League', 'square_league', 'square league', 'square_league', 1, 6 UNION ALL
-SELECT 'Stere', 'stere', 'stere', 'stere', 1, 7 UNION ALL
-SELECT 'Stone', 'stone', 'stone', 'stone', 1, 4 UNION ALL
-SELECT 'Sverdrup', 'sverdrup', 'sv', 'sv', 1, 11 UNION ALL
-SELECT 'Svedberg', 'svedberg', 'svedberg', 'svedberg', 1, 3 UNION ALL
-SELECT 'Ton Tnt', 'ton_TNT', 'tTNT', 'tTNT', 1, 19 UNION ALL
-SELECT 'Tablespoon', 'tablespoon', 'tbsp', 'tbsp', 1, 7 UNION ALL
-SELECT 'Teaspoon', 'teaspoon', 'tsp', 'tsp', 1, 7 UNION ALL
-SELECT 'Tex Cicero', 'tex_cicero', 'tex cicero', 'tex_cicero', 1, 2 UNION ALL
-SELECT 'Tex Didot', 'tex_didot', 'tex didot', 'tex_didot', 1, 2 UNION ALL
-SELECT 'Tex Pica', 'tex_pica', 'tex pica', 'tex_pica', 1, 2 UNION ALL
-SELECT 'Tex Point', 'tex_point', 'tex point', 'tex_point', 1, 2 UNION ALL
-SELECT 'Tonne Of Oil Equivalent', 'tonne_of_oil_equivalent', 'toe', 'toe', 1, 19 UNION ALL
-SELECT 'Tropical Month', 'tropical_month', 'tropical month', 'tropical_month', 1, 3 UNION ALL
-SELECT 'Tropical Year', 'tropical_year', 'tropical year', 'tropical_year', 1, 3 UNION ALL
-SELECT 'Week', 'week', 'week', 'week', 1, 3 UNION ALL
-SELECT 'Grams / Tonne', 'gram / tonne', 'g/t', 'g/t', 0, 23 UNION ALL
-SELECT 'Grams / Kilotonne', 'gram / kilotonne', 'g/kt', 'g/kt', 0, 23 UNION ALL
-SELECT 'Kilograms / Tonne', 'kilogram / tonne', 'kg/t', 'kg/t', 0, 23
+INSERT INTO `uoms` (`name`, `symbol`, `dimension_id`)
+SELECT 'Each', 'ea', (SELECT id FROM dimensions WHERE name = 'Dimensionless') UNION ALL
+SELECT 'Dozen', 'doz', (SELECT id FROM dimensions WHERE name = 'Dimensionless') UNION ALL
+SELECT 'Percent', '%', (SELECT id FROM dimensions WHERE name = 'Dimensionless') UNION ALL
+SELECT 'Meter', 'm', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Centimeter', 'cm', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Kilometer', 'km', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Inch', 'in', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Foot', 'ft', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Mile', 'mi', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Millimeter', 'mm', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Yard', 'yd', (SELECT id FROM dimensions WHERE name = 'Length') UNION ALL
+SELECT 'Millisecond', 'ms', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Second', 's', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Minute', 'min', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Hour', 'hr', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Day', 'day', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Week', 'week', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Month', 'month', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Year', 'year', (SELECT id FROM dimensions WHERE name = 'Time') UNION ALL
+SELECT 'Milligram', 'mg', (SELECT id FROM dimensions WHERE name = 'Mass') UNION ALL
+SELECT 'Gram', 'g', (SELECT id FROM dimensions WHERE name = 'Mass') UNION ALL
+SELECT 'Kilogram', 'kg', (SELECT id FROM dimensions WHERE name = 'Mass') UNION ALL
+SELECT 'Tonne', 't', (SELECT id FROM dimensions WHERE name = 'Mass') UNION ALL
+SELECT 'Ounce', 'oz', (SELECT id FROM dimensions WHERE name = 'Mass') UNION ALL
+SELECT 'Pound', 'lb', (SELECT id FROM dimensions WHERE name = 'Mass') UNION ALL
+SELECT 'Degree Celsius', '°C', (SELECT id FROM dimensions WHERE name = 'Temperature') UNION ALL
+SELECT 'Degree Fahrenheit', '°F', (SELECT id FROM dimensions WHERE name = 'Temperature') UNION ALL
+SELECT 'Kelvin', 'K', (SELECT id FROM dimensions WHERE name = 'Temperature') UNION ALL
+SELECT 'Square meter', 'm²', (SELECT id FROM dimensions WHERE name = 'Area') UNION ALL
+SELECT 'Square kilometer', 'km²', (SELECT id FROM dimensions WHERE name = 'Area') UNION ALL
+SELECT 'Square foot', 'sq ft', (SELECT id FROM dimensions WHERE name = 'Area') UNION ALL
+SELECT 'Hectare', 'ha', (SELECT id FROM dimensions WHERE name = 'Area') UNION ALL
+SELECT 'Acre', 'acre', (SELECT id FROM dimensions WHERE name = 'Area') UNION ALL
+SELECT 'Cubic meter', 'm³', (SELECT id FROM dimensions WHERE name = 'Volume') UNION ALL
+SELECT 'Liter', 'L', (SELECT id FROM dimensions WHERE name = 'Volume') UNION ALL
+SELECT 'Milliliter', 'mL', (SELECT id FROM dimensions WHERE name = 'Volume') UNION ALL
+SELECT 'Gallon', 'gal', (SELECT id FROM dimensions WHERE name = 'Volume') UNION ALL
+SELECT 'Cubic foot', 'cu ft', (SELECT id FROM dimensions WHERE name = 'Volume') UNION ALL
+SELECT 'Hertz', 'Hz', (SELECT id FROM dimensions WHERE name = 'Frequency') UNION ALL
+SELECT 'Kilohertz', 'kHz', (SELECT id FROM dimensions WHERE name = 'Frequency') UNION ALL
+SELECT 'Revolutions per minute', 'rpm', (SELECT id FROM dimensions WHERE name = 'Frequency') UNION ALL
+SELECT 'Meter per second', 'm/s', (SELECT id FROM dimensions WHERE name = 'Speed') UNION ALL
+SELECT 'Kilometer per hour', 'km/h', (SELECT id FROM dimensions WHERE name = 'Speed') UNION ALL
+SELECT 'Mile per hour', 'mph', (SELECT id FROM dimensions WHERE name = 'Speed') UNION ALL
+SELECT 'Cubic meter per second', 'm³/s', (SELECT id FROM dimensions WHERE name = 'Volumetric Flow Rate') UNION ALL
+SELECT 'Liter per minute', 'L/min', (SELECT id FROM dimensions WHERE name = 'Volumetric Flow Rate') UNION ALL
+SELECT 'Meter per second squared', 'm/s²', (SELECT id FROM dimensions WHERE name = 'Acceleration') UNION ALL
+SELECT 'Gal', 'Gal', (SELECT id FROM dimensions WHERE name = 'Acceleration') UNION ALL
+SELECT 'Newton', 'N', (SELECT id FROM dimensions WHERE name = 'Force') UNION ALL
+SELECT 'Pound-force', 'lbf', (SELECT id FROM dimensions WHERE name = 'Force') UNION ALL
+SELECT 'Joule', 'J', (SELECT id FROM dimensions WHERE name = 'Energy') UNION ALL
+SELECT 'Kilowatt-hour', 'kWh', (SELECT id FROM dimensions WHERE name = 'Energy') UNION ALL
+SELECT 'Calorie', 'cal', (SELECT id FROM dimensions WHERE name = 'Energy') UNION ALL
+SELECT 'Watt', 'W', (SELECT id FROM dimensions WHERE name = 'Power') UNION ALL
+SELECT 'Kilowatt', 'kW', (SELECT id FROM dimensions WHERE name = 'Power') UNION ALL
+SELECT 'Horsepower', 'hp', (SELECT id FROM dimensions WHERE name = 'Power') UNION ALL
+SELECT 'Kilogram meter per second', 'kg·m/s', (SELECT id FROM dimensions WHERE name = 'Momentum') UNION ALL
+SELECT 'Kilogram per cubic meter', 'kg/m³', (SELECT id FROM dimensions WHERE name = 'Density') UNION ALL
+SELECT 'Gram per cubic centimeter', 'g/cm³', (SELECT id FROM dimensions WHERE name = 'Density') UNION ALL
+SELECT 'Pascal', 'Pa', (SELECT id FROM dimensions WHERE name = 'Pressure') UNION ALL
+SELECT 'Bar', 'bar', (SELECT id FROM dimensions WHERE name = 'Pressure') UNION ALL
+SELECT 'Pound per square inch', 'psi', (SELECT id FROM dimensions WHERE name = 'Pressure') UNION ALL
+SELECT 'Newton-meter', 'N·m', (SELECT id FROM dimensions WHERE name = 'Torque') UNION ALL
+SELECT 'Pound-foot', 'lb·ft', (SELECT id FROM dimensions WHERE name = 'Torque') UNION ALL
+SELECT 'Pascal-second', 'Pa·s', (SELECT id FROM dimensions WHERE name = 'Viscosity') UNION ALL
+SELECT 'Poise', 'P', (SELECT id FROM dimensions WHERE name = 'Viscosity') UNION ALL
+SELECT 'Reciprocal pascal-second', '1/(Pa·s)', (SELECT id FROM dimensions WHERE name = 'Fluidity') UNION ALL
+SELECT 'Rhe', 'rhe', (SELECT id FROM dimensions WHERE name = 'Fluidity') UNION ALL
+SELECT 'Molar', 'M', (SELECT id FROM dimensions WHERE name = 'Concentration') UNION ALL
+SELECT 'Millimolar', 'mM', (SELECT id FROM dimensions WHERE name = 'Concentration') UNION ALL
+SELECT 'Parts per million', 'ppm', (SELECT id FROM dimensions WHERE name = 'Concentration') UNION ALL
+SELECT 'Percent', '%', (SELECT id FROM dimensions WHERE name = 'Mass Ratio') UNION ALL
+SELECT 'Parts per million', 'ppm', (SELECT id FROM dimensions WHERE name = 'Mass Ratio') UNION ALL
+SELECT 'Kilogram per kilogram', 'kg/kg', (SELECT id FROM dimensions WHERE name = 'Mass Ratio') UNION ALL
+SELECT 'Grams Per Tonne', 'g/t', (SELECT id FROM dimensions WHERE name = 'Mass Ratio') UNION ALL
+SELECT 'Cost Per Hour', 'cost/h', (SELECT id FROM dimensions WHERE name = 'Cost Frequency') UNION ALL
+SELECT 'Cost Per Shift', 'cost/shift', (SELECT id FROM dimensions WHERE name = 'Cost Frequency')
 WHERE NOT EXISTS (SELECT 1 FROM `uoms`);
 
+-- Insert into conversions if table is empty
+INSERT INTO `conversions` (`from_uom_id`, `to_uom_id`, `expression`)
+
+-- Dimensionless conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Each' AND dimension_id = 1), (SELECT id FROM uoms WHERE name = 'Dozen' AND dimension_id = 1), '($x / 12)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Dozen' AND dimension_id = 1), (SELECT id FROM uoms WHERE name = 'Each' AND dimension_id = 1), '($x * 12)'
+
+-- Length conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Millimeter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Yard' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x * 0.9144)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Yard' AND dimension_id = 2), '($x / 0.9144)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Centimeter' AND dimension_id = 2), '($x * 100)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Centimeter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x / 100)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Kilometer' AND dimension_id = 2), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilometer' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x * 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Inch' AND dimension_id = 2), '($x / 0.0254)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Inch' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x * 0.0254)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Foot' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x * 0.3048)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Foot' AND dimension_id = 2), '($x / 0.3048)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Mile' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), '($x * 1609.34)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter' AND dimension_id = 2), (SELECT id FROM uoms WHERE name = 'Mile' AND dimension_id = 2), '($x / 1609.34)' UNION ALL
+
+-- Time conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Second' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Minute' AND dimension_id = 3), '($x / 60)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Minute' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Second' AND dimension_id = 3), '($x * 60)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Hour' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Minute' AND dimension_id = 3), '($x * 60)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Minute' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Hour' AND dimension_id = 3), '($x / 60)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Hour' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Day' AND dimension_id = 3), '($x / 24)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Day' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Hour' AND dimension_id = 3), '($x * 24)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Week' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Day' AND dimension_id = 3), '($x * 7)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Day' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Week' AND dimension_id = 3), '($x / 7)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Month' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Year' AND dimension_id = 3), '($x / 12)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Year' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Month' AND dimension_id = 3), '($x * 12)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Day' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Year' AND dimension_id = 3), '($x / 365)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Year' AND dimension_id = 3), (SELECT id FROM uoms WHERE name = 'Day' AND dimension_id = 3), '($x * 365)' UNION ALL
+
+-- Mass conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Kilogram' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Gram' AND dimension_id = 4), '($x * 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Gram' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Kilogram' AND dimension_id = 4), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Pound' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Kilogram' AND dimension_id = 4), '($x * 0.453592)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilogram' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Pound' AND dimension_id = 4), '($x / 0.453592)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Milligram' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Gram' AND dimension_id = 4), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Ounce' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Kilogram' AND dimension_id = 4), '($x * 0.0283495)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilogram' AND dimension_id = 4), (SELECT id FROM uoms WHERE name = 'Ounce' AND dimension_id = 4), '($x / 0.0283495)' UNION ALL
+
+-- Temperature conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Degree Celsius' AND dimension_id = 5), (SELECT id FROM uoms WHERE name = 'Degree Fahrenheit' AND dimension_id = 5), '($x * 1.8) + 32' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Degree Fahrenheit' AND dimension_id = 5), (SELECT id FROM uoms WHERE name = 'Degree Celsius' AND dimension_id = 5), '($x - 32) / 1.8' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Degree Celsius' AND dimension_id = 5), (SELECT id FROM uoms WHERE name = 'Kelvin' AND dimension_id = 5), '$x + 273.15' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kelvin' AND dimension_id = 5), (SELECT id FROM uoms WHERE name = 'Degree Celsius' AND dimension_id = 5), '$x - 273.15' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Degree Fahrenheit' AND dimension_id = 5), (SELECT id FROM uoms WHERE name = 'Kelvin' AND dimension_id = 5), '(($x - 32) * 5/9) + 273.15' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kelvin' AND dimension_id = 5), (SELECT id FROM uoms WHERE name = 'Degree Fahrenheit' AND dimension_id = 5), '(($x - 273.15) * 9/5) + 32' UNION ALL
+
+-- Area conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Square meter' AND dimension_id = 6), (SELECT id FROM uoms WHERE name = 'Hectare' AND dimension_id = 6), '($x / 10000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Hectare' AND dimension_id = 6), (SELECT id FROM uoms WHERE name = 'Square meter' AND dimension_id = 6), '($x * 10000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Acre' AND dimension_id = 6), (SELECT id FROM uoms WHERE name = 'Square meter' AND dimension_id = 6), '($x * 4046.86)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Square meter' AND dimension_id = 6), (SELECT id FROM uoms WHERE name = 'Acre' AND dimension_id = 6), '($x / 4046.86)' UNION ALL
+
+-- Volume conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Liter' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Cubic meter' AND dimension_id = 7), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Cubic meter' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Liter' AND dimension_id = 7), '($x * 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Gallon' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Liter' AND dimension_id = 7), '($x * 3.78541)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Liter' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Gallon' AND dimension_id = 7), '($x / 3.78541)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Milliliter' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Liter' AND dimension_id = 7), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Liter' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Milliliter' AND dimension_id = 7), '($x * 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Cubic foot' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Cubic meter' AND dimension_id = 7), '($x * 0.0283168)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Cubic meter' AND dimension_id = 7), (SELECT id FROM uoms WHERE name = 'Cubic foot' AND dimension_id = 7), '($x / 0.0283168)' UNION ALL
+
+-- Force conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Newton' AND dimension_id = 12), (SELECT id FROM uoms WHERE name = 'Pound-force' AND dimension_id = 12), '($x / 4.44822)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Pound-force' AND dimension_id = 12), (SELECT id FROM uoms WHERE name = 'Newton' AND dimension_id = 12), '($x * 4.44822)' UNION ALL
+
+-- Speed conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Mile per hour' AND dimension_id = 9), (SELECT id FROM uoms WHERE name = 'Kilometer per hour' AND dimension_id = 9), '($x * 1.60934)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilometer per hour' AND dimension_id = 9), (SELECT id FROM uoms WHERE name = 'Mile per hour' AND dimension_id = 9), '($x / 1.60934)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Meter per second' AND dimension_id = 9), (SELECT id FROM uoms WHERE name = 'Kilometer per hour' AND dimension_id = 9), '($x * 3.6)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilometer per hour' AND dimension_id = 9), (SELECT id FROM uoms WHERE name = 'Meter per second' AND dimension_id = 9), '($x / 3.6)' UNION ALL
+
+-- Energy conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Kilowatt-hour' AND dimension_id = 13), (SELECT id FROM uoms WHERE name = 'Joule' AND dimension_id = 13), '($x * 3600000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Calorie' AND dimension_id = 13), (SELECT id FROM uoms WHERE name = 'Joule' AND dimension_id = 13), '($x * 4184)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Joule' AND dimension_id = 13), (SELECT id FROM uoms WHERE name = 'Calorie' AND dimension_id = 13), '($x / 4184)' UNION ALL
+
+-- Pressure conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Bar' AND dimension_id = 17), (SELECT id FROM uoms WHERE name = 'Pascal' AND dimension_id = 17), '($x * 100000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Pound per square inch' AND dimension_id = 17), (SELECT id FROM uoms WHERE name = 'Pascal' AND dimension_id = 17), '($x * 6894.76)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Pascal' AND dimension_id = 17), (SELECT id FROM uoms WHERE name = 'Pound per square inch' AND dimension_id = 17), '($x / 6894.76)' UNION ALL
+
+-- Viscosity conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Poise' AND dimension_id = 19), (SELECT id FROM uoms WHERE name = 'Pascal-second' AND dimension_id = 19), '($x / 10)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Pascal-second' AND dimension_id = 19), (SELECT id FROM uoms WHERE name = 'Poise' AND dimension_id = 19), '($x * 10)' UNION ALL
+
+-- Frequency conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Revolutions per minute' AND dimension_id = 8), (SELECT id FROM uoms WHERE name = 'Hertz' AND dimension_id = 8), '($x / 60)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Hertz' AND dimension_id = 8), (SELECT id FROM uoms WHERE name = 'Revolutions per minute' AND dimension_id = 8), '($x * 60)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilohertz' AND dimension_id = 8), (SELECT id FROM uoms WHERE name = 'Hertz' AND dimension_id = 8), '($x * 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Hertz' AND dimension_id = 8), (SELECT id FROM uoms WHERE name = 'Kilohertz' AND dimension_id = 8), '($x / 1000)' UNION ALL
+
+-- Density conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Gram per cubic centimeter' AND dimension_id = 16), (SELECT id FROM uoms WHERE name = 'Kilogram per cubic meter' AND dimension_id = 16), '($x * 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilogram per cubic meter' AND dimension_id = 16), (SELECT id FROM uoms WHERE name = 'Gram per cubic centimeter' AND dimension_id = 16), '($x / 1000)' UNION ALL
+
+-- Power conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Horsepower' AND dimension_id = 14), (SELECT id FROM uoms WHERE name = 'Watt' AND dimension_id = 14), '($x * 745.7)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Watt' AND dimension_id = 14), (SELECT id FROM uoms WHERE name = 'Horsepower' AND dimension_id = 14), '($x / 745.7)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Watt' AND dimension_id = 14), (SELECT id FROM uoms WHERE name = 'Kilowatt' AND dimension_id = 14), '($x / 1000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Kilowatt' AND dimension_id = 14), (SELECT id FROM uoms WHERE name = 'Watt' AND dimension_id = 14), '($x * 1000)' UNION ALL
+
+-- Cost Frequency conversions
+SELECT (SELECT id FROM uoms WHERE name = 'Cost Per Hour' AND dimension_id = 23), (SELECT id FROM uoms WHERE name = 'Cost Per Shift' AND dimension_id = 23), '($x * 8)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Cost Per Shift' AND dimension_id = 23), (SELECT id FROM uoms WHERE name = 'Cost Per Hour' AND dimension_id = 23), '($x / 8)'
+
+WHERE NOT EXISTS (SELECT 1 FROM `conversions`);
+
 -- Insert into constants if table is empty
-INSERT INTO `constants` (`id`, `variable_name`, `display_name`, `value`, `uom_id`, `order_number`)
-SELECT 1, 'pi', 'PI', 3.14159265358979323846, 1, 1 UNION ALL
-SELECT 2, 'e', 'Eulers number', 2.71828182845904523536, 1, 2
+INSERT INTO `constants` (`variable_name`, `display_name`, `value`, `uom_id`, `order_number`)
+SELECT 'pi', 'PI', 3.14159265358979323846, NULL, 1 UNION ALL
+SELECT 'e', 'Eulers number', 2.71828182845904523536, NULL, 2
 WHERE NOT EXISTS (SELECT 1 FROM `constants`);
 
 -- Insert into prompts if table is empty
-INSERT INTO `prompts` (`id`, `name`, `search_prompt`, `llm_prompt`, `order_number`)
-SELECT 1, 'Measured and Inidicated', 'What are the ore tonnes and ounces that are measured and indicated?', 'What are the ore tonnes and ounces that are measured and indicated?', 6 UNION ALL
-SELECT 2, 'Start date', 'What is the expected or actual start date of mining?', 'What is the expected or actual start date of mining?', 1 UNION ALL
-SELECT 3, 'Life of mine', 'What is the expected or actual life of the mine?', 'What is the expected or actual life of the mine?', 2 UNION ALL
-SELECT 4, 'Mineral Inventory', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 4 UNION ALL
-SELECT 5, 'Processing methods', 'What processing methods are used and is the deposit open to gravity separation?', 'What processing methods are used and is the deposit open to gravity separation?', 5 UNION ALL
-SELECT 6, 'Gold Recovery', 'What is the expected or actual recovery of gold?', 'What is the expected or actual recovery of gold?', 3 UNION ALL
-SELECT 7, 'Type of tailings', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 7 UNION ALL
-SELECT 8, 'Tailings dam type', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 8 UNION ALL
-SELECT 9, 'History', 'What is the mining history of the area in which mining is planned or occurring?', 'What is the mining history of the area in which mining is planned or occurring?', 9 UNION ALL
-SELECT 10, 'poly-metallic', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
-SELECT 11, 'Tailings plans', 'Are there any detailed tailings deposition plans available?', 'Are there any detailed tailings deposition plans available?', 11
+INSERT INTO `prompts` (`name`, `search_prompt`, `llm_prompt`, `order_number`)
+SELECT 'Measured and Inidicated', 'What are the ore tonnes and ounces that are measured and indicated?', 'What are the ore tonnes and ounces that are measured and indicated?', 6 UNION ALL
+SELECT 'Start date', 'What is the expected or actual start date of mining?', 'What is the expected or actual start date of mining?', 1 UNION ALL
+SELECT 'Life of mine', 'What is the expected or actual life of the mine?', 'What is the expected or actual life of the mine?', 2 UNION ALL
+SELECT 'Mineral Inventory', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 4 UNION ALL
+SELECT 'Processing methods', 'What processing methods are used and is the deposit open to gravity separation?', 'What processing methods are used and is the deposit open to gravity separation?', 5 UNION ALL
+SELECT 'Gold Recovery', 'What is the expected or actual recovery of gold?', 'What is the expected or actual recovery of gold?', 3 UNION ALL
+SELECT 'Type of tailings', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 7 UNION ALL
+SELECT 'Tailings dam type', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 8 UNION ALL
+SELECT 'History', 'What is the mining history of the area in which mining is planned or occurring?', 'What is the mining history of the area in which mining is planned or occurring?', 9 UNION ALL
+SELECT 'poly-metallic', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
+SELECT 'Tailings plans', 'Are there any detailed tailings deposition plans available?', 'Are there any detailed tailings deposition plans available?', 11
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);
 
 -- Insert into roles if table is empty
@@ -287,27 +257,27 @@ SELECT 2, 'STANDARD'
 WHERE NOT EXISTS (SELECT 1 FROM `roles`);
 
 -- Insert into users if table is empty
-INSERT INTO `users` (`id`, `first_name`, `last_name`, `user_name`, `password_hash`, `role_id`)
-SELECT 1, 'Luka', 'Samac', 'luka', '$2a$10$kNvIGG8ebAY.S7Iq83rSMusts24oP1H2sZF0qFjcs3BNnhnomCBKK', 1 UNION ALL
-SELECT 2, 'Justin', 'Ballaro', 'justin', '$2a$10$gRowYdwxj2gfKiLgDMY7aeA0mi7SgtplkYC3EjvqvZabBFybkafMS', 1 UNION ALL
-SELECT 3, 'Max', 'Hajdecki', 'max', '$2a$10$k7tYIhVYaEr7PeDNKALJOep.g4EVQPR7z3OHqGwlGi4mlmG6a8oMm', 1
+INSERT INTO `users` (`first_name`, `last_name`, `user_name`, `password_hash`, `role_id`)
+SELECT 'Luka', 'Samac', 'luka', '$2a$10$kNvIGG8ebAY.S7Iq83rSMusts24oP1H2sZF0qFjcs3BNnhnomCBKK', 1 UNION ALL
+SELECT 'Justin', 'Ballaro', 'justin', '$2a$10$gRowYdwxj2gfKiLgDMY7aeA0mi7SgtplkYC3EjvqvZabBFybkafMS', 1 UNION ALL
+SELECT 'Max', 'Hajdecki', 'max', '$2a$10$k7tYIhVYaEr7PeDNKALJOep.g4EVQPR7z3OHqGwlGi4mlmG6a8oMm', 1
 WHERE NOT EXISTS (SELECT 1 FROM `users`);
 
 -- Insert into steps if table is empty
-INSERT INTO `steps` (`id`, `deleted_at`, `name`, `icon_name`, `order_number`)
-SELECT 1, NULL, 'Report Dissection', 'content_cut', 1 UNION ALL
-SELECT 2, NULL, 'Embedding Generation', 'access_time', 2 UNION ALL
-SELECT 3, NULL, 'Similarities Comparison', 'compare_arrows', 3 UNION ALL
-SELECT 4, NULL, 'Answers Extraction', 'attach_money', 4 UNION ALL
-SELECT 5, NULL, 'Expression Evaluation', 'numbers', 5
+INSERT INTO `steps` (`name`, `icon_name`, `order_number`)
+SELECT 'Report Dissection', 'content_cut', 1 UNION ALL
+SELECT 'Embedding Generation', 'access_time', 2 UNION ALL
+SELECT 'Similarities Comparison', 'compare_arrows', 3 UNION ALL
+SELECT 'Answers Extraction', 'attach_money', 4 UNION ALL
+SELECT 'Expression Evaluation', 'numbers', 5
 WHERE NOT EXISTS (SELECT 1 FROM `steps`);
 
 -- Insert into task_statuses if table is empty
-INSERT INTO `task_statuses` (`id`, `deleted_at`, `name`, `description`)
-SELECT 1, NULL, 'Queued', '' UNION ALL
-SELECT 2, NULL, 'Executing', '' UNION ALL
-SELECT 3, NULL, 'Completed', '' UNION ALL
-SELECT 4, NULL, 'Cancelled', '' UNION ALL
-SELECT 5, NULL, 'Critical Failure', '' UNION ALL
-SELECT 6, NULL, 'General Failure', ''
+INSERT INTO `task_statuses` (`name`, `description`)
+SELECT 'Queued', '' UNION ALL
+SELECT 'Executing', '' UNION ALL
+SELECT 'Completed', '' UNION ALL
+SELECT 'Cancelled', '' UNION ALL
+SELECT 'Critical Failure', '' UNION ALL
+SELECT 'General Failure', ''
 WHERE NOT EXISTS (SELECT 1 FROM `task_statuses`);

@@ -9,6 +9,7 @@ import tiktoken
 from app import Config
 from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM, Task
 from app.services.ReportParametersService import parse_and_save_json
+from app.utils.units_util import get_by_conversions_leading_to
 
 not_found_message = "I Do Not Know!"
 
@@ -75,7 +76,7 @@ def get_messages(prompt: Prompt, model: str):
 
 def get_units_entry(parameter: Parameter):
     if parameter is not None and parameter.uom_id is not None:
-        all_uom = UOM.get_siblings(parameter.uom_id)
+        all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
         parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
     elif parameter is not None and parameter.dimension_id is not None:
         all_uom = Dimension.get_uoms(parameter.dimension_id)
