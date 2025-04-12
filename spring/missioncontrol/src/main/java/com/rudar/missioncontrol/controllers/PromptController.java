@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 @RestController
 @RequestMapping("/api/prompts")
@@ -38,6 +39,11 @@ public class PromptController extends BaseController<Prompt> {
         if(req.getPromptIds() == null || req.getPromptIds().isEmpty()) return ResponseEntity.badRequest().build();
         Boolean success = promptsService.deletePromptOutputs(req.getReportId(), req.getPromptIds());
         return ResponseEntity.ok(success);
+    }
+
+    @Override
+    protected Supplier<List<Prompt>> getFindAllNonDeletedMethod(){
+        return () -> promptsService.findAllNotDeletedWithParameterIds(null);
     }
 
 }

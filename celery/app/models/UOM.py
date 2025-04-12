@@ -33,9 +33,9 @@ class UOM(Base):
         
         query = f"""SELECT * 
                     FROM uoms 
-                    WHERE name = %s AND is_deleted = 0
+                    WHERE (name = %s OR symbol = %s) AND is_deleted = 0
                     """
-        list_of_one = UOM.execute_select_query(query, (name,))
+        list_of_one = UOM.execute_select_query(query, (name, name))
         
         if list_of_one is not None and len(list_of_one) > 0:
             return list_of_one[0]

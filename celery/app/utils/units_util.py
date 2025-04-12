@@ -1,9 +1,9 @@
 from collections import deque
 
-from app.models.Conversion import Conversion
-from app.utils.expressions_util import evaluate_conversions
+from app.models.Conversion import Conversion, Task
+from app.utils.expressions_util import ExpressionsUtil
 
-def converter(value: float, from_uom: int, to_uom: int) -> float:
+def converter(value: float, from_uom: int, to_uom: int, task: Task) -> float:
     if from_uom is None or not from_uom.id:
         raise ValueError("From-Unit cannot be None to convert")
     elif to_uom is None or not to_uom.id:
@@ -13,12 +13,16 @@ def converter(value: float, from_uom: int, to_uom: int) -> float:
     
     conversions = Conversion.get_conversions(from_uom.id)
     conv_path = find_conversion_path(conversions, from_uom.id, to_uom.id)
-    return evaluate_conversions(value, [conv.expression for conv in conv_path])
+    
+    if conv_path is None:
+        raise ValueError(f"No possible path provided to convert from {from_uom.name} to {to_uom.name}")
+    
+    return ExpressionsUtil.evaluate_conversions(value, conv_path, task)
 
 
 def find_conversion_path(conversions, from_uom_id, to_uom_id):
     if from_uom_id == to_uom_id:
-        return []
+        return None
     
     # Build adjacency list
     adj = {}
@@ -49,4 +53,4 @@ def find_conversion_path(conversions, from_uom_id, to_uom_id):
                 queue.append((next_uom, current_path + [conv]))
     
     # If no path found
-    return None 
+    return None

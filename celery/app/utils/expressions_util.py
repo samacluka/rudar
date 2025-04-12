@@ -4,7 +4,7 @@ logger = logging.getLogger(__name__)
 from typing import Dict, List
 import re
 import math
-from app.models import Evaluation, Expression, Task
+from app.models import Evaluation, Expression, Task, Conversion
 from collections import deque
 
 class ExpressionsUtil:
@@ -84,6 +84,7 @@ class ExpressionsUtil:
             except Exception as e:
                 evaluation.error_notes = str(e)
                 task.save_error_note(str(e))
+                logger.error(str(e))
 
             variables[variable_name] = result
             
@@ -97,7 +98,7 @@ class ExpressionsUtil:
         return evaluated
     
     @staticmethod
-    def evaluate_conversions(value: float, expressions: List[str]):
+    def evaluate_conversions(value: float, expressions: List[Conversion], task: Task):
         if expressions is None or len(expressions) == 0:
             return value
 
@@ -105,8 +106,9 @@ class ExpressionsUtil:
 
         for expression in expressions:
             try:
-                variables["x"] = ExpressionsUtil.evaluate(variables, expression.expression)
+                variables["x"] = ExpressionsUtil.evaluate(variables, expression)
             except Exception as e:
+                task.save_error_note(str(e))
                 logger.error(str(e))
 
         return variables["x"]
