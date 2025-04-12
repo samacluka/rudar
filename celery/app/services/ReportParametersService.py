@@ -110,8 +110,9 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                         try:
                             report_param.number_value = converter(
                                 value       = parsed_json[parameter.variable_name], 
-                                from_uom   = UOM.get_by_name(parsed_json[f"{parameter.variable_name}_units"]), 
-                                to_uom     = parameter.uom.id
+                                from_uom    = UOM.get_by_name(parsed_json[f"{parameter.variable_name}_units"]), 
+                                to_uom      = parameter.uom,
+                                task        = task
                             )
                         except Exception as e:
                             logger.error(f"Failed to convert units [parameter id: {parameter.id}]: {e}")

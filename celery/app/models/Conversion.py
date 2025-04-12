@@ -35,6 +35,14 @@ class Conversion(Base):
                 JOIN connected_uoms cu ON c.from_uom_id = cu.uom_id
                 JOIN uoms u_to ON u_to.id = c.to_uom_id AND NOT(u_to.is_deleted)
                 WHERE NOT(c.is_deleted)
+                
+                UNION
+                
+                SELECT u_from.id
+                FROM conversions c
+                INNER JOIN connected_uoms cu ON c.to_uom_id = cu.uom_id
+                INNER JOIN uoms u_from ON u_from.id = c.from_uom_id AND u_from.deleted_at IS NULL
+                WHERE c.deleted_at IS NULL
             )
             
             SELECT c.*

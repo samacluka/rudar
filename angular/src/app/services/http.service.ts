@@ -63,9 +63,9 @@ export class HttpService {
   /* *** ********* ANSWERS *********** *** */
   /* *** ***************************** *** */
 
-  public getAnswersByReportId = (reportId: number): Observable<Answer[]> => this.getList('answer', {'deleted': false, reportId});
-  public getAnswerByPromptGroupAndReportId = (promptGroupId: number, reportId: number): Observable<Answer[]> => this.getList('answer', {promptGroupId, reportId});
-  public saveAnswer = (answer: Answer): Observable<Answer> => this.save('answer', answer);
+  public getAnswersByReportId = (reportId: number): Observable<Answer[]> => this.getList('answers', {'deleted': false, reportId});
+  public getAnswerByPromptGroupAndReportId = (promptGroupId: number, reportId: number): Observable<Answer[]> => this.getList('answers', {promptGroupId, reportId});
+  public saveAnswer = (answer: Answer): Observable<Answer> => this.save('answers', answer);
   public verifyAnswer = (id: number): Observable<boolean> => this.toggle('answers/toggleVerified', id);
 
   /* *** ***************************** *** */
