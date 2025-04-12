@@ -10,7 +10,6 @@ import { ToastrService } from 'ngx-toastr';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
 import { CommonModule } from '@angular/common';
-import { AgSelectComponent } from '../partials/ag-select/ag-select.component';
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListOrderNumberComponent } from '../base/base-editable-list-order-number.component';
 import { MatIconModule } from '@angular/material/icon';
@@ -18,6 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { PromptGroupsListComponent } from "./prompt-groups-list/prompt-groups-list.component";
+import { AgAutocompleteComponent } from '../partials/ag-autocomplete/ag-autocomplete.component';
 
 @Component({
   selector: 'app-prompts',
@@ -78,9 +78,10 @@ export class PromptsComponent extends BaseEditableListOrderNumberComponent<Promp
         {
           colId: 'prompt_group',
           headerName: 'Prompt Group',
+          field: 'promptGroupId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.promptGroups,
             that: this,
@@ -126,7 +127,7 @@ export class PromptsComponent extends BaseEditableListOrderNumberComponent<Promp
           headerTooltip: 'This is the format we would like to see our answers in.',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           flex: 2,
           cellEditorParams: {
             getOptions: () => this.parameters,

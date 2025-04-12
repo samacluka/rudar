@@ -9,7 +9,6 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { AgSelectComponent } from '../../partials/ag-select/ag-select.component';
 import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
@@ -100,7 +99,7 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
           field: 'dataTypeId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgSelectComponent,
+          cellEditor: AgAutocompleteComponent,
           cellEditorParams: {
             getOptions: () => this.dataTypes,
             that: this,
@@ -124,6 +123,7 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
         {
           headerName: 'UOM / Dimension',
           filter: 'agTextColumnFilter',
+          field: 'DimensionOrUomId',
           editable: true,
           cellEditor: AgAutocompleteComponent,
           cellEditorParams: (params) => {
