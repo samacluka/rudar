@@ -9,10 +9,10 @@ import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { BaseMathComponent } from '../base-math.component';
+import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
   selector: 'app-parameters-list',
@@ -99,13 +99,12 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
           field: 'dataTypeId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.dataTypes,
-            that: this,
             multiple: false,
-            keyField: 'id',
-            dispField: 'name'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             switch(params.data.dataTypeId){
@@ -125,24 +124,24 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
           filter: 'agTextColumnFilter',
           field: 'DimensionOrUomId',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: (params) => {
             if(params.data.dataTypeId === DATA_TYPE.NUMBER){
               return {
                 getOptions: () => this.uoms,
                 that: this,
                 multiple: false,
-                keyField: 'id',
-                dispField: 'name',
-                groupField: 'dimension.name'
+                getKey: (option: any) => option.id,
+                getDisp: (option: any) => option.name,
+                getGroup: (option: any) => option.dimension.name
               };
             } else if(params.data.dataTypeId === DATA_TYPE.STRING) {
               return {
                 getOptions: () => this.dimensions,
                 that: this,
                 multiple: false,
-                keyField: 'id',
-                dispField: 'name'
+                getKey: (option: any) => option.id,
+                getDisp: (option: any) => option.name
               };
             }
             return null;

@@ -6,13 +6,13 @@ import { AgGridAngular } from 'ag-grid-angular';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { Conversion, UOM } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { Observable, Subscription } from 'rxjs';
+import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
   selector: 'app-conversions-list',
@@ -61,14 +61,13 @@ export class ConversionsListComponent extends BaseEditableListComponent<Conversi
           field: 'fromUomId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
-            that: this,
             multiple: false,
-            keyField: 'id',
-            dispField: 'name',
-            groupField: 'dimension.name'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name,
+            getGroup: (option: any) => option.dimension.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.uomMap?.get(params.data.uomId) ?? '';
@@ -82,14 +81,13 @@ export class ConversionsListComponent extends BaseEditableListComponent<Conversi
           field: 'toUomId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
-            that: this,
             multiple: false,
-            keyField: 'id',
-            dispField: 'name',
-            groupField: 'dimension.name'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name,
+            getGroup: (option: any) => option.dimension.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.uomMap?.get(params.data.uomId) ?? '';

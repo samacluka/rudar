@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatButtonModule } from '@angular/material/button';
-import { GridOptions, ValueGetterParams, ValueSetterParams, ValueFormatterParams } from 'ag-grid-community';
+import { GridOptions, ValueGetterParams, ValueFormatterParams } from 'ag-grid-community';
 import { UOM, Dimension } from '../../../models';
 import { HttpService } from '../../../services/http.service';
 import { Observable, Subscription } from 'rxjs';
@@ -13,7 +13,7 @@ import { BaseEditableListComponent } from '../../base/base-editable-list.compone
 import { MatIconModule } from '@angular/material/icon';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
-import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
+import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
   selector: 'app-uom-list',
@@ -95,22 +95,15 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
           field: 'dimension',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.dimensions,
-            that: this,
             multiple: false,
-            dispField: 'name'
+            getKey: (option: any) => option,
+            getDisp: (option: any) => option.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return params.data.dimension?.name;
-          },
-          valueGetter: (params: ValueGetterParams) => {
-            return params.data.dimension;
-          },
-          valueSetter: (params: ValueSetterParams) => {
-            params.data.dimension = params.newValue;
-            return params.newValue !== params.oldValue;
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return params.data.dimension?.name;

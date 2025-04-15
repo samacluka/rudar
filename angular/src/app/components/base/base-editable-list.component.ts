@@ -122,29 +122,11 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
           const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
 
           if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id) && !this.alwaysUpdateableFields.includes(event.column.getColId())) {
-            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-              data: {
-                title: `Edit?`,
-                message: `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs. Do you wish to continue editing?`,
-                confirm: {
-                  text: `Yes, edit`,
-                  callback: () => {
-                    this.dialogRef.close();
-                  },
-                  that: this,
-                  args: []
-                },
-                cancel: {
-                  text: `No, go back`,
-                  callback: () => {
-                    this.gridApi.stopEditing(true);
-                    this.dialogRef.close();
-                  },
-                  that: this,
-                  args: []
-                }
-              }
-            });
+            this.toastr.warning(
+              `Edit?`,
+              `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs.`,
+              { timeOut: 120_000 } // two minutes - or user can close manually - purposefully annoying
+            );
           }
         },
         onCellValueChanged: (event: CellValueChangedEvent) => {
@@ -154,6 +136,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
           else if(event.data.id) {
             
             let field = event.colDef.field;
+
+            // Hack for a very special case
             if(field == 'DimensionOrUomId'){
               if(event.data.dataTypeId === DATA_TYPE.NUMBER) field = 'uomId';
               else if(event.data.dataTypeId === DATA_TYPE.STRING) field = 'dimensionId';

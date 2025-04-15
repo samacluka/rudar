@@ -7,11 +7,11 @@ import { GridOptions, ValueFormatterParams, ValueGetterParams, CellValueChangedE
 import { Constant } from '../../../models';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { HttpService } from '../../../services/http.service';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { BaseMathComponent } from '../base-math.component';
+import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
   selector: 'app-constants-list',
@@ -83,14 +83,13 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
           field: 'uomId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
-            that: this,
             multiple: false,
-            keyField: 'id',
-            dispField: 'name',
-            groupField: 'dimension.name'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name,
+            getGroup: (option: any) => option.dimension.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.uomMap?.get(params.data.uomId) ?? '';

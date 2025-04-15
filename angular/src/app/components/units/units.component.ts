@@ -6,11 +6,12 @@ import { BehaviorSubject, Observable } from 'rxjs';
 import { Dimension, UOM } from '../../models';
 import { CanComponentDeactivate } from '../../guards/is-dirty.guard';
 import { ConversionsListComponent } from "./conversions-list/conversions-list.component";
+import { PythonFunctionsExpansionPanelComponent } from "../partials/python-functions-expansion-panel/python-functions-expansion-panel.component";
 
 @Component({
   selector: 'app-units',
   standalone: true,
-  imports: [ToolbarComponent, DimensionsListComponent, UomListComponent, ConversionsListComponent],
+  imports: [ToolbarComponent, DimensionsListComponent, UomListComponent, ConversionsListComponent, PythonFunctionsExpansionPanelComponent],
   templateUrl: './units.component.html',
   styleUrl: './units.component.scss'
 })
