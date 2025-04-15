@@ -2,7 +2,6 @@ package com.rudar.missioncontrol.controllers;
 
 import com.rudar.missioncontrol.controllers.base.BaseController;
 import com.rudar.missioncontrol.models.entities.Parameter;
-import com.rudar.missioncontrol.models.entities.Prompt;
 import com.rudar.missioncontrol.services.entities.ParametersService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
