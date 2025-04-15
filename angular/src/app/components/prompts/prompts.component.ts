@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { Parameter, Prompt, PromptGroup } from '../../models';
 import { MatDialog } from '@angular/material/dialog';
-import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { GridOptions, IRowNode, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
 import { Subscription } from 'rxjs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { HttpService } from '../../services/http.service';
