@@ -27,7 +27,7 @@ export class UnitsComponent implements CanComponentDeactivate {
 
   onDimensionsChange(dimensions: Dimension[]){
     this._dimensions.next(dimensions);
-    this.dimensionsLoaded = true;
+    setTimeout(() => this.dimensionsLoaded = true);
   }
 
   uomsLoaded: boolean = false;
@@ -36,7 +36,7 @@ export class UnitsComponent implements CanComponentDeactivate {
 
   onUomsChange(uoms: UOM[]){
     this._uoms.next(uoms);
-    this.uomsLoaded = true;
+    setTimeout(() => this.uomsLoaded = true);
   }
 
   canDeactivate(): boolean {
