@@ -301,7 +301,7 @@ CREATE TABLE IF NOT EXISTS `similarities` (
   PRIMARY KEY (`id`),
   KEY `block_id` (`block_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
-  KEY `Column 6` (`report_id`),
+  KEY `report_id` (`report_id`),
   CONSTRAINT `FK_similarities_block` FOREIGN KEY (`block_id`) REFERENCES `blocks` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_similarities_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_similarities_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
