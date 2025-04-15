@@ -34,12 +34,12 @@ class Config:
     RABBITMQ_HEARTBEAT              = int(os.getenv('RABBITMQ_HEARTBEAT', 300))
     RABBITMQ_CONNECTION_TIMEOUT     = int(os.getenv('RABBITMQ_CONNECTION_TIMEOUT', 1800))
     
-    SPRING_HOST                       = os.getenv('SPRING_HOST', 'localhost')
-    SPRING_PORT                       = int(os.getenv('SPRING_PORT', 8080))
-    SPRING_API_KEY                    = os.getenv('SPRING_API_KEY')
+    SPRING_HOST                     = os.getenv('SPRING_HOST', 'localhost')
+    SPRING_PORT                     = int(os.getenv('SPRING_PORT', 8080))
+    SPRING_API_KEY                  = os.getenv('SPRING_API_KEY')
     
-    TOP_N_SIMILARITIES                = int(os.getenv('TOP_N_SIMILARITIES', 5))
-    TOP_N_SEMANTIC                    = int(os.getenv('TOP_N_SEMANTIC', 5))
+    TOP_N_SIMANTIC                  = int(os.getenv('TOP_N_SIMANTIC', 5))
+    TOP_N_SEARCH                    = int(os.getenv('TOP_N_SEARCH', 5))
     
     ALLOW_STEP_1                    = os.getenv("ALLOW_STEP_1", "FALSE").upper() == "TRUE"
     ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "FALSE").upper() == "TRUE"

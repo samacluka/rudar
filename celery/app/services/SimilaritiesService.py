@@ -75,7 +75,7 @@ def _ensure_prompts_have_enbeddings(prompts: List[Prompt]) -> List[Prompt]:
     return prompts
 
 def _generate_embedding_similarities(prompts: List[Prompt], report: Report):
-    if not Config.TOP_N_SIMILARITIES or Config.TOP_N_SIMILARITIES < 1:
+    if not Config.TOP_N_SIMANTIC or Config.TOP_N_SIMANTIC < 1:
         return
     
     prompts = _ensure_prompts_have_enbeddings(prompts)
@@ -92,7 +92,7 @@ def _generate_embedding_similarities(prompts: List[Prompt], report: Report):
                 if prompt is not None:
                     logger.info(f"Generating similarities for prompt: {prompt.name}.")
                 
-                cursor.execute(f"CALL _generate_similarities_by_report_and_prompt(%s, %s, %s);", (report.id, prompt.id, Config.TOP_N_SIMILARITIES))
+                cursor.execute(f"CALL _generate_similarities_by_report_and_prompt(%s, %s, %s);", (report.id, prompt.id, Config.TOP_N_SIMANTIC))
             
             connection.commit()
         except Exception as e:
@@ -102,11 +102,11 @@ def _generate_embedding_similarities(prompts: List[Prompt], report: Report):
             cursor.close()
 
 def _generate_semantic_similarities(prompt: Prompt, report: Report):
-    if not Config.TOP_N_SEMANTIC or Config.TOP_N_SEMANTIC < 1:
+    if not Config.TOP_N_SEARCH or Config.TOP_N_SEARCH < 1:
         return
     
     search = SearchService()
-    results = search.query(prompt.search_prompt, size=Config.TOP_N_SEMANTIC)
+    results = search.query(prompt.search_prompt, size=Config.TOP_N_SEARCH)
     if results and results["listData"]:
         similarities = [Similarity(report_id=report.id, prompt_id=prompt.id, block_id=res["blockId"], relatedness=-1) for res in results["listData"]]
         Similarity.saveAll(similarities)
