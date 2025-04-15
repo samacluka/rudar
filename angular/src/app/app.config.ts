@@ -16,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideToastr({
       maxOpened: 4,
       positionClass: 'toast-bottom-right',
-      preventDuplicates: false,
+      preventDuplicates: true,
       progressBar: true,
       closeButton: true,
       newestOnTop: false

@@ -3,18 +3,18 @@ import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Expression, UOM } from '../../../models';
+import { Expression } from '../../../models';
 import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, ValueGetterParams, RowNode, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
-import { AgAutocompleteComponent } from '../../partials/ag-autocomplete/ag-autocomplete.component';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { BaseMathComponent } from '../base-math.component';
+import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
   selector: 'app-expressions-list',
@@ -157,14 +157,13 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
           field: 'uomId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.uoms,
-            that: this,
             multiple: false,
-            keyField: 'id',
-            dispField: 'name',
-            groupField: 'dimension.name'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name,
+            getGroup: (option: any) => option.dimension.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.uomMap?.get(params.data.uomId) ?? '';

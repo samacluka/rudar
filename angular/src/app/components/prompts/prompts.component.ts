@@ -17,7 +17,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { PromptGroupsListComponent } from "./prompt-groups-list/prompt-groups-list.component";
-import { AgAutocompleteComponent } from '../partials/ag-autocomplete/ag-autocomplete.component';
+import { AutocompleteEditorComponent } from '../partials/autocomplete-editor.component';
 
 @Component({
   selector: 'app-prompts',
@@ -81,22 +81,16 @@ export class PromptsComponent extends BaseEditableListOrderNumberComponent<Promp
           field: 'promptGroupId',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           cellEditorParams: {
             getOptions: () => this.promptGroups,
             that: this,
             multiple: false,
-            dispField: 'name'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return this.promptGroupsMap.get(params.data.promptGroupId);
-          },
-          valueGetter: (params: ValueGetterParams) => {
-            return params.data.promptGroupId;
-          },
-          valueSetter: (params: ValueSetterParams) => {
-            params.data.promptGroupId = params.newValue?.id;
-            return params.newValue?.id !== params.oldValue?.id;
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.promptGroupsMap.get(params.value);
@@ -125,13 +119,14 @@ export class PromptsComponent extends BaseEditableListOrderNumberComponent<Promp
         {
           headerName: 'Parameters',
           headerTooltip: 'This is the format we would like to see our answers in.',
+          field: 'parameterIds',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: AgAutocompleteComponent,
+          cellEditor: AutocompleteEditorComponent,
           flex: 2,
           cellEditorParams: {
             getOptions: () => this.parameters,
-            getDisabled: (thisNode: IRowNode) => {
+            getDisabledKeys: (thisNode: IRowNode) => {
               let selectedParameterIds: number[] = [];
               this.gridApi?.forEachNode((rowNode: IRowNode, index: number) => {
                 if(thisNode.rowIndex !== rowNode.rowIndex){
@@ -140,20 +135,12 @@ export class PromptsComponent extends BaseEditableListOrderNumberComponent<Promp
               });
               return selectedParameterIds;
             },
-            that: this,
             multiple: true,
-            keyField: 'id',
-            dispField: 'displayName'
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.displayName
           },
           filterValueGetter: (params: ValueGetterParams) => {
             return params.data.parameterIds?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');
-          },
-          valueGetter: (params: ValueGetterParams) => {
-            return params.data.parameterIds;
-          },
-          valueSetter: (params: ValueSetterParams) => {
-            params.data.parameterIds = params.newValue;
-            return params.newValue !== params.oldValue;
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return params.value?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');
