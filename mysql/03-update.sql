@@ -7,6 +7,16 @@ ALTER TABLE `dimensions`
 	DROP COLUMN `pint_name`,
 	DROP COLUMN `from_pint`;
 
+ALTER TABLE `similarities`
+	ADD UNIQUE INDEX `unique_similarities_report_id_block_id_prompt_id` (`report_id`, `block_id`, `prompt_id`);
+
+ALTER TABLE `conversions`
+	ADD UNIQUE INDEX `unique_conversions_from_uom_id_to_uom_id` (`from_uom_id`, `to_uom_id`);
+
+ALTER TABLE `similarities`
+	DROP INDEX `Column 6`,
+	ADD INDEX `report_id` (`report_id`) USING BTREE;
+
 SET FOREIGN_KEY_CHECKS = 0;
 
 DELETE FROM `dimensions` WHERE 1=1;
