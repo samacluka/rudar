@@ -133,7 +133,7 @@ UPDATE `constants` SET `uom_id`=23 WHERE `uom_id`=158;
 UPDATE `constants` SET `uom_id`=14 WHERE `uom_id`=168;
 UPDATE `constants` SET `uom_id`=18 WHERE `uom_id`=170;
 UPDATE `constants` SET `uom_id`=75 WHERE `uom_id`=220;
-UPDATE `constants` SET `uom_id`=77 WHERE `uom_id`=223;
+UPDATE `constants` SET `uom_id`=76 WHERE `uom_id`=223;
 
 UPDATE `expressions` SET `uom_id`=NULL WHERE `uom_id`=1;
 UPDATE `expressions` SET `uom_id`=NULL WHERE `uom_id`=2;
@@ -146,7 +146,7 @@ UPDATE `expressions` SET `uom_id`=23 WHERE `uom_id`=158;
 UPDATE `expressions` SET `uom_id`=14 WHERE `uom_id`=168;
 UPDATE `expressions` SET `uom_id`=18 WHERE `uom_id`=170;
 UPDATE `expressions` SET `uom_id`=75 WHERE `uom_id`=220;
-UPDATE `expressions` SET `uom_id`=77 WHERE `uom_id`=223;
+UPDATE `expressions` SET `uom_id`=76 WHERE `uom_id`=223;
 
 UPDATE `parameters` SET `uom_id`=NULL WHERE `uom_id`=1;
 UPDATE `parameters` SET `uom_id`=NULL WHERE `uom_id`=2;
@@ -159,6 +159,6 @@ UPDATE `parameters` SET `uom_id`=23 WHERE `uom_id`=158;
 UPDATE `parameters` SET `uom_id`=14 WHERE `uom_id`=168;
 UPDATE `parameters` SET `uom_id`=18 WHERE `uom_id`=170;
 UPDATE `parameters` SET `uom_id`=75 WHERE `uom_id`=220;
-UPDATE `parameters` SET `uom_id`=77 WHERE `uom_id`=223;
+UPDATE `parameters` SET `uom_id`=76 WHERE `uom_id`=223;
 
 SET FOREIGN_KEY_CHECKS 1;
