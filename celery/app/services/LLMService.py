@@ -7,7 +7,7 @@ from openai import OpenAI
 import tiktoken
 
 from app import Config
-from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, UOM, Task
+from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
 from app.services.ReportParametersService import parse_and_save_json
 from app.utils.units_util import get_by_conversions_leading_to
 
@@ -83,7 +83,7 @@ def get_units_entry(parameter: Parameter):
     else:
         return None
     
-    all_names = [uom.get_unit() for uom in all_uom if uom is not None]
+    all_names = [uom.get_name() for uom in all_uom if uom is not None]
     enums = [*all_names, "null"]
     filtered_enums = [enum for enum in enums if enum is not None and enum != '']
     if filtered_enums is not None and len(filtered_enums) > 1:
