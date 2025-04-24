@@ -21,7 +21,7 @@ class UOM(Base):
         self.symbol = symbol
         self.dimension_id = dimension_id
     
-    def get_unit(self) -> str:
+    def get_name(self) -> str:
         return self.name or self.symbol or None
     
     @classmethod
