@@ -16,77 +16,123 @@ The system has six main components.
 ![System Architecture](./docs/UML.png)
 
 ## Environment Variables
-- `ENVIRONMENT`: dev | prod
-- `SECRET_KEY`: Used for authentication
 
-- `DOMAIN`: Base domain for the application
-- `MISSION_CONTROL_SUBDOMAIN`: Subdomain for mission control
-- `SUPERSET_SUBDOMAIN`: Subdomain for superset
-- `RABBIT_MQ_SUBDOMAIN`: Subdomain for rabbitmq
+### Application Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| ENVIRONMENT | Application environment | dev / prod |
+| SECRET_KEY | Used for authentication | \<string> |
 
-- `MYSQL_HOST`: localhost | mysqlapp | <remote host>
-- `MYSQL_PORT`: 3306 | <custom port>
-- `MYSQL_DATABASE`: rudar | name of database to connect mission control to
-- `MYSQL_USER`: database user with read and wriet privledges on the specified database
-- `MYSQL_PASSWORD`: 
-- `MYSQL_ROOT_PASSWORD`: Only used for dev docker environment
+### Domain Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| DOMAIN | Base domain for the application | \<domain> |
+| MISSION_CONTROL_SUBDOMAIN | Subdomain for mission control | \<subdomain> |
+| SUPERSET_SUBDOMAIN | Subdomain for superset | \<subdomain> |
+| RABBIT_MQ_SUBDOMAIN | Subdomain for rabbitmq | \<subdomain> |
 
-- `SUPERSET_META_HOST`: localhost | mysqlapp | <remote host>
-- `SUPERSET_META_PORT`: 3306 | <custom port>
-- `SUPERSET_META_DB`: Database name for superset metadata
-- `SUPERSET_META_USER`: Database user with read and wriet privledges on the specified database
-- `SUPERSET_META_PASSWORD`: 
+### MySQL Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| MYSQL_HOST | MySQL server host | localhost / mysqlapp / \<remote host> |
+| MYSQL_PORT | MySQL server port | 3306 / \<custom port> |
+| MYSQL_DATABASE | Database name for mission control | rudar / \<database name> |
+| MYSQL_USER | Database user with read and write privileges | \<username> |
+| MYSQL_PASSWORD | Database user password | \<password> |
+| MYSQL_ROOT_PASSWORD | Root password (dev only) | \<password> |
 
-- `SUPERSET_HOST`: localhost | supersetapp | <remote host>
-- `SUPERSET_PORT`: 8088
+### Superset Metadata Database
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| SUPERSET_META_HOST | Superset metadata database host | localhost / mysqlapp / \<remote host> |
+| SUPERSET_META_PORT | Superset metadata database port | 3306 / \<custom port> |
+| SUPERSET_META_DB | Database name for superset metadata | \<database name> |
+| SUPERSET_META_USER | Database user with read and write privileges | \<username> |
+| SUPERSET_META_PASSWORD | Database user password | \<password> |
 
-- `REDIS_HOST`: localhost | redisapp | <remote host> 
-- `REDIS_PORT`: 6379 | <custom port>
-- `REDIS_DB`: 0
+### Superset Application
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| SUPERSET_HOST | Superset application host | localhost / supersetapp / \<remote host> |
+| SUPERSET_PORT | Superset application port | 8088 |
 
-- `EMBEDDING_MODEL`: nomic-ai/nomic-embed-text-v1
-- `OPENAI_API_KEY`: <openai api key>
-- `OPENAI_API_BASE_URL`: Base URL for OpenAI API
-- `LLM_STANDARD_MODEL`: gpt-3.5-turbo
-- `LLM_STRUCTURED_OUTPUT_MODEL`: gpt-4o-mini
+### Redis Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| REDIS_HOST | Redis server host | localhost / redisapp / \<remote host> |
+| REDIS_PORT | Redis server port | 6379 / \<custom port> |
+| REDIS_DB | Redis database number | 0 |
 
-- `TOKENIZERS_PARALLELISM`: false
-- `PYTHONUNBUFFERED`: 1
+### AI/ML Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| EMBEDDING_MODEL | Embedding model name | nomic-ai/nomic-embed-text-v1 |
+| OPENAI_API_KEY | OpenAI API key | \<openai api key> |
+| OPENAI_API_BASE_URL | Base URL for OpenAI API | \<url> |
+| LLM_STANDARD_MODEL | Standard LLM model | gpt-3.5-turbo |
+| LLM_STRUCTURED_OUTPUT_MODEL | Structured output LLM model | gpt-4o-mini |
 
-- `ANGULAR_HOST`: localhost | angularapp
-- `ANGULAR_PORT`: 80
-- `ANGULAR_PORT_HTTPS`: 443
+### Python Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| TOKENIZERS_PARALLELISM | Tokenizers parallelism setting | false |
+| PYTHONUNBUFFERED | Python unbuffered output | 1 |
 
-- `SPRING_HOST`: localhost | springapp
-- `SPRING_PORT`: 8080
+### Angular Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| ANGULAR_HOST | Angular application host | localhost / angularapp |
+| ANGULAR_PORT | Angular HTTP port | 80 |
+| ANGULAR_PORT_HTTPS | Angular HTTPS port | 443 |
 
-- `DB_DIRECTORY`: Directory for database files
-- `NLTK_DIRECTORY`: Directory for natural language toolkit's cache
-- `FILE_STORAGE_LOCATION`: This is the directory where PDFs should be saved
+### Spring Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| SPRING_HOST | Spring application host | localhost / springapp |
+| SPRING_PORT | Spring application port | 8080 |
 
-- `RABBITMQ_HOST`: localhost | rabbiDtmqapp
-- `RABBITMQ_PORT`: 5672
-- `RABBITMQ_MANAGEMENT_PORT`: 15672
-- `RABBITMQ_DEFAULT_USER`: <management user>
-- `RABBITMQ_DEFAULT_PASS`: <management password>
-- `RABBITMQ_VHOST`: RabbitMQ virtual host
-- `RABBITMQ_HEARTBEAT`: 300
-- `RABBITMQ_DIRECTORY`: Directory for rabbitmq data
-- `RABBITMQ_CONNECTION_TIMEOUT`: 1800
+### File System Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| DB_DIRECTORY | Directory for database files | \<path> |
+| NLTK_DIRECTORY | Directory for natural language toolkit's cache | \<path> |
+| FILE_STORAGE_LOCATION | Directory where PDFs should be saved | \<path> |
 
-- `ALLOW_STEP_1`: true | false
-- `ALLOW_STEP_2`: true | false
-- `ALLOW_STEP_3`: true | false
-- `ALLOW_STEP_4`: true | false
-- `ALLOW_STEP_5`: true | false
+### RabbitMQ Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| RABBITMQ_HOST | RabbitMQ server host | localhost / rabbitmqapp |
+| RABBITMQ_PORT | RabbitMQ server port | 5672 |
+| RABBITMQ_MANAGEMENT_PORT | RabbitMQ management port | 15672 |
+| RABBITMQ_DEFAULT_USER | RabbitMQ management user | \<username> |
+| RABBITMQ_DEFAULT_PASS | RabbitMQ management password | \<password> |
+| RABBITMQ_VHOST | RabbitMQ virtual host | \<vhost> |
+| RABBITMQ_HEARTBEAT | RabbitMQ heartbeat interval | 300 |
+| RABBITMQ_DIRECTORY | Directory for rabbitmq data | \<path> |
+| RABBITMQ_CONNECTION_TIMEOUT | RabbitMQ connection timeout | 1800 |
 
-- `CELERY_WORKER_NAME`: Name identifier for celery worker
+### Feature Flags
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| ALLOW_STEP_1 | Enable/disable step 1 | true / false |
+| ALLOW_STEP_2 | Enable/disable step 2 | true / false |
+| ALLOW_STEP_3 | Enable/disable step 3 | true / false |
+| ALLOW_STEP_4 | Enable/disable step 4 | true / false |
+| ALLOW_STEP_5 | Enable/disable step 5 | true / false |
 
-- `SOLR_HOST`: localhost
-- `SOLR_PORT`: 8983
-- `SOLR_CORE`: rudar_core
-- `TIKA_HOST`: localhost
-- `TIKA_PORT`: 9998
+### Celery Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| CELERY_WORKER_NAME | Name identifier for celery worker | \<worker name> |
+
+### Search & Document Processing
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| SOLR_HOST | Solr search server host | localhost |
+| SOLR_PORT | Solr search server port | 8983 |
+| SOLR_CORE | Solr core name | rudar_core |
+| TIKA_HOST | Apache Tika server host | localhost |
+| TIKA_PORT | Apache Tika server port | 9998 |
 
 ## Special Considerations
 ### Celery Logs
