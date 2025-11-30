@@ -8,7 +8,7 @@ import com.rudar.missioncontrol.models.entities.ReportParameter;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.filters.QueryConditions;
 import com.rudar.missioncontrol.models.responses.ListResponse;
-import com.rudar.missioncontrol.services.storage.interfaces.FileStorageService;
+import com.rudar.missioncontrol.services.storage.LocalFileStorageService;
 import com.rudar.missioncontrol.utils.QueryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +44,7 @@ public class ReportsService {
     private ReportParametersService reportParametersService;
 
     @Autowired
-    private FileStorageService fileStorageService;
+    private LocalFileStorageService fileStorageService;
 
     public Report getById(long id) {
         String sql = """
