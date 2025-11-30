@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS `batches` (
   `request_json` json NOT NULL,
   `start_step_id` tinyint(3) unsigned NOT NULL,
   `end_step_id` tinyint(3) unsigned NOT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   KEY `FK_start_step` (`start_step_id`),
   KEY `FK_end_step` (`end_step_id`),
   CONSTRAINT `FK_end_step` FOREIGN KEY (`end_step_id`) REFERENCES `steps` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,
@@ -68,7 +68,7 @@ CREATE TABLE IF NOT EXISTS `blocks` (
   `embedding_768` vector(768) NULL DEFAULT NULL,
 	`embedding_1024` vector(1024) NULL DEFAULT NULL,
 	`embedding_4096` vector(4096) NULL DEFAULT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`),
   CONSTRAINT `FK_block_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS `constants` (
   `value` decimal(50,20) DEFAULT NULL,
   `uom_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_constant_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
@@ -96,13 +96,14 @@ CREATE TABLE IF NOT EXISTS `conversions` (
 	`created_at` timestamp NOT NULL DEFAULT current_timestamp(),
 	`updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
 	`deleted_at` timestamp NULL DEFAULT NULL,
-	`is_deleted` tinyint(1) AS (`deleted_at` is not null) stored,
+	`is_deleted` tinyint(1) GENERATED ALWAYS AS (`deleted_at` IS NOT NULL) PERSISTENT,
 	`from_uom_id` bigint(20) unsigned NULL DEFAULT NULL,
 	`to_uom_id` bigint(20) unsigned NULL DEFAULT NULL,
 	`expression` text NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
 	PRIMARY KEY (`id`) USING BTREE,
-	INDEX `FK_conversions_from_uom_id` (`from_uom_id`) USING BTREE,
+	UNIQUE INDEX `unique_conversions_from_uom_id_to_uom_id` (`from_uom_id`, `to_uom_id`) USING BTREE,
 	INDEX `FK_conversions_to_uom_id` (`to_uom_id`) USING BTREE,
+	INDEX `FK_conersions_from_uom_id` (`from_uom_id`) USING BTREE,
 	CONSTRAINT `FK_conversions_from_uom_id` FOREIGN KEY (`from_uom_id`) REFERENCES `uoms` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE,
 	CONSTRAINT `FK_conversions_to_uom_id` FOREIGN KEY (`to_uom_id`) REFERENCES `uoms` (`id`) ON UPDATE NO ACTION ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -139,7 +140,7 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   `value` decimal(50,20) DEFAULT NULL,
   `error_notes` varchar(300) DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`),
   KEY `expression_id` (`expression_id`),
   KEY `value` (`value`),
@@ -159,7 +160,7 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   `expression` text DEFAULT NULL,
   `uom_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `variable_name` (`variable_name`),
   KEY `uom_id` (`uom_id`),
   CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
@@ -217,7 +218,7 @@ CREATE TABLE IF NOT EXISTS `prompts` (
 	`embedding_1024` vector(1024) NULL DEFAULT NULL,
 	`embedding_4096` vector(4096) NULL DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   KEY `prompt_group_id` (`prompt_group_id`),
   CONSTRAINT `FK_prompt_prompt_group` FOREIGN KEY (`prompt_group_id`) REFERENCES `prompt_groups` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -243,7 +244,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `name` varchar(100) NOT NULL,
   `is_ignored` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `notes` varchar(1000) DEFAULT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE,
   KEY `report_notes` (`notes`(100)) USING BTREE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -297,11 +298,12 @@ CREATE TABLE IF NOT EXISTS `similarities` (
   `report_id` bigint(20) unsigned NOT NULL,
   `block_id` bigint(20) unsigned NOT NULL,
   `prompt_id` bigint(20) unsigned NOT NULL,
-  `relatedness` double DEFAULT NULL,
-  PRIMARY KEY (`id`),
+  `relatedness` double NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `unique_similarities_report_id_block_id_prompt_id` (`report_id`, `block_id`, `prompt_id`) USING BTREE,
   KEY `block_id` (`block_id`) USING BTREE,
   KEY `prompt_id` (`prompt_id`) USING BTREE,
-  KEY `report_id` (`report_id`),
+  KEY `report_id` (`report_id`) USING BTREE,
   CONSTRAINT `FK_similarities_block` FOREIGN KEY (`block_id`) REFERENCES `blocks` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_similarities_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT `FK_similarities_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
@@ -332,7 +334,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
   `error_notes` text DEFAULT NULL,
   `processing_milliseconds` int(10) unsigned DEFAULT NULL,
   `processing_cost` decimal(15,10) unsigned DEFAULT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   KEY `FK_task_batch` (`batch_id`),
   KEY `FK_task_report` (`report_id`),
   KEY `FK_last_completed_step` (`last_completed_step_id`),
@@ -361,7 +363,7 @@ CREATE TABLE IF NOT EXISTS `uoms` (
   `name` varchar(100) DEFAULT NULL,
   `symbol` varchar(50) DEFAULT NULL,
   `dimension_id` bigint(20) unsigned DEFAULT NULL,
-  PRIMARY KEY (`id`),
+  PRIMARY KEY (`id`) USING BTREE,
   KEY `uom_dimension_id` (`dimension_id`) USING BTREE,
   CONSTRAINT `FK_uom_dimension` FOREIGN KEY (`dimension_id`) REFERENCES `dimensions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
