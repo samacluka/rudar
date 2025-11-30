@@ -1,7 +1,7 @@
 from typing import List
 from collections import deque
 
-from app.models.Conversion import Conversion, Task, UOM
+from app.models import Conversion, Task, UOM
 from app.utils.expressions_util import ExpressionsUtil
 
 def get_by_conversions_leading_to(id: int, clazz: str) -> List:
