@@ -3,7 +3,10 @@ logger = logging.getLogger(__name__)
 
 import requests
 
+from app.models import Similarity, Block
+from app.services.EmbeddingService import generate_embeddings
 from app.utils.url_util import get_spring_url
+from app.utils.db_util import get_db_connection
 from app.config import Config
 
 class SearchService:
@@ -38,3 +41,34 @@ class SearchService:
         except Exception as e:
             logger.error(f"Query failed: {str(e)}")
             return []
+        
+    @staticmethod
+    def vector(report_id, search_term, top_n = 10):
+        embededdings = generate_embeddings([search_term])
+        if len(embededdings) != 1:
+            return []
+        
+        with get_db_connection() as connection:
+            if connection is None:
+                logger.error("Couldn't establish database connection")
+                return []
+            
+            try:
+                sql = "CALL _find_new_similarities_by_report_and_text(%s, '%s', %s)"
+                
+                cursor = connection.cursor(dictionary=True)
+                cursor.execute(sql, (report_id, embededdings[0], top_n))
+                results = cursor.fetchall()
+                
+                similarities = []
+                for result in results:
+                    s = Similarity(report_id=report_id, block_id=result['block_id'], relatedness=result['relatedness'])
+                    s.block = Block(id=result['block_id'], report_id=report_id, text=result['text'])
+                    similarities.append(s)
+
+                return similarities
+            except Exception as e:
+                logger.error(f"Error fetching vector search results: {e}")
+                return []
+            finally:
+                cursor.close()
