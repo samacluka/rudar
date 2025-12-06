@@ -3,7 +3,7 @@ package com.rudar.missioncontrol.services.scheduled;
 import com.rudar.missioncontrol.config.AppProperties;
 import com.rudar.missioncontrol.services.communication.RabbitMQSender;
 import com.rudar.missioncontrol.services.entities.AnswersService;
-import com.rudar.missioncontrol.services.lucene.LuceneIndexService;
+import com.rudar.missioncontrol.services.search.LuceneIndexService;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
