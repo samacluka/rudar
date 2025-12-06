@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rudar.missioncontrol.models.lucene.SearchResult;
 import com.rudar.missioncontrol.models.responses.ListResponse;
-import com.rudar.missioncontrol.services.lucene.LuceneIndexService;
+import com.rudar.missioncontrol.services.search.LuceneIndexService;
 
 import lombok.RequiredArgsConstructor;
 
