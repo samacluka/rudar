@@ -13,7 +13,7 @@ The system has six main components.
 ![System Architecture](./docs/SystemArchitecture.svg)
 
 ## Database UML
-![System Architecture](./docs/UML.png)
+![System Architecture](./docs/UML.svg)
 
 ## Environment Variables
 
