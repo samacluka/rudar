@@ -134,11 +134,7 @@ The system has six main components.
 | TIKA_HOST | Apache Tika server host | localhost |
 | TIKA_PORT | Apache Tika server port | 9998 |
 
-## Special Considerations
-### Celery Logs
-Logs from celery can be streamed back to the angular frontend via RabbitMQ and a websocket. The Logs are volatile, meaning once read they become inaccessible. However, they are persistent in the sense that each must be read exactly once and until they are read they will linger with the message broker.
-
-### Docker Compose
+## Docker Compose
 There are four (4) different docker compose configurations, and of course the possibility to create more.
 
 1. `docker-compose-mc.yml`: 
@@ -152,3 +148,28 @@ There are four (4) different docker compose configurations, and of course the po
     - Python-based task executor (hardware accelerated)
 4. `docker-compose-worker-cpu.yml`:
     - Same as above but no GPU
+
+## For Nerds
+### Margin Detection Algorithm
+This application disects PDF documents. Part of that process is detecting and removing the margins of a page to necessarily ignore irrelavent information. The disection is done use computer vision (python cv2). In particular, images of a sample of pages are taken and overlayed on top of eachother until a general shape of the body of the document is visible. Through a series of image filters this shape is refined. Then the edges of shape are detected and a width/height + offsets are defined for both landscape and portrait pages independently. A bleed is also applied providing minimal and standardized margin. A confidence threshold is checked to ensure accuracy and avoid cutting off parts of the body. 
+
+### PDF Table detection + Conversion to HTML
+This application uses a ML modles `microsoft/table-transformer-detection` and `microsoft/table-structure-recognition-v1.1-all` for PDF table detection and structure defining. From there a custom algorithm is used to turn the definition into HTML. The algorithm creates a virtual m×n grid where m is the maximum number of vertical cell boundries, and n is maximum number of horizontal cell boundires. The cells are mapped onto the grid using their width/height + position. Finally, the text is from each cell is extracted using `pymupdf`, and if unsuccessfuly using computer vision (cv2) and tesseract OCR. The grid with each cell's contents is then simply converted to HTML with defined colspan/rowspan. 
+
+### Shunting Yard Algorithm
+This application can derive further insights from variables found in the PDF. This is done by computing mathematical equations given the found variables. The equations are written as strings with each variable starting with the `$` character (PHP notation). Variables may consist of numbers, letters (case-sensitive), and underscores. Python math library functions are available such as `pow`, `sin`, `log`, etc. These mathematical expressions are written in the user interface, saved to the database, and computed during the `Expression Evaluation` step. An example equation may be: `$x * log($y_2)`. 
+
+### System Distribution and Worker Modularity
+This system is flexible in its modularity. Using a master-worker architecture the system can have one worker or many. These workers can be defined on a single host or on many hosts. The workers connect to the message borker (RabbitMQ) using the AMQP protocol. From the user interface (UI) the user can select the worker that each batch of tasks will be sent to. The workers provide information on connection/availability and which steps they are capable of performing (some require hardware acceleration) to the UI. See Celery Log Streaming below to learn how currently executing tasks send information to the frontend.
+
+### Celery Log Streaming
+Logs from celery can be streamed back to the angular frontend via RabbitMQ and a websocket. The Logs are volatile, meaning once read they become inaccessible. However, they are persistent in the sense that each must be read exactly once and until they are read they will linger with the message broker. A special token sent via this logs is used to tell the frontend to query the backend for the latest data. 
+
+### Vector + Lucene Searching
+This application uses both vector searching and lucene to find the most relavent text for a particular question. The same text-chuncks are used for both searchs, and lucene saves index files to the springboot app's disk for lucene searches. Vectors are created in python and saved to the MariaDB database as a vector object. Vector searches are performed directly in MariaDB using a cosine similary. The available vector sizes are `768`, `1024`, `4096`. Bigger is not necessarily better with embeddings.
+
+### Database Data Integrity
+The database uses a series of stored procedures, triggers, and constraint definitions to maintain data integrity. For example, soft deletes are hanled via triggers and hard deletes via constraints. The stored procs are used strategically in the codebase to ensure stale data is discarded before new data is inserted (atomically). 
+
+### Custom Python ORM
+I was upset with SQLAlchamey so I gave up on it and decided to create my own python ORM which provides way faster query executions + more custom query building. Nowhere is this more apparent than in the `block` object which has embeddings fields that require special mapping to and from MariaDB. This ORM is simply a Base class for each model class and a Column defintion class that each model must define (the `id` and `deleted_at` columns are implied for each model). This ORM supports all CRUD operations. Particularly, saving differentiates between insert and update statements. Finally, there is a batch operation functionality which lets you run a method against all entries in a database query in batches to avoid loading the whole database in memory.
