@@ -461,6 +461,49 @@ END//
 DELIMITER ;
 
 DELIMITER //
+CREATE PROCEDURE `_find_new_similarities_by_report_and_text`(
+	IN `reportId` BIGINT,
+	IN `vectorStr` TEXT,
+	IN `topN` INT
+)
+BEGIN
+    DECLARE vec_len INTEGER;    
+    -- Calculate vector length (count commas + 1)
+    SET vec_len = (LENGTH(vectorStr) - LENGTH(REPLACE(vectorStr, ',', ''))) + 1;
+
+    CASE vec_len
+        WHEN 768 THEN
+            
+            SELECT b.id AS block_id, b.`text`, VEC_DISTANCE_COSINE(b.embedding_768, Vec_FromText(vectorStr)) AS relatedness
+            FROM blocks AS b
+            WHERE b.report_id = reportId AND NOT(b.is_deleted)
+            ORDER BY relatedness DESC
+            LIMIT topN;
+            
+        WHEN 1024 THEN
+            
+            SELECT b.id AS block_id, b.`text`, VEC_DISTANCE_COSINE(b.embedding_1024, Vec_FromText(vectorStr)) AS relatedness
+            FROM blocks AS b
+            WHERE b.report_id = reportId AND NOT(b.is_deleted)
+            ORDER BY relatedness DESC
+            LIMIT topN;
+            
+        WHEN 4096 THEN
+            
+            SELECT b.id AS block_id, b.`text`, VEC_DISTANCE_COSINE(b.embedding_4096, Vec_FromText(vectorStr)) AS relatedness
+            FROM blocks AS b
+            WHERE b.report_id = reportId AND NOT(b.is_deleted)
+            ORDER BY relatedness DESC
+            LIMIT topN;
+            
+        ELSE
+            SIGNAL SQLSTATE '45000' 
+	        	SET MESSAGE_TEXT = 'Invalid vector length. Expected 768, 1024, or 4096.';
+    END CASE;
+END//
+DELIMITER ;
+
+DELIMITER //
 CREATE PROCEDURE `_generate_similarities_by_report_and_prompt`(
 	IN `reportId` BIGINT,
 	IN `promptId` BIGINT,
