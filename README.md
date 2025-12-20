@@ -69,8 +69,7 @@ The system has six main components.
 | EMBEDDING_MODEL | Embedding model name | nomic-ai/nomic-embed-text-v1 |
 | OPENAI_API_KEY | OpenAI API key | \<openai api key> |
 | OPENAI_API_BASE_URL | Base URL for OpenAI API | \<url> |
-| LLM_STANDARD_MODEL | Standard LLM model | gpt-3.5-turbo |
-| LLM_STRUCTURED_OUTPUT_MODEL | Structured output LLM model | gpt-4o-mini |
+| LLM_AGENT_MODEL | Agentic LLM model | gpt-4o-mini |
 
 ### Python Configuration
 | Env Var Name | Description | Possible Values |

@@ -26,7 +26,7 @@ def _install_service_stubs():
         sys.modules[full_name] = module
         setattr(package, name, module)
 
-    register_module("LLMService", {"ask_and_save": lambda *args, **kwargs: None})
+    register_module("AgentService", {"ask_and_save": lambda *args, **kwargs: None})
     register_module("SimilaritiesService", {"get_similarities_by_report_and_prompt_ids": lambda *args, **kwargs: []})
     register_module("PromptsService", {"PromptsService": type("PromptsServiceStub", (), {})})
     register_module("ParametersService", {"ParametersService": type("ParametersServiceStub", (), {"get_unverified_parameters_by_prompt_id": staticmethod(lambda *args, **kwargs: [])})})

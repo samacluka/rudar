@@ -54,10 +54,10 @@ class SearchService:
                 return []
             
             try:
-                sql = "CALL _find_new_similarities_by_report_and_text(%s, '%s', %s)"
+                sql = "CALL _find_new_similarities_by_report_and_text(%s, %s, %s)"
                 
                 cursor = connection.cursor(dictionary=True)
-                cursor.execute(sql, (report_id, embededdings[0], top_n))
+                cursor.execute(sql, (report_id, str(embededdings[0]), top_n))
                 results = cursor.fetchall()
                 
                 similarities = []
