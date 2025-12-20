@@ -106,7 +106,7 @@ def _generate_semantic_similarities(prompt: Prompt, report: Report):
         return
     
     search = SearchService()
-    results = search.query(prompt.search_prompt, size=Config.TOP_N_SEARCH)
+    results = search.query(prompt.search_prompt, report.id, size=Config.TOP_N_SEARCH)
     if results and results["listData"]:
         similarities = [Similarity(report_id=report.id, prompt_id=prompt.id, block_id=res["blockId"], relatedness=-1) for res in results["listData"]]
         Similarity.saveAll(similarities)
