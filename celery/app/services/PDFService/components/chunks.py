@@ -3,13 +3,13 @@ import math
 import torch
 import numpy as np
 
+import tiktoken
 import pytesseract
 from nltk.tokenize import sent_tokenize
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.cluster import KMeans
 from transformers import BertTokenizer, BertModel
 
-from app.services.LLMService import get_num_tokens
 from app.services.EmbeddingService import get_fast_text_similarity
 from app.services.PDFService.utils.globals import download_punkt, download_stopwords, get_nlp_pipeline
 from app.services.PDFService.utils.images import fitz_page_to_image, deskew
@@ -28,7 +28,11 @@ nlp = get_nlp_pipeline()
 #######################################################################################
 
 def _get_num_tokens(text):
-    return get_num_tokens(text, Config.LLM_STANDARD_MODEL)
+    try:
+        encoding = tiktoken.encoding_for_model(Config.LLM_STANDARD_MODEL)
+    except KeyError:
+        encoding = tiktoken.encoding_for_model('gpt-4o')
+    return len(encoding.encode(text))
 
 def _calculate_num_clusters(text, max_clusters=150, min_clusters=10, words_per_cluster=500):
     """

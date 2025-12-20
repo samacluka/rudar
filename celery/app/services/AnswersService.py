@@ -1,7 +1,7 @@
 from typing import List
 
 from app.models import Prompt, Report, Task
-from app.services.LLMService import ask_and_save
+from app.services.AgentService import ask_and_save
 from app.services.SimilaritiesService import get_similarities_by_report_and_prompt_ids
 from app.services.PromptsService import PromptsService
 from app.services.ParametersService import ParametersService

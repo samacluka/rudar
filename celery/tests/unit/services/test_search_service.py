@@ -80,13 +80,13 @@ def test_query_success(monkeypatch, search_service_module):
 
     def fake_get(url, params, headers):
         assert url == "http://spring/api/search/query"
-        assert params == {"q": "term", "page": 1, "size": 5}
+        assert params == {"q": "term", "reportId": 1, "page": 1, "size": 5}
         assert headers == {"X-API-KEY": "secret"}
         return SimpleNamespace(json=lambda: payload)
 
     monkeypatch.setattr(module.requests, "get", fake_get)
 
-    assert service.query("term", page=1, size=5) is payload
+    assert service.query("term", 1, page=1, size=5) is payload
 
 
 def test_query_exception(monkeypatch, search_service_module, caplog):
@@ -97,5 +97,5 @@ def test_query_exception(monkeypatch, search_service_module, caplog):
 
     monkeypatch.setattr(module.requests, "get", fake_get)
 
-    assert service.query("term") == []
+    assert service.query("term", 1) == []
     assert "bad request" in caplog.text

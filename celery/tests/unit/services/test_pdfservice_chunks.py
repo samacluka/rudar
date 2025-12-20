@@ -38,13 +38,6 @@ def _load_chunks_module():
         app_services_pkg.__path__ = []
         sys.modules["app.services"] = app_services_pkg
 
-    # -- LLMService stub
-    if "app.services.LLMService" not in sys.modules:
-        llm_stub = types.ModuleType("app.services.LLMService")
-        llm_stub.get_num_tokens = lambda text, model=None: len(text.split())
-        sys.modules["app.services.LLMService"] = llm_stub
-        setattr(sys.modules["app.services"], "LLMService", llm_stub)
-
     # -- EmbeddingService stub
     if "app.services.EmbeddingService" not in sys.modules:
         emb_stub = types.ModuleType("app.services.EmbeddingService")

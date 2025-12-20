@@ -1,0 +1,284 @@
+import logging
+logger = logging.getLogger(__name__)
+
+import json
+import math
+from typing import List, Dict, Any
+
+from openai import OpenAI
+
+from app import Config
+from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Task
+from app.services.ReportParametersService import parse_and_save_json
+from app.services.SearchService import SearchService
+from app.utils.units_util import get_by_conversions_leading_to
+
+not_found_message = "I Do Not Know!"
+max_iterations = 6
+
+class AgentState:
+    """Manages the conversation history, token costs, and iteration count."""
+    def __init__(self, model: str, user_prompt: str):
+        self.model = model
+        self.messages = [
+            {"role": "system", "content": MessageFormatter.get_system_prompt()},
+            {"role": "user", "content": user_prompt}
+        ]
+        self.iterations = 0
+        self.total_cost = 0.0
+        self.final_content = None
+        
+    def update(self, completion):
+        self.update_cost(completion.usage)
+        self.add_message(completion.choices[0].message)
+
+    def add_message(self, message: Any):
+        self.messages.append(message)
+
+    def update_cost(self, usage: Any):
+        rates = {
+            'gpt-3.5-turbo':          0.5, 
+            'gpt-4o-mini':            0.15,
+            'gpt-4o-mini-2024-07-18': 0.15,
+            'gpt-4o':                 5,   
+            'gpt-4o-2024-08-06':      2.5, 
+            'gpt-4o-2024-05-13':      5,
+            'deepseek-chat':          0.27,
+            'deepseek-reasoner':      0.55
+        }
+        rate = rates.get(self.model, 0.15)
+        self.total_cost += (usage.total_tokens / 1_000_000) * rate
+    
+    def is_valid_final_content(self) -> bool:
+        """Checks if the result is meaningful or just a 'Not Found' state."""
+        if not self.final_content or self.final_content.strip() == not_found_message:
+            return False
+            
+        try:
+            data = json.loads(self.final_content)
+            if isinstance(data, dict):
+                if all(value is None for value in data.values()):
+                    return False
+        except (json.JSONDecodeError, TypeError):
+            pass
+            
+        return True
+
+class SearchTool:
+    """Encapsulates the search logic for the agent."""
+    def __init__(self, report_id: int):
+        self.report_id = report_id
+
+    def call(self, name: str, args: Dict) -> str:
+        if name == "vector_search":
+            top_n = args.get("top_n", 10)
+            top_n = min(top_n, 25)
+            results = SearchService.vector(args.get("query"), self.report_id, top_n)
+            return "\n".join([f"--- Section (Semantic) ---\n{r.block.text}" for r in results])
+        elif name == "lucene_search":
+            results = SearchService.query(args.get("query"), self.report_id, args.get("page", 0), args.get("size", 10))
+            return "\n".join([f"--- Section (Keyword) ---\n{r.get('text', '')}" for r in results.get('listData', [])])
+        return "Error: Unknown tool."
+
+    @staticmethod
+    def get_definitions():
+        return [
+            {
+                "type": "function",
+                "function": {
+                    "name": "vector_search",
+                    "description": "Find sections of the report based on meaning or concepts.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {"type": "string"},
+                            "top_n": {"type": "integer", "default": 10}
+                        },
+                        "required": ["query"]
+                    }
+                }
+            },
+            {
+                "type": "function",
+                "function": {
+                    "name": "lucene_search",
+                    "description": "Find sections containing exact keywords, dates, or numbers.",
+                    "parameters": {
+                        "type": "object",
+                        "properties": {
+                            "query": {"type": "string"},
+                            "page": {"type": "integer", "default": 0},
+                            "size": {"type": "integer", "default": 10}
+                        },
+                        "required": ["query"]
+                    }
+                }
+            }
+        ]
+
+class MessageFormatter:
+    
+    def __init__(self, parameters: List[Parameter]):
+        has_params = parameters is not None and len(parameters) > 0
+        self.parameters = parameters
+        self.response_format = MessageFormatter._get_response_format(parameters) if has_params else None
+        
+    @staticmethod
+    def get_system_prompt() -> str:
+        return f"""
+            You are an expert research assistant specializing in Canadian NI 43-101 mining reports.
+
+            Workflow:
+            - Decide if you need more information
+            - Modify your search query
+            - Use tools when necessary
+            - Stop when confident
+            - If answer cannot be found, reply exactly: "{not_found_message}"
+        """
+        
+    @staticmethod
+    def _get_allowed_units(parameter: Parameter):
+        if parameter is not None and parameter.uom_id is not None:
+            all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
+            parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
+        elif parameter is not None and parameter.dimension_id is not None:
+            all_uom = Dimension.get_uoms(parameter.dimension_id)
+        else:
+            return None
+        
+        all_names = [uom.get_name() for uom in all_uom if uom is not None]
+        filtered = [name for name in all_names if name and name.strip() != '']
+        return filtered if len(filtered) > 0 else None
+
+    @staticmethod
+    def _get_response_format(parameters: List[Parameter]) -> Dict[str, Any]:
+        required = []
+        properties = {}
+        
+        for parameter in parameters:            
+            if parameter.variable_name and parameter.data_type_id:
+                base_type = "string"
+                if parameter.data_type_id == DataType.BOOLEAN: base_type = "boolean"
+                elif parameter.data_type_id == DataType.NUMBER: base_type = "number"
+                
+                units = MessageFormatter._get_allowed_units(parameter)
+
+                value_schema = {"type": base_type}
+                
+                if parameter.data_type_id == DataType.DATE:
+                    value_schema["format"] = "date"
+                
+                if parameter.data_type_id == DataType.STRING and units:
+                    value_schema["enum"] = units
+
+                property_entry = {
+                    "description": parameter.short_description,
+                    "anyOf": [
+                        {"type": "null"},
+                        value_schema
+                    ]
+                }
+
+                properties[parameter.variable_name] = property_entry
+                required.append(parameter.variable_name)
+                
+                if units and parameter.data_type_id == DataType.NUMBER:
+                    properties[f'{parameter.variable_name}_units'] = {
+                        "description": f"The unit of measurement for {parameter.variable_name}",
+                        "anyOf": [
+                            {"type": "null"},
+                            {
+                                "type": "string",
+                                "enum": units
+                            }
+                        ]
+                    }
+                    required.append(f'{parameter.variable_name}_units')
+        
+        return {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "extracted_parameters",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": required,
+                    "additionalProperties": False
+                }
+            }
+        }
+
+class Agent:
+    def __init__(self, report: Report, prompt: Prompt):
+        self.state = AgentState(Config.LLM_AGENT_MODEL, prompt.llm_prompt)
+        self.search_tool = SearchTool(report.id)
+        self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
+        self.formatter = MessageFormatter(prompt.parameters)
+    
+    def run(self) -> AgentState:
+        while self.state.iterations < max_iterations:
+            self.state.iterations += 1
+            
+            completion = self.client.chat.completions.create(
+                model=self.state.model,
+                messages=self.state.messages,
+                tools=self.search_tool.get_definitions(),
+                response_format=self.formatter.response_format,
+                temperature=0
+            )
+            
+            self.state.update(completion)
+            msg = completion.choices[0].message
+
+            if msg.tool_calls:
+                for tool_call in msg.tool_calls:
+                    try:
+                        args = json.loads(tool_call.function.arguments)
+                        result = self.search_tool.call(tool_call.function.name, args)
+                    except Exception as e:
+                        logger.error(f"Tool execution failed: {e}")
+                        result = f"Error executing tool: {str(e)}. Please try a different search query."
+                        
+                    self.state.add_message({
+                        "role": "tool",
+                        "tool_call_id": tool_call.id,
+                        "name": tool_call.function.name,
+                        "content": result
+                    })
+                continue # continue while loop
+            
+            self.state.final_content = msg.content
+            break
+        
+        return self.state
+
+def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
+    agent = Agent(report, prompt)
+    state = agent.run()
+    
+    has_params = prompt.parameters is not None and len(prompt.parameters) > 0
+    if has_params:
+        if state.is_valid_final_content():
+            return state.total_cost
+        
+        parse_and_save_json(
+            state.final_content, 
+            prompt.parameters, 
+            report, 
+            task, 
+            batch_id, 
+            state.total_cost
+        )
+    else:
+        answer_text = None if state.is_valid_final_content() else state.final_content
+        answer = Answer(
+            batch_id=batch_id,
+            report_id=report.id,
+            prompt_id=prompt.id,
+            answer=answer_text,
+            processing_cost=state.total_cost
+        )
+        answer.save()
+    
+    return state.total_cost
