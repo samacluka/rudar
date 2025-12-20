@@ -30,11 +30,11 @@ class SearchService:
             return False
 
     @staticmethod
-    def query(search_term, page=0, size=10):
+    def query(search_term, report_id, page=0, size=10):
         try:
             base_url = get_spring_url()
             url = f"{base_url}/api/search/query"
-            params = { "q": search_term, "page": page, "size": size }
+            params = { "q": search_term, "reportId": report_id, "page": page, "size": size }
             headers = { "X-API-KEY": Config.SPRING_API_KEY }
             response = requests.get(url, params=params, headers=headers)
             return response.json()
@@ -43,7 +43,7 @@ class SearchService:
             return []
         
     @staticmethod
-    def vector(report_id, search_term, top_n = 10):
+    def vector(search_term, report_id, top_n = 10):
         embededdings = generate_embeddings([search_term])
         if len(embededdings) != 1:
             return []
