@@ -5,8 +5,7 @@ class Prompt(Base):
     __tablename__ = 'prompts'
 
     name = Column('name')
-    search_prompt = Column('search_prompt')
-    llm_prompt = Column('llm_prompt')
+    text = Column('text')
     order_number = Column('order_number')
     
     embedding_768 = Column('embedding_768', to_db_placeholder=lambda: r"Vec_FromText(%s)", from_db_placeholder=lambda: r"VEC_ToText(`embedding_768`) AS embedding_768", to_db_mapper=json.dumps, from_db_mapper=json.loads, nullable=True)
@@ -16,11 +15,10 @@ class Prompt(Base):
     similarities = []
     parameters = []
     
-    def __init__(self, id=None, deleted_at=None, name=None, search_prompt=None, llm_prompt=None, embedding=None, embedding_768=None, embedding_1024=None, embedding_4096=None, order_number=None):
+    def __init__(self, id=None, deleted_at=None, name=None, text=None, embedding=None, embedding_768=None, embedding_1024=None, embedding_4096=None, order_number=None):
         super().__init__(id, deleted_at)
         self.name = name
-        self.search_prompt = search_prompt
-        self.llm_prompt = llm_prompt
+        self.text = text
         self.embedding = embedding
         self.embedding_768 = embedding_768
         self.embedding_1024 = embedding_1024
@@ -28,7 +26,7 @@ class Prompt(Base):
         self.order_number = order_number
             
     def __repr__(self):
-        return f"Prompt(name={self.name}, search_prompt={self.search_prompt}, llm_prompt={self.llm_prompt}, order_number={self.order_number}, embedding_768.length={len(self.embedding_768) if self.embedding_768 else 0}), embedding_1024.length={len(self.embedding_1024) if self.embedding_1024 else 0}), embedding_4096.length={len(self.embedding_4096) if self.embedding_4096 else 0})"
+        return f"Prompt(name={self.name}, text={self.text}, order_number={self.order_number}, embedding_768.length={len(self.embedding_768) if self.embedding_768 else 0}), embedding_1024.length={len(self.embedding_1024) if self.embedding_1024 else 0}), embedding_4096.length={len(self.embedding_4096) if self.embedding_4096 else 0})"
         
     @property
     def embedding(self):

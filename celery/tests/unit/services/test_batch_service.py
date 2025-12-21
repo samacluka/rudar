@@ -128,6 +128,7 @@ def test_execute_skips_when_batch_cancelled(monkeypatch):
 
     module.TaskService = DummyTaskService
     module.trigger_overview_query = lambda: (_ for _ in ()).throw(AssertionError("trigger should not be called"))
+    monkeypatch.setattr(module.time, "sleep", lambda duration: None)
 
     service = module.BatchService(1, 2)
     service.orchestrate = lambda: (_ for _ in ()).throw(AssertionError("orchestrate should not run"))
@@ -171,6 +172,7 @@ def test_execute_runs_orchestrate_and_updates(monkeypatch):
 
     times = iter([1_000_000_000_000, 1_000_050_000_000])
     monkeypatch.setattr(module.time, "time_ns", lambda: next(times))
+    monkeypatch.setattr(module.time, "sleep", lambda duration: None)
 
     service = module.BatchService(1, 2)
 

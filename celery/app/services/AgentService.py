@@ -17,15 +17,17 @@ max_iterations = 6
 
 class AgentState:
     """Manages the conversation history, token costs, and iteration count."""
-    def __init__(self, model: str, user_prompt: str):
+    def __init__(self, model: str, prompt: Prompt):
         self.model = model
+        self.prompt = prompt
         self.messages = [
             {"role": "system", "content": MessageFormatter.get_system_prompt()},
-            {"role": "user", "content": user_prompt}
+            {"role": "user", "content": prompt.text}
         ]
         self.iterations = 0
         self.total_cost = 0.0
         self.final_content = None
+        self.last_similarities = None
         
     def update(self, completion):
         self.update_cost(completion.usage)
@@ -48,6 +50,9 @@ class AgentState:
         rate = rates.get(self.model, 0.15)
         self.total_cost += (usage.total_tokens / 1_000_000) * rate
     
+    def set_last_similarities(self, similarities: List[Similarity]):
+        self.last_similarities = similarities
+    
     def is_valid_final_content(self) -> bool:
         """Checks if the result is meaningful or just a 'Not Found' state."""
         if not self.final_content or self.final_content.strip() == not_found_message:
@@ -63,29 +68,28 @@ class AgentState:
             
         return True
 
+    def commit_last_similarities(self):
+        for similarity in self.last_similarities:
+            similarity.prompt_id = self.prompt.id
+    
+        Similarity.saveAll(self.last_similarities)
+    
 class SearchTool:
     """Encapsulates the search logic for the agent."""
-    def __init__(self, report_id: int, prompt_id: int):
+    def __init__(self, report_id: int):
         self.report_id = report_id
-        self.prompt_id = prompt_id
 
-    def call(self, name: str, args: Dict) -> str:
+    def call(self, name: str, args: Dict) -> List[Similarity]:
         similarities = []
         if name == "vector_search":
-            top_n = args.get("top_n", 10)
-            top_n = min(top_n, 25)
+            top_n = min(args.get("top_n", 10), 25)
             similarities = SearchService.vector(args.get("query"), self.report_id, top_n)
         elif name == "lucene_search":
             similarities = SearchService.query(args.get("query"), self.report_id, args.get("page", 0), args.get("size", 10))
         else:
             return "Error: Unknown tool."
-    
-        for similarity in similarities:
-            similarity.prompt_id = self.prompt_id
-    
-        Similarity.saveAll(similarities)
         
-        return "\n".join([f"--- Section ---\n{r.block.text}" for r in similarities])
+        return similarities
 
     @staticmethod
     def get_definitions():
@@ -142,6 +146,10 @@ class MessageFormatter:
             - Stop when confident
             - If answer cannot be found, reply exactly: "{not_found_message}"
         """
+    
+    @staticmethod
+    def get_context_str(similarities: List[Similarity]) -> str:
+        return "\n".join([f"--- Section ---\n{r.block.text}" for r in similarities])
         
     @staticmethod
     def _get_allowed_units(parameter: Parameter):
@@ -218,8 +226,8 @@ class MessageFormatter:
 
 class Agent:
     def __init__(self, report: Report, prompt: Prompt):
-        self.state = AgentState(Config.LLM_AGENT_MODEL, prompt.llm_prompt)
-        self.search_tool = SearchTool(report.id, prompt.id)
+        self.state = AgentState(Config.LLM_AGENT_MODEL, prompt)
+        self.search_tool = SearchTool(report.id)
         self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
         self.formatter = MessageFormatter(prompt.parameters)
     
@@ -240,22 +248,27 @@ class Agent:
 
             if msg.tool_calls:
                 for tool_call in msg.tool_calls:
+                    similarities = None
                     try:
                         args = json.loads(tool_call.function.arguments)
-                        result = self.search_tool.call(tool_call.function.name, args)
+                        similarities = self.search_tool.call(tool_call.function.name, args)
                     except Exception as e:
                         logger.error(f"Tool execution failed: {e}")
                         result = f"Error executing tool: {str(e)}. Please try a different search query."
-                        
+                    
+                    if similarities is not None:
+                        self.state.set_last_similarities(similarities)
+                    
                     self.state.add_message({
                         "role": "tool",
                         "tool_call_id": tool_call.id,
                         "name": tool_call.function.name,
-                        "content": result
+                        "content": MessageFormatter.get_context_str(similarities) if similarities is not None else result
                     })
                 continue # continue while loop
             
             self.state.final_content = msg.content
+            self.state.commit_last_similarities()
             break
         
         return self.state

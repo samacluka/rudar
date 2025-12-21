@@ -106,7 +106,7 @@ def test_query_with_prompt_ids(prompts_mod, monkeypatch):
 
 def test_generate_and_save_prompt_embeddings(prompts_mod, monkeypatch):
     # Prepare prompts
-    p = prompts_mod.Prompt(id=1, search_prompt="hello", embedding=None)
+    p = prompts_mod.Prompt(id=1, text="hello", embedding=None)
 
     # Patch imported generate_embeddings reference inside module
     monkeypatch.setattr(prompts_mod, "generate_embeddings", lambda texts: [[0]*768 for _ in texts])
