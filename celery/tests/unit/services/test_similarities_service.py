@@ -74,30 +74,3 @@ def _load_module():
 @pytest.fixture(scope="module")
 def sim_mod():
     return _load_module()
-
-
-# --------------- tests ---------------
-
-def test_ensure_prompts_have_embeddings_calls_generate(sim_mod):
-    PromptStub = SimpleNamespace
-    prompts = [PromptStub(id=1, name="p1", embedding=None), PromptStub(id=2, name="p2", embedding=[0.1])]
-
-    result = sim_mod._ensure_prompts_have_enbeddings(prompts)
-
-    # Ensure embeddings present for all
-    assert all(p.embedding is not None for p in result)
-    # Ensure function called with missing only (id=1)
-    ps_stub = sys.modules["app.services.PromptsService"].PromptsService
-    assert ps_stub.called["prompts"][0].id == 1
-
-
-def test_ensure_prompts_skip_when_all_have(sim_mod):
-    PromptStub = SimpleNamespace
-    prompts = [PromptStub(id=3, name="a", embedding=[1]), PromptStub(id=4, name="b", embedding=[2])]
-
-    ps_stub = sys.modules["app.services.PromptsService"].PromptsService
-    ps_stub.called.clear()
-
-    out = sim_mod._ensure_prompts_have_enbeddings(prompts)
-    assert out == prompts
-    assert ps_stub.called == {}

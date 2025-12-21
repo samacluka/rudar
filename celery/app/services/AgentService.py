@@ -2,13 +2,12 @@ import logging
 logger = logging.getLogger(__name__)
 
 import json
-import math
 from typing import List, Dict, Any
 
 from openai import OpenAI
 
 from app import Config
-from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Task
+from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
 from app.services.ReportParametersService import parse_and_save_json
 from app.services.SearchService import SearchService
 from app.utils.units_util import get_by_conversions_leading_to
@@ -66,19 +65,27 @@ class AgentState:
 
 class SearchTool:
     """Encapsulates the search logic for the agent."""
-    def __init__(self, report_id: int):
+    def __init__(self, report_id: int, prompt_id: int):
         self.report_id = report_id
+        self.prompt_id = prompt_id
 
     def call(self, name: str, args: Dict) -> str:
+        similarities = []
         if name == "vector_search":
             top_n = args.get("top_n", 10)
             top_n = min(top_n, 25)
-            results = SearchService.vector(args.get("query"), self.report_id, top_n)
-            return "\n".join([f"--- Section (Semantic) ---\n{r.block.text}" for r in results])
+            similarities = SearchService.vector(args.get("query"), self.report_id, top_n)
         elif name == "lucene_search":
-            results = SearchService.query(args.get("query"), self.report_id, args.get("page", 0), args.get("size", 10))
-            return "\n".join([f"--- Section (Keyword) ---\n{r.get('text', '')}" for r in results.get('listData', [])])
-        return "Error: Unknown tool."
+            similarities = SearchService.query(args.get("query"), self.report_id, args.get("page", 0), args.get("size", 10))
+        else:
+            return "Error: Unknown tool."
+    
+        for similarity in similarities:
+            similarity.prompt_id = self.prompt_id
+    
+        Similarity.saveAll(similarities)
+        
+        return "\n".join([f"--- Section ---\n{r.block.text}" for r in similarities])
 
     @staticmethod
     def get_definitions():
@@ -212,7 +219,7 @@ class MessageFormatter:
 class Agent:
     def __init__(self, report: Report, prompt: Prompt):
         self.state = AgentState(Config.LLM_AGENT_MODEL, prompt.llm_prompt)
-        self.search_tool = SearchTool(report.id)
+        self.search_tool = SearchTool(report.id, prompt.id)
         self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
         self.formatter = MessageFormatter(prompt.parameters)
     

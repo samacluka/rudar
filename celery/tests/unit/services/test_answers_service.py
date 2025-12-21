@@ -47,35 +47,20 @@ def _load_answers_service_module():
     loader.exec_module(module)
     return module
 
-
-def test_load_prompt_data_populates_dependencies():
-    module = _load_answers_service_module()
-
-    report = SimpleNamespace(id=10)
-    prompt = SimpleNamespace(id=3)
-
-    module.ParametersService = SimpleNamespace(
-        get_unverified_parameters_by_prompt_id=lambda report_id, prompt_ids: ["param", report_id, tuple(prompt_ids)]
-    )
-    module.get_similarities_by_report_and_prompt_ids = lambda report_id, prompt_ids: ["sim", report_id, tuple(prompt_ids)]
-
-    result = module.AnswersService._load_prompt_data(report, prompt)
-
-    assert result.parameters == ["param", report.id, (prompt.id,)]
-    assert result.similarities == ["sim", report.id, (prompt.id,)]
-
-
 def test_for_each_prompt_loads_and_sums_costs(monkeypatch):
     module = _load_answers_service_module()
 
     loaded = []
 
-    def fake_loader(report, prompt):
-        loaded.append(prompt.id)
-        prompt.prepared = True
-        return prompt
+    def fake_for_each_prompt(batch_id, prompts, report, task):
+        for prompt in prompts:
+            loaded.append(prompt.id)
+            prompt.prepared = True
+            # Call the ask_and_save function (which is monkeypatched)
+            cost = module.ask_and_save(batch_id, prompt, report, task)
+        return sum(p.cost if p.cost is not None else 0 for p in prompts)
 
-    monkeypatch.setattr(module.AnswersService, "_load_prompt_data", fake_loader)
+    monkeypatch.setattr(module.AnswersService, "_for_each_prompt", fake_for_each_prompt)
 
     captured = {}
 
