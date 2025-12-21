@@ -41,7 +41,7 @@
                     @for (prompt of prompts.get(selectedPromptGroupId); track prompt) {
                         <div class="custom-card">
                             <div class="custom-card-title">
-                                <h3 class="m-0 lh-small" matTooltip="LLM Prompt: {{ prompt.llmPrompt }}">
+                                <h3 class="m-0 lh-small" matTooltip="Prompt: {{ prompt.text }}">
                                     <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
                                 </h3>
                                 
@@ -85,7 +85,7 @@
                             <mat-expansion-panel class="similarities-ng-container" (opened)="onExpansionPanelOpened(prompt.id)">
                                 <mat-expansion-panel-header>
                                     <mat-panel-title>
-                                        <span matTooltip="Search Prompt: {{ prompt.searchPrompt }}">Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
+                                        <span>Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
                                     </mat-panel-title>
                                 </mat-expansion-panel-header>
                                 <div class="similarities-ag-container">

@@ -27,11 +27,8 @@ public class Prompt extends BaseModel {
     @Column(name="prompt_group_id")
     private Long promptGroupId;
 
-    @Column(name="search_prompt")
-    private String searchPrompt;
-
-    @Column(name="llm_prompt")
-    private String llmPrompt;
+    @Column(name="text")
+    private String text;
 
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;

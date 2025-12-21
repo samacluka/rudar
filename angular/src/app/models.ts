@@ -25,8 +25,7 @@ export interface Prompt {
     id: number,
     name: string,
     promptGroupId: number,
-    searchPrompt: string,
-    llmPrompt: string,
+    text: string,
     orderNumber: number,
     parameterIds: number[],
     updatable: boolean

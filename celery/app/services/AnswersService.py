@@ -11,7 +11,7 @@ class AnswersService:
     def _for_each_prompt(batch_id: int, prompts: List[Prompt], report: Report, task: Task):
         total_cost = 0
         for prompt in prompts:
-            prompt.parameters = ParametersService.get_unverified_parameters_for_prompt(report, [prompt.id])
+            prompt.parameters = ParametersService.get_unverified_parameters_for_prompt(report, prompt)
             cost = ask_and_save(batch_id, prompt, report, task)
             total_cost += cost if cost is not None else 0
         return total_cost

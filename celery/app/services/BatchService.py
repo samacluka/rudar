@@ -32,6 +32,7 @@ class BatchService:
             logger.info(f"Task for report {self.task_service.report.name} was already completed. Aborting execution.")
             return
 
+        time.sleep(2) # need 2 secs for log streaming to register
         start_time_ms = time.time_ns() / 1_000_000
         
         self.orchestrate()

@@ -61,6 +61,12 @@ class SearchService:
                 cursor = connection.cursor(dictionary=True)
                 cursor.execute(sql, (report_id, str(embededdings[0]), top_n))
                 results = cursor.fetchall()
+
+                # THIS WHILE IS NECESSARY TO AVOID `mysql.connector.errors.OperationalError` 
+                # It makes sure the cursor is clear of result sets before closing the cursor and conection
+                while cursor.nextset():
+                    pass
+
                 return SearchService._map_to_similarities_list(results, report_id)
             except Exception as e:
                 logger.error(f"Error fetching vector search results: {e}")

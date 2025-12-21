@@ -97,24 +97,13 @@ export class PromptsComponent extends BaseEditableListOrderNumberComponent<Promp
           }
         },
         {
-          headerName: 'Search Prompt',
-          headerTooltip: 'This is the text that is used to search the report (ctrl+f).',
-          field: 'searchPrompt',
+          headerName: 'Text',
+          field: 'text',
           filter: 'agTextColumnFilter',
           editable: true,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
-          flex: 2
-        },
-        {
-          headerName: 'LLM Prompt',
-          headerTooltip: 'This is the text that is sent to Open AI to answer. This can be rather open ended.',
-          field: 'llmPrompt',
-          filter: 'agTextColumnFilter',
-          editable: true,
-          cellEditor: 'agLargeTextCellEditor',
-          cellEditorPopup: true,
-          flex: 2
+          flex: 3
         },
         {
           headerName: 'Parameters',

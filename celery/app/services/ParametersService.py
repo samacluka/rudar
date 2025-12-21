@@ -20,17 +20,16 @@ class ParametersService:
                 return []
             
             try:
-                placeholders = ', '.join(['%s'] * len(prompt.id))
                 sql = f"""
                     SELECT p.*
                     FROM parameters p
                     LEFT JOIN report_parameters rp ON rp.parameter_id = p.id AND rp.report_id = %s
                     WHERE p.is_deleted = 0
                     AND (rp.id IS NULL OR rp.verified = 0)
-                    AND p.prompt_id IN ({placeholders})
+                    AND p.prompt_id = %s
                 """
 
-                params = [report.id, *prompt.id]
+                params = [report.id, prompt.id]
                 
                 cursor = connection.cursor(dictionary=True)
                 cursor.execute(sql, params)

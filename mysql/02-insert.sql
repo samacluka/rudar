@@ -236,18 +236,18 @@ SELECT 'e', 'Eulers number', 2.71828182845904523536, NULL, 2
 WHERE NOT EXISTS (SELECT 1 FROM `constants`);
 
 -- Insert into prompts if table is empty
-INSERT INTO `prompts` (`name`, `search_prompt`, `llm_prompt`, `order_number`)
-SELECT 'Measured and Inidicated', 'What are the ore tonnes and ounces that are measured and indicated?', 'What are the ore tonnes and ounces that are measured and indicated?', 6 UNION ALL
-SELECT 'Start date', 'What is the expected or actual start date of mining?', 'What is the expected or actual start date of mining?', 1 UNION ALL
-SELECT 'Life of mine', 'What is the expected or actual life of the mine?', 'What is the expected or actual life of the mine?', 2 UNION ALL
-SELECT 'Mineral Inventory', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 4 UNION ALL
-SELECT 'Processing methods', 'What processing methods are used and is the deposit open to gravity separation?', 'What processing methods are used and is the deposit open to gravity separation?', 5 UNION ALL
-SELECT 'Gold Recovery', 'What is the expected or actual recovery of gold?', 'What is the expected or actual recovery of gold?', 3 UNION ALL
-SELECT 'Type of tailings', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 7 UNION ALL
-SELECT 'Tailings dam type', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 8 UNION ALL
-SELECT 'History', 'What is the mining history of the area in which mining is planned or occurring?', 'What is the mining history of the area in which mining is planned or occurring?', 9 UNION ALL
-SELECT 'poly-metallic', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
-SELECT 'Tailings plans', 'Are there any detailed tailings deposition plans available?', 'Are there any detailed tailings deposition plans available?', 11
+INSERT INTO `prompts` (`name`, `text`, `order_number`)
+SELECT 'Measured and Inidicated', 'What are the ore tonnes and ounces that are measured and indicated?', 6 UNION ALL
+SELECT 'Start date', 'What is the expected or actual start date of mining?', 1 UNION ALL
+SELECT 'Life of mine', 'What is the expected or actual life of the mine?', 2 UNION ALL
+SELECT 'Mineral Inventory', 'What is the measured and indicated mineral inventory, in tons, Au ounces, and average ore grade?', 4 UNION ALL
+SELECT 'Processing methods', 'What processing methods are used and is the deposit open to gravity separation?', 5 UNION ALL
+SELECT 'Gold Recovery', 'What is the expected or actual recovery of gold?', 3 UNION ALL
+SELECT 'Type of tailings', 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 7 UNION ALL
+SELECT 'Tailings dam type', 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 8 UNION ALL
+SELECT 'History', 'What is the mining history of the area in which mining is planned or occurring?', 9 UNION ALL
+SELECT 'poly-metallic', 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 10 UNION ALL
+SELECT 'Tailings plans', 'Are there any detailed tailings deposition plans available?', 11
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);
 
 -- Insert into roles if table is empty
