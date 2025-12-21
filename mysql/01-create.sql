@@ -213,9 +213,6 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   `name` varchar(100) DEFAULT NULL,
   `prompt_group_id` bigint(20) unsigned DEFAULT NULL,
   `text` text DEFAULT NULL,
-  `embedding_768` vector(768) NULL DEFAULT NULL,
-	`embedding_1024` vector(1024) NULL DEFAULT NULL,
-	`embedding_4096` vector(4096) NULL DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `prompt_group_id` (`prompt_group_id`),
@@ -499,76 +496,6 @@ BEGIN
             SIGNAL SQLSTATE '45000' 
 	        	SET MESSAGE_TEXT = 'Invalid vector length. Expected 768, 1024, or 4096.';
     END CASE;
-END//
-DELIMITER ;
-
-DELIMITER //
-CREATE PROCEDURE `_generate_similarities_by_report_and_prompt`(
-	IN `reportId` BIGINT,
-	IN `promptId` BIGINT,
-	IN `topN` INT
-)
-BEGIN
-
-	-- Declare variables for embeddings
-    DECLARE prompt_embedding_768 VECTOR(768);
-    DECLARE prompt_embedding_1024 VECTOR(1024);
-    DECLARE prompt_embedding_4096 VECTOR(4096);
-
-    -- Fetch embeddings from the prompts table
-    SET prompt_embedding_768 = (SELECT embedding_768 FROM prompts WHERE id = promptId AND NOT(is_deleted));
-    SET prompt_embedding_1024 = (SELECT embedding_1024 FROM prompts WHERE id = promptId AND NOT(is_deleted));
-    SET prompt_embedding_4096 = (SELECT embedding_4096 FROM prompts WHERE id = promptId AND NOT(is_deleted));
-
-    -- Create a temporary table to store similarity results
-    CREATE TEMPORARY TABLE temp_similarities (
-        report_id BIGINT,
-        block_id BIGINT,
-        prompt_id BIGINT,
-        relatedness FLOAT,
-        embedding_type VARCHAR(10)
-    );
-
-    -- Insert results from the 768-dimensional embedding query (if not NULL)
-    IF prompt_embedding_768 IS NOT NULL THEN
-        INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
-        SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_768, prompt_embedding_768) AS relatedness, '768'
-        FROM blocks AS b
-        WHERE b.report_id = reportId AND NOT(b.is_deleted)
-        ORDER BY relatedness DESC
-        LIMIT topN;
-    END IF;
-
-    -- Insert results from the 1024-dimensional embedding query (if not NULL)
-    IF prompt_embedding_1024 IS NOT NULL THEN
-        INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
-        SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_1024, prompt_embedding_1024) AS relatedness, '1024'
-        FROM blocks AS b
-        WHERE b.report_id = reportId AND NOT(b.is_deleted)
-        ORDER BY relatedness DESC
-        LIMIT topN;
-    END IF;
-
-    -- Insert results from the 4096-dimensional embedding query (if not NULL)
-    IF prompt_embedding_4096 IS NOT NULL THEN
-        INSERT INTO temp_similarities (report_id, block_id, prompt_id, relatedness, embedding_type)
-        SELECT b.report_id, b.id, promptId, VEC_DISTANCE_COSINE(b.embedding_4096, prompt_embedding_4096) AS relatedness, '4096'
-        FROM blocks AS b
-        WHERE b.report_id = reportId AND NOT(b.is_deleted)
-        ORDER BY relatedness DESC
-        LIMIT topN;
-    END IF;
-
-    -- Select the top N results from the temporary table
-    INSERT INTO similarities (report_id, block_id, prompt_id, relatedness)
-    SELECT report_id, block_id, prompt_id, relatedness
-    FROM temp_similarities
-    ORDER BY relatedness DESC
-    LIMIT topN;
-
-    -- Drop the temporary table
-    DROP TEMPORARY TABLE IF EXISTS temp_similarities;
-
 END//
 DELIMITER ;
 
