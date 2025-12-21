@@ -37,9 +37,11 @@ class SearchService:
             params = { "q": search_term, "reportId": report_id, "page": page, "size": size }
             headers = { "X-API-KEY": Config.SPRING_API_KEY }
             response = requests.get(url, params=params, headers=headers)
-            return SearchService._map_to_similarities_list(response.json(), report_id, False, False)
+            results = response.json()
+            results = results["listData"] if "listData" in results else []
+            return SearchService._map_to_similarities_list(results, report_id, False, False)
         except Exception as e:
-            logger.error(f"Query failed: {str(e)}")
+            logger.error(f"Query failed: {e}")
             return []
         
     @staticmethod
