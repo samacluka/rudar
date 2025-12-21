@@ -79,9 +79,6 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         // save parameterIds
         this.updatePromptParameters(prompts);
 
-        // if the search prompt was modified NULLIFY the search embedding (will be regenerated in python)
-        nullIfyNecessarySearchEmbeddings(prompts);
-
         return prompts;
     }
 
@@ -135,15 +132,4 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
             }
         }
     }
-
-    private void nullIfyNecessarySearchEmbeddings(List<Prompt> prompts){
-        Map<String, Object> params = new HashMap<>();
-        List<Long> ids = prompts.stream().map(Prompt::getId).toList();
-        if(ids.isEmpty()) return;
-        params.put("ids", ids);
-        NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-        namedParameterJdbcTemplate.update("UPDATE prompts SET embedding_768 = NULL, embedding_1024 = NULL, embedding_4096 = NULL WHERE id IN (:ids)", params);
-    }
 }
-
-
