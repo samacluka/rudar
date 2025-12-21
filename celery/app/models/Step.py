@@ -5,9 +5,8 @@ class Step(Base):
     
     REPORT_DISSECTION = 1
     EMBEDDING_GENERATION = 2
-    SIMILARITIES_COMPARISON = 3
-    ANSWERS_EXTRACTION = 4
-    EXPRESSION_EVALUATION = 5
+    ANSWERS_EXTRACTION = 3
+    EXPRESSION_EVALUATION = 4
 
     name = Column('name')
     icon_name = Column('icon_name')

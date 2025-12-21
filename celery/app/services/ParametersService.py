@@ -2,17 +2,17 @@ import logging
 logger = logging.getLogger(__name__)
 
 from typing import List
-from app.models import Parameter
+from app.models import Parameter, Prompt, Report
 from app.utils.db_util import get_db_connection
 
 class ParametersService:
 
     @staticmethod
-    def get_unverified_parameters_by_prompt_id(report_id, prompt_ids):
-        logger.info(f"Getting unverified parameters for report {report_id} | for prompts {prompt_ids}")
-        
-        if prompt_ids is None or len(prompt_ids) == 0:
+    def get_unverified_parameters_for_prompt(report: Report, prompt: Prompt) -> List[Parameter]:
+        if report is None or prompt is None:
             return []
+        
+        logger.info(f"Getting unverified parameters for report {report.name} | for prompt {prompt.name}")
 
         with get_db_connection() as connection:
             if connection is None:
@@ -20,7 +20,7 @@ class ParametersService:
                 return []
             
             try:
-                placeholders = ', '.join(['%s'] * len(prompt_ids))
+                placeholders = ', '.join(['%s'] * len(prompt.id))
                 sql = f"""
                     SELECT p.*
                     FROM parameters p
@@ -30,7 +30,7 @@ class ParametersService:
                     AND p.prompt_id IN ({placeholders})
                 """
 
-                params = [report_id, *prompt_ids]
+                params = [report.id, *prompt.id]
                 
                 cursor = connection.cursor(dictionary=True)
                 cursor.execute(sql, params)
@@ -38,7 +38,7 @@ class ParametersService:
 
                 return Parameter.from_mysql_dict_list(results)
             except Exception as e:
-                logger.error(f"Error fetching unverified parameters by prompt id: {e}")
+                logger.error(f"Error fetching unverified parameters for prompt. {e}")
                 return []
             finally:
                 cursor.close()

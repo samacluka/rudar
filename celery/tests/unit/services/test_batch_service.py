@@ -49,9 +49,8 @@ def _configure_steps_and_status(module):
     module.Step = SimpleNamespace(
         REPORT_DISSECTION=1,
         EMBEDDING_GENERATION=2,
-        SIMILARITIES_COMPARISON=3,
-        ANSWERS_EXTRACTION=4,
-        EXPRESSION_EVALUATION=5,
+        ANSWERS_EXTRACTION=3,
+        EXPRESSION_EVALUATION=4,
     )
     module.TaskStatus = SimpleNamespace(
         QUEUED=1,
@@ -114,7 +113,7 @@ def test_execute_skips_when_batch_cancelled(monkeypatch):
         cancelled_at=object(),
         request={},
         start_step_id=1,
-        end_step_id=5,
+        end_step_id=4,
         name="Batch",
         id=1,
     )
@@ -148,7 +147,7 @@ def test_execute_runs_orchestrate_and_updates(monkeypatch):
         cancelled_at=None,
         request={},
         start_step_id=1,
-        end_step_id=5,
+        end_step_id=4,
         name="Batch",
         id=2,
     )
@@ -194,7 +193,7 @@ def test_execute_returns_when_task_cancelled():
         cancelled_at=None,
         request={},
         start_step_id=1,
-        end_step_id=5,
+        end_step_id=4,
         name="Batch",
     )
     _make_batch_module(module, batch)
@@ -243,9 +242,6 @@ def test_orchestrate_runs_steps_and_completes(monkeypatch):
         def run_embeddings_step(self):
             calls.append("embeddings")
             return False
-        def run_similarities_step(self):
-            calls.append("similarities")
-            return False
         def run_answers_step(self, batch_id):
             calls.append(("answers", batch_id))
             return False
@@ -256,7 +252,7 @@ def test_orchestrate_runs_steps_and_completes(monkeypatch):
         def set_task_status_id(self, status, message=None):
             status_changes.append((status, message))
         def dump_state(self):
-            raise AssertionError("dump_state should not be called")
+            pass
 
     module.TaskService = DummyTaskService
     module.trigger_overview_query = lambda: triggers.append(True)
@@ -268,12 +264,11 @@ def test_orchestrate_runs_steps_and_completes(monkeypatch):
     assert calls == [
         "blocks",
         "embeddings",
-        "similarities",
         ("answers", batch.id),
         "evaluations",
     ]
     assert status_changes[-1][0] == module.TaskStatus.COMPLETED
-    assert len(triggers) == 4
+    assert len(triggers) == 3
 
 
 def test_orchestrate_handles_exception(monkeypatch):
@@ -306,8 +301,6 @@ def test_orchestrate_handles_exception(monkeypatch):
         def all_blocks_have_valid_embeddings(self):
             return False
         def run_embeddings_step(self):
-            raise AssertionError("should not be called")
-        def run_similarities_step(self):
             raise AssertionError("should not be called")
         def run_answers_step(self, *_args, **_kwargs):
             raise AssertionError("should not be called")

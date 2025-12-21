@@ -37,7 +37,7 @@ class SearchService:
             params = { "q": search_term, "reportId": report_id, "page": page, "size": size }
             headers = { "X-API-KEY": Config.SPRING_API_KEY }
             response = requests.get(url, params=params, headers=headers)
-            return response.json()
+            return SearchService._map_to_similarities_list(response.json(), report_id, False, False)
         except Exception as e:
             logger.error(f"Query failed: {str(e)}")
             return []
@@ -59,16 +59,24 @@ class SearchService:
                 cursor = connection.cursor(dictionary=True)
                 cursor.execute(sql, (report_id, str(embededdings[0]), top_n))
                 results = cursor.fetchall()
-                
-                similarities = []
-                for result in results:
-                    s = Similarity(report_id=report_id, block_id=result['block_id'], relatedness=result['relatedness'])
-                    s.block = Block(id=result['block_id'], report_id=report_id, text=result['text'])
-                    similarities.append(s)
-
-                return similarities
+                return SearchService._map_to_similarities_list(results, report_id)
             except Exception as e:
                 logger.error(f"Error fetching vector search results: {e}")
                 return []
             finally:
                 cursor.close()
+                
+    @staticmethod
+    def _map_to_similarities_list(results, report_id: int, snake_case: bool = True, has_relatedness: bool = True):
+        if not results:
+            return []
+        
+        similarities = []
+        for result in results:
+            block_id = result['block_id'] if snake_case else result["blockId"]
+            relatedness = result['relatedness'] if has_relatedness else -1
+            s = Similarity(report_id=report_id, block_id=block_id, relatedness=relatedness)
+            s.block = Block(id=block_id, report_id=report_id, text=result['text'])
+            similarities.append(s)
+
+        return similarities

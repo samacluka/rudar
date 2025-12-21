@@ -82,16 +82,16 @@ public class RabbitMQQueueService {
     private static Map<Integer, Boolean> getAllowedSteps(String queryString) {
         Map<Integer, Boolean> allowedSteps = new HashMap<>();
 
+        if(queryString == null) return allowedSteps;
+
         Pattern pattern = Pattern.compile("(\\d)([T|F])");
         String[] steps = queryString.split("\\.");
-        if(steps.length >= 5){
-            for (String step : steps) {
-                Matcher matcher = pattern.matcher(step);
-                if (matcher.find()) {
-                    Integer stepNum = Integer.parseInt(matcher.group(1));
-                    Boolean allowed = "t".equalsIgnoreCase(matcher.group(2));
-                    allowedSteps.put(stepNum, allowed);
-                }
+        for (String step : steps) {
+            Matcher matcher = pattern.matcher(step);
+            if (matcher.find()) {
+                Integer stepNum = Integer.parseInt(matcher.group(1));
+                Boolean allowed = "t".equalsIgnoreCase(matcher.group(2));
+                allowedSteps.put(stepNum, allowed);
             }
         }
 

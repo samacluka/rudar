@@ -117,7 +117,6 @@ The system has six main components.
 | ALLOW_STEP_2 | Enable/disable step 2 | true / false |
 | ALLOW_STEP_3 | Enable/disable step 3 | true / false |
 | ALLOW_STEP_4 | Enable/disable step 4 | true / false |
-| ALLOW_STEP_5 | Enable/disable step 5 | true / false |
 
 ### Celery Configuration
 | Env Var Name | Description | Possible Values |

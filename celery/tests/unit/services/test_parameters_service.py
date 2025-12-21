@@ -71,14 +71,18 @@ def params_module():
 # -------- tests --------
 
 def test_returns_empty_when_prompt_ids_empty(params_module):
-    assert params_module.ParametersService.get_unverified_parameters_by_prompt_id(1, []) == []
+    report = SimpleNamespace(id=1, name="test")
+    prompt = SimpleNamespace(id=[], name="test_prompt")
+    assert params_module.ParametersService.get_unverified_parameters_for_prompt(report, prompt) == []
 
 
 def test_returns_empty_when_connection_none(params_module, monkeypatch):
     db_util = sys.modules["app.utils.db_util"]
     monkeypatch.setattr(db_util, "get_db_connection", lambda: db_util._ctx_mgr_factory(None))
 
-    result = params_module.ParametersService.get_unverified_parameters_by_prompt_id(1, [2])
+    report = SimpleNamespace(id=1, name="test")
+    prompt = SimpleNamespace(id=[2], name="test_prompt")
+    result = params_module.ParametersService.get_unverified_parameters_for_prompt(report, prompt)
     assert result == []
 
 
@@ -107,7 +111,9 @@ def test_fetches_and_maps_results(params_module, monkeypatch):
     # override imported reference inside ParametersService module
     monkeypatch.setattr(params_module, "get_db_connection", lambda: cm)
 
-    result = params_module.ParametersService.get_unverified_parameters_by_prompt_id(10, [100, 101])
+    report = SimpleNamespace(id=10, name="test")
+    prompt = SimpleNamespace(id=[100, 101], name="test_prompt")
+    result = params_module.ParametersService.get_unverified_parameters_for_prompt(report, prompt)
 
     # Returned list converted via Parameter.from_mysql_dict_list
     assert [r.__dict__ for r in result] == rows

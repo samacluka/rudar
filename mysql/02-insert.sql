@@ -267,9 +267,8 @@ WHERE NOT EXISTS (SELECT 1 FROM `users`);
 INSERT INTO `steps` (`name`, `icon_name`, `order_number`)
 SELECT 'Report Dissection', 'content_cut', 1 UNION ALL
 SELECT 'Embedding Generation', 'access_time', 2 UNION ALL
-SELECT 'Similarities Comparison', 'compare_arrows', 3 UNION ALL
-SELECT 'Answers Extraction', 'attach_money', 4 UNION ALL
-SELECT 'Expression Evaluation', 'numbers', 5
+SELECT 'Answers Extraction', 'attach_money', 3 UNION ALL
+SELECT 'Expression Evaluation', 'numbers', 4
 WHERE NOT EXISTS (SELECT 1 FROM `steps`);
 
 -- Insert into task_statuses if table is empty

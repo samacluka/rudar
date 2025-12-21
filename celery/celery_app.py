@@ -35,10 +35,9 @@ if Config.CELERY_WORKER_NAME:
     allowed_steps = [
         f"{step}{'T' if allowed else 'F'}" for step, allowed in enumerate([
             Config.ALLOW_STEP_1,
-            Config.ALLOW_STEP_2, 
-            Config.ALLOW_STEP_3, 
-            Config.ALLOW_STEP_4, 
-            Config.ALLOW_STEP_5
+            Config.ALLOW_STEP_2,
+            Config.ALLOW_STEP_3,
+            Config.ALLOW_STEP_4
         ], start=1)
     ]
     steps = ".".join(allowed_steps) or ""

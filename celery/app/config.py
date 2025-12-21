@@ -44,4 +44,3 @@ class Config:
     ALLOW_STEP_2                    = os.getenv("ALLOW_STEP_2", "FALSE").upper() == "TRUE"
     ALLOW_STEP_3                    = os.getenv("ALLOW_STEP_3", "FALSE").upper() == "TRUE"
     ALLOW_STEP_4                    = os.getenv("ALLOW_STEP_4", "FALSE").upper() == "TRUE"
-    ALLOW_STEP_5                    = os.getenv("ALLOW_STEP_5", "FALSE").upper() == "TRUE"
