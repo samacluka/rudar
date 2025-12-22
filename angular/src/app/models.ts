@@ -231,6 +231,7 @@ export interface Step {
 
 export interface BatchOverviewResponse {
     batch: Batch,
+    prompts: Prompt[],
     failed: number,
     cancelled: number,
     completed: number,
