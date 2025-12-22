@@ -63,7 +63,16 @@
                                 @else if(answersLoaded.get(selectedPromptGroupId) === false) {
                                     <mat-spinner diameter="20"></mat-spinner>
                                 }
+                            </div>
 
+                            <mat-divider></mat-divider>
+            
+                            <mat-expansion-panel class="ng-container">
+                                <mat-expansion-panel-header>
+                                    <mat-panel-title>
+                                        <span>Parameters Found</span>&nbsp;<mat-spinner diameter="20" *ngIf="parametersLoaded.get(prompt.id)"></mat-spinner>
+                                    </mat-panel-title>
+                                </mat-expansion-panel-header>
                                 @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
                                     @for (parameter of parameters?.get(prompt.id); track parameter) {
                                         <app-report-parameter-edit
@@ -75,20 +84,17 @@
                                         ></app-report-parameter-edit>
                                     }
                                 }
-                                @else if(parametersLoaded.get(selectedPromptGroupId) === false) {
-                                    <mat-spinner diameter="20"></mat-spinner>
-                                }
-                            </div>
-            
+                            </mat-expansion-panel>
                             
                             <mat-divider></mat-divider>
-                            <mat-expansion-panel class="similarities-ng-container" (opened)="onExpansionPanelOpened(prompt.id)">
+
+                            <mat-expansion-panel class="ng-container" (opened)="onExpansionPanelOpened(prompt.id)">
                                 <mat-expansion-panel-header>
                                     <mat-panel-title>
                                         <span>Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
                                     </mat-panel-title>
                                 </mat-expansion-panel-header>
-                                <div class="similarities-ag-container">
+                                <div class="ag-container">
                                     @if (similarities?.get(prompt.id)?.length > 0){
                                         <ag-grid-angular
                                             [rowData]="similarities.get(prompt.id)"
