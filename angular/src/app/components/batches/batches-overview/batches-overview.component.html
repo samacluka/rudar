@@ -87,6 +87,18 @@
             </mat-grid-tile>
         }
 
+        <mat-grid-tile [colspan]="isSmallScreen ? 1 : 5" rowspan="3">
+            <div class="section">
+                <h3 class="section-title" [style]="(isSmallScreen ? 'width: 80%; margin: 0 auto;' : '')">Prompts</h3>
+                <ag-grid-angular
+                    [rowData]="overview?.prompts"
+                    [gridOptions]="getPromptGridOptions()"
+                    class="ag-theme-quartz"
+                    style="height: 100%; width: 100%; margin: 0 auto 16px;"
+                />
+            </div>
+        </mat-grid-tile>
+
         <mat-grid-tile [colspan]="isSmallScreen ? 1 : 2">
             <button mat-mini-fab
                 color="warn"
@@ -113,9 +125,9 @@
         @if(overviewLoaded && stepsLoaded){
             <ag-grid-angular
                 [rowData]="overview?.tasks?.listData"
-                [gridOptions]="getGridOptions()"
+                [gridOptions]="getTaskGridOptions()"
                 class="ag-theme-quartz"
-                style="height: 100%; width: 100%; margin: 16px auto 0;"
+                style="height: 100%; width: 100%; margin: 0 auto;"
             />
         }
     </div>

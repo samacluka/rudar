@@ -2,10 +2,7 @@ package com.rudar.missioncontrol.services.entities;
 
 import com.rudar.missioncontrol.mappers.BatchRowMapper;
 import com.rudar.missioncontrol.mappers.TaskRowMapper;
-import com.rudar.missioncontrol.models.entities.Batch;
-import com.rudar.missioncontrol.models.entities.Report;
-import com.rudar.missioncontrol.models.entities.Task;
-import com.rudar.missioncontrol.models.entities.TaskStatus;
+import com.rudar.missioncontrol.models.entities.*;
 import com.rudar.missioncontrol.models.entities.base.BaseModel;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.requests.RunBatchRequest;
@@ -36,6 +33,9 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
 
     @Autowired
     RabbitMQSender rabbitMQSender;
+
+    @Autowired
+    PromptsService promptsService;
 
     @Autowired
     ReportsService reportsService;
@@ -71,6 +71,9 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
 
     public BatchOverviewResponse getBatchOverview(long batchId, Integer limit, Integer offset){
         BatchOverviewResponse batchOverviewResponse = getBatchOverviewDetails(batchId);
+        Batch batch = batchOverviewResponse.getBatch();
+        List<Prompt> prompts = promptsService.findByIdIn(batch.getPromptIds());
+        batchOverviewResponse.setPrompts(prompts);
         batchOverviewResponse.setTasks( getTasks(batchId, limit, offset) );
         return batchOverviewResponse;
     }

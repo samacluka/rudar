@@ -1,8 +1,11 @@
 package com.rudar.missioncontrol.models.responses;
 
 import com.rudar.missioncontrol.models.entities.Batch;
+import com.rudar.missioncontrol.models.entities.Prompt;
 import com.rudar.missioncontrol.models.entities.Task;
 import lombok.*;
+
+import java.util.List;
 
 @Getter
 @Setter
@@ -12,6 +15,9 @@ import lombok.*;
 public class BatchOverviewResponse {
 
     private Batch batch;
+
+    @ToString.Exclude
+    private List<Prompt> prompts;
 
     private Integer failed;
     private Integer cancelled;
