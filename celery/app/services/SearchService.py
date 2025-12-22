@@ -46,8 +46,8 @@ class SearchService:
         
     @staticmethod
     def vector(search_term, report_id, top_n = 10):
-        embededdings = generate_embeddings([search_term])
-        if len(embededdings) != 1:
+        embeddings = generate_embeddings([search_term])
+        if len(embeddings) != 1:
             return []
         
         with get_db_connection() as connection:
@@ -59,13 +59,9 @@ class SearchService:
                 sql = "CALL _find_new_similarities_by_report_and_text(%s, %s, %s)"
                 
                 cursor = connection.cursor(dictionary=True)
-                cursor.execute(sql, (report_id, str(embededdings[0]), top_n))
-                results = cursor.fetchall()
-
-                # THIS WHILE IS NECESSARY TO AVOID `mysql.connector.errors.OperationalError` 
-                # It makes sure the cursor is clear of result sets before closing the cursor and conection
-                while cursor.nextset():
-                    pass
+                cursor.execute(sql, (report_id, str(embeddings[0]), top_n))
+                results = cursor.fetchall() if cursor.with_rows else []
+                SearchService._clear_cursor(cursor)                
 
                 return SearchService._map_to_similarities_list(results, report_id)
             except Exception as e:
@@ -73,6 +69,18 @@ class SearchService:
                 return []
             finally:
                 cursor.close()
+
+    @staticmethod
+    def _clear_cursor(cursor):
+        """
+        THIS WHILE IS NECESSARY TO AVOID `mysql.connector.errors.OperationalError` 
+        It makes sure the cursor is clear of result sets before closing the cursor and conection
+        """
+        try:
+            while cursor.nextset():
+                pass
+        except Exception as e:
+            print(str(e))
                 
     @staticmethod
     def _map_to_similarities_list(results, report_id: int, snake_case: bool = True, has_relatedness: bool = True):
