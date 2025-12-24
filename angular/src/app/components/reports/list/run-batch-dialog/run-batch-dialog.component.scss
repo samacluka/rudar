@@ -1,9 +1,12 @@
 .body {
-  .d-flex-column {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  .d-flex { display: flex; }
+  .dir-column { flex-direction: column; }
+  .align-start { align-items: flex-start; }
+  .align-center { align-items: center;}
+  .align-end { align-items: flex-end;}
+  .justify-start { align-items: flex-start;}
+  .justify-center { align-items: center;}
+  .justify-end { align-items: flex-end;}
 
   .no-prompts-container {
     height: 100%;
@@ -20,5 +23,9 @@
   .mx-1 { 
     margin-left: 0.15rem;
     margin-right: 0.15rem;
+   }
+
+   .xx-small {
+    font-size: xx-small;
    }
 }

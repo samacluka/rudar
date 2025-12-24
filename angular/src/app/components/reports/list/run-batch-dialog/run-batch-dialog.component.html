@@ -31,11 +31,19 @@
             </mat-form-field>
         </mat-grid-tile>
         <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-            <mat-label>Batch Type</mat-label>
-            <mat-radio-group [(ngModel)]="batchStyle" class="d-flex-column">
-                <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected ({{ data.numSelected ?? 0 }})</mat-radio-button>
-                <mat-radio-button [value]="STYLE_FILTERED" [disabled]="!data.anyFiltered">Filtered ({{ data.numFiltered ?? 0 }})</mat-radio-button>
-            </mat-radio-group>
+            <!-- div structure is necessary for correct position of hint tag on both mobile and desktop -->
+            <div class="d-flex dir-column justify-center align-center">
+                <div class="d-flex justify-center align-center">
+                    <mat-label>Batch Type</mat-label>
+                    <mat-radio-group [(ngModel)]="batchStyle" class="d-flex dir-column align-start">
+                        <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected ({{ data.numSelected ?? 0 }})</mat-radio-button>
+                        <mat-radio-button [value]="STYLE_FILTERED" [disabled]="!data.anyFiltered">Filtered ({{ data.numFiltered ?? 0 }})</mat-radio-button>
+                    </mat-radio-group>
+                </div>
+                <mat-hint *ngIf="batchStyle == STYLE_SELECTED && !!data.prevRequest">
+                    <small class="xx-small">Previously selected IDs have been automatically applied</small>
+                </mat-hint>
+            </div>
         </mat-grid-tile>
         <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
             <mat-form-field class="w-100 mx-1">
