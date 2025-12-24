@@ -26,6 +26,12 @@ public class ReportController {
     @Autowired
     RabbitMQSender rabbitMQSender;
 
+    @GetMapping(params = "reportId")
+    public ResponseEntity<Report> getReportResults(@RequestParam Long reportId){
+        Report report = reportsService.getById(reportId);
+        return new ResponseEntity<>(report, HttpStatus.OK);
+    }
+
     @PostMapping("getList")
     public ResponseEntity<ListResponse<Report>> getReportList(@RequestBody ListQuery listQuery){
         ListResponse<Report> res = reportsService.getReportList(listQuery, Boolean.TRUE, Boolean.TRUE);
