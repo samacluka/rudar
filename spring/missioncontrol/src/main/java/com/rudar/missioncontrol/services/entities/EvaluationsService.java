@@ -10,6 +10,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.List;
 
 @Service
@@ -21,8 +22,8 @@ public class EvaluationsService extends BTRServiceImpl<Evaluation, EvaluationsRe
     private static final Logger LOG = LoggerFactory.getLogger(EvaluationsService.class);
 
     @Override
-    public List<Evaluation> save(List<Evaluation> evaluations) {
-        if(evaluations == null || evaluations.isEmpty()) return evaluations;
+    public List<Evaluation> save(Collection<Evaluation> evaluations) {
+        if(evaluations == null || evaluations.isEmpty()) return (List<Evaluation>) evaluations;
         evaluations.forEach(evaluation -> {
             if( evaluation.getValue() != null ){
                 evaluation.setErrorNotes(null);

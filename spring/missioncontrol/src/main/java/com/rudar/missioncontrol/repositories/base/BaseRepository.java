@@ -9,13 +9,14 @@ import org.springframework.lang.NonNull;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
 @NoRepositoryBean
 public interface BaseRepository<T extends BaseModel> extends JpaRepository<T, Long> {
 
-    Optional<List<T>> findByIdIn(List<Long> ids);
+    Optional<List<T>> findByIdIn(Collection<Long> ids);
     List<T> findByIsDeletedFalse();
 
     // Method to set deleted_at field to NOW() for a single entity
@@ -28,7 +29,7 @@ public interface BaseRepository<T extends BaseModel> extends JpaRepository<T, Lo
     @Transactional
     @Modifying
     @Query("UPDATE #{#entityName} e SET e.deletedAt = CURRENT_TIMESTAMP WHERE e.id IN :ids")
-    void softDelete(List<Long> ids);
+    void softDelete(Collection<Long> ids);
 
     // Custom method to set deleted_at field to NOW() for a single entity
     @Transactional

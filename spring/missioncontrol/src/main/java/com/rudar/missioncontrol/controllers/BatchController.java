@@ -61,19 +61,20 @@ public class BatchController extends BaseController<Batch> {
         return ResponseEntity.ok(success);
     }
 
-    private boolean validBatchRun(RunBatchRequest runBatchRequest){
-        if(runBatchRequest.getReports() == null && runBatchRequest.getListQuery() == null) return false;
-        if(runBatchRequest.getStartStepId() == null || runBatchRequest.getEndStepId() == null) return false;
-        if(runBatchRequest.getWorkerName() == null) return false;
+    private boolean validBatchRun(RunBatchRequest req){
+        if(req.getReportIds() == null || req.getReportIds().isEmpty()) return false;
+        if(req.getPromptIds() == null || req.getPromptIds().isEmpty()) return false;
+        if(req.getStartStepId() == null || req.getEndStepId() == null) return false;
+        if(req.getWorkerName() == null) return false;
 
         List<Worker> workers = rabbitMQQueueService.getAllWorkers();
-        Worker worker = workers.stream().filter(w -> w.getName().equals(runBatchRequest.getWorkerName())).findFirst().orElse(null);
+        Worker worker = workers.stream().filter(w -> w.getName().equals(req.getWorkerName())).findFirst().orElse(null);
         if(worker == null) return false;
 
         Map<Integer, Boolean> allowedSteps = worker.getAllowedSteps();
         boolean validSteps = true;
         for(Map.Entry<Integer, Boolean> stepAllowed : allowedSteps.entrySet()){
-            if(stepAllowed.getKey() >= runBatchRequest.getStartStepId() && stepAllowed.getKey() <= runBatchRequest.getEndStepId()){
+            if(stepAllowed.getKey() >= req.getStartStepId() && stepAllowed.getKey() <= req.getEndStepId()){
                 validSteps = validSteps && stepAllowed.getValue();
             }
         }

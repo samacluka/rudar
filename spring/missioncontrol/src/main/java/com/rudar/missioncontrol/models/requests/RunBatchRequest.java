@@ -1,10 +1,9 @@
 package com.rudar.missioncontrol.models.requests;
 
-import com.rudar.missioncontrol.models.entities.Report;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import lombok.*;
 
-import java.util.List;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -16,13 +15,10 @@ public class RunBatchRequest {
     private String name;
 
     @ToString.Exclude
-    private List<Report> reports;
+    private Set<Long> reportIds;
 
     @ToString.Exclude
-    private List<Long> reportIds;
-
-    @ToString.Exclude
-    private List<Long> promptIds;
+    private Set<Long> promptIds;
 
     @ToString.Exclude
     private ListQuery listQuery;

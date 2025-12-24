@@ -98,7 +98,7 @@ public class ReportsService {
         return namedParameterJdbcTemplate.query(sql, params, new ReportRowMapper());
     }
 
-    public List<Report> getReportsForBatch(ListQuery listQuery){
+    public List<Long> getReportIds(ListQuery listQuery){
         QueryConditions queryConditions = QueryUtil.generateQueryConditions(listQuery.getFilterModels(), listQuery.getSortModels(), "", "r.id", " AND ");
 
         Map<String, Object> queryParams = new HashMap<>(queryConditions.getQueryParams());
@@ -107,7 +107,7 @@ public class ReportsService {
 
         try {
             String reportListSQL = String.format("""
-                    SELECT r.*
+                    SELECT r.id
                     FROM reports r
                     LEFT JOIN report_parameters rp ON rp.report_id = r.id
                     LEFT JOIN evaluations e ON e.report_id = r.id
@@ -119,7 +119,7 @@ public class ReportsService {
                     """, queryConditions.getWhereClause(), queryConditions.getOrderBy());
 
             NamedParameterJdbcTemplate namedParameterJdbcTemplate = new NamedParameterJdbcTemplate(db);
-            return namedParameterJdbcTemplate.query(reportListSQL, queryParams, new ReportRowMapper());
+            return namedParameterJdbcTemplate.queryForList(reportListSQL, queryParams, Long.class);
         } catch (DataAccessException e) {
             LOG.error(e.getMessage());
             return Collections.emptyList();

@@ -201,7 +201,7 @@ export interface Batch {
 
 export interface RunBatchRequest {
     name: string;
-    reports: Report[];
+    reportIds: number[];
     promptIds: number[];
     listQuery: ListQuery;
     startStepId: number;

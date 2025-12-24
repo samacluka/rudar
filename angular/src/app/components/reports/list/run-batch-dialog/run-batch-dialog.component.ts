@@ -13,7 +13,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
-import { GridOptions, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent, IRowNode } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
@@ -58,6 +58,7 @@ export class RunBatchDialogComponent implements OnInit {
 
   constructor(private httpService: HttpService, private toastr: ToastrService, private router: Router, private breakpointObserver: BreakpointObserver, public dialogRef: MatDialogRef<RunBatchDialogComponent>, @Inject(MAT_DIALOG_DATA) public data: any) {
     this.parametersMap = new Map( data.parameters?.map(p => [p.id, p]) );
+    this.handlePrevRequest(data.prevRequest);
   }
 
   ngOnInit(): void {
@@ -71,11 +72,13 @@ export class RunBatchDialogComponent implements OnInit {
 
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.steps = steps;
+      this.startStep = steps.find((step: Step) => step.id == this.data.prevRequest.startStepId) || null;
+      this.endStep = steps.find((step: Step) => step.id == this.data.prevRequest.endStepId) || null;
     });
 
     this.getQueuesSubscription = this.httpService.getWorkers().subscribe((workers: Worker[]) => {
       this.workers = workers;
-      const activeWorkers: Worker[] = workers?.filter(w => w.active);
+      const activeWorkers: Worker[] = workers?.filter(w => w.active && (!this.data.prevRequest || w.name == this.data.prevRequest.workerName));
       if(activeWorkers?.length) this.selectedWorker = activeWorkers[0];
     });
 
@@ -172,7 +175,15 @@ export class RunBatchDialogComponent implements OnInit {
       ],
       defaultColDef: { flex: 1, minWidth: 200, suppressMovable: this.isSmallScreen },
       getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
-      onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
+      onGridReady: (params: GridReadyEvent) => {
+        this.gridApi = params.api;
+        
+        if (this.selectedPromptIds.size !== 0) {
+          this.gridApi.forEachNode((node: IRowNode) => {
+            node.setSelected( this.selectedPromptIds.has(node.data.id) );
+          });
+        }
+      },
       onSelectionChanged: (_) => {
         this.selectedPromptIds = new Set();
         this.gridApi.getSelectedRows().forEach((prompt: Prompt) => {
@@ -191,12 +202,12 @@ export class RunBatchDialogComponent implements OnInit {
       startStepId: this.startStep.id,
       endStepId: this.endStep.id,
       workerName: this.selectedWorker?.name,
-      reports: null,
+      reportIds: null,
       listQuery: null
     };
 
     if(this.batchStyle == this.STYLE_SELECTED){
-      runBatchRequest.reports = this.data.selectedReports;
+      runBatchRequest.reportIds = this.data.selectedReportIds;
     } else if(this.batchStyle == this.STYLE_FILTERED) {
       this.data.that.saveDirty();
       runBatchRequest.listQuery = this.data.listQuery;
@@ -206,10 +217,6 @@ export class RunBatchDialogComponent implements OnInit {
     }
 
     this.httpRunBatchSubscription = this.httpService.runBatch(runBatchRequest).subscribe((batch: Batch) => {
-      if(this.data.selectedReports.length){
-        this.data.that.applyGridTransaction.call(this.data.that, {update: this.data.selectedReports});
-      }
-
       if(batch && batch.id){
         this.router.navigate(['batches', batch.id]);
         this.dialogRef.close();
@@ -218,6 +225,42 @@ export class RunBatchDialogComponent implements OnInit {
         this.toastr.error(`There was a problem with creating the batch process.`);
       }
     });
+  }
+
+  private handlePrevRequest(prevRequest: RunBatchRequest): void {
+    if (!this.data.prevRequest) return;
+    
+    this.batchName = this.incrementBatchName(prevRequest.name);
+    this.selectedPromptIds = new Set(prevRequest.promptIds);
+
+    if (!!this.data.prevRequest.reportIds?.length) {
+      this.batchStyle = this.STYLE_SELECTED;
+    }
+    else if (!!this.data.prevRequest.listQuery) {
+      this.batchStyle = this.STYLE_FILTERED;
+    }
+  }
+
+  private incrementBatchName(name: string): string {
+    name = name.trim();
+    
+    const lastOpenParenIndex = name.lastIndexOf('(');
+    const lastCloseParenIndex = name.lastIndexOf(')');
+    
+    if (lastOpenParenIndex !== -1 && 
+        lastCloseParenIndex === name.length - 1 &&
+        lastOpenParenIndex < lastCloseParenIndex) {
+      
+      const numberStr = name.substring(lastOpenParenIndex + 1, lastCloseParenIndex);
+      const number = parseInt(numberStr, 10);
+      
+      if (!isNaN(number)) {
+        const prefix = name.substring(0, lastOpenParenIndex);
+        return `${prefix} (${number + 1})`;
+      }
+    }
+    
+    return `${name} (1)`;
   }
 
   ngOnDestroy(): void {

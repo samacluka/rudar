@@ -11,9 +11,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import lombok.*;
 
-import java.util.Collections;
-import java.util.List;
+import java.util.HashSet;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -44,9 +44,9 @@ public class Batch extends BaseModel {
     @Transient
     private String workerName;
 
-    public List<Long> getPromptIds() {
-        if(requestJson == null) return Collections.emptyList();
+    public Set<Long> getPromptIds() {
+        if(requestJson == null) return new HashSet<>();
         RunBatchRequest request = JSON.parse(requestJson, RunBatchRequest.class);
-        return request != null && request.getPromptIds() != null ? request.getPromptIds() : Collections.emptyList();
+        return request != null && request.getPromptIds() != null ? request.getPromptIds() : new HashSet<>();
     }
 }

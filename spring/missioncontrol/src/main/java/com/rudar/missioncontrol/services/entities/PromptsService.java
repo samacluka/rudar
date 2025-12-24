@@ -59,7 +59,9 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
      * especially with newly created prompts
      */
     @Override
-    public List<Prompt> save(List<Prompt> prompts){
+    public List<Prompt> save(Collection<Prompt> promptsCollection){
+        List<Prompt> prompts = (List<Prompt>) promptsCollection;
+
         // banking on consistent indexes
         // save parameters in map by index
         Map<Integer, List<Long>> promptParameterIdsMap = new HashMap<>();
@@ -107,7 +109,7 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     }
 
     @Transactional
-    private void updatePromptParameters(List<Prompt> prompts) {
+    private void updatePromptParameters(Collection<Prompt> prompts) {
         for(Prompt prompt : prompts){
             if (prompt.getParameterIds() == null || prompt.getParameterIds().isEmpty()) {
                 // Set prompt_id to null for all parameters currently associated with this promptId
