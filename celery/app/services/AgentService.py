@@ -11,6 +11,7 @@ from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, S
 from app.services.ReportParametersService import parse_and_save_json
 from app.services.SearchService import SearchService
 from app.utils.units_util import get_by_conversions_leading_to
+from app.utils.cost_util import get_input_cost, get_output_cost
 
 not_found_message = "I Do Not Know!"
 max_iterations = 6
@@ -37,18 +38,7 @@ class AgentState:
         self.messages.append(message)
 
     def update_cost(self, usage: Any):
-        rates = {
-            'gpt-3.5-turbo':          0.5, 
-            'gpt-4o-mini':            0.15,
-            'gpt-4o-mini-2024-07-18': 0.15,
-            'gpt-4o':                 5,   
-            'gpt-4o-2024-08-06':      2.5, 
-            'gpt-4o-2024-05-13':      5,
-            'deepseek-chat':          0.27,
-            'deepseek-reasoner':      0.55
-        }
-        rate = rates.get(self.model, 0.15)
-        self.total_cost += (usage.total_tokens / 1_000_000) * rate
+        self.total_cost += get_input_cost(usage.prompt_tokens) + get_output_cost(usage.completion_tokens)
     
     def set_last_similarities(self, similarities: List[Similarity]):
         self.last_similarities = similarities
