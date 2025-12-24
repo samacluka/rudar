@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { environment } from "../../environments/environment";
 import { HttpClient, HttpHeaders } from "@angular/common/http";
 import { Observable, tap } from "rxjs";
-import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker, UserDTO, RunBatchRequest, Conversion } from "../models";
+import { Block, Prompt, Report, Answer, Expression, AgSortModel, Filter, ReportParameter, Constant, Parameter, UOM, Dimension, User, Role, SystemSettings, Step, Batch, ListResponse, BatchOverviewResponse, Task, Evaluation, Similarity, PromptGroup, DataType, Worker, UserDTO, RunBatchRequest, Conversion, ListQuery } from "../models";
 import { StaticService } from './static.service';
 import { FilterModel } from 'ag-grid-community';
 
@@ -179,7 +179,14 @@ export class HttpService {
   /* *** ********************** *** */
 
   public getReportById = (reportId: number): Observable<Report> => this.get('reports', { reportId });
-  public getReports = (filterModels: FilterModel, sortModels: AgSortModel[], limit: number, offset: number): Observable<ListResponse<Report>> => this.get('reports', {filterModels, sortModels, offset, limit});
+
+  public getReports = (filterModels: FilterModel, sortModels: AgSortModel[], limit: number, offset: number): Observable<ListResponse<Report>> => {
+    const req: ListQuery = {filterModels, sortModels, offset, limit} as ListQuery;
+    const url: string = HttpService.prepareURL(`/api/reports/getList`);
+    const headers = new HttpHeaders().set('Content-Type', 'application/json');
+    return this.http.post<ListResponse<Report>>(url, JSON.stringify(req), {headers});
+  }
+  
   public saveReports = (reports: Report[]): Observable<Report[]> => this.saveList('reports', reports);
   public deleteReports = (reports: Report[]): Observable<boolean> => this.deleteList('reports', reports);
 
@@ -324,17 +331,21 @@ export class HttpService {
     const queryParams: string[] = [];
 
     const serializeValue = (value: any, prefix = ''): void => {
-      if (Array.isArray(value)) {
-        value.forEach((item: any) => {
-          serializeValue(item, `${prefix}[]`);
-        });
-      } else if (typeof value === 'object') {
+      if (value === null || value === undefined) {
+          return;
+      }
+
+      if (typeof value === 'object' && !Array.isArray(value)) {
         for (const key in value) {
           if (value.hasOwnProperty(key)) {
             const nestedValue = value[key];
-            serializeValue(nestedValue, `${prefix}[${key}]`);
+            serializeValue(nestedValue, prefix ? `${prefix}.${key}` : key);
           }
         }
+      } else if (Array.isArray(value)) {
+        value.forEach((item, index) => {
+          serializeValue(item, `${prefix}[${index}]`);
+        });
       } else {
         const encodedKey = encodeURIComponent(prefix);
         const encodedValue = encodeURIComponent(value);
