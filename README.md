@@ -166,8 +166,14 @@ Logs from celery can be streamed back to the angular frontend via RabbitMQ and a
 ### Vector + Lucene Searching
 This application uses both vector searching and lucene to find the most relavent text for a particular question. The same text-chuncks are used for both searchs, and lucene saves index files to the springboot app's disk for lucene searches. Vectors are created in python and saved to the MariaDB database as a vector object. Vector searches are performed directly in MariaDB using a cosine similary. The available vector sizes are `768`, `1024`, `4096`. Bigger is not necessarily better with embeddings.
 
+### Agentic Prompting
+This application uses a agentic flow for prompting LLMs. Instead of single-shot RAG prompting, the system gives the LLM a question and two tools (vector and lucene searching) to find the answer. The LLM has a fixed number of allowed attempts before the application gives up on the question. The LLM may choose to use multiple tools in a single message, including multiple usages of a single tool. Thus, the attempt-limit may not be overly prohibitive. 
+
 ### Database Data Integrity
 The database uses a series of stored procedures, triggers, and constraint definitions to maintain data integrity. For example, soft deletes are hanled via triggers and hard deletes via constraints. The stored procs are used strategically in the codebase to ensure stale data is discarded before new data is inserted (atomically). 
 
 ### Custom Python ORM
 I was upset with SQLAlchamey so I gave up on it and decided to create my own python ORM which provides way faster query executions + more custom query building. Nowhere is this more apparent than in the `block` object which has embeddings fields that require special mapping to and from MariaDB. This ORM is simply a Base class for each model class and a Column defintion class that each model must define (the `id` and `deleted_at` columns are implied for each model). This ORM supports all CRUD operations. Particularly, saving differentiates between insert and update statements. Finally, there is a batch operation functionality which lets you run a method against all entries in a database query in batches to avoid loading the whole database in memory.
+
+### AgGrid Filters/Sorts to SQL Query
+To support server-side filtering/sorting while using the AgGrid community edition this application has a complex process of parsing, interpreting, and then converting each applied filter/sort to valid SQL. This is all done in Java, meaning the AgGrid FilterModel and SortModel objects had to be re-created as Java classes. Ultimately, this feature helps make the UI more useful.
