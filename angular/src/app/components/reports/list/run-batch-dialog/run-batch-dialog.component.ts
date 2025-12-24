@@ -255,7 +255,7 @@ export class RunBatchDialogComponent implements OnInit {
       const number = parseInt(numberStr, 10);
       
       if (!isNaN(number)) {
-        const prefix = name.substring(0, lastOpenParenIndex);
+        const prefix = name.substring(0, lastOpenParenIndex)?.trim() ?? "";
         return `${prefix} (${number + 1})`;
       }
     }

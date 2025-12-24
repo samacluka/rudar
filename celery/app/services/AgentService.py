@@ -276,7 +276,7 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
     
     has_params = prompt.parameters is not None and len(prompt.parameters) > 0
     if has_params:
-        if state.is_valid_final_content():
+        if not state.is_valid_final_content():
             return state.total_cost
         
         parse_and_save_json(
@@ -288,7 +288,7 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
             state.total_cost
         )
     else:
-        answer_text = None if state.is_valid_final_content() else state.final_content
+        answer_text = state.final_content if state.is_valid_final_content() else None
         answer = Answer(
             batch_id=batch_id,
             report_id=report.id,
