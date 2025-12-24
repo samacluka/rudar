@@ -235,13 +235,17 @@ class Agent:
             
             self.state.update(completion)
             msg = completion.choices[0].message
+            
+            logger.info(f"Agent iteration #{self.state.iterations} | prompt = {self.state.prompt.name}")
 
             if msg.tool_calls:
                 for tool_call in msg.tool_calls:
                     similarities = None
+                    result = None
                     try:
                         args = json.loads(tool_call.function.arguments)
                         similarities = self.search_tool.call(tool_call.function.name, args)
+                        logger.info(f"Agent iteration #{self.state.iterations} | Found {len(similarities)} similarities using {tool_call.function.name}: {args.get('query', '')}")
                     except Exception as e:
                         logger.error(f"Tool execution failed: {e}")
                         result = f"Error executing tool: {str(e)}. Please try a different search query."
@@ -257,8 +261,9 @@ class Agent:
                     })
                 continue # continue while loop
             
+            logger.info(f"Agent iteration #{self.state.iterations} | message = {msg.content}")
+            
             self.state.final_content = msg.content
-            self.state.commit_last_similarities()
             break
         
         return self.state
@@ -266,6 +271,8 @@ class Agent:
 def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
     agent = Agent(report, prompt)
     state = agent.run()
+    
+    state.commit_last_similarities()
     
     has_params = prompt.parameters is not None and len(prompt.parameters) > 0
     if has_params:
