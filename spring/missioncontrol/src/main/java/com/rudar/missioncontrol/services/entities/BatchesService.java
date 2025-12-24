@@ -3,7 +3,6 @@ package com.rudar.missioncontrol.services.entities;
 import com.rudar.missioncontrol.mappers.BatchRowMapper;
 import com.rudar.missioncontrol.mappers.TaskRowMapper;
 import com.rudar.missioncontrol.models.entities.*;
-import com.rudar.missioncontrol.models.entities.base.BaseModel;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.requests.RunBatchRequest;
 import com.rudar.missioncontrol.models.responses.BatchOverviewResponse;
@@ -189,13 +188,6 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
     }
 
     public Batch runBatch(RunBatchRequest runBatchRequest){
-        List<Report> reports = runBatchRequest.getReports();
-        if(runBatchRequest.getReports() != null && !runBatchRequest.getReports().isEmpty()){
-            reportsService.save(runBatchRequest.getReports());
-            runBatchRequest.setReportIds( runBatchRequest.getReports().stream().map(BaseModel::getId).toList() );
-            runBatchRequest.setReports(null);
-        }
-
         Batch batch = new Batch();
         batch.setName(runBatchRequest.getName());
         batch.setStartStepId(runBatchRequest.getStartStepId());
@@ -206,7 +198,7 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
 
         boolean success = false;
         if(runBatchRequest.getReportIds() != null && !runBatchRequest.getReportIds().isEmpty()){
-            success = runSelected(batch, reports);
+            success = runSelected(batch, runBatchRequest.getReportIds());
         }
         else if(runBatchRequest.getListQuery() != null){
             success = runFiltered(batch, runBatchRequest.getListQuery());
@@ -216,16 +208,15 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         else return null;
     }
 
-    private boolean runSelected(Batch batch, List<Report> reportList){
-        if(batch == null || reportList == null || reportList.isEmpty()) return true;
-        Set<Report> reports = new HashSet<>(reportList);
+    private boolean runSelected(Batch batch, Set<Long> reportIds){
+        if(batch == null || reportIds == null || reportIds.isEmpty()) return true;
         List<Task> tasks = new ArrayList<>();
         boolean success = true;
-        for(Report report : reports){
+        for(Long reportId : reportIds){
             try {
                 Task task = new Task();
                 task.setBatchId(batch.getId());
-                task.setReportId(report.getId());
+                task.setReportId(reportId);
                 task.setTaskStatusId(TaskStatus.QUEUED);
                 task.setReviewed(Boolean.FALSE);
                 tasks.add(task);
@@ -253,17 +244,17 @@ public class BatchesService extends BaseServiceImpl<Batch, BatchesRepository> {
         int limit = 50;
         int offset = 0;
 
-        List<Report> reports;
+        List<Long> reportIds;
         boolean success = true;
         do {
             listQuery.setLimit(limit);
             listQuery.setOffset(offset);
 
-            reports = reportsService.getReportsForBatch(listQuery);
-            success = success && runSelected(batch, reports);
+            reportIds = reportsService.getReportIds(listQuery);
+            success = success && runSelected(batch, new HashSet<>(reportIds));
 
             offset += limit;
-        } while(!reports.isEmpty() && success);
+        } while(!reportIds.isEmpty() && success);
 
         return success;
     }

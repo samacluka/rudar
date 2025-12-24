@@ -196,6 +196,12 @@ export class BatchesOverviewComponent {
     this.socketSubscription = this.logs$.subscribe(() => { /* DNGN */ });
   }
 
+  rerunBatch(): void {
+    this.router.navigate(['reports'], {queryParams: {
+      rjson: this.overview.batch.requestJson
+    }});
+  }
+
   private scrollToBottom(): void {
     if(!this.logsContainer) return;
     this.logsContainer.nativeElement.scrollTop = this.logsContainer.nativeElement.scrollHeight;
@@ -422,6 +428,7 @@ export class BatchesOverviewComponent {
     if(this.httpCancelBatchSubscription) this.httpCancelBatchSubscription.unsubscribe();
     if(this.httpCancelTasksSubscription) this.httpCancelTasksSubscription.unsubscribe();
     if(this.httpGetStepsSubscription) this.httpGetStepsSubscription.unsubscribe();
+    if(this.httpToggleReviewedSubscription) this.httpToggleReviewedSubscription.unsubscribe();
   }
 
 }

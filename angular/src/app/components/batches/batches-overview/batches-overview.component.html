@@ -6,6 +6,13 @@
         </mat-grid-tile>
         <mat-grid-tile [colspan]="isSmallScreen ? 1 : 2">
             <button mat-mini-fab
+                color="primary"
+                (click)="rerunBatch()"
+                matTooltip="Rerun Batch"
+                [disabled]="progress != 100">
+                    <mat-icon>sync</mat-icon>
+            </button>
+            <button mat-mini-fab
                 color="warn"
                 (click)="openCancelConfirmationDialog(true)"
                 matTooltip="Cancel Batch"
