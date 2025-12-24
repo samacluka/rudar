@@ -91,7 +91,7 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
           flex: 1
         },
         {
-          headerName: 'UOM Dimension',
+          headerName: 'Dimension',
           field: 'dimension',
           filter: 'agTextColumnFilter',
           editable: true,
