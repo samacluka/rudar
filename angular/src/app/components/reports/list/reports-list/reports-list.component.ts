@@ -8,9 +8,9 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams } from 'ag-grid-community';
-import { ListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, UOM, SystemSettings } from '../../../../models';
-import { Router } from '@angular/router';
+import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams, ColumnState, GridReadyEvent, SelectionChangedEvent } from 'ag-grid-community';
+import { ListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, UOM, SystemSettings, RunBatchRequest } from '../../../../models';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
 import { MatInputModule } from '@angular/material/input';
@@ -55,6 +55,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   public pageSize: number = 50;
   public totalNumReports: number;
 
+  public prevRequest: RunBatchRequest;
   public systemSettings: SystemSettings;
 
   private httpGetSystemSettingsSubscription: Subscription;
@@ -67,8 +68,9 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   private httpUploadReportSubscription: Subscription;
   private httpDownloadReportSubscription: Subscription;
   private httpRescanDriveSubscription: Subscription;
+  private queryParameterSubscription: Subscription;
 
-  constructor(private httpService: HttpService, private router: Router, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver){
+  constructor(private httpService: HttpService, private router: Router, private route: ActivatedRoute, toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver){
     super(toastr, dialog, breakpointObserver);
   }
 
@@ -93,6 +95,18 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
       this.uomMap = new Map( uoms.map((uom: UOM) => [uom.id, uom]) );
       setTimeout(() => this.uomsLoaded = true);
     });
+
+    this.queryParameterSubscription = this.route.queryParams.subscribe((params: Params) => {
+      if (!this.prevRequest) {
+        this.prevRequest = !!params?.['rjson'] ? JSON.parse(params['rjson']) : null;
+        this.router.navigate([], {queryParams: {'rjson': null}, queryParamsHandling: 'merge'}); // clear query string once to avoid data leakage
+
+        if (this.prevRequest) {
+          this.filterModels = this.prevRequest.listQuery?.filterModels ?? null;
+          this.sortModels = this.prevRequest.listQuery?.sortModels ?? null;
+        }
+      }
+    });
   }
 
   getReports(){
@@ -107,6 +121,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         this.listData = [...res.listData];
         this.applyGridTransaction({remove: oldReports});
         this.applyGridTransaction({add: this.listData});
+
+        if (this.prevRequest) this.openRunBatchDialog();
       });
   }
 
@@ -172,6 +188,14 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         }
       ],
       ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225, suppressMovable: this.isSmallScreen } }),
+      onGridReady: (params: GridReadyEvent) => { 
+        this.gridApi = params.api;
+        this.applyFilters();
+      },
+      onSelectionChanged: (event: SelectionChangedEvent) => {
+        super.onSelectionChanged(event);
+        this.prevRequest = null;
+      },
       onFilterChanged: (event: FilterChangedEvent) => {
         if(event.source === 'api') return;
         this.filterModels = this.gridApi.getFilterModel();
@@ -188,6 +212,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
 
   openRunBatchDialog(): void {
     let selectedReports: Report[] = this.selectedListData ?? [];
+    let selectedReportIds = selectedReports.map(sr => sr.id);
+    let reportIds = !!this.prevRequest?.reportIds ? this.prevRequest.reportIds : selectedReportIds;
 
     this.dialogRef = this.dialog.open(RunBatchDialogComponent, {
       minHeight: (this.isSmallScreen ? "80%" : "50%"),
@@ -196,14 +222,15 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
         that: this,
         numFiltered: this.totalNumReports,
         anyFiltered: !!this.totalNumReports,
-        numSelected: selectedReports.length,
-        anySelected: !!selectedReports.length,
+        numSelected: reportIds.length,
+        anySelected: !!reportIds.length,
         parameters: this.parameters,
         listQuery: {
           filterModels: this.filterModels,
           sortModels: this.sortModels
         } as ListQuery,
-        selectedReports
+        selectedReportIds: reportIds,
+        prevRequest: this.prevRequest
       }
     });
   }
@@ -362,16 +389,18 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   clearFilters(){
     this.filterModels = null;
     this.sortModels = null;
+    this.applyFilters();
+    this.getReports();
+    this.dialogRef.close();
+  }
 
+  applyFilters(){
     this.gridApi.setFilterModel(this.filterModels);
 
     this.gridApi.applyColumnState({
       state: this.sortModels,
       defaultState: { sort: null }
     } as ApplyColumnStateParams);
-
-    this.getReports();
-    this.dialogRef.close();
   }
 
   override ngOnDestroy(): void {
@@ -386,6 +415,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     if(this.httpUploadReportSubscription) this.httpUploadReportSubscription.unsubscribe();
     if(this.httpDownloadReportSubscription) this.httpDownloadReportSubscription.unsubscribe();
     if(this.httpRescanDriveSubscription) this.httpRescanDriveSubscription.unsubscribe();
+    if(this.queryParameterSubscription) this.queryParameterSubscription.unsubscribe();
   }
 
 }

@@ -23,11 +23,12 @@ import { BooleanFilter } from '../../../utils/ag-grid-utils';
 import { CheckboxCellComponent } from '../../partials/checkbox-cell.component';
 import { WebSocketSubject } from 'rxjs/webSocket';
 import { GeneralUtil } from '../../../utils/general-util';
+import { MatExpansionModule } from '@angular/material/expansion';
 
 @Component({
   selector: 'app-batches-overview',
   standalone: true,
-  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, AgGridModule, MatPaginatorModule],
+  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, AgGridModule, MatPaginatorModule, MatExpansionModule],
   templateUrl: './batches-overview.component.html',
   styleUrl: './batches-overview.component.scss'
 })
@@ -195,6 +196,12 @@ export class BatchesOverviewComponent {
     this.socketSubscription = this.logs$.subscribe(() => { /* DNGN */ });
   }
 
+  rerunBatch(): void {
+    this.router.navigate(['reports'], {queryParams: {
+      rjson: this.overview.batch.requestJson
+    }});
+  }
+
   private scrollToBottom(): void {
     if(!this.logsContainer) return;
     this.logsContainer.nativeElement.scrollTop = this.logsContainer.nativeElement.scrollHeight;
@@ -212,14 +219,40 @@ export class BatchesOverviewComponent {
     this.autoScroll = position >= height - threshold;
   }
 
-  getGridOptions(): GridOptions {
+  getPromptGridOptions(): GridOptions {
     return {
       columnDefs: [
         {
           headerName: 'ID',
           field: 'id',
           filter: 'agNumberColumnFilter',
-          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
+        },
+        {
+          headerName: 'Name',
+          field: 'name',
+          filter: 'agTextColumnFilter',
+          flex: 2
+        },
+        {
+          headerName: 'Text',
+          field: 'name',
+          filter: 'agTextColumnFilter',
+          flex: 4
+        }
+      ],
+      defaultColDef: { flex: 1, minWidth: 200, suppressMovable: this.isSmallScreen },
+      getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
+      suppressRowClickSelection: true,
+    } as GridOptions;
+  }
+
+  getTaskGridOptions(): GridOptions {
+    return {
+      columnDefs: [
+        {
+          headerName: 'ID',
+          field: 'id',
+          filter: 'agNumberColumnFilter',
           headerCheckboxSelection: (params: HeaderCheckboxSelectionCallbackParams) => this.progress !== 100,
           checkboxSelection: (params: CheckboxSelectionCallbackParams) => {
             return params.node.data.taskStatusId == TASK_STATUS.QUEUED || params.node.data.taskStatusId == TASK_STATUS.EXECUTING;
@@ -394,6 +427,7 @@ export class BatchesOverviewComponent {
     if(this.httpCancelBatchSubscription) this.httpCancelBatchSubscription.unsubscribe();
     if(this.httpCancelTasksSubscription) this.httpCancelTasksSubscription.unsubscribe();
     if(this.httpGetStepsSubscription) this.httpGetStepsSubscription.unsubscribe();
+    if(this.httpToggleReviewedSubscription) this.httpToggleReviewedSubscription.unsubscribe();
   }
 
 }

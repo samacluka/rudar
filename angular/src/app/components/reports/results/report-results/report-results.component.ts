@@ -457,7 +457,7 @@ export class ReportResultsComponent {
     this.loadParameters(event.value);
   }
 
-  onExpansionPanelOpened(promptId: number): void {
+  onSimilaritiesExpansionPanelOpened(promptId: number): void {
     this.getSimilarites(promptId);
   }
 

@@ -132,6 +132,9 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
     
 
 def parse_and_save_json(json_str: str, parameters: List[Parameter], report: Report, task: Task, batch_id: int, total_processing_cost: float) -> List[ReportParameter]:
+    if json_str is None:
+        return
+    
     logger.info(f"Parsing JSON: {json_str}")
     processing_cost_per_parameter = total_processing_cost / len(parameters)
     report_parameters: List[ReportParameter] = parse_json_to_report_parameters(json_str, parameters, report, task, batch_id, processing_cost_per_parameter)

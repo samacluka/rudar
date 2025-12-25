@@ -3,7 +3,10 @@ logger = logging.getLogger(__name__)
 
 import requests
 
+from app.models import Similarity, Block
+from app.services.EmbeddingService import generate_embeddings
 from app.utils.url_util import get_spring_url
+from app.utils.db_util import get_db_connection
 from app.config import Config
 
 class SearchService:
@@ -27,14 +30,69 @@ class SearchService:
             return False
 
     @staticmethod
-    def query(search_term, page=0, size=10):
+    def query(search_term, report_id, page=0, size=10):
         try:
             base_url = get_spring_url()
             url = f"{base_url}/api/search/query"
-            params = { "q": search_term, "page": page, "size": size }
+            params = { "q": search_term, "reportId": report_id, "page": page, "size": size }
             headers = { "X-API-KEY": Config.SPRING_API_KEY }
             response = requests.get(url, params=params, headers=headers)
-            return response.json()
+            results = response.json()
+            results = results["listData"] if "listData" in results else []
+            return SearchService._map_to_similarities_list(results, report_id, False, False)
         except Exception as e:
-            logger.error(f"Query failed: {str(e)}")
+            logger.error(f"Query failed: {e}")
             return []
+        
+    @staticmethod
+    def vector(search_term, report_id, top_n = 10):
+        embeddings = generate_embeddings([search_term])
+        if len(embeddings) != 1:
+            return []
+        
+        with get_db_connection() as connection:
+            if connection is None:
+                logger.error("Couldn't establish database connection")
+                return []
+            
+            try:
+                sql = "CALL _find_new_similarities_by_report_and_text(%s, %s, %s)"
+                
+                cursor = connection.cursor(dictionary=True)
+                cursor.execute(sql, (report_id, str(embeddings[0]), top_n))
+                results = cursor.fetchall() if cursor.with_rows else []
+                SearchService._clear_cursor(cursor)                
+
+                return SearchService._map_to_similarities_list(results, report_id)
+            except Exception as e:
+                logger.error(f"Error fetching vector search results: {e}")
+                return []
+            finally:
+                cursor.close()
+
+    @staticmethod
+    def _clear_cursor(cursor):
+        """
+        THIS WHILE IS NECESSARY TO AVOID `mysql.connector.errors.OperationalError` 
+        It makes sure the cursor is clear of result sets before closing the cursor and conection
+        """
+        try:
+            while cursor.nextset():
+                pass
+        except Exception as e:
+            print(str(e))
+                
+    @staticmethod
+    def _map_to_similarities_list(results, report_id: int, snake_case: bool = True, has_relatedness: bool = True):
+        if not results:
+            return []
+        
+        similarities = []
+        for result in results:
+            block_id = result['block_id'] if snake_case else result["blockId"]
+            relatedness = result['relatedness'] if has_relatedness else -1
+            s = Similarity(report_id=report_id, block_id=block_id, relatedness=relatedness)
+            s.block = Block(id=block_id, report_id=report_id, text=result['text'])
+            similarities.append(s)
+
+        return similarities

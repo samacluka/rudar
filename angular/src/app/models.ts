@@ -25,8 +25,7 @@ export interface Prompt {
     id: number,
     name: string,
     promptGroupId: number,
-    searchPrompt: string,
-    llmPrompt: string,
+    text: string,
     orderNumber: number,
     parameterIds: number[],
     updatable: boolean
@@ -202,7 +201,7 @@ export interface Batch {
 
 export interface RunBatchRequest {
     name: string;
-    reports: Report[];
+    reportIds: number[];
     promptIds: number[];
     listQuery: ListQuery;
     startStepId: number;
@@ -232,6 +231,7 @@ export interface Step {
 
 export interface BatchOverviewResponse {
     batch: Batch,
+    prompts: Prompt[],
     failed: number,
     cancelled: number,
     completed: number,
@@ -264,9 +264,8 @@ export enum ROLE {
 export enum STEP {
     REPORT_DISSECTION = 1,
     EMBEDDING_GENERATION = 2,
-    SIMILARITIES_COMPARISON = 3,
-    ANSWERS_EXTRACTION = 4,
-    EXPRESSION_EVALUATION = 5
+    ANSWERS_EXTRACTION = 3,
+    EXPRESSION_EVALUATION = 4
 }
 
 export enum TASK_STATUS {

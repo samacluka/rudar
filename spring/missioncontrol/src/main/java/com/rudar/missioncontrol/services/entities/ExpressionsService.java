@@ -12,6 +12,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
@@ -42,8 +43,8 @@ public class ExpressionsService extends BaseServiceImpl<Expression, ExpressionsR
     }
 
     @Override
-    public List<Expression> save(List<Expression> expressions) {
-        if(expressions == null || expressions.isEmpty()) return expressions;
+    public List<Expression> save(Collection<Expression> expressions) {
+        if(expressions == null || expressions.isEmpty()) return (List<Expression>) expressions;
         expressions.forEach(e -> e.setVariableName(StringUtil.alphanumericAndCamelCase(e.getVariableName())));
         return super.save(expressions);
     }

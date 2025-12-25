@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.rudar.missioncontrol.models.lucene.SearchResult;
 import com.rudar.missioncontrol.models.responses.ListResponse;
-import com.rudar.missioncontrol.services.lucene.LuceneIndexService;
+import com.rudar.missioncontrol.services.search.LuceneIndexService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -34,11 +34,12 @@ public class SearchController {
     @GetMapping("/query")
     public ResponseEntity<ListResponse<SearchResult>> search(
         @RequestParam String q,
+        @RequestParam(required = false) Integer reportId,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "10") int size
     ) {
         try {
-            return ResponseEntity.ok(indexService.search(q, page, size));
+            return ResponseEntity.ok(indexService.search(q, reportId, page, size));
         } catch (Exception e) {
             return ResponseEntity.status(500).body(ListResponse.empty(SearchResult.class));
         }

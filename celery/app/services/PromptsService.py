@@ -18,8 +18,7 @@ class PromptsService:
                     p.id,
                     p.deleted_at,
                     p.name,
-                    p.search_prompt,
-                    p.llm_prompt,
+                    p.text,
                     p.order_number,
                     IF(
                         EXISTS (
@@ -84,7 +83,7 @@ class PromptsService:
         
         logger.info(f"Generate prompt embeddings for {len(prompts)} prompt(s)")
         
-        texts = [prompt.search_prompt for prompt in prompts]
+        texts = [prompt.text for prompt in prompts]
         embeddings = generate_embeddings(texts)
         for prompt, embedding in zip(prompts, embeddings):
             prompt.embedding = embedding

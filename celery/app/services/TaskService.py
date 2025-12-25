@@ -7,8 +7,6 @@ from typing import List
 from app.models import Batch, Block, Report, Task, TaskStatus, Step, Prompt
 from app.services import BlocksService, AnswersService
 from app.services.SearchService import SearchService
-from app.services.PromptsService import PromptsService
-from app.services.SimilaritiesService import generate_similarities
 from app.services.EvaluationsService import evaluate_expressions
 from app.services.PDFService.PDFService import get_and_save_blocks_by_report
 from app.utils.db_util import get_db_connection
@@ -52,18 +50,6 @@ class TaskService:
             self.report.save_note(None, f"STP{Step.EMBEDDING_GENERATION}")
             
         return self.is_task_cancelled(Step.EMBEDDING_GENERATION)
-    
-    def run_similarities_step(self):
-        Prompt.for_each_in(
-            PromptsService.get_unverified_prompts,
-            {"report_id": self.report.id, "prompt_ids": self.prompt_ids, "offset": 0, "limit": 100},
-            generate_similarities,
-            {"prompts": [], "report": self.report},
-            results_kw="prompts"
-        )
-        
-        self.set_tasks_last_completed_step_id(Step.SIMILARITIES_COMPARISON)
-        return self.is_task_cancelled(Step.SIMILARITIES_COMPARISON)
         
     def run_answers_step(self, batch_id):    
         self.task.processing_cost = AnswersService.generate_and_save_answers(batch_id, self.prompt_ids, self.report, self.task)

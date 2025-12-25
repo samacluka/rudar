@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent } from 'ag-grid-community';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent, SelectionChangedEvent } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -98,16 +98,18 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     };
   }
 
-  getDefaultGridParameters(): any {
+  protected onSelectionChanged(event: SelectionChangedEvent): void {
+    this.selectedListData = this.gridApi.getSelectedRows();
+    this.anySelected = this.selectedListData?.length !== 0;
+    this.numSelected = this.selectedListData?.length ?? 0;
+  }
+
+  getDefaultGridParameters(): GridOptions {
     return {
         defaultColDef: { flex: 1, minWidth: 200, suppressMovable: this.isSmallScreen },
         getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
         onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-        onSelectionChanged: (_) => {
-          this.selectedListData = this.gridApi.getSelectedRows();
-          this.anySelected = this.selectedListData?.length !== 0;
-          this.numSelected = this.selectedListData?.length ?? 0;
-        },
+        onSelectionChanged: this.onSelectionChanged,
         rowDragManaged: true,
         rowDragMultiRow: true,
         rowSelection: "multiple",

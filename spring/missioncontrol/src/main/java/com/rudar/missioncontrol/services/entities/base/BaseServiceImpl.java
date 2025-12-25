@@ -4,6 +4,7 @@ import com.rudar.missioncontrol.models.entities.base.BaseModel;
 import com.rudar.missioncontrol.repositories.base.BaseRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +30,7 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
     }
 
     @Override
-    public List<T> findByIdIn(List<Long> ids) {
+    public List<T> findByIdIn(Collection<Long> ids) {
         return repository.findByIdIn(ids).orElse(Collections.emptyList());
     }
 
@@ -39,7 +40,7 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
     }
 
     @Override
-    public List<T> save(List<T> entities) {
+    public List<T> save(Collection<T> entities) {
         return repository.saveAllAndFlush(entities);
     }
 
@@ -52,7 +53,7 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
         }
     }
 
-    public void deleteById(List<Long> ids, boolean hard) {
+    public void deleteById(Collection<Long> ids, boolean hard) {
         if(hard) {
             repository.deleteAllByIdInBatch(ids);
         } else {
@@ -72,7 +73,7 @@ public abstract class BaseServiceImpl<T extends BaseModel, R extends BaseReposit
     }
 
     @Override
-    public void delete(List<T> entities, boolean hard) {
+    public void delete(Collection<T> entities, boolean hard) {
         if (hard) {
             repository.deleteAllInBatch(entities);
         } else {

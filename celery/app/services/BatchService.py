@@ -32,6 +32,7 @@ class BatchService:
             logger.info(f"Task for report {self.task_service.report.name} was already completed. Aborting execution.")
             return
 
+        time.sleep(2) # need 2 secs for log streaming to register
         start_time_ms = time.time_ns() / 1_000_000
         
         self.orchestrate()
@@ -48,7 +49,6 @@ class BatchService:
     def orchestrate(self):
         must_run_blocks_step            = self.batch.start_step_id <= Step.REPORT_DISSECTION        and self.batch.end_step_id >= Step.REPORT_DISSECTION
         must_run_embedding_step         = self.batch.start_step_id <= Step.EMBEDDING_GENERATION     and self.batch.end_step_id >= Step.EMBEDDING_GENERATION
-        must_run_similarities_step      = self.batch.start_step_id <= Step.SIMILARITIES_COMPARISON  and self.batch.end_step_id >= Step.SIMILARITIES_COMPARISON
         must_run_answers_step           = self.batch.start_step_id <= Step.ANSWERS_EXTRACTION       and self.batch.end_step_id >= Step.ANSWERS_EXTRACTION
         must_run_evaluations_step       = self.batch.start_step_id <= Step.EXPRESSION_EVALUATION    and self.batch.end_step_id >= Step.EXPRESSION_EVALUATION
         
@@ -62,7 +62,7 @@ class BatchService:
             if task_cancelled:
                 return
                 
-            implicit_run_embedding_step = must_run_similarities_step and not self.task_service.all_blocks_have_valid_embeddings()
+            implicit_run_embedding_step = must_run_answers_step and not self.task_service.all_blocks_have_valid_embeddings()
                 
             if must_run_embedding_step:
                 logger.info('=== Embedding Generation ===')
@@ -71,14 +71,6 @@ class BatchService:
                 logger.info('=== Auto-Generating Missing Embeddings ===')
                 task_cancelled = self.task_service.run_embeddings_step()
 
-            trigger_overview_query()
-            if task_cancelled:
-                return
-                    
-            if must_run_similarities_step:
-                logger.info('=== Similarities Comparison ===')
-                task_cancelled = self.task_service.run_similarities_step()
-            
             trigger_overview_query()
             if task_cancelled:
                 return

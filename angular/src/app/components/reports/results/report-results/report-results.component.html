@@ -41,7 +41,7 @@
                     @for (prompt of prompts.get(selectedPromptGroupId); track prompt) {
                         <div class="custom-card">
                             <div class="custom-card-title">
-                                <h3 class="m-0 lh-small" matTooltip="LLM Prompt: {{ prompt.llmPrompt }}">
+                                <h3 class="m-0 lh-small" matTooltip="Prompt: {{ prompt.text }}">
                                     <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
                                 </h3>
                                 
@@ -63,8 +63,17 @@
                                 @else if(answersLoaded.get(selectedPromptGroupId) === false) {
                                     <mat-spinner diameter="20"></mat-spinner>
                                 }
+                            </div>
 
-                                @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
+                            @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
+                                <mat-divider></mat-divider>
+
+                                <mat-expansion-panel class="ng-container">
+                                    <mat-expansion-panel-header>
+                                        <mat-panel-title>
+                                            <span>Parameters Found</span>
+                                        </mat-panel-title>
+                                    </mat-expansion-panel-header>
                                     @for (parameter of parameters?.get(prompt.id); track parameter) {
                                         <app-report-parameter-edit
                                             [parameter]="parameter"
@@ -74,21 +83,18 @@
                                             [uom]="uomMap.get(parameter.uomId)"
                                         ></app-report-parameter-edit>
                                     }
-                                }
-                                @else if(parametersLoaded.get(selectedPromptGroupId) === false) {
-                                    <mat-spinner diameter="20"></mat-spinner>
-                                }
-                            </div>
-            
+                                </mat-expansion-panel>
+                            }
                             
                             <mat-divider></mat-divider>
-                            <mat-expansion-panel class="similarities-ng-container" (opened)="onExpansionPanelOpened(prompt.id)">
+
+                            <mat-expansion-panel class="ng-container" (opened)="onSimilaritiesExpansionPanelOpened(prompt.id)">
                                 <mat-expansion-panel-header>
                                     <mat-panel-title>
-                                        <span matTooltip="Search Prompt: {{ prompt.searchPrompt }}">Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
+                                        <span>Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
                                     </mat-panel-title>
                                 </mat-expansion-panel-header>
-                                <div class="similarities-ag-container">
+                                <div class="ag-container">
                                     @if (similarities?.get(prompt.id)?.length > 0){
                                         <ag-grid-angular
                                             [rowData]="similarities.get(prompt.id)"

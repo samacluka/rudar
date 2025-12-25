@@ -21,9 +21,8 @@ public class Step extends BaseModel {
 
     public final static Long REPORT_DISSECTION = 1L;
     public final static Long EMBEDDING_GENERATION = 2L;
-    public final static Long SIMILARITIES_COMPARISON = 3L;
-    public final static Long ANSWERS_EXTRACTION = 4L;
-    public final static Long EXPRESSION_EVALUATION = 5L;
+    public final static Long ANSWERS_EXTRACTION = 3L;
+    public final static Long EXPRESSION_EVALUATION = 4L;
 
     @Column(name="name", nullable=false)
     private String name;

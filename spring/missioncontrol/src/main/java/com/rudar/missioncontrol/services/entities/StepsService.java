@@ -6,6 +6,4 @@ import com.rudar.missioncontrol.services.entities.base.BaseServiceImpl;
 import org.springframework.stereotype.Service;
 
 @Service
-public class StepsService extends BaseServiceImpl<Step, StepsRepository> {
-
-}
+public class StepsService extends BaseServiceImpl<Step, StepsRepository> {}

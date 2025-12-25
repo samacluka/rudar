@@ -2,8 +2,6 @@ package com.rudar.missioncontrol.controllers;
 
 import com.rudar.missioncontrol.config.AppProperties;
 import com.rudar.missioncontrol.models.entities.Report;
-import com.rudar.missioncontrol.models.filters.AgFilterModel;
-import com.rudar.missioncontrol.models.filters.AgSortModel;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.responses.ListResponse;
 import com.rudar.missioncontrol.services.communication.RabbitMQSender;
@@ -14,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/reports")
@@ -35,29 +32,8 @@ public class ReportController {
         return new ResponseEntity<>(report, HttpStatus.OK);
     }
 
-    @GetMapping(params = {"limit", "offset"})
-    public ResponseEntity<ListResponse<Report>> getReportList(@RequestParam(defaultValue = "50") Integer limit, @RequestParam(defaultValue = "0") Integer offset){
-        return this.getReportList(null, null, limit, offset);
-    }
-
-    @GetMapping(params = {"filterModels", "limit", "offset"})
-    public ResponseEntity<ListResponse<Report>> getReportList(@RequestParam(required = false) Map<String, AgFilterModel> filterModels, @RequestParam(defaultValue = "50") Integer limit, @RequestParam(defaultValue = "0") Integer offset){
-        return this.getReportList(filterModels, null, limit, offset);
-    }
-
-    @GetMapping(params = {"sortModels", "limit", "offset"})
-    public ResponseEntity<ListResponse<Report>> getReportList(@RequestParam(required = false) List<AgSortModel> sortModels, @RequestParam(defaultValue = "50") Integer limit, @RequestParam(defaultValue = "0") Integer offset){
-        return this.getReportList(null, sortModels, limit, offset);
-    }
-
-    @GetMapping(params = {"filterModels", "sortModels", "limit", "offset"})
-    public ResponseEntity<ListResponse<Report>> getReportList(
-            @RequestParam(required = false) Map<String, AgFilterModel> filterModels,
-            @RequestParam(required = false) List<AgSortModel> sortModels,
-            @RequestParam(defaultValue = "50") Integer limit,
-            @RequestParam(defaultValue = "0") Integer offset
-    ){
-        ListQuery listQuery = new ListQuery(filterModels, sortModels, limit, offset);
+    @PostMapping("getList")
+    public ResponseEntity<ListResponse<Report>> getReportList(@RequestBody ListQuery listQuery){
         ListResponse<Report> res = reportsService.getReportList(listQuery, Boolean.TRUE, Boolean.TRUE);
         if(res != null) {
             return ResponseEntity.ok(res);

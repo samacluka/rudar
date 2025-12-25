@@ -6,11 +6,11 @@ import mysql.connector.pooling
 from app import Config
 
 dbconfig = {
-    "host":     Config.MYSQL_HOST,
-    "port":     Config.MYSQL_PORT,
-    "database": Config.MYSQL_DATABASE,
-    "user":     Config.MYSQL_USER,
-    "password": Config.MYSQL_PASSWORD
+    "host":     getattr(Config, "MYSQL_HOST", "localhost"),
+    "port":     int(getattr(Config, "MYSQL_PORT", 3306) or 3306),
+    "database": getattr(Config, "MYSQL_DATABASE", "rudar"),
+    "user":     getattr(Config, "MYSQL_USER", None),
+    "password": getattr(Config, "MYSQL_PASSWORD", None)
 }
 
 connection_pool = mysql.connector.pooling.MySQLConnectionPool(
