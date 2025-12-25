@@ -29,7 +29,7 @@ nlp = get_nlp_pipeline()
 
 def _get_num_tokens(text):
     try:
-        encoding = tiktoken.encoding_for_model(Config.LLM_STANDARD_MODEL)
+        encoding = tiktoken.encoding_for_model(Config.LLM_AGENT_MODEL)
     except KeyError:
         encoding = tiktoken.encoding_for_model('gpt-4o')
     return len(encoding.encode(text))
