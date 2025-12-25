@@ -2,12 +2,12 @@
 This is an ETL (Extract Transform Load) management tool.
 
 ## System Architecture
-The system has six main components. 
+The system has six main components.
 - Angular [v17] (frontend)
-- Springboot [21] (backend)
-- MySQL [8] (database)
-- RabbitMQ [3.13.7] (message broker)
-- Celery [3.11] (LRO executor)
+- Springboot [3.2.5] | Java [21] (backend)
+- MariaDB [11.8.1] (database)
+- RabbitMQ [4.0.6] (message broker)
+- Celery [5.4.0] | Python [3.11] (LRO executor)
 - Apache Superset [Latest]
 
 ![System Architecture](./docs/SystemArchitecture.svg)
