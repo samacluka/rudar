@@ -331,21 +331,17 @@ export class HttpService {
     const queryParams: string[] = [];
 
     const serializeValue = (value: any, prefix = ''): void => {
-      if (value === null || value === undefined) {
-          return;
-      }
-
-      if (typeof value === 'object' && !Array.isArray(value)) {
+      if (Array.isArray(value)) {
+        value.forEach((item: any) => {
+          serializeValue(item, `${prefix}[]`);
+        });
+      } else if (typeof value === 'object') {
         for (const key in value) {
           if (value.hasOwnProperty(key)) {
             const nestedValue = value[key];
-            serializeValue(nestedValue, prefix ? `${prefix}.${key}` : key);
+            serializeValue(nestedValue, `${prefix}[${key}]`);
           }
         }
-      } else if (Array.isArray(value)) {
-        value.forEach((item, index) => {
-          serializeValue(item, `${prefix}[${index}]`);
-        });
       } else {
         const encodedKey = encodeURIComponent(prefix);
         const encodedValue = encodeURIComponent(value);
