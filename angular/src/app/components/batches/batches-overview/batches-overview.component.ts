@@ -223,9 +223,9 @@ export class BatchesOverviewComponent {
     return {
       columnDefs: [
         {
-          headerName: 'Order',
-          field: 'orderNumber',
-          filter: 'agNumberColumnFilter'
+          headerName: 'ID',
+          field: 'id',
+          filter: 'agNumberColumnFilter',
         },
         {
           headerName: 'Name',
@@ -253,7 +253,6 @@ export class BatchesOverviewComponent {
           headerName: 'ID',
           field: 'id',
           filter: 'agNumberColumnFilter',
-          valueFormatter: (params: ValueFormatterParams) => params.data.id > 0 ? params.data.id : '',
           headerCheckboxSelection: (params: HeaderCheckboxSelectionCallbackParams) => this.progress !== 100,
           checkboxSelection: (params: CheckboxSelectionCallbackParams) => {
             return params.node.data.taskStatusId == TASK_STATUS.QUEUED || params.node.data.taskStatusId == TASK_STATUS.EXECUTING;

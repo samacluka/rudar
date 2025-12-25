@@ -21,7 +21,7 @@
     @else {
         <h4 class="plain-text" (dblclick)="editting = true">
             @if(answer.id === null) {
-                No answer yet
+                &nbsp;
             }
             @else if(answer.answer === ""){
                 Answer is blank
@@ -34,13 +34,15 @@
             }
         </h4>
 
-        <button mat-icon-button class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!answer.id" (click)="toggleVerified()" tabindex="-1">
-            @if(answer.verified){
-                <mat-icon>verified</mat-icon>
-            }
-            @else {
-                <mat-icon>remove_circle_outline</mat-icon>
-            }
-        </button>
+        @if (answer.id) {
+            <button mat-icon-button class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" color="primary" (click)="toggleVerified()" tabindex="-1">
+                @if(answer.verified){
+                    <mat-icon>verified</mat-icon>
+                }
+                @else {
+                    <mat-icon>remove_circle_outline</mat-icon>
+                }
+            </button>
+        }
     }
 </div>
