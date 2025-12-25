@@ -65,15 +65,15 @@
                                 }
                             </div>
 
-                            <mat-divider></mat-divider>
-            
-                            <mat-expansion-panel class="ng-container">
-                                <mat-expansion-panel-header>
-                                    <mat-panel-title>
-                                        <span>Parameters Found</span>&nbsp;<mat-spinner diameter="20" *ngIf="parametersLoaded.get(prompt.id)"></mat-spinner>
-                                    </mat-panel-title>
-                                </mat-expansion-panel-header>
-                                @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
+                            @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
+                                <mat-divider></mat-divider>
+
+                                <mat-expansion-panel class="ng-container">
+                                    <mat-expansion-panel-header>
+                                        <mat-panel-title>
+                                            <span>Parameters Found</span>
+                                        </mat-panel-title>
+                                    </mat-expansion-panel-header>
                                     @for (parameter of parameters?.get(prompt.id); track parameter) {
                                         <app-report-parameter-edit
                                             [parameter]="parameter"
@@ -83,12 +83,12 @@
                                             [uom]="uomMap.get(parameter.uomId)"
                                         ></app-report-parameter-edit>
                                     }
-                                }
-                            </mat-expansion-panel>
+                                </mat-expansion-panel>
+                            }
                             
                             <mat-divider></mat-divider>
 
-                            <mat-expansion-panel class="ng-container" (opened)="onExpansionPanelOpened(prompt.id)">
+                            <mat-expansion-panel class="ng-container" (opened)="onSimilaritiesExpansionPanelOpened(prompt.id)">
                                 <mat-expansion-panel-header>
                                     <mat-panel-title>
                                         <span>Related Texts</span>&nbsp;<mat-spinner diameter="20" *ngIf="loadingSimilarities.get(prompt.id)"></mat-spinner>
