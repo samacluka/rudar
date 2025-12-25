@@ -59,6 +59,9 @@ class AgentState:
         return True
 
     def commit_last_similarities(self):
+        if not self.last_similarities or len(self.last_similarities) == 0:
+            return
+        
         for similarity in self.last_similarities:
             similarity.prompt_id = self.prompt.id
     
@@ -130,9 +133,8 @@ class MessageFormatter:
             You are an expert research assistant specializing in Canadian NI 43-101 mining reports.
 
             Workflow:
-            - Decide if you need more information
-            - Modify your search query
-            - Use tools when necessary
+            - Use tools to get information about the report
+            - Modify your search query as necessary
             - Stop when confident
             - If answer cannot be found, reply exactly: "{not_found_message}"
         """
@@ -229,8 +231,7 @@ class Agent:
                 model=self.state.model,
                 messages=self.state.messages,
                 tools=self.search_tool.get_definitions(),
-                response_format=self.formatter.response_format,
-                temperature=0
+                response_format=self.formatter.response_format
             )
             
             self.state.update(completion)
