@@ -122,6 +122,9 @@ class SearchTool:
 
 class MessageFormatter:
     
+    SECTION_DELIMITER = "--- Section ---\n"
+    LINE_BREAK = "\n"
+    
     def __init__(self, parameters: List[Parameter]):
         has_params = parameters is not None and len(parameters) > 0
         self.parameters = parameters
@@ -137,11 +140,14 @@ class MessageFormatter:
             - Modify your search query as necessary
             - Stop when confident
             - If answer cannot be found, reply exactly: "{not_found_message}"
+            
+            Here is an example:
+            {MessageFormatter._get_example()}
         """
     
     @staticmethod
     def get_context_str(similarities: List[Similarity]) -> str:
-        return "\n".join([f"--- Section ---\n{r.block.text}" for r in similarities])
+        return MessageFormatter.LINE_BREAK.join([f"{MessageFormatter.SECTION_DELIMITER}{r.block.text}" for r in similarities])
         
     @staticmethod
     def _get_allowed_units(parameter: Parameter):
@@ -215,6 +221,67 @@ class MessageFormatter:
                 }
             }
         }
+
+    def _get_example(self) -> Dict[str, bool]:    
+        data_types = set()    
+        for param in self.parameters:
+            if param.data_type_id:
+                data_types.add(param.data_type_id)
+        
+        question = ""
+        chunks = []
+        params = []
+        expected = ""
+        
+        chunks.append("Photosynthesis in plants was not studied.")
+        
+        if DataType.STRING in data_types:
+            question = "What was the name of the protein being researched?"
+            chunks.append("The protein studied was Cyclin-Dependent Kinase 2.")
+            params.append({"proteinName": "Cyclin-Dependent Kinase 2"})
+        
+        if DataType.NUMBER in data_types:
+            question = "What was the dividion rate of the cells?"
+            chunks.append("Cell division rate was 24 per day.")
+            params.append({"divisionRate": 24, "divisionRate_units": "Each per day"})
+            
+        chunks.append("DNA replication mechanisms were not examined.")
+        
+        if DataType.BOOLEAN in data_types:
+            question = "Did the cells contain a mitochondria?"
+            chunks.append("Mitochondria were present.")
+            params.append({"containMitochondria": True})
+        
+        if DataType.DATE in data_types:
+            question = "When did the research begin?"
+            chunks.append("Research began March 15, 2023.")
+            params.append({"researchStartDate": "2024-03-15"})
+        
+        if not any(data_types.values()):
+            question = "Where was the research conducted?"
+            chunks.append("The study was conducted at the Institute for Cellular Studies.")
+            expected = "Institute for Cellular Studies"
+            
+        chunks.append("The role of ribosomes was discussed but not documented.")
+        
+        content = MessageFormatter.SECTION_DELIMITER + ' '.join(chunks)
+        
+        return f"""
+            Given the following question:
+            ```
+            {question}
+            ```
+            
+            And text sections from tool usage:
+            ```
+            {content}
+            ```
+            
+            And your answer should be:
+            ```
+            {expected}
+            ```
+        """
 
 class Agent:
     def __init__(self, report: Report, prompt: Prompt):
