@@ -79,7 +79,7 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
           type: 'rightAligned'
         },
         {
-          headerName: 'UOM',
+          headerName: 'Unit',
           field: 'uomId',
           filter: 'agTextColumnFilter',
           editable: true,

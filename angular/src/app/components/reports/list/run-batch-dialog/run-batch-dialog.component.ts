@@ -72,8 +72,8 @@ export class RunBatchDialogComponent implements OnInit {
 
     this.httpGetStepsSubscription = this.httpService.getAllSteps().subscribe((steps: Step[]) => {
       this.steps = steps;
-      this.startStep = steps.find((step: Step) => step.id == this.data.prevRequest.startStepId) || null;
-      this.endStep = steps.find((step: Step) => step.id == this.data.prevRequest.endStepId) || null;
+      this.startStep = steps.find((step: Step) => step.id == this.data.prevRequest?.startStepId) || null;
+      this.endStep = steps.find((step: Step) => step.id == this.data.prevRequest?.endStepId) || null;
     });
 
     this.getQueuesSubscription = this.httpService.getWorkers().subscribe((workers: Worker[]) => {

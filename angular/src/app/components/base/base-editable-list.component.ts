@@ -104,12 +104,45 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     this.numSelected = this.selectedListData?.length ?? 0;
   }
 
+  protected onCellEditingStarted(event: CellEditingStartedEvent): void {
+    const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
+
+    if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id) && !this.alwaysUpdateableFields.includes(event.column.getColId())) {
+      this.toastr.warning(
+        `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs.`,
+        `Edit?`,
+        { timeOut: 120_000 } // two minutes - or user can close manually - purposefully annoying
+      );
+    }
+  }
+
+  protected onCellValueChanged(event: CellValueChangedEvent): void {
+    if(event.newValue === event.oldValue){
+      return;
+    }
+    else if(event.data.id) {
+      
+      let field = event.colDef.field;
+
+      // Hack for a very special case
+      if(field == 'DimensionOrUomId'){
+        if(event.data.dataTypeId === DATA_TYPE.NUMBER) field = 'uomId';
+        else if(event.data.dataTypeId === DATA_TYPE.STRING) field = 'dimensionId';
+      }
+
+      const oldRow: T = StaticService.setNestedProperty({...event.data} as T, field, event.oldValue);
+      const newRow: T = StaticService.setNestedProperty({...event.data} as T, field, event.newValue);
+      this.setRowAsDirty(oldRow, newRow);
+    }
+    if(this.onCellValueChangedCallback) this.onCellValueChangedCallback(event);
+  }
+
   getDefaultGridParameters(): GridOptions {
     return {
         defaultColDef: { flex: 1, minWidth: 200, suppressMovable: this.isSmallScreen },
         getRowId: (params: GetRowIdParams): string => `${params.data.id}`,
         onGridReady: (params: GridReadyEvent) => { this.gridApi = params.api },
-        onSelectionChanged: this.onSelectionChanged,
+        onSelectionChanged: this.onSelectionChanged.bind(this),
         rowDragManaged: true,
         rowDragMultiRow: true,
         rowSelection: "multiple",
@@ -120,37 +153,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         tooltipShowDelay: 0,
         tooltipHideDelay: 3000,
         tooltipMouseTrack: true,
-        onCellEditingStarted: (event: CellEditingStartedEvent) => {
-          const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
-
-          if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id) && !this.alwaysUpdateableFields.includes(event.column.getColId())) {
-            this.toastr.warning(
-              `Edit?`,
-              `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs.`,
-              { timeOut: 120_000 } // two minutes - or user can close manually - purposefully annoying
-            );
-          }
-        },
-        onCellValueChanged: (event: CellValueChangedEvent) => {
-          if(event.newValue === event.oldValue){
-            return;
-          }
-          else if(event.data.id) {
-            
-            let field = event.colDef.field;
-
-            // Hack for a very special case
-            if(field == 'DimensionOrUomId'){
-              if(event.data.dataTypeId === DATA_TYPE.NUMBER) field = 'uomId';
-              else if(event.data.dataTypeId === DATA_TYPE.STRING) field = 'dimensionId';
-            }
-
-            const oldRow: T = StaticService.setNestedProperty({...event.data} as T, field, event.oldValue);
-            const newRow: T = StaticService.setNestedProperty({...event.data} as T, field, event.newValue);
-            this.setRowAsDirty(oldRow, newRow);
-          }
-          if(this.onCellValueChangedCallback) this.onCellValueChangedCallback(event);
-        }
+        onCellEditingStarted: this.onCellEditingStarted.bind(this),
+        onCellValueChanged: this.onCellValueChanged.bind(this)
     };
   }
 

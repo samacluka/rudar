@@ -8,7 +8,7 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { HttpService } from '../../../../services/http.service';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
-import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams, ColumnState, GridReadyEvent, SelectionChangedEvent } from 'ag-grid-community';
+import { GridOptions, CellClickedEvent, FilterChangedEvent, FilterModel, SortChangedEvent, GridState, ApplyColumnStateParams, GridReadyEvent, SelectionChangedEvent } from 'ag-grid-community';
 import { ListResponse, Report, Parameter, Expression, AgSortModel, ListQuery, UOM, SystemSettings, RunBatchRequest } from '../../../../models';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';

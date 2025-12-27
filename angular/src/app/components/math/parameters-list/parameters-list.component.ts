@@ -120,7 +120,7 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
           }
         },
         {
-          headerName: 'UOM / Dimension',
+          headerName: 'Unit / Dimension',
           filter: 'agTextColumnFilter',
           field: 'DimensionOrUomId',
           editable: true,

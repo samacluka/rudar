@@ -153,7 +153,7 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
           }
         },
         {
-          headerName: 'UOM',
+          headerName: 'Unit',
           field: 'uomId',
           filter: 'agTextColumnFilter',
           editable: true,
