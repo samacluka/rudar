@@ -149,7 +149,7 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               field: 'name',
               filter: 'agTextColumnFilter',
               cellStyle: (_) => { return { color: '#416AD3' } },
-              onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/reports', event.data.id]),
+              onCellClicked: (event: CellClickedEvent) => this.router.navigate(['reports', event.data.id]),
               width: 400
             },
             {

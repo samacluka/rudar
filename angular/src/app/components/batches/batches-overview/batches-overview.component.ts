@@ -301,7 +301,7 @@ export class BatchesOverviewComponent {
           },
           onCellClicked: (event: CellClickedEvent) => {
             if(!!event.data.reportId){
-              this.router.navigate(['/reports', event.data.reportId]);
+              this.router.navigate(['reports', event.data.reportId]);
             }
           }
         },

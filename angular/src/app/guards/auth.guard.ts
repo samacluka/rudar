@@ -10,10 +10,10 @@ export const authGuard: CanActivateFn = (route, state) => {
   const goingToLoginPage = route.routeConfig.path === "login";
 
   if(isLoggedIn && goingToLoginPage){
-    return router.navigate(['/reports']);
+    return router.navigate(['reports']);
   }
   else if(!isLoggedIn && !goingToLoginPage){
-    return router.navigate(['/login']);
+    return router.navigate(['login'], {queryParams: { next: route.routeConfig.path }});
   }
 
   return true;

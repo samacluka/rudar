@@ -82,7 +82,7 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
           field: 'name',
           filter: 'agTextColumnFilter',
           cellStyle: (_) => { return { color: '#416AD3' } },
-          onCellClicked: (event: CellClickedEvent) => this.router.navigate(['/batches', event.data.id])
+          onCellClicked: (event: CellClickedEvent) => this.router.navigate(['batches', event.data.id])
         },
         {
           headerName: 'Start Step',

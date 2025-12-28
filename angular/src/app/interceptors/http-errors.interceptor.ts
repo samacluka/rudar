@@ -95,7 +95,7 @@ export const httpErrorsInterceptor: HttpInterceptorFn = (req, next) => {
       toastr.error(msg, title, { enableHtml: true });
 
       if(err.status == 401){
-        return router.navigate(['/login']);
+        return router.navigate(['login']);
       }
 
       return throwError(() => err);
