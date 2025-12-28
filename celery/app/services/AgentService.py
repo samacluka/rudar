@@ -13,19 +13,184 @@ from app.services.SearchService import SearchService
 from app.utils.units_util import get_by_conversions_leading_to
 from app.utils.cost_util import get_input_cost, get_output_cost
 
-not_found_message = "I Do Not Know!"
-max_iterations = 6
+class MessageFormatter:
+    
+    NOT_FOUND_MSG = "I Do Not Know!"
+    SECTION_DELIMITER = "--- Section ---\n"
+    LINE_BREAK = "\n"
+    
+    def __init__(self, parameters: List[Parameter]):
+        self.has_params = parameters is not None and len(parameters) > 0
+        self.parameters = parameters
+        self.response_format = self._get_response_format() if self.has_params else None
+        
+    def get_system_prompt(self) -> str:
+        return f"""
+            You are an expert research assistant specializing in Canadian NI 43-101 mining reports.
+
+            Workflow:
+            - Use tools to get information about the report
+            - Modify your search query as necessary
+            - Stop when confident
+            - If answer cannot be found, reply exactly: "{MessageFormatter.NOT_FOUND_MSG}"
+            
+            Here is an example:
+            {self._get_example()}
+        """
+    
+    @staticmethod
+    def get_section_str(text: str) -> str:
+        return f"{MessageFormatter.SECTION_DELIMITER}{text}"
+    
+    @staticmethod
+    def get_context_str(similarities: List[Similarity]) -> str:
+        return MessageFormatter.LINE_BREAK.join([MessageFormatter.get_section_str(r.block.text) for r in similarities])
+        
+    @staticmethod
+    def _get_allowed_units(parameter: Parameter):
+        if parameter is not None and parameter.uom_id is not None:
+            all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
+            parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
+        elif parameter is not None and parameter.dimension_id is not None:
+            all_uom = Dimension.get_uoms(parameter.dimension_id)
+        else:
+            return None
+        
+        all_names = [uom.get_name() for uom in all_uom if uom is not None]
+        filtered = [name for name in all_names if name and name.strip() != '']
+        return filtered if len(filtered) > 0 else None
+
+    def _get_response_format(self) -> Dict[str, Any]:
+        required = []
+        properties = {}
+        
+        for parameter in self.parameters:            
+            if parameter.variable_name and parameter.data_type_id:
+                base_type = "string"
+                if parameter.data_type_id == DataType.BOOLEAN: base_type = "boolean"
+                elif parameter.data_type_id == DataType.NUMBER: base_type = "number"
+                
+                units = MessageFormatter._get_allowed_units(parameter)
+
+                value_schema = {"type": base_type}
+                
+                if parameter.data_type_id == DataType.DATE:
+                    value_schema["format"] = "date"
+                
+                if parameter.data_type_id == DataType.STRING and units:
+                    value_schema["enum"] = units
+
+                property_entry = {
+                    "description": parameter.short_description,
+                    "anyOf": [
+                        {"type": "null"},
+                        value_schema
+                    ]
+                }
+
+                properties[parameter.variable_name] = property_entry
+                required.append(parameter.variable_name)
+                
+                if units and parameter.data_type_id == DataType.NUMBER:
+                    properties[f'{parameter.variable_name}_units'] = {
+                        "description": f"The unit of measurement for {parameter.variable_name}",
+                        "anyOf": [
+                            {"type": "null"},
+                            {
+                                "type": "string",
+                                "enum": units
+                            }
+                        ]
+                    }
+                    required.append(f'{parameter.variable_name}_units')
+        
+        return {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "extracted_parameters",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": properties,
+                    "required": required,
+                    "additionalProperties": False
+                }
+            }
+        }
+
+    def _get_example(self) -> Dict[str, bool]:    
+        data_types = set()    
+        for param in self.parameters:
+            if param.data_type_id:
+                data_types.add(param.data_type_id)
+        
+        question = ""
+        chunks = []
+        params = []
+        expected = MessageFormatter.id
+        
+        chunks.append("Photosynthesis in plants was not studied.")
+        
+        if DataType.STRING in data_types:
+            question = "What was the name of the protein being researched?"
+            chunks.append("The protein studied was Cyclin-Dependent Kinase 2.")
+            params.append({"proteinName": "Cyclin-Dependent Kinase 2"})
+        
+        if DataType.NUMBER in data_types:
+            question = "What was the dividion rate of the cells?"
+            chunks.append("Cell division rate was 24 per day.")
+            params.append({"divisionRate": 24, "divisionRate_units": "Each per day"})
+            
+        chunks.append("DNA replication mechanisms were not examined.")
+        
+        if DataType.BOOLEAN in data_types:
+            question = "Did the cells contain a mitochondria?"
+            chunks.append("Mitochondria were present.")
+            params.append({"containMitochondria": True})
+        
+        if DataType.DATE in data_types:
+            question = "When did the research begin?"
+            chunks.append("Research began March 15, 2023.")
+            params.append({"researchStartDate": "2024-03-15"})
+        
+        if not any(data_types.values()):
+            question = "Where was the research conducted?"
+            chunks.append("The study was conducted at the Institute for Cellular Studies.")
+            expected = "Institute for Cellular Studies"
+            
+        chunks.append("The role of ribosomes was discussed but not documented.")
+        
+        chunks = [MessageFormatter.get_section_str(chunk) for chunk in chunks]
+        content = MessageFormatter.SECTION_DELIMITER + ' '.join(chunks)
+        
+        return f"""
+            Given the following question:
+            ```
+            {question}
+            ```
+            
+            And text sections from tool usage:
+            ```
+            {content}
+            ```
+            
+            And your answer should be:
+            ```
+            {expected}
+            ```
+        """
 
 class AgentState:
-    """Manages the conversation history, token costs, and iteration count."""
-    def __init__(self, model: str, prompt: Prompt):
+    """Manages the conversation history, token costs, and iteration count."""    
+    def __init__(self, model: str, prompt: Prompt, formatter: MessageFormatter, max_iterations: int = 6):
         self.model = model
         self.prompt = prompt
         self.messages = [
-            {"role": "system", "content": MessageFormatter.get_system_prompt()},
+            {"role": "system", "content": formatter.get_system_prompt()},
             {"role": "user", "content": prompt.text}
         ]
         self.iterations = 0
+        self.max_iterations = max_iterations
         self.total_cost = 0.0
         self.final_content = None
         self.last_similarities = None
@@ -45,7 +210,7 @@ class AgentState:
     
     def is_valid_final_content(self) -> bool:
         """Checks if the result is meaningful or just a 'Not Found' state."""
-        if not self.final_content or self.final_content.strip() == not_found_message:
+        if not self.final_content or self.final_content.strip() == MessageFormatter.NOT_FOUND_MSG:
             return False
             
         try:
@@ -120,178 +285,15 @@ class SearchTool:
             }
         ]
 
-class MessageFormatter:
-    
-    SECTION_DELIMITER = "--- Section ---\n"
-    LINE_BREAK = "\n"
-    
-    def __init__(self, parameters: List[Parameter]):
-        has_params = parameters is not None and len(parameters) > 0
-        self.parameters = parameters
-        self.response_format = MessageFormatter._get_response_format(parameters) if has_params else None
-        
-    @staticmethod
-    def get_system_prompt() -> str:
-        return f"""
-            You are an expert research assistant specializing in Canadian NI 43-101 mining reports.
-
-            Workflow:
-            - Use tools to get information about the report
-            - Modify your search query as necessary
-            - Stop when confident
-            - If answer cannot be found, reply exactly: "{not_found_message}"
-            
-            Here is an example:
-            {MessageFormatter._get_example()}
-        """
-    
-    @staticmethod
-    def get_context_str(similarities: List[Similarity]) -> str:
-        return MessageFormatter.LINE_BREAK.join([f"{MessageFormatter.SECTION_DELIMITER}{r.block.text}" for r in similarities])
-        
-    @staticmethod
-    def _get_allowed_units(parameter: Parameter):
-        if parameter is not None and parameter.uom_id is not None:
-            all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
-            parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
-        elif parameter is not None and parameter.dimension_id is not None:
-            all_uom = Dimension.get_uoms(parameter.dimension_id)
-        else:
-            return None
-        
-        all_names = [uom.get_name() for uom in all_uom if uom is not None]
-        filtered = [name for name in all_names if name and name.strip() != '']
-        return filtered if len(filtered) > 0 else None
-
-    @staticmethod
-    def _get_response_format(parameters: List[Parameter]) -> Dict[str, Any]:
-        required = []
-        properties = {}
-        
-        for parameter in parameters:            
-            if parameter.variable_name and parameter.data_type_id:
-                base_type = "string"
-                if parameter.data_type_id == DataType.BOOLEAN: base_type = "boolean"
-                elif parameter.data_type_id == DataType.NUMBER: base_type = "number"
-                
-                units = MessageFormatter._get_allowed_units(parameter)
-
-                value_schema = {"type": base_type}
-                
-                if parameter.data_type_id == DataType.DATE:
-                    value_schema["format"] = "date"
-                
-                if parameter.data_type_id == DataType.STRING and units:
-                    value_schema["enum"] = units
-
-                property_entry = {
-                    "description": parameter.short_description,
-                    "anyOf": [
-                        {"type": "null"},
-                        value_schema
-                    ]
-                }
-
-                properties[parameter.variable_name] = property_entry
-                required.append(parameter.variable_name)
-                
-                if units and parameter.data_type_id == DataType.NUMBER:
-                    properties[f'{parameter.variable_name}_units'] = {
-                        "description": f"The unit of measurement for {parameter.variable_name}",
-                        "anyOf": [
-                            {"type": "null"},
-                            {
-                                "type": "string",
-                                "enum": units
-                            }
-                        ]
-                    }
-                    required.append(f'{parameter.variable_name}_units')
-        
-        return {
-            "type": "json_schema",
-            "json_schema": {
-                "name": "extracted_parameters",
-                "strict": True,
-                "schema": {
-                    "type": "object",
-                    "properties": properties,
-                    "required": required,
-                    "additionalProperties": False
-                }
-            }
-        }
-
-    def _get_example(self) -> Dict[str, bool]:    
-        data_types = set()    
-        for param in self.parameters:
-            if param.data_type_id:
-                data_types.add(param.data_type_id)
-        
-        question = ""
-        chunks = []
-        params = []
-        expected = ""
-        
-        chunks.append("Photosynthesis in plants was not studied.")
-        
-        if DataType.STRING in data_types:
-            question = "What was the name of the protein being researched?"
-            chunks.append("The protein studied was Cyclin-Dependent Kinase 2.")
-            params.append({"proteinName": "Cyclin-Dependent Kinase 2"})
-        
-        if DataType.NUMBER in data_types:
-            question = "What was the dividion rate of the cells?"
-            chunks.append("Cell division rate was 24 per day.")
-            params.append({"divisionRate": 24, "divisionRate_units": "Each per day"})
-            
-        chunks.append("DNA replication mechanisms were not examined.")
-        
-        if DataType.BOOLEAN in data_types:
-            question = "Did the cells contain a mitochondria?"
-            chunks.append("Mitochondria were present.")
-            params.append({"containMitochondria": True})
-        
-        if DataType.DATE in data_types:
-            question = "When did the research begin?"
-            chunks.append("Research began March 15, 2023.")
-            params.append({"researchStartDate": "2024-03-15"})
-        
-        if not any(data_types.values()):
-            question = "Where was the research conducted?"
-            chunks.append("The study was conducted at the Institute for Cellular Studies.")
-            expected = "Institute for Cellular Studies"
-            
-        chunks.append("The role of ribosomes was discussed but not documented.")
-        
-        content = MessageFormatter.SECTION_DELIMITER + ' '.join(chunks)
-        
-        return f"""
-            Given the following question:
-            ```
-            {question}
-            ```
-            
-            And text sections from tool usage:
-            ```
-            {content}
-            ```
-            
-            And your answer should be:
-            ```
-            {expected}
-            ```
-        """
-
 class Agent:
     def __init__(self, report: Report, prompt: Prompt):
-        self.state = AgentState(Config.LLM_AGENT_MODEL, prompt)
+        self.formatter = MessageFormatter(prompt.parameters)
+        self.state = AgentState(Config.LLM_AGENT_MODEL, prompt, self.formatter)
         self.search_tool = SearchTool(report.id)
         self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
-        self.formatter = MessageFormatter(prompt.parameters)
     
     def run(self) -> AgentState:
-        while self.state.iterations < max_iterations:
+        while self.state.iterations < self.state.max_iterations:
             self.state.iterations += 1
             
             completion = self.client.chat.completions.create(
@@ -311,9 +313,10 @@ class Agent:
                     similarities = None
                     result = None
                     try:
+                        logger.info(f"Agent iteration #{self.state.iterations} | calling {tool_call.function.name} with \"{args.get('query', '')}\"")
                         args = json.loads(tool_call.function.arguments)
                         similarities = self.search_tool.call(tool_call.function.name, args)
-                        logger.info(f"Agent iteration #{self.state.iterations} | Found {len(similarities)} similarities using {tool_call.function.name}: {args.get('query', '')}")
+                        logger.info(f"Agent iteration #{self.state.iterations} | Found {len(similarities)} similarities")
                     except Exception as e:
                         logger.error(f"Tool execution failed: {e}")
                         result = f"Error executing tool: {str(e)}. Please try a different search query."
