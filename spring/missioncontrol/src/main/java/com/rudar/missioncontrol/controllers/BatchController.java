@@ -63,7 +63,6 @@ public class BatchController extends BaseController<Batch> {
 
     private boolean validBatchRun(RunBatchRequest req){
         if(req.getReportIds() == null || req.getReportIds().isEmpty()) return false;
-        if(req.getPromptIds() == null || req.getPromptIds().isEmpty()) return false;
         if(req.getStartStepId() == null || req.getEndStepId() == null) return false;
         if(req.getWorkerName() == null) return false;
 
