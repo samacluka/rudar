@@ -24,9 +24,11 @@ class MessageFormatter:
         self.parameters = parameters
         self.response_format = self._get_response_format() if self.has_params else None
         
-    def get_system_prompt(self) -> str:
-        return f"""
+    def get_system_prompt(self, max_num_iteration) -> str:
+        sys_prompt = f"""
             You are an expert research assistant specializing in Canadian NI 43-101 mining reports.
+            
+            You have {max_num_iteration} iterative/agentic attempts to answer the user's question.
 
             Workflow:
             - Use tools to get information about the report
@@ -37,6 +39,8 @@ class MessageFormatter:
             Here is an example:
             {self._get_example()}
         """
+        logger.info(f"System Prompt: {sys_prompt}")
+        return sys_prompt
     
     @staticmethod
     def get_section_str(text: str) -> str:
@@ -124,10 +128,10 @@ class MessageFormatter:
             if param.data_type_id:
                 data_types.add(param.data_type_id)
         
-        question = ""
+        question = "What species of lizard was being examined?"
         chunks = []
         params = []
-        expected = MessageFormatter.id
+        expected = MessageFormatter.NOT_FOUND_MSG
         
         chunks.append("Photosynthesis in plants was not studied.")
         
@@ -153,7 +157,7 @@ class MessageFormatter:
             chunks.append("Research began March 15, 2023.")
             params.append({"researchStartDate": "2024-03-15"})
         
-        if not any(data_types.values()):
+        if len(data_types) == 0:
             question = "Where was the research conducted?"
             chunks.append("The study was conducted at the Institute for Cellular Studies.")
             expected = "Institute for Cellular Studies"
@@ -186,7 +190,7 @@ class AgentState:
         self.model = model
         self.prompt = prompt
         self.messages = [
-            {"role": "system", "content": formatter.get_system_prompt()},
+            {"role": "system", "content": formatter.get_system_prompt(max_iterations)},
             {"role": "user", "content": prompt.text}
         ]
         self.iterations = 0
@@ -291,34 +295,49 @@ class Agent:
         self.state = AgentState(Config.LLM_AGENT_MODEL, prompt, self.formatter)
         self.search_tool = SearchTool(report.id)
         self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
+        
+    def _call_llm(self):
+        model = self.state.model
+        # if self.formatter.response_format is not None and len(self.formatter.response_format) > 0:
+        #     model = 'gpt-5-mini'
+        
+        args = {
+            'model': model,
+            'messages': self.state.messages,
+            'tools': self.search_tool.get_definitions()
+        }
+        
+        if 'deepseek' in args['model']:
+            args['extra_body'] = {"thinking": {"type": "enabled"}}
+        else:
+            args['response_format'] = self.formatter.response_format
+        
+        return self.client.chat.completions.create(**args)
     
     def run(self) -> AgentState:
+        logger.info(f"User Prompt: {self.state.prompt.text}")
+        
         while self.state.iterations < self.state.max_iterations:
             self.state.iterations += 1
             
-            completion = self.client.chat.completions.create(
-                model=self.state.model,
-                messages=self.state.messages,
-                tools=self.search_tool.get_definitions(),
-                response_format=self.formatter.response_format
-            )
+            completion = self._call_llm()
             
             self.state.update(completion)
             msg = completion.choices[0].message
             
-            logger.info(f"Agent iteration #{self.state.iterations} | prompt = {self.state.prompt.name}")
+            logger.info(f"Iteration #{self.state.iterations} | prompt = {self.state.prompt.name}")
 
             if msg.tool_calls:
                 for tool_call in msg.tool_calls:
                     similarities = None
                     result = None
                     try:
-                        logger.info(f"Agent iteration #{self.state.iterations} | calling {tool_call.function.name} with \"{args.get('query', '')}\"")
                         args = json.loads(tool_call.function.arguments)
+                        logger.info(f"Iteration #{self.state.iterations} | calling {tool_call.function.name} with '{args.get('query', '')}'")
                         similarities = self.search_tool.call(tool_call.function.name, args)
-                        logger.info(f"Agent iteration #{self.state.iterations} | Found {len(similarities)} similarities")
+                        logger.info(f"Iteration #{self.state.iterations} | Found {len(similarities)} similarities")
                     except Exception as e:
-                        logger.error(f"Tool execution failed: {e}")
+                        logger.error(f"Iteration #{self.state.iterations} | Tool execution failed: {e}")
                         result = f"Error executing tool: {str(e)}. Please try a different search query."
                     
                     if similarities is not None:
@@ -332,7 +351,7 @@ class Agent:
                     })
                 continue # continue while loop
             
-            logger.info(f"Agent iteration #{self.state.iterations} | message = {msg.content}")
+            logger.info(f"Iteration #{self.state.iterations} | final answer = '{msg.content}'")
             
             self.state.final_content = msg.content
             break

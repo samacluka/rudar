@@ -20,7 +20,10 @@ rates_by_model = {
     "o3": {"input": 2, "cached": 0.50, "ouput": 8},
     "o4-mini": {"input": 1.10, "cached": 0.275, "ouput": 4.40},
     "o3-mini": {"input": 1.10, "cached": 0.55, "ouput": 4.40},
-    "o1-mini": {"input": 1.10, "cached": 0.55, "ouput": 4.40}
+    "o1-mini": {"input": 1.10, "cached": 0.55, "ouput": 4.40},
+    
+    "deepseek-chat": {"input": 0.028, "cached": 0.28, "ouput": 0.42},
+    "deepseek-reasoner": {"input": 0.028, "cached": 0.28, "ouput": 0.42}
 }
 
 def get_input_cost(tokens: int) -> float:
