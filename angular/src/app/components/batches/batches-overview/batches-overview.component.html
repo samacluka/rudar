@@ -86,7 +86,7 @@
                     <div class="logs" #logsContainer>
                         <ul>
                             @for(log of logs$ | async; track log) {
-                                <li>{{ log }}</li>
+                                <li [innerHTML]="log"></li>
                             }
                         </ul>
                     </div>

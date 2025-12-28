@@ -1,3 +1,6 @@
+import logging
+logger = logging.getLogger(__name__)
+
 import numpy as np
 import cv2
 
@@ -312,7 +315,9 @@ class Grid:
             table.add_child(thead)
         table.add_child(tbody)
         
-        return table.render()
+        html = table.render()
+        logger.info("Found table: <br/>" + html)
+        return html
 
 class Cell:    
     def __init__(self, ID=None, bbox=[], content="", is_header=False):
