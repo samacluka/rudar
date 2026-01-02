@@ -5,7 +5,6 @@ from typing import Dict, List
 import re
 import math
 from app.models import Evaluation, Expression, Task, Conversion
-from collections import deque
 
 class ExpressionsUtil:
     functions = {
@@ -59,6 +58,8 @@ class ExpressionsUtil:
         'trunc': math.trunc,
         'fmod': math.fmod,
         'remainder': math.remainder,
+        'min': min,
+        'max': max,
 
         # Absolute and Sign Manipulation
         'fabs': math.fabs,
@@ -66,11 +67,16 @@ class ExpressionsUtil:
 
         # Utility
         'hypot': math.hypot,
-        'nextafter': math.nextafter,
+        'nextafter': math.nextafter
+    }
+    
+    safe_env = {
+        '__builtins__': None,
+        **functions
     }
 
     @staticmethod
-    def evaluate_expressions(variables: Dict[str, float], expressions: Dict[str, Expression], task: Task):
+    def evaluate_expressions(variables: Dict[str, float], expressions: Dict[str, Expression], task: Task) -> List[Evaluation]:
         if expressions is None or len(expressions) == 0:
             return []
 
@@ -80,7 +86,7 @@ class ExpressionsUtil:
             evaluation = Evaluation()
             result = None
             try:
-                result = ExpressionsUtil.evaluate(variables, expression.expression)
+                result = ExpressionsUtil._evaluate(variables, expression.expression)
             except Exception as e:
                 evaluation.error_notes = str(e)
                 task.save_error_note(str(e))
@@ -98,7 +104,7 @@ class ExpressionsUtil:
         return evaluated
     
     @staticmethod
-    def evaluate_conversions(value: float, expressions: List[Conversion], task: Task):
+    def evaluate_conversions(value: float, expressions: List[Conversion], task: Task) -> float:
         if expressions is None or len(expressions) == 0:
             return value
 
@@ -106,7 +112,7 @@ class ExpressionsUtil:
 
         for expression in expressions:
             try:
-                variables["x"] = ExpressionsUtil.evaluate(variables, expression)
+                variables["x"] = ExpressionsUtil._evaluate(variables, expression)
             except Exception as e:
                 task.save_error_note(str(e))
                 logger.error(str(e))
@@ -114,126 +120,50 @@ class ExpressionsUtil:
         return variables["x"]
 
     @staticmethod
-    def evaluate(variables, expression):
-        # Replace variables with their values
-        found_variables = ExpressionsUtil.get_variables(expression)
-        for var in found_variables:
-            value = variables.get(var)
+    def _evaluate(variables: Dict[str, float], expression: str) -> float:
+        """Evaluate a single expression with variable substitution."""
+        expression = ExpressionsUtil._substitute_variables(variables, expression)
+        expression = ExpressionsUtil._normalize_syntax(expression)
+        
+        try:
+            result = eval(expression, ExpressionsUtil.safe_env)
+            if isinstance(result, (int, float)):
+                return float(result)
+            else:
+                raise ValueError(f"Expression did not evaluate to a number: {result}")
+        except Exception as e:
+            raise ValueError(f"Error evaluating expression '{expression}': {str(e)}")
+
+    @staticmethod
+    def _substitute_variables(variables: Dict[str, float], expression: str) -> str:
+        """Replace $variable references with their numeric values."""
+        variable_pattern = re.compile(r"\$([a-zA-Z0-9_]+)")
+        
+        def replace_match(match):
+            var_name = match.group(1)
+            value = variables.get(var_name)
             if value is None:
-                raise ValueError(f"Variable {var} not found or invalid")
-            expression = expression.replace(f"${var}", str(value))
-
-        return ExpressionsUtil.evaluate_expression(expression)
-
-    @staticmethod
-    def get_variables(expression):
-        pattern = re.compile(r"\$([a-zA-Z0-9_]+)")
-        variables = pattern.findall(expression)
-        return sorted(variables, key=len, reverse=True)
+                raise ValueError(f"Variable ${var_name} not found or invalid")
+            return str(value)
+        
+        return variable_pattern.sub(replace_match, expression)
 
     @staticmethod
-    def evaluate_expression(expression):
-        # Handle functions in the expression
-        expression = ExpressionsUtil.handle_functions(expression)
-
-        # Remove spaces
+    def _normalize_syntax(expression: str) -> str:
+        """Convert mathematical expression to Python-compatible syntax."""
+        
+        # Handle implied multiplication (e.g., 2x, 2(x+1), (x+1)(x-1))
+        # 1. Number followed by variable or opening parenthesis
+        expression = re.sub(r'(\d)\s*([a-zA-Z\(])', r'\1*\2', expression)
+        # 2. Closing parenthesis followed by variable or opening parenthesis
+        expression = re.sub(r'([\)])\s*([a-zA-Z0-9\(])', r'\1*\2', expression)
+        # 3. Variable followed by variable (e.g., xy -> x*y)
+        expression = re.sub(r'([a-zA-Z])\s+([a-zA-Z])', r'\1*\2', expression)
+        
+        # Replace ^ with ** for exponentiation
+        expression = expression.replace("^", "**")
+        
+        # Remove whitespace
         expression = expression.replace(" ", "")
-
-        values = deque()
-        ops = deque()
-
-        i = 0
-        while i < len(expression):
-            c = expression[i]
-
-            # Handle negative numbers
-            if c == '-' and (i == 0 or expression[i - 1] == '(' or ExpressionsUtil.is_operator(expression[i - 1])):
-                sb = [c]
-                i += 1
-                while i < len(expression) and (expression[i].isdigit() or expression[i] == '.'):
-                    sb.append(expression[i])
-                    i += 1
-                values.append(float("".join(sb)))
-                continue
-
-            # Handle numbers
-            elif c.isdigit() or c == '.':
-                sb = []
-                while i < len(expression) and (expression[i].isdigit() or expression[i] == '.'):
-                    sb.append(expression[i])
-                    i += 1
-                values.append(float("".join(sb)))
-                continue
-
-            # Handle opening bracket
-            elif c == '(':
-                ops.append(c)
-
-            # Handle closing bracket
-            elif c == ')':
-                while ops and ops[-1] != '(':
-                    values.append(ExpressionsUtil.apply_op(ops.pop(), values.pop(), values.pop()))
-                ops.pop()  # pop '('
-
-            # Handle operators
-            elif ExpressionsUtil.is_operator(c):
-                while ops and ExpressionsUtil.has_precedence(c, ops[-1]):
-                    values.append(ExpressionsUtil.apply_op(ops.pop(), values.pop(), values.pop()))
-                ops.append(c)
-
-            i += 1
-
-        # Apply remaining operators
-        while ops:
-            values.append(ExpressionsUtil.apply_op(ops.pop(), values.pop(), values.pop()))
-
-        return values.pop()
-
-    @staticmethod
-    def handle_functions(expression):
-        for func in ExpressionsUtil.functions.keys():
-            pattern = re.compile(rf"{func}\((.*?)\)")
-            matches = pattern.finditer(expression)
-
-            for match in matches:
-                start, end = match.span()
-                args_str = match.group(1)
-                args = [ExpressionsUtil.evaluate_expression(arg.strip()) for arg in args_str.split(',')]
-                result = ExpressionsUtil.functions[func](*args)
-                expression = expression[:start] + str(result) + expression[end:]
-
+        
         return expression
-
-    @staticmethod
-    def is_operator(c):
-        return c in '+-*/%^'
-
-    @staticmethod
-    def has_precedence(op1, op2):
-        if op2 == '(' or op2 == ')':
-            return False
-        if op1 in '*/%' and op2 in '+-':
-            return False
-        if op1 == '^' and op2 != '^':
-            return False
-        return True
-
-    @staticmethod
-    def apply_op(op, b, a):
-        if op == '+':
-            return a + b
-        if op == '-':
-            return a - b
-        if op == '*':
-            return a * b
-        if op == '/':
-            if b == 0:
-                raise ValueError("Cannot divide by zero")
-            return a / b
-        if op == '%':
-            if b == 0:
-                raise ValueError("Cannot divide by zero")
-            return a % b
-        if op == '^':
-            return math.pow(a, b)
-        return 0

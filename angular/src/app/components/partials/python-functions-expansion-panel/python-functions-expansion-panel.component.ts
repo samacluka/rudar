@@ -4,7 +4,8 @@ import { MatListModule } from '@angular/material/list';
 
 interface MathFunction {
   name: string,
-  description: string
+  description: string,
+  link?: string
 }
 
 @Component({
@@ -75,13 +76,18 @@ export class PythonFunctionsExpansionPanelComponent {
         {name: "erfc(x)", description: "Complementary error function of x"}
     ]);
 
-    this.functions.set('Special Functions', [
+    this.functions.set('Floating Point Arithmetic', [
         {name: "ceil(x)", description: "Ceiling of x (smallest integer greater than or equal to x)"},
         {name: "floor(x)", description: "Floor of x (largest integer less than or equal to x)"},
         {name: "trunc(x)", description: "Truncates x to the integer part"},
         {name: "fmod(x, y)", description: "Remainder of x / y as per floating-point arithmetic"},
         {name: "remainder(x, y)", description: "IEEE 754-style remainder of x / y"}
     ]);
+
+    this.functions.set('Set Functions', [
+        {name: "min(x, y, ...)", description: "The smallest value from all provided values", link: "https://docs.python.org/3/library/functions.html#min"},
+        {name: "max(x, y, ...)", description: "The largest value from all provided values", link: "https://docs.python.org/3/library/functions.html#max"}
+    ])
 
     this.functions.set('Absolute Value and Sign Manipulation', [
         {name: "fabs(x)", description: "Absolute value of x"},
@@ -97,6 +103,7 @@ export class PythonFunctionsExpansionPanelComponent {
   }
 
   getLink(func: MathFunction){
+    if(func.link) return func.link;
     const id: string = func.name.replace(/\(.*\)/, '');
     return `https://docs.python.org/3/library/math.html#math.${id}`;
   }
