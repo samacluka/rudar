@@ -7,7 +7,7 @@ from typing import List, Dict, Any
 from openai import OpenAI
 
 from app import Config
-from app.models import Answer, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
+from app.models import Answer, Block, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
 from app.services.ReportParametersService import parse_and_save_json
 from app.services.SearchService import SearchService
 from app.utils.units_util import get_by_conversions_leading_to
@@ -36,7 +36,7 @@ class MessageFormatter:
             - Stop when confident
             - If answer cannot be found, reply exactly: "{MessageFormatter.NOT_FOUND_MSG}"
             
-            Here is an example:
+            Here is an example (biology for subject matter):
             {self._get_example()}
         """
         logger.info(f"System Prompt: {sys_prompt}")
@@ -45,10 +45,32 @@ class MessageFormatter:
     @staticmethod
     def get_section_str(text: str) -> str:
         return f"{MessageFormatter.SECTION_DELIMITER}{text}"
-    
+
     @staticmethod
-    def get_context_str(similarities: List[Similarity]) -> str:
-        return MessageFormatter.LINE_BREAK.join([MessageFormatter.get_section_str(r.block.text) for r in similarities])
+    def gen_augmentation(similarities: List[Similarity]) -> str:
+        if similarities is None:
+            return None
+        
+        sections = set()
+        for sim in similarities:
+            if sim and sim.block and sim.block.text and sim.block.text.strip() != "":
+                sections.add(MessageFormatter.get_section_str(sim.block.text))
+                
+        return MessageFormatter.LINE_BREAK.join(sections)
+
+    @staticmethod
+    def gen_tool_message(tool_call, similarities: List[Similarity] = None, error_msg: str = "") -> Dict[str, Any]:
+        content = error_msg 
+        
+        if similarities is not None:
+            content = MessageFormatter.gen_augmentation(similarities)
+            
+        return {
+            "role": "tool",
+            "tool_call_id": tool_call.id,
+            "name": tool_call.function.name,
+            "content": content
+        }
         
     @staticmethod
     def _get_allowed_units(parameter: Parameter):
@@ -63,6 +85,12 @@ class MessageFormatter:
         all_names = [uom.get_name() for uom in all_uom if uom is not None]
         filtered = [name for name in all_names if name and name.strip() != '']
         return filtered if len(filtered) > 0 else None
+
+    @staticmethod
+    def _get_msg_content(self, completion) -> str:
+        self.update_cost(completion.usage)
+        self.add_message(completion.choices[0].message)
+        return completion.choices[0].message
 
     def _get_response_format(self) -> Dict[str, Any]:
         required = []
@@ -164,8 +192,14 @@ class MessageFormatter:
             
         chunks.append("The role of ribosomes was discussed but not documented.")
         
-        chunks = [MessageFormatter.get_section_str(chunk) for chunk in chunks]
-        content = MessageFormatter.SECTION_DELIMITER + ' '.join(chunks)
+        sims = []
+        for chunk in chunks:
+            b = Block(text=chunk)
+            s = Similarity()
+            s.block = b
+            sims.append(s)
+        
+        content = MessageFormatter.gen_augmentation(sims)
         
         return f"""
             Given the following question:
@@ -178,7 +212,7 @@ class MessageFormatter:
             {content}
             ```
             
-            And your answer should be:
+            Your answer should be:
             ```
             {expected}
             ```
@@ -198,19 +232,36 @@ class AgentState:
         self.total_cost = 0.0
         self.final_content = None
         self.last_similarities = None
+        self.has_params = prompt.parameters is not None and len(prompt.parameters) > 0
+        self.search_history = set()
+        
+    def add_search_to_history(self, tool_name: str, query: str):
+        """Record search attempts to prevent redundancy."""
+        self.search_history.add({ 'tool': tool_name, 'query': query })
+    
+    def is_query_redundant(self, tool_name: str, query: str) -> bool:
+        """Check if a query was previously searched."""
+        for entry in self.search_history:
+            if entry.get('tool') == tool_name and entry.get('query') == query:
+                return True
+        return False
         
     def update(self, completion):
+        msg = completion.choices[0].message
         self.update_cost(completion.usage)
-        self.add_message(completion.choices[0].message)
+        self.add_message(msg)
+        return msg
 
     def add_message(self, message: Any):
         self.messages.append(message)
+        
+    def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
+        self.last_similarities = similarities
+        tool_msg = MessageFormatter.gen_tool_message(tool_call, similarities, error_msg)
+        self.add_message(tool_msg)
 
     def update_cost(self, usage: Any):
         self.total_cost += get_input_cost(usage.prompt_tokens) + get_output_cost(usage.completion_tokens)
-    
-    def set_last_similarities(self, similarities: List[Similarity]):
-        self.last_similarities = similarities
     
     def is_valid_final_content(self) -> bool:
         """Checks if the result is meaningful or just a 'Not Found' state."""
@@ -297,9 +348,10 @@ class Agent:
         self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
         
     def _call_llm(self):
-        model = self.state.model
-        # if self.formatter.response_format is not None and len(self.formatter.response_format) > 0:
-        #     model = 'gpt-5-mini'
+        # model = self.state.model
+        model = 'deepseek-reasoner'
+        if self.state.has_params:
+            model = 'gpt-5-mini'
         
         args = {
             'model': model,
@@ -307,12 +359,42 @@ class Agent:
             'tools': self.search_tool.get_definitions()
         }
         
+        if self.state.iterations == self.state.max_iterations:
+            args['tool_choice'] = 'none'
+            self.state.add_message({
+                "role": "user", 
+                "content": "FINAL ATTEMPT: Provide your best final answer now based on all information gathered."
+            })
+        
         if 'deepseek' in args['model']:
             args['extra_body'] = {"thinking": {"type": "enabled"}}
         else:
             args['response_format'] = self.formatter.response_format
         
         return self.client.chat.completions.create(**args)
+    
+    def _call_tool(self, tool_call):
+        args = json.loads(tool_call.function.arguments)
+        query = args.get('query', '')
+        
+        if self.state.is_query_redundant(query, tool_call.function.name):
+            logger.info(f"Iteration #{self.state.iterations} | Skipping redundant query: '{query}'")
+            self.state.update_post_tool_usage(tool_call, error_msg="This search appears redundant to previous attempts. Try a different approach or more specific terms.")
+            return
+        
+        similarities = None
+        error_msg = None
+        
+        logger.info(f"Iteration #{self.state.iterations} | calling {tool_call.function.name} with '{query}'")
+        
+        try:
+            similarities = self.search_tool.call(tool_call.function.name, args)
+            logger.info(f"Iteration #{self.state.iterations} | Found {len(similarities) if similarities else 0} similarities")
+        except Exception as e:
+            logger.error(f"Iteration #{self.state.iterations} | Tool execution failed: {e}")
+            error_msg = f"Error executing tool: {str(e)}. Please try a different search query."
+        
+        self.state.update_post_tool_usage(tool_call, similarities, error_msg)
     
     def run(self) -> AgentState:
         logger.info(f"User Prompt: {self.state.prompt.text}")
@@ -322,33 +404,13 @@ class Agent:
             
             completion = self._call_llm()
             
-            self.state.update(completion)
-            msg = completion.choices[0].message
+            msg = self.state.update(completion)
             
             logger.info(f"Iteration #{self.state.iterations} | prompt = {self.state.prompt.name}")
 
             if msg.tool_calls:
                 for tool_call in msg.tool_calls:
-                    similarities = None
-                    result = None
-                    try:
-                        args = json.loads(tool_call.function.arguments)
-                        logger.info(f"Iteration #{self.state.iterations} | calling {tool_call.function.name} with '{args.get('query', '')}'")
-                        similarities = self.search_tool.call(tool_call.function.name, args)
-                        logger.info(f"Iteration #{self.state.iterations} | Found {len(similarities)} similarities")
-                    except Exception as e:
-                        logger.error(f"Iteration #{self.state.iterations} | Tool execution failed: {e}")
-                        result = f"Error executing tool: {str(e)}. Please try a different search query."
-                    
-                    if similarities is not None:
-                        self.state.set_last_similarities(similarities)
-                    
-                    self.state.add_message({
-                        "role": "tool",
-                        "tool_call_id": tool_call.id,
-                        "name": tool_call.function.name,
-                        "content": MessageFormatter.get_context_str(similarities) if similarities is not None else result
-                    })
+                    self._call_tool(tool_call)
                 continue # continue while loop
             
             logger.info(f"Iteration #{self.state.iterations} | final answer = '{msg.content}'")
@@ -364,8 +426,7 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
     
     state.commit_last_similarities()
     
-    has_params = prompt.parameters is not None and len(prompt.parameters) > 0
-    if has_params:
+    if state.has_params:
         if not state.is_valid_final_content():
             return state.total_cost
         
