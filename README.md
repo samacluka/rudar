@@ -68,8 +68,7 @@ The system has six main components.
 |--------------|-------------|-----------------|
 | EMBEDDING_MODEL | Embedding model name | nomic-ai/nomic-embed-text-v1 |
 | OPENAI_API_KEY | OpenAI API key | \<openai api key> |
-| OPENAI_API_BASE_URL | Base URL for OpenAI API | \<url> |
-| LLM_AGENT_MODEL | Agentic LLM model | gpt-4o-mini |
+| DEEPSEEK_API_KEY | DeepSeek key | \<deepseek api key> |
 
 ### Python Configuration
 | Env Var Name | Description | Possible Values |

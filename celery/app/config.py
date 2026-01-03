@@ -10,8 +10,7 @@ class Config:
     
     EMBEDDING_MODEL                 = os.getenv('EMBEDDING_MODEL', 'avsolatorio/GIST-large-Embedding-v0')
     OPENAI_API_KEY                  = os.getenv('OPENAI_API_KEY')
-    OPENAI_API_BASE_URL             = os.getenv('OPENAI_API_BASE_URL', 'https://api.openai.com/v1/')
-    LLM_AGENT_MODEL                 = os.getenv('LLM_AGENT_MODEL', 'gpt-4o-mini')
+    DEEPSEEK_API_KEY                = os.getenv('DEEPSEEK_API_KEY')
     
     MYSQL_HOST                      = os.getenv('MYSQL_HOST', 'localhost')
     MYSQL_PORT                      = int(os.getenv('MYSQL_PORT', 3306))

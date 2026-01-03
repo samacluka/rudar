@@ -2,6 +2,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 import json
+import math
 from typing import List, Dict, Any
 
 from openai import OpenAI
@@ -12,6 +13,7 @@ from app.services.ReportParametersService import parse_and_save_json
 from app.services.SearchService import SearchService
 from app.utils.units_util import get_by_conversions_leading_to
 from app.utils.cost_util import get_input_cost, get_output_cost
+from app.utils.url_util import get_deepseek_url, get_openai_url
 
 class MessageFormatter:
     
@@ -37,33 +39,33 @@ class MessageFormatter:
             - If answer cannot be found, reply exactly: "{MessageFormatter.NOT_FOUND_MSG}"
             
             Here is an example (biology for subject matter):
-            {self._get_example()}
+            {self._gen_example()}
         """
         logger.info(f"System Prompt: {sys_prompt}")
         return sys_prompt
-    
-    @staticmethod
-    def get_section_str(text: str) -> str:
-        return f"{MessageFormatter.SECTION_DELIMITER}{text}"
 
-    @staticmethod
-    def gen_augmentation(similarities: List[Similarity]) -> str:
+    def get_final_attempt_message(self):
+        return { "role": "user", "content": "FINAL ATTEMPT: Provide your best final answer now based on all information gathered." }
+    
+    def get_analysis_check_message(self):
+        return { "role": "user", "content": "ANALYSIS CHECK: Before using more tools review all gathered evidence. Continue using tools if an answer can not be found." }
+
+    def gen_augmentation(self, similarities: List[Similarity]) -> str:
         if similarities is None:
             return None
         
         sections = set()
         for sim in similarities:
             if sim and sim.block and sim.block.text and sim.block.text.strip() != "":
-                sections.add(MessageFormatter.get_section_str(sim.block.text))
+                sections.add(f"{MessageFormatter.SECTION_DELIMITER}{sim.block.text}")
                 
         return MessageFormatter.LINE_BREAK.join(sections)
 
-    @staticmethod
-    def gen_tool_message(tool_call, similarities: List[Similarity] = None, error_msg: str = "") -> Dict[str, Any]:
+    def gen_tool_message(self, tool_call, similarities: List[Similarity] = None, error_msg: str = "") -> Dict[str, Any]:
         content = error_msg 
         
         if similarities is not None:
-            content = MessageFormatter.gen_augmentation(similarities)
+            content = self.gen_augmentation(similarities)
             
         return {
             "role": "tool",
@@ -72,8 +74,7 @@ class MessageFormatter:
             "content": content
         }
         
-    @staticmethod
-    def _get_allowed_units(parameter: Parameter):
+    def _get_allowed_units(self, parameter: Parameter):
         if parameter is not None and parameter.uom_id is not None:
             all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
             parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
@@ -86,12 +87,6 @@ class MessageFormatter:
         filtered = [name for name in all_names if name and name.strip() != '']
         return filtered if len(filtered) > 0 else None
 
-    @staticmethod
-    def _get_msg_content(self, completion) -> str:
-        self.update_cost(completion.usage)
-        self.add_message(completion.choices[0].message)
-        return completion.choices[0].message
-
     def _get_response_format(self) -> Dict[str, Any]:
         required = []
         properties = {}
@@ -102,7 +97,7 @@ class MessageFormatter:
                 if parameter.data_type_id == DataType.BOOLEAN: base_type = "boolean"
                 elif parameter.data_type_id == DataType.NUMBER: base_type = "number"
                 
-                units = MessageFormatter._get_allowed_units(parameter)
+                units = self._get_allowed_units(parameter)
 
                 value_schema = {"type": base_type}
                 
@@ -150,7 +145,7 @@ class MessageFormatter:
             }
         }
 
-    def _get_example(self) -> Dict[str, bool]:    
+    def _gen_example(self) -> Dict[str, bool]:    
         data_types = set()    
         for param in self.parameters:
             if param.data_type_id:
@@ -199,7 +194,7 @@ class MessageFormatter:
             s.block = b
             sims.append(s)
         
-        content = MessageFormatter.gen_augmentation(sims)
+        content = self.gen_augmentation(sims)
         
         return f"""
             Given the following question:
@@ -220,9 +215,9 @@ class MessageFormatter:
 
 class AgentState:
     """Manages the conversation history, token costs, and iteration count."""    
-    def __init__(self, model: str, prompt: Prompt, formatter: MessageFormatter, max_iterations: int = 6):
-        self.model = model
+    def __init__(self, prompt: Prompt, formatter: MessageFormatter, max_iterations: int = 6):
         self.prompt = prompt
+        self.formatter = formatter
         self.messages = [
             {"role": "system", "content": formatter.get_system_prompt(max_iterations)},
             {"role": "user", "content": prompt.text}
@@ -246,19 +241,23 @@ class AgentState:
                 return True
         return False
         
-    def update(self, completion):
-        msg = completion.choices[0].message
+    def update_post_llm_response(self, completion):
         self.update_cost(completion.usage)
-        self.add_message(msg)
-        return msg
+        self.add_message(completion.choices[0].message)
 
-    def add_message(self, message: Any):
-        self.messages.append(message)
-        
     def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
         self.last_similarities = similarities
-        tool_msg = MessageFormatter.gen_tool_message(tool_call, similarities, error_msg)
+        tool_msg = self.formatter.gen_tool_message(tool_call, similarities, error_msg)
         self.add_message(tool_msg)
+    
+    def add_message(self, message: Any):
+        self.messages.append(message)
+
+    def add_final_attempt_message(self):
+        self.add_message(self.formatter.get_final_attempt_message())
+        
+    def add_analysis_check_message(self):
+        self.add_message(self.formatter.get_analysis_check_message())
 
     def update_cost(self, usage: Any):
         self.total_cost += get_input_cost(usage.prompt_tokens) + get_output_cost(usage.completion_tokens)
@@ -343,35 +342,50 @@ class SearchTool:
 class Agent:
     def __init__(self, report: Report, prompt: Prompt):
         self.formatter = MessageFormatter(prompt.parameters)
-        self.state = AgentState(Config.LLM_AGENT_MODEL, prompt, self.formatter)
+        self.state = AgentState(prompt, self.formatter)
         self.search_tool = SearchTool(report.id)
-        self.client = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=Config.OPENAI_API_BASE_URL)
+        self.deepseek = OpenAI(api_key=Config.DEEPSEEK_API_KEY, base_url=get_deepseek_url()) if Config.DEEPSEEK_API_KEY is not None else None
+        self.openai = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=get_openai_url()) if Config.OPENAI_API_KEY is not None else None
         
-    def _call_llm(self):
-        # model = self.state.model
-        model = 'deepseek-reasoner'
-        if self.state.has_params:
-            model = 'gpt-5-mini'
+    def _call_llm(self, force_format_resp: bool = False):
+        args = { 'tools': self.search_tool.get_definitions() }
         
-        args = {
-            'model': model,
-            'messages': self.state.messages,
-            'tools': self.search_tool.get_definitions()
-        }
+        is_final_attempt = self.state.iterations == self.state.max_iterations
+        should_check_analysis = self.state.iterations % 3 == 0
+        should_format_resp = force_format_resp or (self.state.has_params and (is_final_attempt or should_check_analysis))
         
-        if self.state.iterations == self.state.max_iterations:
+        if is_final_attempt:
             args['tool_choice'] = 'none'
-            self.state.add_message({
-                "role": "user", 
-                "content": "FINAL ATTEMPT: Provide your best final answer now based on all information gathered."
-            })
+            self.state.add_final_attempt_message()
+        elif should_check_analysis:
+            self.state.add_analysis_check_message()
         
-        if 'deepseek' in args['model']:
-            args['extra_body'] = {"thinking": {"type": "enabled"}}
-        else:
+        model = 'deepseek-reasoner'
+        if should_format_resp:
+            model = 'gpt-5-mini'
             args['response_format'] = self.formatter.response_format
+            
+        args['model'] = model
+        args['messages'] = self.state.messages
         
-        return self.client.chat.completions.create(**args)
+        if 'deepseek' in model and self.deepseek is not None:
+            args['extra_body'] = {"thinking": {"type": "enabled"}}
+            completion = self.deepseek.chat.completions.create(**args)
+        elif self.openai is not None:
+            completion = self.openai.chat.completions.create(**args)
+        else:
+            raise ValueError("No LLM is available under the current conditions. Be sure to add API keys.")
+            
+        self.state.update_post_llm_response(completion)
+        
+        # We need one more LLM call if deepseek gave a response when we specifically want a formatted answer
+        # This is a limitation with the LLM itself (deepseek response formatting is not refined and sometimes throws errors)
+        # So to avoid this we force response formatting to be done by openai, but tool calls to be done by deepseek.
+        # Therefore, if we have params, and deepseek is being used but the LLM is trying to answer the question 
+        if self.state.has_params and 'deepseek' in model and not completion.choices[0].message.tool_calls:
+            return self._call_llm(True)
+        
+        return completion.choices[0].message
     
     def _call_tool(self, tool_call):
         args = json.loads(tool_call.function.arguments)
@@ -402,9 +416,7 @@ class Agent:
         while self.state.iterations < self.state.max_iterations:
             self.state.iterations += 1
             
-            completion = self._call_llm()
-            
-            msg = self.state.update(completion)
+            msg = self._call_llm()
             
             logger.info(f"Iteration #{self.state.iterations} | prompt = {self.state.prompt.name}")
 

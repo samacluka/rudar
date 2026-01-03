@@ -10,3 +10,9 @@ def get_rabbit_url(encodeVhost=False):
 def get_spring_url():
     protocol = "https" if Config.SPRING_PORT == 443 else "http"
     return f'{protocol}://{Config.SPRING_HOST}:{Config.SPRING_PORT}'
+
+def get_deepseek_url():
+    return "https://api.deepseek.com"
+
+def get_openai_url():
+    return "https://api.openai.com/v1/"
