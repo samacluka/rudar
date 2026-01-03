@@ -1,7 +1,6 @@
 // ANGULAR CORE
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { HttpClientModule } from "@angular/common/http";
 
 // APP SERVICES
 import { HttpService } from './services/http.service';
@@ -14,7 +13,6 @@ import { AuthService } from './services/auth.service';
     ],
     imports: [
         // ANGULAR CORE
-        HttpClientModule,
         RouterModule
     ],
     providers: [
