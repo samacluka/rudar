@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatCardModule } from '@angular/material/card'
 import { MatButtonModule } from '@angular/material/button'
 import { MatInputModule } from '@angular/material/input'
@@ -14,7 +14,7 @@ import { finalize, Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-login',
-    imports: [CommonModule, MatCardModule, MatButtonModule, MatInputModule, FormsModule, MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
+    imports: [MatCardModule, MatButtonModule, MatInputModule, FormsModule, MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
     templateUrl: './login.component.html',
     styleUrl: './login.component.scss'
 })

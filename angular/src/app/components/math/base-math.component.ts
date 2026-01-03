@@ -4,7 +4,7 @@ import { ToastrService } from "ngx-toastr";
 import { MatDialog } from "@angular/material/dialog";
 import { BreakpointObserver } from "@angular/cdk/layout";
 import { ChangeDetectorRef, Component, Input } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import { BehaviorSubject, Observable, Subscription } from "rxjs";
 import { UOM } from "../../models";
 
@@ -15,7 +15,7 @@ export interface UOMPlusMap {
 
 @Component({
     template: '',
-    imports: [CommonModule]
+    imports: []
 })
 export abstract class BaseMathComponent<T extends { id: number, variableName: string, orderNumber: number }> extends BaseEditableListOrderNumberComponent<T> {
 

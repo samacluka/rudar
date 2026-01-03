@@ -16,43 +16,53 @@ import { MatOptionSelectionChange } from '@angular/material/core';
     imports: [CommonModule, MatAutocompleteModule, MatCheckboxModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule],
     template: `
     <div class="container">
-      <input matInput 
+      <input matInput
         [matAutocomplete]="auto"
         [formControl]="searchControl"
         (keydown)="onKeyDown($event)"
         #input
-      >
-      <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onOptionSelected($event)">
-        <ng-container *ngIf="getGroup">
-          <mat-optgroup *ngFor="let group of filteredGroups | async" [label]="group.name">
-            <mat-option *ngFor="let option of group.options" [value]="getKey(option)" [disabled]="isDisabled(option)">
-              <div class="option-container">
-                <mat-checkbox *ngIf="multiple" 
-                  [checked]="isSelected(option)" 
-                  [disabled]="isDisabled(option)"
-                  (click)="$event.stopPropagation(); toggleSelection(option)"
-                ></mat-checkbox>
-                <span>{{getDisp(option)}}</span>
-              </div>
-            </mat-option>
-          </mat-optgroup>
-        </ng-container>
-
-        <ng-container *ngIf="!getGroup">
-          <mat-option *ngFor="let option of filteredOptions | async" [value]="getKey(option)" [disabled]="isDisabled(option)">
-            <div class="option-container">
-              <mat-checkbox *ngIf="multiple" 
-                [checked]="isSelected(option)"
-                [disabled]="isDisabled(option)"
-                (click)="$event.stopPropagation(); toggleSelection(option)"
-              ></mat-checkbox>
-              <span>{{getDisp(option)}}</span>
-            </div>
-          </mat-option>
-        </ng-container>
-      </mat-autocomplete>
-    </div>
-  `,
+        >
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onOptionSelected($event)">
+          @if (getGroup) {
+            @for (group of filteredGroups | async; track group) {
+              <mat-optgroup [label]="group.name">
+                @for (option of group.options; track option) {
+                  <mat-option [value]="getKey(option)" [disabled]="isDisabled(option)">
+                    <div class="option-container">
+                      @if (multiple) {
+                        <mat-checkbox
+                          [checked]="isSelected(option)"
+                          [disabled]="isDisabled(option)"
+                          (click)="$event.stopPropagation(); toggleSelection(option)"
+                        ></mat-checkbox>
+                      }
+                      <span>{{getDisp(option)}}</span>
+                    </div>
+                  </mat-option>
+                }
+              </mat-optgroup>
+            }
+          }
+    
+          @if (!getGroup) {
+            @for (option of filteredOptions | async; track option) {
+              <mat-option [value]="getKey(option)" [disabled]="isDisabled(option)">
+                <div class="option-container">
+                  @if (multiple) {
+                    <mat-checkbox
+                      [checked]="isSelected(option)"
+                      [disabled]="isDisabled(option)"
+                      (click)="$event.stopPropagation(); toggleSelection(option)"
+                    ></mat-checkbox>
+                  }
+                  <span>{{getDisp(option)}}</span>
+                </div>
+              </mat-option>
+            }
+          }
+        </mat-autocomplete>
+      </div>
+    `,
     styles: [`
     .container { width: 100%; height: 100% }
     .option-container { display: flex; align-items: center }

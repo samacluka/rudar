@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -13,7 +13,7 @@ import { ToastrService } from 'ngx-toastr';
 
 @Component({
     selector: 'app-add-new-user-dialog',
-    imports: [CommonModule, MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
+    imports: [MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
     templateUrl: './add-new-user-dialog.component.html',
     styleUrl: './add-new-user-dialog.component.scss'
 })

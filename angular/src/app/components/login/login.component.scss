@@ -50,10 +50,10 @@ $duration: 2s;
 
 mat-card {
     width: 350px;
-    @media (max-width: 700px) { & { width: 90%; } }
     margin: 0 auto;
     z-index: 2;
     border: 2px solid $color2;
+    @media (max-width: 700px) { & { width: 90%; } }
 }
 
 .logo {

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -28,7 +28,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 @Component({
     selector: 'app-reports-list',
     templateUrl: './reports-list.component.html',
-    imports: [CommonModule, AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule, EditableListButtonsComponent],
+    imports: [AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule, EditableListButtonsComponent],
     styleUrl: './reports-list.component.scss'
 })
 export class ReportsListComponent extends BaseEditableListComponent<Report> implements OnInit {

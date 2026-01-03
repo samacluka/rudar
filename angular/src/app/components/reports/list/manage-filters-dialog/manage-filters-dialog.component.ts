@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -15,7 +15,7 @@ import { isValidFilter, generateDescription } from './filter-description.util';
 
 @Component({
     selector: 'app-manage-filters-dialog',
-    imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatListModule, FormsModule, MatFormFieldModule, MatInputModule],
+    imports: [MatDialogModule, MatButtonModule, MatIconModule, MatListModule, FormsModule, MatFormFieldModule, MatInputModule],
     templateUrl: './manage-filters-dialog.component.html',
     styleUrls: ['./manage-filters-dialog.component.scss']
 })

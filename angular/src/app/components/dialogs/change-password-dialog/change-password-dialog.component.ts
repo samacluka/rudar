@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Inject } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,7 +14,7 @@ import { AuthService } from '../../../services/auth.service';
 
 @Component({
     selector: 'app-change-password-dialog',
-    imports: [CommonModule, MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
+    imports: [MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
     templateUrl: './change-password-dialog.component.html',
     styleUrl: './change-password-dialog.component.scss'
 })

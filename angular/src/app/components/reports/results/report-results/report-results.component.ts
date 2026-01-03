@@ -8,7 +8,7 @@ import { finalize, forkJoin, Observable, of, Subscription, tap } from 'rxjs';
 import { Answer, Block, Constant, Evaluation, Expression, Parameter, Prompt, PromptGroup, Report, ReportParameter, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
 import { GridOptions, GetRowIdParams, CellClickedEvent, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
-import { CommonModule } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -32,7 +32,7 @@ enum TABS {
 
 @Component({
     selector: 'app-report-results',
-    imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, MatExpansionModule, MatDividerModule, MatChipsModule, MatProgressSpinnerModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
+    imports: [ToolbarComponent, MatGridListModule, AgGridAngular, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, MatExpansionModule, MatDividerModule, MatChipsModule, MatProgressSpinnerModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
     templateUrl: './report-results.component.html',
     styleUrl: './report-results.component.scss'
 })

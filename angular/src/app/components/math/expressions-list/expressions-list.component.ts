@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -18,7 +18,7 @@ import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.
 
 @Component({
     selector: 'app-expressions-list',
-    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
+    imports: [AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
     templateUrl: './expressions-list.component.html',
     styleUrl: './expressions-list.component.scss'
 })

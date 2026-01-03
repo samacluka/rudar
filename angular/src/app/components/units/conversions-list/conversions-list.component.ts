@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -16,7 +16,7 @@ import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.
 
 @Component({
     selector: 'app-conversions-list',
-    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    imports: [AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
     templateUrl: './conversions-list.component.html',
     styleUrl: './conversions-list.component.scss'
 })

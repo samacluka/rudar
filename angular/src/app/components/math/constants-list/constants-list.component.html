@@ -1,32 +1,34 @@
 <mat-grid-list [cols]="gridListCols" rowHeight="50px">
-    <mat-grid-tile>
-        <h2>Constants</h2>
+  <mat-grid-tile>
+    <h2>Constants</h2>
+  </mat-grid-tile>
+  <mat-grid-tile>
+    <app-editable-list-buttons
+      [anySelected]="anySelected"
+      [numSelected]="numSelected"
+      [selectedListData]="selectedListData"
+      [isGridDirty]="isGridDirty"
+      [isSaveDisabled]="hasDuplicates"
+      (onSave)="saveDirty()"
+      (onDelete)="openDeleteConfirmationDialog()"
+      (onAdd)="addNewRow()"
+      (onDuplicate)="duplicateRow($event)"
+    ></app-editable-list-buttons>
+  </mat-grid-tile>
+  @if (hasDuplicates) {
+    <mat-grid-tile [colspan]="gridListCols" rowHeight="25px">
+      <ul>
+        <li class="invalid">Duplicated variable names</li>
+      </ul>
     </mat-grid-tile>
-    <mat-grid-tile>
-        <app-editable-list-buttons
-            [anySelected]="anySelected"
-            [numSelected]="numSelected"
-            [selectedListData]="selectedListData"
-            [isGridDirty]="isGridDirty"
-            [isSaveDisabled]="hasDuplicates"
-            (onSave)="saveDirty()"
-            (onDelete)="openDeleteConfirmationDialog()"
-            (onAdd)="addNewRow()"
-            (onDuplicate)="duplicateRow($event)"
-        ></app-editable-list-buttons>
-    </mat-grid-tile>
-    <mat-grid-tile [colspan]="gridListCols" rowHeight="25px" *ngIf="hasDuplicates">
-        <ul>
-            <li class="invalid">Duplicated variable names</li>
-        </ul>
-    </mat-grid-tile>
+  }
 </mat-grid-list>
 
 @if(uomMapBuilt){
-    <ag-grid-angular
-        [rowData]="listData"
-        [gridOptions]="getGridOptions()"
-        class="ag-theme-quartz"
-        [style]="'height: 50%; width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto 5% auto;'"
+  <ag-grid-angular
+    [rowData]="listData"
+    [gridOptions]="getGridOptions()"
+    class="ag-theme-quartz"
+    [style]="'height: 50%; width: ' + (isSmallScreen ? '100' : '85') + '%; margin: 0 auto 5% auto;'"
     />
-}
+  }

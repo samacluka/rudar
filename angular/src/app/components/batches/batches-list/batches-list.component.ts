@@ -6,7 +6,7 @@ import { ToastrService } from 'ngx-toastr';
 import { MatDialog } from '@angular/material/dialog';
 import { finalize, Subscription } from 'rxjs';
 import { GridOptions, ValueFormatterParams, CellClickedEvent, ValueGetterParams } from 'ag-grid-community';
-import { CommonModule } from '@angular/common';
+
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { ToolbarComponent } from '../../partials/toolbar/toolbar.component';
@@ -16,7 +16,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
     selector: 'app-batches-list',
-    imports: [ToolbarComponent, CommonModule, MatGridListModule, MatPaginatorModule, AgGridModule],
+    imports: [ToolbarComponent, MatGridListModule, MatPaginatorModule, AgGridModule],
     templateUrl: './batches-list.component.html',
     styleUrl: './batches-list.component.scss'
 })

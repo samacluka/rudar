@@ -8,7 +8,7 @@ import { HttpService } from '../../../services/http.service';
 import { Observable, Subscription } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { ToastrService } from 'ngx-toastr';
-import { CommonModule } from '@angular/common';
+
 import { BaseEditableListComponent } from '../../base/base-editable-list.component';
 import { MatIconModule } from '@angular/material/icon';
 import { EditableListButtonsComponent } from '../../base/editable-list-buttons/editable-list-buttons.component';
@@ -17,7 +17,7 @@ import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.
 
 @Component({
     selector: 'app-uom-list',
-    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, EditableListButtonsComponent],
+    imports: [AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, EditableListButtonsComponent],
     templateUrl: './uom-list.component.html',
     styleUrl: './uom-list.component.scss'
 })

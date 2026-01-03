@@ -9,7 +9,7 @@ import { HttpService } from '../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
-import { CommonModule } from '@angular/common';
+
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
 import { BaseEditableListOrderNumberComponent } from '../base/base-editable-list-order-number.component';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,7 +21,7 @@ import { AutocompleteEditorComponent } from '../partials/autocomplete-editor.com
 
 @Component({
     selector: 'app-prompts',
-    imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule, AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent, PromptGroupsListComponent],
+    imports: [ToolbarComponent, MatGridListModule, MatButtonModule, AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent, PromptGroupsListComponent],
     templateUrl: './prompts.component.html',
     styleUrl: './prompts.component.scss'
 })

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -14,7 +14,7 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
     selector: 'app-dimensions-list',
-    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    imports: [AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
     templateUrl: './dimensions-list.component.html',
     styleUrl: './dimensions-list.component.scss'
 })

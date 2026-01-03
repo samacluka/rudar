@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { Component, Inject, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -21,7 +21,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
     selector: 'app-run-batch-dialog',
-    imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatGridListModule, MatFormFieldModule, ReactiveFormsModule, FormsModule, MatRadioModule, MatSelectModule, MatInputModule, MatTooltipModule, AgGridModule],
+    imports: [MatDialogModule, MatButtonModule, MatIconModule, MatGridListModule, MatFormFieldModule, ReactiveFormsModule, FormsModule, MatRadioModule, MatSelectModule, MatInputModule, MatTooltipModule, AgGridModule],
     templateUrl: './run-batch-dialog.component.html',
     styleUrl: './run-batch-dialog.component.scss'
 })

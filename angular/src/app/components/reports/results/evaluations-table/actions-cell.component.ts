@@ -1,4 +1,4 @@
-import { CommonModule } from "@angular/common";
+
 import { Component } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
@@ -11,7 +11,7 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { Evaluation, Expression } from "../../../../models";
 
 @Component({
-    imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
+    imports: [MatButtonModule, MatIconModule, MatTooltipModule],
     template: `
         <button mat-icon-button class="verify-button" [matTooltip]="evaluation?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!evaluation?.id" (click)="toggle()" tabindex="-1">
             @if(evaluation?.verified){

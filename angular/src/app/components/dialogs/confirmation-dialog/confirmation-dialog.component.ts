@@ -1,12 +1,12 @@
 import {Component, Inject, OnInit} from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from "@angular/material/button";
 import {MAT_DIALOG_DATA, MatDialogModule, MatDialogRef} from "@angular/material/dialog";
 
 @Component({
     selector: 'app-confirmation-dialog',
-    imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule],
+    imports: [MatDialogModule, MatButtonModule, MatIconModule],
     templateUrl: './confirmation-dialog.component.html',
     styleUrl: './confirmation-dialog.component.scss'
 })

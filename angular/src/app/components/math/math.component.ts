@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
@@ -12,7 +12,7 @@ import { PythonFunctionsExpansionPanelComponent } from '../partials/python-funct
 
 @Component({
     selector: 'app-math',
-    imports: [CommonModule, ToolbarComponent, PythonFunctionsExpansionPanelComponent, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
+    imports: [ToolbarComponent, PythonFunctionsExpansionPanelComponent, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
     templateUrl: './math.component.html',
     styleUrl: './math.component.scss'
 })

@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -16,7 +16,7 @@ import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.
 
 @Component({
     selector: 'app-parameters-list',
-    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    imports: [AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
     templateUrl: './parameters-list.component.html',
     styleUrl: './parameters-list.component.scss'
 })
