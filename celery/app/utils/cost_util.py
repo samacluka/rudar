@@ -26,19 +26,19 @@ rates_by_model = {
     "deepseek-reasoner": {"input": 0.028, "cached": 0.28, "ouput": 0.42}
 }
 
-def get_input_cost(tokens: int) -> float:
-    return _get_cost(tokens, "input")
+def get_input_cost(model: str, tokens: int) -> float:
+    return _get_cost(model, tokens, "input")
 
-def get_output_cost(tokens: int) -> float:
-    return _get_cost(tokens, "output")
+def get_output_cost(model: str, tokens: int) -> float:
+    return _get_cost(model, tokens, "output")
 
-def get_cached_cost(tokens: int) -> float:
-    return _get_cost(tokens, "cached")
+def get_cached_cost(model: str, tokens: int) -> float:
+    return _get_cost(model, tokens, "cached")
 
-def _get_cost(tokens: int, type: str = None) -> float:
+def _get_cost(model: str, tokens: int, type: str = None) -> float:
     if type is None: 
         return 0
     
-    rates_by_type = rates_by_model.get(Config.LLM_AGENT_MODEL, {})
+    rates_by_type = rates_by_model.get(model, {})
     rate = rates_by_type.get(type, 0)
     return (tokens / 1_000_000) * rate

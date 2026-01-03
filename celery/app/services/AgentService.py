@@ -2,7 +2,6 @@ import logging
 logger = logging.getLogger(__name__)
 
 import json
-import math
 from typing import List, Dict, Any
 
 from openai import OpenAI
@@ -242,7 +241,7 @@ class AgentState:
         return False
         
     def update_post_llm_response(self, completion):
-        self.update_cost(completion.usage)
+        self.update_cost(completion.model, completion.usage)
         self.add_message(completion.choices[0].message)
 
     def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
@@ -259,8 +258,8 @@ class AgentState:
     def add_analysis_check_message(self):
         self.add_message(self.formatter.get_analysis_check_message())
 
-    def update_cost(self, usage: Any):
-        self.total_cost += get_input_cost(usage.prompt_tokens) + get_output_cost(usage.completion_tokens)
+    def update_cost(self, model: str, usage: Any):
+        self.total_cost += get_input_cost(model, usage.prompt_tokens) + get_output_cost(model, usage.completion_tokens)
     
     def is_valid_final_content(self) -> bool:
         """Checks if the result is meaningful or just a 'Not Found' state."""
@@ -352,7 +351,7 @@ class Agent:
         
         is_final_attempt = self.state.iterations == self.state.max_iterations
         should_check_analysis = self.state.iterations % 3 == 0
-        should_format_resp = force_format_resp or (self.state.has_params and (is_final_attempt or should_check_analysis))
+        should_format_resp = force_format_resp or (self.state.has_params and is_final_attempt)
         
         if is_final_attempt:
             args['tool_choice'] = 'none'
