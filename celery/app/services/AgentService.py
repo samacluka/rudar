@@ -392,7 +392,7 @@ class Agent:
         
         if self.state.is_query_redundant(query, tool_call.function.name):
             logger.info(f"Iteration #{self.state.iterations} | Skipping redundant query: '{query}'")
-            self.state.update_post_tool_usage(tool_call, error_msg="This search appears redundant to previous attempts. Try a different approach or more specific terms.")
+            self.state.update_post_tool_usage(tool_call, error_msg="This search appears in previous attempts. Try a different approach or more specific terms.")
             return
         
         similarities = None
