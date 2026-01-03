@@ -5,11 +5,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
-  selector: 'app-editable-list-buttons',
-  standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
-  templateUrl: './editable-list-buttons.component.html',
-  styleUrl: './editable-list-buttons.component.scss'
+    selector: 'app-editable-list-buttons',
+    imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
+    templateUrl: './editable-list-buttons.component.html',
+    styleUrl: './editable-list-buttons.component.scss'
 })
 export class EditableListButtonsComponent {
 

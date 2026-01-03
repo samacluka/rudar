@@ -15,11 +15,10 @@ import { BaseMathComponent } from '../base-math.component';
 import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
-  selector: 'app-parameters-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
-  templateUrl: './parameters-list.component.html',
-  styleUrl: './parameters-list.component.scss'
+    selector: 'app-parameters-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    templateUrl: './parameters-list.component.html',
+    styleUrl: './parameters-list.component.scss'
 })
 export class ParametersListComponent extends BaseMathComponent<Parameter> implements OnInit {
 

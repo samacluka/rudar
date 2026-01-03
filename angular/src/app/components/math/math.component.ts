@@ -11,11 +11,10 @@ import { UOMPlusMap } from './base-math.component';
 import { PythonFunctionsExpansionPanelComponent } from '../partials/python-functions-expansion-panel/python-functions-expansion-panel.component';
 
 @Component({
-  selector: 'app-math',
-  standalone: true,
-  imports: [CommonModule, ToolbarComponent, PythonFunctionsExpansionPanelComponent, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
-  templateUrl: './math.component.html',
-  styleUrl: './math.component.scss'
+    selector: 'app-math',
+    imports: [CommonModule, ToolbarComponent, PythonFunctionsExpansionPanelComponent, ConstantsListComponent, ParametersListComponent, ExpressionsListComponent],
+    templateUrl: './math.component.html',
+    styleUrl: './math.component.scss'
 })
 export class MathComponent {
 

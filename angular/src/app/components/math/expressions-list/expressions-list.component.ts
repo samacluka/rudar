@@ -17,11 +17,10 @@ import { BaseMathComponent } from '../base-math.component';
 import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
-  selector: 'app-expressions-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
-  templateUrl: './expressions-list.component.html',
-  styleUrl: './expressions-list.component.scss'
+    selector: 'app-expressions-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, MatTooltipModule, EditableListButtonsComponent],
+    templateUrl: './expressions-list.component.html',
+    styleUrl: './expressions-list.component.scss'
 })
 export class ExpressionsListComponent extends BaseMathComponent<Expression> implements OnInit {
 

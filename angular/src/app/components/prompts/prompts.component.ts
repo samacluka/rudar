@@ -20,11 +20,10 @@ import { PromptGroupsListComponent } from "./prompt-groups-list/prompt-groups-li
 import { AutocompleteEditorComponent } from '../partials/autocomplete-editor.component';
 
 @Component({
-  selector: 'app-prompts',
-  standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule, AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent, PromptGroupsListComponent],
-  templateUrl: './prompts.component.html',
-  styleUrl: './prompts.component.scss'
+    selector: 'app-prompts',
+    imports: [ToolbarComponent, MatGridListModule, MatButtonModule, CommonModule, AgGridAngular, MatIconModule, MatTooltipModule, EditableListButtonsComponent, PromptGroupsListComponent],
+    templateUrl: './prompts.component.html',
+    styleUrl: './prompts.component.scss'
 })
 export class PromptsComponent extends BaseEditableListOrderNumberComponent<Prompt> implements OnInit {
 

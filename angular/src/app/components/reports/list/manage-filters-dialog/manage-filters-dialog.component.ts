@@ -14,11 +14,10 @@ import { FilterModel } from 'ag-grid-community';
 import { isValidFilter, generateDescription } from './filter-description.util';
 
 @Component({
-  selector: 'app-manage-filters-dialog',
-  standalone: true,
-  imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatListModule, FormsModule, MatFormFieldModule, MatInputModule],
-  templateUrl: './manage-filters-dialog.component.html',
-  styleUrls: ['./manage-filters-dialog.component.scss']
+    selector: 'app-manage-filters-dialog',
+    imports: [CommonModule, MatDialogModule, MatButtonModule, MatIconModule, MatListModule, FormsModule, MatFormFieldModule, MatInputModule],
+    templateUrl: './manage-filters-dialog.component.html',
+    styleUrls: ['./manage-filters-dialog.component.scss']
 })
 export class ManageFiltersDialogComponent implements OnInit {
 

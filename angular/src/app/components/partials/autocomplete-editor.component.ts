@@ -12,10 +12,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionSelectionChange } from '@angular/material/core';
 
 @Component({
-  selector: 'app-autocomplete-editor',
-  standalone: true,
-  imports: [CommonModule, MatAutocompleteModule, MatCheckboxModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule],
-  template: `
+    selector: 'app-autocomplete-editor',
+    imports: [CommonModule, MatAutocompleteModule, MatCheckboxModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule],
+    template: `
     <div class="container">
       <input matInput 
         [matAutocomplete]="auto"
@@ -54,7 +53,7 @@ import { MatOptionSelectionChange } from '@angular/material/core';
       </mat-autocomplete>
     </div>
   `,
-  styles: [`
+    styles: [`
     .container { width: 100%; height: 100% }
     .option-container { display: flex; align-items: center }
     input { width: 100%; height: 100% }

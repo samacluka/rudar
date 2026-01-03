@@ -14,11 +14,10 @@ import { BaseMathComponent } from '../base-math.component';
 import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
-  selector: 'app-constants-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
-  templateUrl: './constants-list.component.html',
-  styleUrl: './constants-list.component.scss'
+    selector: 'app-constants-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    templateUrl: './constants-list.component.html',
+    styleUrl: './constants-list.component.scss'
 })
 export class ConstantsListComponent extends BaseMathComponent<Constant> implements OnInit {
 

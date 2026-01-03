@@ -15,11 +15,10 @@ import { Router } from '@angular/router';
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
-  selector: 'app-batches-list',
-  standalone: true,
-  imports: [ToolbarComponent, CommonModule, MatGridListModule, MatPaginatorModule, AgGridModule],
-  templateUrl: './batches-list.component.html',
-  styleUrl: './batches-list.component.scss'
+    selector: 'app-batches-list',
+    imports: [ToolbarComponent, CommonModule, MatGridListModule, MatPaginatorModule, AgGridModule],
+    templateUrl: './batches-list.component.html',
+    styleUrl: './batches-list.component.scss'
 })
 export class BatchesListComponent extends BaseEditableListComponent<Batch> implements OnInit  {
 

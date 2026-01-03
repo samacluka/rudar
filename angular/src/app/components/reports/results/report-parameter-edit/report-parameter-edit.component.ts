@@ -15,12 +15,11 @@ import { ToastrService } from 'ngx-toastr';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
-  selector: 'app-report-parameter-edit',
-  standalone: true,
-  providers: [provideNativeDateAdapter()],
-  imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule],
-  templateUrl: './report-parameter-edit.component.html',
-  styleUrl: './report-parameter-edit.component.scss'
+    selector: 'app-report-parameter-edit',
+    providers: [provideNativeDateAdapter()],
+    imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule],
+    templateUrl: './report-parameter-edit.component.html',
+    styleUrl: './report-parameter-edit.component.scss'
 })
 export class ReportParameterEditComponent {
 

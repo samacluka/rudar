@@ -31,11 +31,10 @@ enum TABS {
 }
 
 @Component({
-  selector: 'app-report-results',
-  standalone: true,
-  imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, MatExpansionModule, MatDividerModule, MatChipsModule, MatProgressSpinnerModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
-  templateUrl: './report-results.component.html',
-  styleUrl: './report-results.component.scss'
+    selector: 'app-report-results',
+    imports: [ToolbarComponent, MatGridListModule, AgGridAngular, CommonModule, MatIconModule, MatButtonModule, MatTabsModule, MatTooltipModule, MatExpansionModule, MatDividerModule, MatChipsModule, MatProgressSpinnerModule, ReportParameterEditComponent, AnswerEditComponent, EvaluationsTableComponent],
+    templateUrl: './report-results.component.html',
+    styleUrl: './report-results.component.scss'
 })
 export class ReportResultsComponent {
 

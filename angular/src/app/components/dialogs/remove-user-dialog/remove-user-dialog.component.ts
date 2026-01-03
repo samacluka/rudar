@@ -13,11 +13,10 @@ import { ToastrService } from 'ngx-toastr';
 import { MatButtonModule } from '@angular/material/button';
 
 @Component({
-  selector: 'app-remove-user-dialog',
-  standalone: true,
-  imports: [CommonModule, MatAutocompleteModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, MatDialogModule, MatButtonModule],
-  templateUrl: './remove-user-dialog.component.html',
-  styleUrl: './remove-user-dialog.component.scss'
+    selector: 'app-remove-user-dialog',
+    imports: [CommonModule, MatAutocompleteModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, MatDialogModule, MatButtonModule],
+    templateUrl: './remove-user-dialog.component.html',
+    styleUrl: './remove-user-dialog.component.scss'
 })
 export class RemoveUserDialogComponent implements OnInit {
 

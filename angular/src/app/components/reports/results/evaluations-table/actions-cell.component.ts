@@ -11,7 +11,6 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 import { Evaluation, Expression } from "../../../../models";
 
 @Component({
-    standalone: true,
     imports: [CommonModule, MatButtonModule, MatIconModule, MatTooltipModule],
     template: `
         <button mat-icon-button class="verify-button" [matTooltip]="evaluation?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!evaluation?.id" (click)="toggle()" tabindex="-1">
@@ -25,7 +24,7 @@ import { Evaluation, Expression } from "../../../../models";
         <button mat-icon-button color="primary" aria-label="Download" matTooltip="Save" (click)="save()">
             <mat-icon>save</mat-icon>
         </button>
-    `,
+    `
 })
 export class ActionsCellComponent implements ICellRendererAngularComp {
     public params: ICellRendererParams | any;

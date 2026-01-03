@@ -13,11 +13,10 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { finalize, Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [CommonModule, MatCardModule, MatButtonModule, MatInputModule, FormsModule, MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
-  templateUrl: './login.component.html',
-  styleUrl: './login.component.scss'
+    selector: 'app-login',
+    imports: [CommonModule, MatCardModule, MatButtonModule, MatInputModule, FormsModule, MatFormFieldModule, ReactiveFormsModule, MatIconModule, MatTooltipModule, MatProgressSpinnerModule],
+    templateUrl: './login.component.html',
+    styleUrl: './login.component.scss'
 })
 export class LoginComponent implements OnInit {
 

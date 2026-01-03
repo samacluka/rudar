@@ -26,11 +26,10 @@ import { GeneralUtil } from '../../../utils/general-util';
 import { MatExpansionModule } from '@angular/material/expansion';
 
 @Component({
-  selector: 'app-batches-overview',
-  standalone: true,
-  imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, AgGridModule, MatPaginatorModule, MatExpansionModule],
-  templateUrl: './batches-overview.component.html',
-  styleUrl: './batches-overview.component.scss'
+    selector: 'app-batches-overview',
+    imports: [CommonModule, ToolbarComponent, MatGridListModule, MatCardModule, MatButtonModule, MatIconModule, MatProgressBarModule, MatTooltipModule, AgGridModule, MatPaginatorModule, MatExpansionModule],
+    templateUrl: './batches-overview.component.html',
+    styleUrl: './batches-overview.component.scss'
 })
 export class BatchesOverviewComponent {
 

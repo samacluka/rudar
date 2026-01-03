@@ -9,11 +9,10 @@ interface MathFunction {
 }
 
 @Component({
-  selector: 'app-python-functions-expansion-panel',
-  standalone: true,
-  imports: [MatExpansionModule, MatListModule],
-  templateUrl: './python-functions-expansion-panel.component.html',
-  styleUrl: './python-functions-expansion-panel.component.scss'
+    selector: 'app-python-functions-expansion-panel',
+    imports: [MatExpansionModule, MatListModule],
+    templateUrl: './python-functions-expansion-panel.component.html',
+    styleUrl: './python-functions-expansion-panel.component.scss'
 })
 export class PythonFunctionsExpansionPanelComponent {
 

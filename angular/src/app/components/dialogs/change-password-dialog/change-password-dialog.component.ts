@@ -13,11 +13,10 @@ import { ToastrService } from 'ngx-toastr';
 import { AuthService } from '../../../services/auth.service';
 
 @Component({
-  selector: 'app-change-password-dialog',
-  standalone: true,
-  imports: [CommonModule, MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
-  templateUrl: './change-password-dialog.component.html',
-  styleUrl: './change-password-dialog.component.scss'
+    selector: 'app-change-password-dialog',
+    imports: [CommonModule, MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
+    templateUrl: './change-password-dialog.component.html',
+    styleUrl: './change-password-dialog.component.scss'
 })
 export class ChangePasswordDialogComponent {
 

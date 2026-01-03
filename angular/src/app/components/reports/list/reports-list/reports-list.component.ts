@@ -26,11 +26,10 @@ import { RunBatchDialogComponent } from '../run-batch-dialog/run-batch-dialog.co
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
-  selector: 'app-reports-list',
-  standalone: true,
-  templateUrl: './reports-list.component.html',
-  imports: [CommonModule, AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule, EditableListButtonsComponent],
-  styleUrl: './reports-list.component.scss'
+    selector: 'app-reports-list',
+    templateUrl: './reports-list.component.html',
+    imports: [CommonModule, AgGridAngular, ToolbarComponent, MatGridListModule, MatButtonModule, MatPaginatorModule, MatInputModule, MatIconModule, MatTooltipModule, MatMenuModule, EditableListButtonsComponent],
+    styleUrl: './reports-list.component.scss'
 })
 export class ReportsListComponent extends BaseEditableListComponent<Report> implements OnInit {
 

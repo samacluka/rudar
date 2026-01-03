@@ -12,11 +12,10 @@ import { Role, User } from '../../../models';
 import { ToastrService } from 'ngx-toastr';
 
 @Component({
-  selector: 'app-add-new-user-dialog',
-  standalone: true,
-  imports: [CommonModule, MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
-  templateUrl: './add-new-user-dialog.component.html',
-  styleUrl: './add-new-user-dialog.component.scss'
+    selector: 'app-add-new-user-dialog',
+    imports: [CommonModule, MatSelectModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, FormsModule, MatDialogModule, MatButtonModule],
+    templateUrl: './add-new-user-dialog.component.html',
+    styleUrl: './add-new-user-dialog.component.scss'
 })
 export class AddNewUserDialogComponent {
 

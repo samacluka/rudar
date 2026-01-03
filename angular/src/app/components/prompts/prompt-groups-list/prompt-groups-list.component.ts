@@ -13,11 +13,10 @@ import { BaseEditableListOrderNumberComponent } from '../../base/base-editable-l
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
-  selector: 'app-prompt-groups-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
-  templateUrl: './prompt-groups-list.component.html',
-  styleUrl: './prompt-groups-list.component.scss'
+    selector: 'app-prompt-groups-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    templateUrl: './prompt-groups-list.component.html',
+    styleUrl: './prompt-groups-list.component.scss'
 })
 export class PromptGroupsListComponent extends BaseEditableListOrderNumberComponent<PromptGroup> implements OnInit {
 

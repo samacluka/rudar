@@ -15,11 +15,10 @@ import { Observable, Subscription } from 'rxjs';
 import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
-  selector: 'app-conversions-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
-  templateUrl: './conversions-list.component.html',
-  styleUrl: './conversions-list.component.scss'
+    selector: 'app-conversions-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    templateUrl: './conversions-list.component.html',
+    styleUrl: './conversions-list.component.scss'
 })
 export class ConversionsListComponent extends BaseEditableListComponent<Conversion> implements OnInit, OnDestroy {
 

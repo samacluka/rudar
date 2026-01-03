@@ -14,11 +14,10 @@ import { ToastrService } from 'ngx-toastr';
 import { MatTooltipModule } from '@angular/material/tooltip';
 
 @Component({
-  selector: 'app-answer-edit',
-  standalone: true,
-  imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule],
-  templateUrl: './answer-edit.component.html',
-  styleUrl: './answer-edit.component.scss'
+    selector: 'app-answer-edit',
+    imports: [CommonModule, MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule],
+    templateUrl: './answer-edit.component.html',
+    styleUrl: './answer-edit.component.scss'
 })
 export class AnswerEditComponent {
 

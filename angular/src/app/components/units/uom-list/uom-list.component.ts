@@ -16,11 +16,10 @@ import { BreakpointObserver } from '@angular/cdk/layout';
 import { AutocompleteEditorComponent } from '../../partials/autocomplete-editor.component';
 
 @Component({
-  selector: 'app-uom-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, EditableListButtonsComponent],
-  templateUrl: './uom-list.component.html',
-  styleUrl: './uom-list.component.scss'
+    selector: 'app-uom-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, MatIconModule, EditableListButtonsComponent],
+    templateUrl: './uom-list.component.html',
+    styleUrl: './uom-list.component.scss'
 })
 export class UomListComponent extends BaseEditableListComponent<UOM> implements OnInit {
 

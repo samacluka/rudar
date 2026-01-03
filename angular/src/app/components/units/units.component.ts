@@ -9,11 +9,10 @@ import { ConversionsListComponent } from "./conversions-list/conversions-list.co
 import { PythonFunctionsExpansionPanelComponent } from "../partials/python-functions-expansion-panel/python-functions-expansion-panel.component";
 
 @Component({
-  selector: 'app-units',
-  standalone: true,
-  imports: [ToolbarComponent, DimensionsListComponent, UomListComponent, ConversionsListComponent, PythonFunctionsExpansionPanelComponent],
-  templateUrl: './units.component.html',
-  styleUrl: './units.component.scss'
+    selector: 'app-units',
+    imports: [ToolbarComponent, DimensionsListComponent, UomListComponent, ConversionsListComponent, PythonFunctionsExpansionPanelComponent],
+    templateUrl: './units.component.html',
+    styleUrl: './units.component.scss'
 })
 export class UnitsComponent implements CanComponentDeactivate {
 

@@ -15,7 +15,6 @@ export interface UOMPlusMap {
 
 @Component({
     template: '',
-    standalone: true,
     imports: [CommonModule]
 })
 export abstract class BaseMathComponent<T extends { id: number, variableName: string, orderNumber: number }> extends BaseEditableListOrderNumberComponent<T> {

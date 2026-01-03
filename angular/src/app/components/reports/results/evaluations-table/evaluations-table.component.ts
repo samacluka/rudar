@@ -8,11 +8,10 @@ import { AgGridModule } from 'ag-grid-angular';
 import { ActionsCellComponent } from './actions-cell.component';
 
 @Component({
-  selector: 'app-evaluations-table',
-  standalone: true,
-  imports: [MatButtonModule, MatIconModule, MatTooltipModule, AgGridModule],
-  templateUrl: './evaluations-table.component.html',
-  styleUrl: './evaluations-table.component.scss'
+    selector: 'app-evaluations-table',
+    imports: [MatButtonModule, MatIconModule, MatTooltipModule, AgGridModule],
+    templateUrl: './evaluations-table.component.html',
+    styleUrl: './evaluations-table.component.scss'
 })
 export class EvaluationsTableComponent {
 

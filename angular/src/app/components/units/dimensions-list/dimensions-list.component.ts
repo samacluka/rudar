@@ -13,11 +13,10 @@ import { BaseEditableListComponent } from '../../base/base-editable-list.compone
 import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
-  selector: 'app-dimensions-list',
-  standalone: true,
-  imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
-  templateUrl: './dimensions-list.component.html',
-  styleUrl: './dimensions-list.component.scss'
+    selector: 'app-dimensions-list',
+    imports: [CommonModule, AgGridAngular, MatGridListModule, MatButtonModule, EditableListButtonsComponent],
+    templateUrl: './dimensions-list.component.html',
+    styleUrl: './dimensions-list.component.scss'
 })
 export class DimensionsListComponent extends BaseEditableListComponent<Dimension> implements OnInit {
 
