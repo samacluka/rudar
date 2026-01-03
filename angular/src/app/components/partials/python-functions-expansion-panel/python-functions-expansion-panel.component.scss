@@ -2,4 +2,30 @@
     width: 85%;
     margin: 3% auto;
     display: block;
+
+    .function-group-title {
+        margin-bottom: 0.125rem;
+    }
+
+    hr {
+        margin: 0.25rem 0;
+        border: none;
+        border-top: 3px double #333333;
+        color: #333333;
+        overflow: visible;
+        text-align: center;
+        height: 5px;
+
+        &::after {
+            background: white;
+            content: "§";
+            padding: 0 4px;
+            position: relative;
+            top: -13px;
+        }
+
+        &:last-child {
+            display: none;
+        }
+    }
 }
