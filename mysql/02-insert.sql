@@ -285,9 +285,9 @@ SELECT 'Mineral Inventory', NULL, 'What is the measured and indicated mineral in
 SELECT 'Processing methods', NULL, 'What processing methods are used and is the deposit open to gravity separation?', 19 UNION ALL
 SELECT 'Type of tailings', NULL, 'What type of tailings are produced? Standard, paste, or filtered dry sack?', 20 UNION ALL
 SELECT 'Tailings dam type', NULL, 'What is the construction method of the tailings dam? Upstream, downstream, or centerline?', 21 UNION ALL
-SELECT 'History', NULL, 'What is the mining history of the area in which mining is planned or occurring?', 22 UNION ALL
-SELECT 'poly-metallic', NULL, 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 23 UNION ALL
-SELECT 'Tailings plans', NULL, 'Are there any detailed tailings deposition plans available?', 24 UNION ALL
+SELECT 'Tailings plans', NULL, 'Are there any detailed tailings deposition plans available?', 22 UNION ALL
+SELECT 'History', NULL, 'What is the mining history of the area in which mining is planned or occurring?', 23 UNION ALL
+SELECT 'poly-metallic', NULL, 'Is the deposit poly-metallic? If so what are the inventories and recoveries for each metal?', 24 UNION ALL
 SELECT 'Mining Cost', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'What is the mining cost associated with the pit shell optimization?', 25 UNION ALL
 SELECT 'Processing Cost', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'What is the processing cost associated with the pit shell optimization?', 26 UNION ALL
 SELECT 'Sustaining Cost', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'What sustaining costs are associated with the LG optimization parameters?', 27 UNION ALL
@@ -300,7 +300,7 @@ SELECT 'Shovel Model Costs', (SELECT id FROM prompt_groups WHERE name = 'Equipme
 SELECT 'Shovel Model Productivity', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What is the hourly productivity (tonnes per hour) for each model of shovel utilized in the mine plan?', 34 UNION ALL
 SELECT 'Drill Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What models of production drills does the mine plan utilize?', 35 UNION ALL
 SELECT 'Drill Model Costs', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly operating costs of the drill models for this mine?', 36 UNION ALL
-SELECT 'Drill Model Productivity', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly productivities (feet per hour, or meters per hour) of the drill models for this mine?', 37 UNION ALL
+SELECT 'Drill Model Productivity', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly productivities (feet per hour or meters per hour) of the drill models for this mine?', 37 UNION ALL
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);
 
 -- Insert into parameters if table is empty
