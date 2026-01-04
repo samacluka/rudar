@@ -112,10 +112,10 @@ The system has six main components.
 ### Feature Flags
 | Env Var Name | Description | Possible Values |
 |--------------|-------------|-----------------|
-| ALLOW_STEP_1 | Enable/disable step 1 | true / false |
-| ALLOW_STEP_2 | Enable/disable step 2 | true / false |
-| ALLOW_STEP_3 | Enable/disable step 3 | true / false |
-| ALLOW_STEP_4 | Enable/disable step 4 | true / false |
+| ALLOW_STEP_REPORT_DISSECTION | Enable/disable step 1 | true / false |
+| ALLOW_STEP_EMBEDDING_GENERATION | Enable/disable step 2 | true / false |
+| ALLOW_STEP_ANSWERS_EXTRACTION | Enable/disable step 3 | true / false |
+| ALLOW_STEP_EXPRESSION_EVALUATION | Enable/disable step 4 | true / false |
 
 ### Celery Configuration
 | Env Var Name | Description | Possible Values |

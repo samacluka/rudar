@@ -34,10 +34,10 @@ queues = []
 if Config.CELERY_WORKER_NAME:
     allowed_steps = [
         f"{step}{'T' if allowed else 'F'}" for step, allowed in enumerate([
-            Config.ALLOW_STEP_1,
-            Config.ALLOW_STEP_2,
-            Config.ALLOW_STEP_3,
-            Config.ALLOW_STEP_4
+            Config.ALLOW_STEP_REPORT_DISSECTION,
+            Config.ALLOW_STEP_EMBEDDING_GENERATION,
+            Config.ALLOW_STEP_ANSWERS_EXTRACTION,
+            Config.ALLOW_STEP_EXPRESSION_EVALUATION
         ], start=1)
     ]
     steps = ".".join(allowed_steps) or ""
