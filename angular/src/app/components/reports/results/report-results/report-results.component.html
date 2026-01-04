@@ -71,7 +71,9 @@
             }
           </div>
 
-          @if(uomsLoaded && parametersLoaded.get(selectedPromptGroupId) && parameters?.get(prompt.id)?.length > 0) {
+          @if(shouldShowFoundParameters(selectedPromptGroupId, prompt.id)) {
+            <small class="ml-1">Expand below to see parameters</small>
+            
             <mat-divider></mat-divider>
 
             <mat-expansion-panel class="ng-container">

@@ -445,6 +445,12 @@ export class ReportResultsComponent {
       });
   }
 
+  shouldShowFoundParameters(promptGroupId: number, promptId: number): boolean {
+    return this.uomsLoaded
+        && this.parametersLoaded.get(promptGroupId)
+        && this.parameters?.get(promptId)?.length > 0;
+  }
+
   onChipSelectionChange(event: MatChipListboxChange): void {
     this.selectedPromptGroupId = event.value;
 
