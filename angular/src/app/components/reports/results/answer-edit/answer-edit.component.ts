@@ -3,7 +3,7 @@ import { Component, Input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import {MatDatepickerModule} from '@angular/material/datepicker';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Answer, Prompt, Report } from '../../../../models';
@@ -12,10 +12,11 @@ import { Subscription } from 'rxjs';
 import { HttpService } from '../../../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MarkdownModule } from "ngx-markdown";
 
 @Component({
     selector: 'app-answer-edit',
-    imports: [MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule],
+    imports: [MatButtonModule, MatIconModule, FormsModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatSelectModule, MatTooltipModule, MarkdownModule],
     templateUrl: './answer-edit.component.html',
     styleUrl: './answer-edit.component.scss'
 })

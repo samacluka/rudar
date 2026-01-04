@@ -4,6 +4,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { provideToastr } from 'ngx-toastr';
+import { provideMarkdown } from 'ngx-markdown';
 import { httpHeadersInterceptor } from './interceptors/http-headers.interceptor';
 import { httpErrorsInterceptor } from './interceptors/http-errors.interceptor';
 
@@ -22,6 +23,7 @@ export const appConfig: ApplicationConfig = {
       progressBar: true,
       closeButton: true,
       newestOnTop: false
-    })
+    }),
+    provideMarkdown()
   ]
 };

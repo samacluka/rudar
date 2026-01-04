@@ -27,7 +27,7 @@
                 Answer is blank
             }
             @else if(!!answer.answer) {
-                {{ answer.answer }}
+                <markdown [data]="answer.answer"></markdown>
             }
             @else {
                 Could not find an answer
