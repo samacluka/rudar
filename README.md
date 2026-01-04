@@ -1,6 +1,11 @@
 # Mission Control
 This is an ETL (Extract Transform Load) management tool.
 
+This monolith repository contains everything required to bring the system to life. Using _Docker Compose_ the various components can be launched independently. Once all components are running you can expect to manage the ETL process via a fully loaded web application and analyze the results using _Apache Superset_, all while a distributed network of worker nodes processes furhter ETL processes.
+
+## Usage
+To learn how to use this system refer to [usage documentation](./docs/usage/usage.md).
+
 ## System Architecture
 The system has six main components.
 - Angular [v21] (frontend)
@@ -10,10 +15,10 @@ The system has six main components.
 - Celery [5.4.0] | Python [3.11] (LRO executor)
 - Apache Superset [Latest]
 
-![System Architecture](./docs/SystemArchitecture.svg)
+![System Architecture](./docs/imgs/SystemArchitecture.svg)
 
 ## Database UML
-![System Architecture](./docs/UML.svg)
+![System Architecture](./imgs/UML.svg)
 
 ## Environment Variables
 
