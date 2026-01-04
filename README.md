@@ -145,9 +145,10 @@ This application disects PDF documents. Part of that process is detecting and re
 This application uses a ML modles `microsoft/table-transformer-detection` and `microsoft/table-structure-recognition-v1.1-all` for PDF table detection and structure defining. From there a custom algorithm is used to turn the definition into HTML. The algorithm creates a virtual m×n grid where m is the maximum number of vertical cell boundries, and n is maximum number of horizontal cell boundires. The cells are mapped onto the grid using their width/height + position. Finally, the text is from each cell is extracted using `pymupdf`, and if unsuccessfuly using computer vision (cv2) and tesseract OCR. The grid with each cell's contents is then simply converted to HTML with defined colspan/rowspan. 
 
 ### Shunting Yard Algorithm
-** This has been replaced with python's `eval` method. See:**
+**This has been replaced with python's `eval` method. See:**
 - e31d73d3440136077edc3e01e3127d3c3d50a427 (migrating from Java to Python)
 - 47861ac03922a48bf8151b4bcb3bb98df4e0d226 (Replacing with `eval` method)
+
 This application can derive further insights from variables found in the PDF. This is done by computing mathematical equations given the found variables. The equations are written as strings with each variable starting with the `$` character (PHP notation). Variables may consist of numbers, letters (case-sensitive), and underscores. Python math library functions are available such as `pow`, `sin`, `log`, etc. These mathematical expressions are written in the user interface, saved to the database, and computed during the `Expression Evaluation` step. An example equation may be: `$x * log($y_2)`. 
 
 ### Unit Conversions
