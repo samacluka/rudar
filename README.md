@@ -122,15 +122,6 @@ The system has six main components.
 |--------------|-------------|-----------------|
 | CELERY_WORKER_NAME | Name identifier for celery worker | \<worker name> |
 
-### Search & Document Processing
-| Env Var Name | Description | Possible Values |
-|--------------|-------------|-----------------|
-| SOLR_HOST | Solr search server host | localhost |
-| SOLR_PORT | Solr search server port | 8983 |
-| SOLR_CORE | Solr core name | rudar_core |
-| TIKA_HOST | Apache Tika server host | localhost |
-| TIKA_PORT | Apache Tika server port | 9998 |
-
 ## Docker Compose
 There are four (4) different docker compose configurations, and of course the possibility to create more.
 
