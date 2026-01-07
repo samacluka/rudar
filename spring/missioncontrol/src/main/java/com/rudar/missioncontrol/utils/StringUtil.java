@@ -21,7 +21,7 @@ public class StringUtil {
         return str.replaceAll("\\s+", "");
     }
 
-    public static String alphanumericAndCamelCase(String str) {
+    public static String prepareVariableName(String str) {
         // Remove all non-alphanumeric characters (excluding whitespace)
         String cleanedStr = str.replaceAll("[^a-zA-Z0-9\\s]", "").trim();
 
@@ -42,7 +42,8 @@ public class StringUtil {
             }
         }
 
-        return camelCaseStr.toString();
+        // remove leading digits - python expects only leading letters or underscores
+        return camelCaseStr.toString().replaceFirst("^[0-9]+", "");
     }
 
     public static String leftPad(Long num){
