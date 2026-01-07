@@ -7,7 +7,7 @@ from typing import List
 from app.models import Batch, Block, Report, Task, TaskStatus, Step, Prompt
 from app.services import BlocksService, AnswersService
 from app.services.SearchService import SearchService
-from app.services.EvaluationsService import evaluate_expressions
+from app.services.EvaluationsService import EvaluationsService
 from app.services.PDFService.PDFService import get_and_save_blocks_by_report
 from app.utils.db_util import get_db_connection
 
@@ -57,7 +57,7 @@ class TaskService:
         return self.is_task_cancelled(Step.ANSWERS_EXTRACTION)
         
     def run_evaluations_step(self):
-        evaluate_expressions(self.report, self.task)
+        EvaluationsService.evaluate_expressions(self.report, self.task)
         
         self.set_tasks_last_completed_step_id(Step.EXPRESSION_EVALUATION)
         

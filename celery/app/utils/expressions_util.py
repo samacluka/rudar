@@ -154,7 +154,7 @@ class ExpressionsUtil:
     @staticmethod
     def _extract_variable_names(expression: str) -> Set[str]:
         """Extract all variable names (with $ prefix) from expression."""
-        pattern = re.compile(r"(\$[a-zA-Z0-9_]+)")
+        pattern = re.compile(r"\$([a-zA-Z0-9_]+)")
         matches = pattern.findall(expression)
         return set(matches)
 
@@ -164,12 +164,11 @@ class ExpressionsUtil:
         eval_env = ExpressionsUtil._base_safe_env.copy()
         
         for var_name in variable_names:
-            key_without_dollar = var_name[1:]
-            value = variables.get(key_without_dollar)
+            value = variables.get(var_name)
             if value is not None:
                 eval_env[var_name] = float(value)
             else:
-                logger.warning(f"Variable ${var_name} not available in expression: {expression}")
+                logger.warning(f"Variable {var_name} not available in expression: {expression}")
                 eval_env[var_name] = None
         
         return eval_env
@@ -179,5 +178,6 @@ class ExpressionsUtil:
         """
         Normalize expression for evaluation.
         - Convert ^ to ** for exponentiation
+        - Remove any `$` which prepend variable names
         """
-        return expression.replace("^", "**")
+        return expression.replace("^", "**").replace("$", "")
