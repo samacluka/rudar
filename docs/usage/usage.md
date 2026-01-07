@@ -1,10 +1,12 @@
 ## Table of Contents
-1. [General](./general.md)
-2. [Users](./users.md)
-3. [Units](./units.md)
-4. [Math](./math.md)
-5. [Prompts](./prompts.md)
-6. [Reports](./reports.md)
-7. [Batches](./batches.md)
-8. [RabbitMQ Management](https://www.rabbitmq.com/docs/management)
-8. [Apache Superset](https://superset.apache.org/docs/6.0.0/using-superset/)
+1. Mission Control
+    - [General](./general.md)
+    - [Users](./users.md)
+    - [Units](./units.md)
+    - [Math](./math.md)
+    - [Prompts](./prompts.md)
+    - [Reports](./reports.md)
+    - [Batches](./batches.md)
+
+2. [RabbitMQ Management](https://www.rabbitmq.com/docs/management)
+3. [Apache Superset](https://superset.apache.org/docs/6.0.0/using-superset/)
