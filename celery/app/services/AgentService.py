@@ -302,8 +302,7 @@ class SearchTool:
     def call(self, name: str, args: Dict) -> List[Similarity]:
         similarities = []
         if name == "vector_search":
-            top_n = min(args.get("top_n", 10), 25)
-            similarities = SearchService.vector(args.get("query"), self.report_id, top_n)
+            similarities = SearchService.vector(args.get("query"), self.report_id, args.get("page", 0), args.get("size", 10))
         elif name == "lucene_search":
             similarities = SearchService.query(args.get("query"), self.report_id, args.get("page", 0), args.get("size", 10))
         else:
@@ -323,7 +322,8 @@ class SearchTool:
                         "type": "object",
                         "properties": {
                             "query": {"type": "string"},
-                            "top_n": {"type": "integer", "default": 10}
+                            "page": {"type": "integer", "default": 0},
+                            "size": {"type": "integer", "default": 10}
                         },
                         "required": ["query"]
                     }

@@ -45,7 +45,7 @@ class SearchService:
             return []
         
     @staticmethod
-    def vector(search_term, report_id, top_n = 10):
+    def vector(search_term, report_id, page=0, size=10):
         embeddings = generate_embeddings([search_term])
         if len(embeddings) != 1:
             return []
@@ -56,10 +56,10 @@ class SearchService:
                 return []
             
             try:
-                sql = "CALL _find_new_similarities_by_report_and_text(%s, %s, %s)"
+                sql = "CALL _find_new_similarities_by_report_and_text(%s, %s, %s, %s)"
                 
                 cursor = connection.cursor(dictionary=True)
-                cursor.execute(sql, (report_id, str(embeddings[0]), top_n))
+                cursor.execute(sql, (report_id, str(embeddings[0]), page, size))
                 results = cursor.fetchall() if cursor.with_rows else []
                 SearchService._clear_cursor(cursor)                
 

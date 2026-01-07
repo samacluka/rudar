@@ -460,12 +460,18 @@ DELIMITER //
 CREATE PROCEDURE `_find_new_similarities_by_report_and_text`(
 	IN `reportId` BIGINT,
 	IN `vectorStr` TEXT,
-	IN `topN` INT
+	IN `page` INT,
+  IN `size` INT
 )
 BEGIN
-    DECLARE vec_len INTEGER;    
+    DECLARE vec_len INTEGER;
+    DECLARE offset_val INTEGER;
+    
     -- Calculate vector length (count commas + 1)
     SET vec_len = (LENGTH(vectorStr) - LENGTH(REPLACE(vectorStr, ',', ''))) + 1;
+
+    -- Calculate offset from page and size
+    SET offset_val = (page - 1) * size;
 
     CASE vec_len
         WHEN 768 THEN
@@ -474,7 +480,7 @@ BEGIN
             FROM blocks AS b
             WHERE b.report_id = reportId AND NOT(b.is_deleted)
             ORDER BY relatedness DESC
-            LIMIT topN;
+            LIMIT size OFFSET offset_val;
             
         WHEN 1024 THEN
             
@@ -482,7 +488,7 @@ BEGIN
             FROM blocks AS b
             WHERE b.report_id = reportId AND NOT(b.is_deleted)
             ORDER BY relatedness DESC
-            LIMIT topN;
+            LIMIT size OFFSET offset_val;
             
         WHEN 4096 THEN
             
@@ -490,7 +496,7 @@ BEGIN
             FROM blocks AS b
             WHERE b.report_id = reportId AND NOT(b.is_deleted)
             ORDER BY relatedness DESC
-            LIMIT topN;
+            LIMIT size OFFSET offset_val;
             
         ELSE
             SIGNAL SQLSTATE '45000' 
