@@ -1,7 +1,7 @@
 import logging
 logger = logging.getLogger(__name__)
 
-from typing import Dict, List
+from typing import Dict, List, Set
 import re
 import math
 from app.models import Evaluation, Expression, Task, Conversion
@@ -85,7 +85,7 @@ class ExpressionsUtil:
         'isnull': isnull.__func__
     }
     
-    safe_env = {
+    _base_safe_env = {
         '__builtins__': None,
         "None": None,
         **functions
@@ -138,49 +138,46 @@ class ExpressionsUtil:
     @staticmethod
     def _evaluate(variables: Dict[str, float], expression: str) -> float:
         """Evaluate a single expression with variable substitution."""
-        expression = ExpressionsUtil._substitute_variables(variables, expression)
-        expression = ExpressionsUtil._normalize_syntax(expression)
+        variable_names = ExpressionsUtil._extract_variable_names(expression)
+        eval_env = ExpressionsUtil._create_eval_environment(variables, variable_names, expression)
+        expression = ExpressionsUtil._normalize_expression(expression)
         
         try:
-            result = eval(expression, ExpressionsUtil.safe_env)
+            result = eval(expression, eval_env)
             if isinstance(result, (int, float)):
                 return float(result)
             else:
-                raise ValueError(f"Expression did not evaluate to a number: {result}")
+                raise ValueError(f"Expression did not evaluate to a number: {result} | expression: {expression}")
         except Exception as e:
             raise ValueError(f"Error evaluating expression '{expression}': {str(e)}")
 
     @staticmethod
-    def _substitute_variables(variables: Dict[str, float], expression: str) -> str:
-        """Replace $variable references with their numeric values."""
-        variable_pattern = re.compile(r"\$([a-zA-Z0-9_]+)")
-        
-        def replace_match(match):
-            var_name = match.group(1)
-            value = variables.get(var_name)
-            if value is None:
-                logger.warning(f"Variable {var_name} not avilable to expression {expression}")
-                return None
-            return str(value)
-        
-        return variable_pattern.sub(replace_match, expression)
+    def _extract_variable_names(expression: str) -> Set[str]:
+        """Extract all variable names (with $ prefix) from expression."""
+        pattern = re.compile(r"(\$[a-zA-Z0-9_]+)")
+        matches = pattern.findall(expression)
+        return set(matches)
 
     @staticmethod
-    def _normalize_syntax(expression: str) -> str:
-        """Convert mathematical expression to Python-compatible syntax."""
+    def _create_eval_environment(variables: Dict[str, float], variable_names: Set[str], expression: str) -> Dict:
+        """Create evaluation environment with variables."""
+        eval_env = ExpressionsUtil._base_safe_env.copy()
         
-        # Handle implied multiplication (e.g., 2x, 2(x+1), (x+1)(x-1))
-        # 1. Number followed by variable or opening parenthesis
-        expression = re.sub(r'(\d)\s*([a-zA-Z\(])', r'\1*\2', expression)
-        # 2. Closing parenthesis followed by variable or opening parenthesis
-        expression = re.sub(r'([\)])\s*([a-zA-Z0-9\(])', r'\1*\2', expression)
-        # 3. Variable followed by variable (e.g., xy -> x*y)
-        expression = re.sub(r'([a-zA-Z])\s+([a-zA-Z])', r'\1*\2', expression)
+        for var_name in variable_names:
+            key_without_dollar = var_name[1:]
+            value = variables.get(key_without_dollar)
+            if value is not None:
+                eval_env[var_name] = float(value)
+            else:
+                logger.warning(f"Variable ${var_name} not available in expression: {expression}")
+                eval_env[var_name] = None
         
-        # Replace ^ with ** for exponentiation
-        expression = expression.replace("^", "**")
-        
-        # Remove whitespace
-        expression = expression.replace(" ", "")
-        
-        return expression
+        return eval_env
+
+    @staticmethod
+    def _normalize_expression(expression: str) -> str:
+        """
+        Normalize expression for evaluation.
+        - Convert ^ to ** for exponentiation
+        """
+        return expression.replace("^", "**")
