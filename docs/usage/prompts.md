@@ -4,28 +4,19 @@ The Prompts page is a critical component of the ETL orchestrator that defines ho
 
 ## Prompt Groups
 
-Prompt groups provide organizational structure for managing collections of related prompts. They enable efficient categorization, filtering, and management of prompts based on their purpose, domain, or processing stage.
+Prompt groups provide organizational structure for managing collections of related prompts. They enable efficient categorization, filtering, and management of prompts based on their purpose or domain.
 
 ### Purpose and Benefits
 - **Organization**: Groups related prompts together for logical organization
-- **Filtering**: Enables filtering of prompts by category during batch processing
-- **Workflow Management**: Supports different processing stages or document types
+- **Filtering**: Enables filtering of prompts by category during batch processing and presentation of results
 - **Team Collaboration**: Allows different teams to manage their own prompt sets
 - **Version Control**: Facilitates management of different prompt versions
 
-### Common Group Types
-- **Document Sections**: Introduction, Methods, Results, Conclusions
+### Possible Group Types
 - **Data Categories**: Technical Specifications, Safety Information, Environmental Data
 - **Processing Stages**: Initial Extraction, Validation, Quality Control
 - **Document Types**: Technical Reports, Safety Studies, Environmental Assessments
 - **Regulatory Areas**: EPA Requirements, OSHA Standards, Industry Regulations
-
-### Management Features
-- **Create**: Add new prompt groups with descriptive names
-- **Edit**: Modify group names as organizational needs change
-- **Delete**: Remove unused groups (validates no associated prompts)
-- **Order**: Reorder groups to establish processing priority
-- **Validation**: Ensures group names are unique and meaningful
 
 ### Integration with Processing
 - **Batch Selection**: Groups can be selected for specific batch operations
@@ -53,12 +44,9 @@ Effective prompt text follows best practices for LLM interaction:
 - Use clear, unambiguous language
 - Specify exactly what information is needed
 - Define the context and scope of the question
-- Provide examples when helpful
 
 **Context Provision**
-- Reference specific document sections or content types
 - Define the domain and technical context
-- Specify expected formats or units
 - Guide the LLM to relevant information
 
 **Parameter Integration**
@@ -84,26 +72,6 @@ Parameter linking connects prompts to the specific data points that should be ex
 - **Validation**: Enables validation of extracted data against expected types
 - **Processing**: Facilitates automated processing and analysis
 
-### Advanced Prompt Features
-
-#### Conditional Logic
-- **Context Adaptation**: Prompts can adapt based on document type
-- **Parameter Dependencies**: Prompts can reference parameter relationships
-- **Dynamic Content**: Prompts can incorporate document-specific context
-- **Validation Rules**: Prompts can include validation criteria
-
-#### Multi-Parameter Extraction
-- **Related Data**: Single prompt can extract multiple related parameters
-- **Structured Responses**: Prompts can guide structured data extraction
-- **Relationship Mapping**: Captures relationships between parameters
-- **Composite Data**: Handles complex data structures
-
-#### Quality Assurance
-- **Validation Prompts**: Specialized prompts for data validation
-- **Consistency Checks**: Prompts that verify data consistency
-- **Cross-Reference**: Prompts that cross-reference multiple data points
-- **Error Detection**: Prompts designed to identify data issues
-
 ### Prompt Management Workflow
 
 #### Creation Process
@@ -118,12 +86,6 @@ Parameter linking connects prompts to the specific data points that should be ex
 - **Performance Monitoring**: Track extraction success rates
 - **Iterative Improvement**: Refine prompts based on results
 - **Documentation**: Maintain prompt rationale and usage notes
-
-#### Quality Assurance
-- **Review Process**: Regular review of prompt effectiveness
-- **Update Management**: Systematic updates to improve performance
-- **Version Control**: Track changes and maintain prompt history
-- **Testing**: Comprehensive testing with diverse document types
 
 ### Integration with ETL Process
 
@@ -149,9 +111,6 @@ Parameter linking connects prompts to the specific data points that should be ex
 
 #### Prompt Design
 - **Clarity**: Use clear, specific language
-- **Context**: Provide sufficient domain context
-- **Examples**: Include examples when helpful
-- **Validation**: Define clear success criteria
 
 #### Parameter Management
 - **Relevance**: Link only relevant parameters

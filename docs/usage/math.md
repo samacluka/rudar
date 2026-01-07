@@ -19,13 +19,6 @@ Constants are predefined, unchanging values that serve as reference points for m
 - **Value**: Numerical value of the constant
 - **Unit**: Associated unit of measurement from the UOM system
 
-### Management Features
-- **Add**: Create new constants with validation for variable name uniqueness
-- **Edit**: Modify display names, descriptions, values, and units
-- **Delete**: Remove unused constants (with dependency checking)
-- **Order**: Reorder constants for logical organization
-- **Validation**: Ensures variable names are valid and unique
-
 ### Variable Name Rules
 - Can contain letters, numbers, and underscores
 - Case-sensitive
@@ -78,14 +71,6 @@ The short description is crucial for guiding LLM extraction:
 - **Context**: Provides domain-specific context for accurate extraction
 - **Format**: Specifies expected format and units
 - **Examples**: May include examples of expected values
-- **Validation**: Helps LLM distinguish between similar parameters
-
-### Parameter Management
-- **Creation**: Define new parameters with appropriate types and units
-- **Configuration**: Set detailed descriptions for accurate LLM extraction
-- **Organization**: Order parameters logically for workflow efficiency
-- **Validation**: Ensure variable names are unique and valid
-- **Dependencies**: Track usage in expressions for safe modifications
 
 ### Best Practices
 - **Descriptive Names**: Use clear, descriptive variable names
@@ -139,27 +124,6 @@ $yield_strength / $applied_stress
 - **Expression**: Mathematical formula using $variable notation
 - **Unit**: Result unit of measurement
 
-### Expression Validation
-The system provides real-time validation to ensure expressions are correct:
-
-#### Variable Availability
-- **Dependency Checking**: Ensures referenced variables exist
-- **Order Validation**: Variables must be defined before use
-- **Circular Reference**: Prevents infinite loops and self-references
-- **Scope Management**: Tracks available variables at each expression
-
-#### Syntax Validation
-- **Real-time Checking**: Immediate feedback on expression validity
-- **Error Highlighting**: Invalid expressions shown with red borders
-- **Error Messages**: Clear indication of validation problems
-- **Auto-recovery**: System recovers when errors are corrected
-
-#### Mathematical Validation
-- **Function Availability**: Ensures math functions exist
-- **Operator Validity**: Validates mathematical operators
-- **Type Compatibility**: Checks for compatible data types
-- **Unit Consistency**: Validates unit compatibility where applicable
-
 ### Advanced Features
 
 #### Expression Chaining
@@ -168,40 +132,11 @@ The system provides real-time validation to ensure expressions are correct:
 - **Dependency Management**: Automatic tracking of expression dependencies
 - **Order Optimization**: System suggests optimal expression ordering
 
-#### Unit Handling
-- **Automatic Conversion**: Handles unit conversions automatically
-- **Dimension Analysis**: Ensures dimensional consistency
-- **Result Units**: Calculates appropriate result units
-- **Conversion Errors**: Reports unit incompatibility issues
-
 #### Error Handling
 - **Graceful Failure**: Handles division by zero and mathematical errors
 - **Error Reporting**: Detailed error messages for debugging
 - **Fallback Values**: Default values for failed calculations
 - **Audit Trail**: Tracks calculation errors for analysis
-
-### Performance Considerations
-- **Caching**: Results cached for repeated calculations
-- **Optimization**: Expression evaluation optimized for performance
-- **Batch Processing**: Efficient processing of multiple reports
-- **Memory Management**: Proper cleanup of calculation contexts
-
-### Integration with ETL Process
-
-#### Extraction Phase
-- **Parameter Targeting**: Expressions guide parameter extraction priorities
-- **Context Provision**: Mathematical relationships provide extraction context
-- **Validation**: Helps validate extracted parameter ranges
-
-#### Calculation Phase
-- **Automated Evaluation**: Expressions automatically evaluated during batch processing
-- **Unit Conversion**: Handles unit conversions during calculation
-- **Error Tracking**: Records calculation successes and failures
-
-#### Reporting Phase
-- **Result Display**: Shows calculated values alongside extracted parameters
-- **Audit Information**: Provides calculation metadata and dependencies
-- **Visualization**: Supports charting and graphing of derived values
 
 ### Best Practices
 
@@ -219,6 +154,4 @@ The system provides real-time validation to ensure expressions are correct:
 
 #### Performance Optimization
 - **Efficient Calculations**: Avoid unnecessary complex operations
-- **Caching Strategy**: Leverage system caching effectively
-- **Error Handling**: Design for graceful failure recovery
 - **Testing**: Validate with realistic data scenarios

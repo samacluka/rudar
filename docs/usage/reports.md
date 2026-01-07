@@ -53,18 +53,10 @@ The batch creation modal provides comprehensive control over ETL processing oper
 - **Start Step**: Choose processing starting point (dissection, embedding, extraction, evaluation)
 - **End Step**: Define processing endpoint for partial runs
 - **Worker Selection**: Choose specific worker node for processing
-- **Prompt Selection**: Select which prompt groups to use for extraction
-
-#### Advanced Options
-- **Parameter Filtering**: Include only specific parameters in processing
-- **Expression Evaluation**: Configure expression calculation settings
-- **Quality Control**: Set validation and verification requirements
-- **Resource Management**: Optimize resource allocation for processing
+- **Prompt Selection**: Select which prompt groups to use for extraction (Only for Step: Answer Extraction)
 
 #### Batch Management
 - **Batch Naming**: Assign descriptive names for tracking
-- **Priority Setting**: Set processing priority levels
-- **Scheduling**: Schedule batch processing for optimal times
 - **Monitoring**: Real-time progress tracking and status updates
 
 ### Upload/Download Buttons
@@ -72,7 +64,6 @@ The batch creation modal provides comprehensive control over ETL processing oper
 #### Upload Functionality
 The upload system provides robust PDF document ingestion:
 
-- **Drag-and-Drop**: Intuitive file upload interface
 - **Multiple Files**: Upload up to 10 PDFs simultaneously
 - **File Validation**: Automatic validation of PDF file formats
 - **Duplicate Detection**: Checks for existing reports by filename
@@ -80,20 +71,12 @@ The upload system provides robust PDF document ingestion:
 #### Duplicate Handling
 - **Detection Alert**: Warns when duplicate filenames are detected
 - **Re-upload Option**: Allows replacement of existing reports
-- **Version Management**: Maintains version history for documents
-- **Conflict Resolution**: Provides options for handling duplicates
 
 #### Download Functionality
 - **Selected Downloads**: Download selected reports as original PDFs
 - **Batch Downloads**: Download multiple reports simultaneously
 - **Original Format**: Downloads preserve original document formatting
 - **Metadata Preservation**: Maintains document metadata during download
-
-#### File Management
-- **Storage Location**: Configurable file storage directories
-- **File Organization**: Automatic organization by upload date or category
-- **Cleanup Tools**: Tools for managing storage space and old files
-- **Backup Integration**: Integration with backup systems for data protection
 
 ## Results
 
@@ -105,7 +88,7 @@ The Results interface provides comprehensive viewing and editing capabilities fo
 - **Parameter Display**: Shows all extracted parameters with their values
 - **LLM Answers**: Displays responses to all prompts
 - **Parameter Values**: Shows extracted numerical, text, date, and boolean values
-- **Verification Status**: Indicates which parameters have been verified
+- **Verification Status**: Indicates which parameters have been verified and provides an interface for verifying parameters.
 
 #### Tab 2: Evaluated Expressions
 - **Expression Results**: Shows calculated expression values
@@ -121,17 +104,13 @@ The Results interface provides comprehensive viewing and editing capabilities fo
 
 ### Prompt Groups
 
+In the first tab (Parameters and Answers) the answers are organized by their prompt groups.
+
 #### Group-Based Organization
 - **Group Selection**: Click on prompt groups to filter answers by category
 - **Dynamic Loading**: Answers load on-demand for each group
 - **Progressive Disclosure**: Shows relevant answers based on group selection
-- **Context Switching**: Easy navigation between different prompt categories
-
-#### Group Management
-- **Group Filtering**: Quickly find specific types of answers
-- **Batch Operations**: Perform actions on all answers in a group
-- **Quality Control**: Group-level verification and validation
-- **Analytics**: Group-specific statistics and metrics
+- **Context Switching**: Easy navigation between different prompt groups
 
 ### Answer Editing
 
@@ -141,37 +120,16 @@ The Results interface provides comprehensive viewing and editing capabilities fo
 - **Context Preservation**: Maintains original context during editing
 - **Change Tracking**: Tracks modifications for audit purposes
 
-#### Editing Features
-- **Format Preservation**: Maintains original formatting when possible
-- **Validation**: Real-time validation of edited answers
-- **Auto-Save**: Automatic saving of changes to prevent data loss
-- **Undo/Redo**: Full editing history with undo/redo capability
-
-#### Quality Assurance
-- **Edit Reasons**: Require justification for significant changes
-- **Review Process**: Optional review workflow for edited answers
-- **Version History**: Complete history of answer modifications
-- **Impact Analysis**: Shows impact of changes on dependent calculations
-
 ### Found Parameters Dropdown
 
 #### Parameter Display
 - **Extracted Values**: Shows parameters found by LLM extraction
 - **Data Types**: Displays values in appropriate formats (number, text, date, boolean)
 - **Unit Information**: Shows units and conversion information
-- **Confidence Levels**: Indicates extraction confidence when available
 
 #### Parameter Editing
 - **Double-Click Editing**: Edit parameter values directly in the interface
 - **Type Validation**: Ensures edited values match parameter data types
-- **Unit Conversion**: Automatic conversion between compatible units
-- **Range Validation**: Validates values against expected ranges
-
-#### Parameter Management
-- **Missing Values**: Handles parameters that weren't found in the document
-- **Multiple Values**: Manages parameters with multiple extracted values
-- **Quality Flags**: Flags parameters that need review or verification
-- **Export Options**: Export parameter data for external analysis
 
 ### Verification
 
@@ -181,37 +139,12 @@ The Results interface provides comprehensive viewing and editing capabilities fo
 - **Quality Assurance**: Ensures data integrity through verification workflow
 - **Audit Trail**: Complete record of verification actions
 
-#### Verification Benefits
-- **Data Stability**: Prevents accidental overwriting of verified data
-- **Processing Efficiency**: Skips verified items in subsequent processing runs
-- **Quality Control**: Maintains high data quality standards
-- **Compliance**: Supports regulatory compliance requirements
-
-#### Verification Workflow
-- **Initial Review**: Review extracted answers for accuracy
-- **Verification Decision**: Mark answers as verified or flag for correction
-- **Documentation**: Document verification decisions and reasoning
-- **Ongoing Maintenance**: Periodic review of verification status
-
 ### Related Texts
 
 #### Context Display
 - **Source Text**: Shows the text passages that informed LLM answers
 - **Relevance Scoring**: Indicates relevance of each text passage to the answer
 - **Location Information**: Shows where in the document the text was found
-- **Highlighting**: Visual emphasis of relevant text sections
-
-#### Text Analysis
-- **Similarity Scores**: Shows vector similarity between question and text
-- **Multiple Sources**: Displays multiple relevant text passages when available
-- **Context Windows**: Shows surrounding text for additional context
-- **Confidence Indicators**: Visual indicators of answer confidence
-
-#### Navigation Features
-- **Text Navigation**: Easy navigation between related text passages
-- **Expandable View**: Detailed view of longer text passages
-- **Search Within**: Search functionality within related texts
-- **Export Options**: Export relevant texts for external analysis
 
 ### All Report Content
 
@@ -225,10 +158,3 @@ The Results interface provides comprehensive viewing and editing capabilities fo
 - **Click to Expand**: Click on any text block for detailed viewing
 - **Reading Mode**: Optimized display for comfortable reading
 - **Search Functionality**: Full-text search within document content
-- **Annotation Tools**: Tools for highlighting and note-taking
-
-#### Content Management
-- **Text Quality**: Indicators of text extraction quality
-- **Embedding Status**: Shows which blocks have been processed for embeddings
-- **Processing Information**: Metadata about text processing and analysis
-- **Export Options**: Various export formats for document content

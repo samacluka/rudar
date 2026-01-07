@@ -7,6 +7,16 @@ import math
 from app.models import Evaluation, Expression, Task, Conversion
 
 class ExpressionsUtil:
+    
+    @staticmethod
+    def isnull(var, default):
+        if var is None:
+            return default
+        try:
+            return float(var)
+        except (ValueError, TypeError):
+            return default
+    
     functions = {
         # Trigonometric
         'sin': math.sin,
@@ -58,6 +68,8 @@ class ExpressionsUtil:
         'trunc': math.trunc,
         'fmod': math.fmod,
         'remainder': math.remainder,
+        
+        # Set Functions
         'min': min,
         'max': max,
 
@@ -67,11 +79,15 @@ class ExpressionsUtil:
 
         # Utility
         'hypot': math.hypot,
-        'nextafter': math.nextafter
+        'nextafter': math.nextafter,
+        
+        # Error Handling Functions
+        'isnull': isnull.__func__
     }
     
     safe_env = {
         '__builtins__': None,
+        "None": None,
         **functions
     }
 
@@ -143,7 +159,8 @@ class ExpressionsUtil:
             var_name = match.group(1)
             value = variables.get(var_name)
             if value is None:
-                raise ValueError(f"Variable ${var_name} not found or invalid")
+                logger.warning(f"Variable {var_name} not avilable to expression {expression}")
+                return None
             return str(value)
         
         return variable_pattern.sub(replace_match, expression)
