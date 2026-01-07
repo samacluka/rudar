@@ -1,3 +1,5 @@
+< [Table of Contents](./usage.md)
+
 # General
 
 ## Common Table Buttons

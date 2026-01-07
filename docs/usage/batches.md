@@ -1,3 +1,5 @@
+< [Table of Contents](./usage.md)
+
 # Batches
 
 The Batches management system provides comprehensive oversight and control of ETL processing operations. This system enables users to monitor batch progress, manage task execution, and maintain complete audit trails of all processing activities.

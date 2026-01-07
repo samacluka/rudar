@@ -1,3 +1,5 @@
+< [Table of Contents](./usage.md)
+
 # Prompts
 
 The Prompts page is a critical component of the ETL orchestrator that defines how Large Language Models (LLMs) interact with and extract information from report documents. This system provides the interface for crafting questions, organizing them into logical groups, and linking them to specific parameters for structured data extraction.

@@ -1,3 +1,5 @@
+< [Table of Contents](./usage.md)
+
 # Math
 
 The Math page provides a powerful framework for defining constants, parameters, and mathematical expressions that enable sophisticated analysis and computation within the ETL process. This system allows users to extract meaningful insights from report data through mathematical relationships and derived calculations.
