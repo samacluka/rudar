@@ -119,7 +119,7 @@ INSERT INTO `conversions` (`from_uom_id`, `to_uom_id`, `expression`)
 
 -- Dimensionless conversions
 SELECT (SELECT id FROM uoms WHERE name = 'Each'), (SELECT id FROM uoms WHERE name = 'Dozen'), '($x / 12)' UNION ALL
-SELECT (SELECT id FROM uoms WHERE name = 'Dozen'), (SELECT id FROM uoms WHERE name = 'Each'), '($x * 12)'
+SELECT (SELECT id FROM uoms WHERE name = 'Dozen'), (SELECT id FROM uoms WHERE name = 'Each'), '($x * 12)' UNION ALL
 
 -- Length conversions
 SELECT (SELECT id FROM uoms WHERE name = 'Millimeter'), (SELECT id FROM uoms WHERE name = 'Meter'), '($x / 1000)' UNION ALL
@@ -232,8 +232,8 @@ SELECT (SELECT id FROM uoms WHERE name = 'Watt'), (SELECT id FROM uoms WHERE nam
 SELECT (SELECT id FROM uoms WHERE name = 'Kilowatt'), (SELECT id FROM uoms WHERE name = 'Watt'), '($x * 1000)' UNION ALL
 
 -- Concentration conversions
-SELECT (SELECT id FROM uoms WHERE name = 'Percent'), (SELECT id FROM uoms WHERE name = 'Parts per million'), '($x * 1000000)' UNION ALL
-SELECT (SELECT id FROM uoms WHERE name = 'Parts per million'), (SELECT id FROM uoms WHERE name = 'Percent'), '($x / 1000000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Percent' and dimension_id = (SELECT id FROM dimensions WHERE name = 'Concentration')), (SELECT id FROM uoms WHERE name = 'Parts per million'), '($x * 1000000)' UNION ALL
+SELECT (SELECT id FROM uoms WHERE name = 'Parts per million'), (SELECT id FROM uoms WHERE name = 'Percent' and dimension_id = (SELECT id FROM dimensions WHERE name = 'Concentration')), '($x / 1000000)' UNION ALL
 SELECT (SELECT id FROM uoms WHERE name = 'Kilogram per kilogram'), (SELECT id FROM uoms WHERE name = 'Grams per Tonne'), '($x * 1000000)' UNION ALL
 SELECT (SELECT id FROM uoms WHERE name = 'Kilogram per kilogram'), (SELECT id FROM uoms WHERE name = 'Kilogram per Tonne'), '($x * 1000)' UNION ALL
 SELECT (SELECT id FROM uoms WHERE name = 'Grams per Tonne'), (SELECT id FROM uoms WHERE name = 'Kilogram per Megaton'), '($x)' UNION ALL
