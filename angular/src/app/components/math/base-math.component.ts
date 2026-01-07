@@ -74,7 +74,7 @@ export abstract class BaseMathComponent<T extends { id: number, variableName: st
     protected variableNameValueSetter(params: ValueSetterParams): boolean {
         let newValue = params.newValue;
         if(!this.isValidVariableName(newValue)) {
-          this.toastr.error('Variable names must only contain letters, numbers, and underscores');
+          this.toastr.error('Variable names must start with a letter and only contain letters, numbers, and underscores');
           newValue = this.removeAndCamelCase(newValue);
         }
         params.data.variableName = newValue;
@@ -115,8 +115,8 @@ export abstract class BaseMathComponent<T extends { id: number, variableName: st
     }
     
     private isValidVariableName(str: string) {
-        const regex = /^[a-zA-Z0-9_]+$/;
-        return regex.test(str);
+        const regex = /^[a-zA-Z][a-zA-Z0-9_]+$/;
+        return regex.test(str.trim());
     }
     
     private removeAndCamelCase(str: string) {
