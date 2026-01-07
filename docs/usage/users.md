@@ -89,6 +89,8 @@ Secure logout functionality that properly terminates the user session:
 
 ## User Menu Access
 
+![Users Menu](./imgs/user_menu.png)
+
 The user management menu is located in the top-right toolbar and displays:
 - **Current User**: Shows the logged-in user's full name
 - **Role-based Options**: Menu items appear based on user role

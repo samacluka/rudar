@@ -6,6 +6,8 @@ The Units page provides a comprehensive framework for handling unit conversions 
 
 Dimensions represent categories or types of measurements that group related units together. They provide the organizational structure for the unit system and ensure that conversions only occur between compatible units.
 
+![Dimensions](./imgs/dimension_table.png)
+
 ### Purpose
 - **Categorization**: Groups units by measurement type (length, weight, temperature, etc.)
 - **Validation**: Prevents invalid conversions between incompatible measurement types
@@ -20,15 +22,11 @@ Dimensions represent categories or types of measurements that group related unit
 - **Energy**: Joules, calories, kilowatt-hours
 - **Time**: seconds, minutes, hours, days
 
-### Management
-- **Create**: Add new dimensions for specialized measurement types
-- **Edit**: Modify dimension names as needed
-- **Delete**: Remove dimensions (only if no units are assigned)
-- **Validation**: System prevents deletion of dimensions with associated units
-
 ## Units 
 
 Units of Measurement (UOM) are the specific measurement values within each dimension. They define the actual units that the LLM can extract from documents and the target units for normalization.
+
+![Units](./imgs/units_table.png)
 
 ### Unit Properties
 - **Name**: Full descriptive name (e.g., "kilometer", "pound per square inch")
@@ -57,16 +55,11 @@ Units of Measurement (UOM) are the specific measurement values within each dimen
 - Industry-standard measurements
 - Regional variations (imperial vs metric)
 
-### Management Features
-- **Add**: Create new units with name, symbol, and dimension
-- **Edit**: Modify unit properties while maintaining data integrity
-- **Delete**: Remove units (with validation for existing data)
-- **Search**: Filter units by dimension, name, or symbol
-- **Validation**: Prevents duplicate symbols within dimensions
-
 ## Conversions
 
 Conversions define the mathematical relationships between units within the same dimension. This system enables automatic conversion from LLM-extracted units to user-preferred units during the ETL process.
+
+![Conversions](./imgs/conversions_table.png)
 
 ### Conversion Process
 1. **Extraction**: LLM extracts values with their detected units
@@ -104,11 +97,6 @@ The system uses intelligent path finding to handle complex conversions:
 
 ### Advanced Features
 
-#### Bidirectional Conversions
-- System can automatically calculate reverse conversions
-- Still requires explicit definition for accuracy
-- Manual definition preferred for precision
-
 #### Compound Conversions
 - Handles complex units with multiple dimensions
 - Example: converting fuel efficiency (L/100km to mpg)
@@ -124,40 +112,3 @@ The system uses intelligent path finding to handle complex conversions:
 - **Invalid Expression**: Syntax error reporting for expressions
 - **Dimension Mismatch**: Prevents cross-dimension conversions
 - **Division by Zero**: Protection against mathematical errors
-
-### Best Practices
-
-#### Conversion Design
-- **Precision**: Use appropriate precision for conversions
-- **Standards**: Follow international standards where applicable
-- **Testing**: Verify conversions with known values
-- **Documentation**: Comment complex conversion expressions
-
-#### Unit Organization
-- **Consistency**: Use standard naming conventions
-- **Hierarchy**: Place related units in logical groups
-- **Symbols**: Use internationally recognized symbols
-- **Completeness**: Ensure comprehensive coverage for each dimension
-
-#### Performance Considerations
-- **Caching**: System caches conversion paths for efficiency
-- **Optimization**: Prefer direct conversions over multi-step
-- **Validation**: Minimal overhead for common conversions
-- **Scalability**: Handles large conversion graphs efficiently
-
-### Integration with ETL Process
-
-#### Parameter Extraction
-- Units guide LLM extraction process
-- Context provided for unit identification
-- Validation of extracted unit types
-
-#### Data Processing
-- Automatic conversion during expression evaluation
-- Consistent units for mathematical calculations
-- Error tracking for conversion failures
-
-#### Reporting
-- Display in user-preferred units
-- Option to show original extracted values
-- Conversion metadata for audit trails

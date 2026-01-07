@@ -1,6 +1,9 @@
 # Reports
 
 ## List
+
+![Reports Table](./imgs/reports_table.png)
+
 ### Filtering
 The filtering system operates entirely on the server side, ensuring efficient handling of large document collections:
 
@@ -16,6 +19,9 @@ The filtering system operates entirely on the server side, ensuring efficient ha
 - **Validation**: Filters for verification status (boolean filters)
 
 #### Filter Management
+
+![Buttons](./imgs/manage_filters_dialog.png)
+
 - **Quick Filter**: Global search across all columns
 - **Column Filters**: Individual column filtering with type-specific controls
 - **Filter Persistence**: Filters maintained during navigation and pagination
@@ -42,6 +48,8 @@ The system provides sophisticated filter management capabilities:
 
 #### Run Batch Dialog
 The batch creation modal provides comprehensive control over ETL processing operations:
+
+![Run Batch Dialog](./imgs/run_batch_dialog.png)
 
 #### Target Selection
 - **Filtered Reports**: Process all reports matching current filters
@@ -90,17 +98,23 @@ The Results interface provides comprehensive viewing and editing capabilities fo
 - **Parameter Values**: Shows extracted numerical, text, date, and boolean values
 - **Verification Status**: Indicates which parameters have been verified and provides an interface for verifying parameters.
 
+![Tab 1](./imgs/report_results_parameters_and_answers.png)
+
 #### Tab 2: Evaluated Expressions
 - **Expression Results**: Shows calculated expression values
 - **Mathematical Derivatives**: Displays derived calculations from parameters
 - **Error Information**: Shows calculation errors and warnings
 - **Unit Conversions**: Displays converted values in target units
 
+![Tab 2](./imgs/report_results_evaluated_expressions.png)
+
 #### Tab 3: Report Blocks
 - **Text Content**: Shows all text blocks extracted from the PDF
 - **Page References**: Approximate page numbers for each block
 - **Embedding Information**: Indicates which blocks have vector embeddings
 - **Search Capability**: Full-text search within document content
+
+![Tab 3](./imgs/report_results_report_content.png)
 
 ### Prompt Groups
 
@@ -158,3 +172,5 @@ In the first tab (Parameters and Answers) the answers are organized by their pro
 - **Click to Expand**: Click on any text block for detailed viewing
 - **Reading Mode**: Optimized display for comfortable reading
 - **Search Functionality**: Full-text search within document content
+
+![Content](./imgs/report_results_content_window.png)

@@ -6,6 +6,8 @@ The Math page provides a powerful framework for defining constants, parameters, 
 
 Constants are predefined, unchanging values that serve as reference points for mathematical calculations and data analysis. They provide stable, reusable values across all reports and expressions.
 
+![Constants Table](./imgs/constants_table.png)
+
 ### Purpose and Usage
 - **Reference Values**: Standard mathematical and physical constants (π, g, c, etc.)
 - **Conversion Factors**: Fixed conversion ratios between units
@@ -35,6 +37,8 @@ boltzmann: 1.381e-23 (J/K)
 ## Parameters
 
 Parameters define specific pieces of information that should be extracted from each report during the ETL process. They serve as the bridge between unstructured document content and structured data analysis.
+
+![Parameters Table](./imgs/parameters_table.png)
 
 ### Parameter Types
 Parameters support different data types to handle various kinds of extracted information:
@@ -82,6 +86,8 @@ The short description is crucial for guiding LLM extraction:
 ## Expressions
 
 Expressions define mathematical relationships between parameters and constants, enabling the calculation of derived values and insights from extracted report data. They form the computational engine that transforms raw extracted data into meaningful analysis.
+
+![Expressions Table](./imgs/expressions_table.png)
 
 ### Expression System
 The expression system uses Python's `eval()` function for mathematical computation, providing powerful and flexible calculation capabilities.

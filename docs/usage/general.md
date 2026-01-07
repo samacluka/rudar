@@ -4,6 +4,8 @@
 
 The application uses a standardized set of table buttons across all editable lists, providing consistent user interaction patterns. These buttons appear on most data management pages.
 
+![Buttons](./imgs/table_buttons.png)
+
 ### Button Functions
 
 - **Add (+)**: Creates a new row in the table with default values. The new row is placed at the bottom and automatically enters edit mode for the first editable field.
@@ -18,6 +20,12 @@ Buttons are intelligently enabled/disabled based on the current context:
 - **Add** is disabled when the grid is in an invalid state
 - **Duplicate** requires at least one selected row
 - **Delete** requires at least one selected row 
+
+Select:
+![Buttons](./imgs/table_buttons_with_selected.png)
+
+Dirty Row:
+![Buttons](./imgs/table_buttons_with_dirty_row.png)
 
 ## Common AgGrid Table Features
 

@@ -6,6 +6,8 @@ The Batches management system provides comprehensive oversight and control of ET
 
 The Batches List interface provides a historical view of all batch operations that have been executed within the system. This serves as the central hub for monitoring processing history and accessing batch details.
 
+![Batches List](./imgs/batches_table.png)
+
 ### Batch History Display
 - **Chronological Ordering**: Batches displayed in reverse chronological order (newest first)
 - **Batch Identification**: Unique batch names and IDs for tracking
@@ -35,6 +37,8 @@ The Batches List interface provides a historical view of all batch operations th
 ## Overview 
 
 The Batch Overview interface provides real-time monitoring and control capabilities for active and completed batch operations. This comprehensive dashboard offers detailed insights into processing progress and task management.
+
+![Batches Overview](./imgs/batches_overview.png)
 
 ### Batch Information Panel
 - **Batch Details**: Complete batch configuration and parameters

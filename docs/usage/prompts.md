@@ -6,6 +6,8 @@ The Prompts page is a critical component of the ETL orchestrator that defines ho
 
 Prompt groups provide organizational structure for managing collections of related prompts. They enable efficient categorization, filtering, and management of prompts based on their purpose or domain.
 
+![Prompt Groups Table](./imgs/prompt_group_table.png)
+
 ### Purpose and Benefits
 - **Organization**: Groups related prompts together for logical organization
 - **Filtering**: Enables filtering of prompts by category during batch processing and presentation of results
@@ -27,6 +29,8 @@ Prompt groups provide organizational structure for managing collections of relat
 ## Prompts
 
 Prompts are the core interaction mechanism with LLMs, defining specific questions or instructions that guide the extraction of information from report documents. They bridge the gap between unstructured document content and structured parameter extraction.
+
+![Prompts Table](./imgs/prompts_table.png)
 
 ### Prompt Structure and Components
 

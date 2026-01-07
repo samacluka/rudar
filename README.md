@@ -15,10 +15,10 @@ The system has six main components.
 - Celery [5.4.0] | Python [3.11] (LRO executor)
 - Apache Superset [Latest]
 
-![System Architecture](./docs/imgs/SystemArchitecture.svg)
+![System Architecture](./docs/sys/SystemArchitecture.svg)
 
 ## Database UML
-![System Architecture](./imgs/UML.svg)
+![System Architecture](./docs/sys/UML.svg)
 
 ## Environment Variables
 
