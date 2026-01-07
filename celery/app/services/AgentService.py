@@ -229,14 +229,22 @@ class AgentState:
         self.has_params = prompt.parameters is not None and len(prompt.parameters) > 0
         self.search_history = set()
         
-    def add_search_to_history(self, tool_name: str, query: str):
+    def add_search_to_history(self, tool_call):
         """Record search attempts to prevent redundancy."""
-        self.search_history.add({ 'tool': tool_name, 'query': query })
+        args = json.loads(tool_call.function.arguments)
+        self.search_history.add({
+            'tool': tool_call.function.name,
+            'query': args.get('query', ''),
+            'top_n': args.get('top_n', 0),
+            'page': args.get('page', 0),
+            'size': args.get('size', 0)
+        })
     
-    def is_query_redundant(self, tool_name: str, query: str) -> bool:
+    def is_query_redundant(self, tool_call) -> bool:
         """Check if a query was previously searched."""
+        args = json.loads(tool_call.function.arguments)
         for entry in self.search_history:
-            if entry.get('tool') == tool_name and entry.get('query') == query:
+            if entry.get('tool') == tool_call.function.name and entry.get('query') == args.get('query') and entry.get('top_n') == args.get('top_n') and entry.get('page') == args.get('page') and entry.get('size') == args.get('size'):
                 return True
         return False
         
@@ -391,7 +399,7 @@ class Agent:
         args = json.loads(tool_call.function.arguments)
         query = args.get('query', '')
         
-        if self.state.is_query_redundant(query, tool_call.function.name):
+        if self.state.is_query_redundant(tool_call):
             logger.info(f"Skipping redundant query: '{query}'")
             self.state.update_post_tool_usage(tool_call, error_msg="This search appears in previous attempts. Try a different approach or more specific terms.")
             return
@@ -400,6 +408,7 @@ class Agent:
         error_msg = None
         
         logger.info(f"Calling {tool_call.function.name} with '{query}'")
+        self.state.add_search_to_history(tool_call)
         
         try:
             similarities = self.search_tool.call(tool_call.function.name, args)
