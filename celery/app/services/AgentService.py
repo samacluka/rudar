@@ -221,7 +221,7 @@ class AgentState:
             {"role": "system", "content": formatter.get_system_prompt(max_iterations)},
             {"role": "user", "content": prompt.text}
         ]
-        self.iterations = 0
+        self.iteration = 0
         self.max_iterations = max_iterations
         self.total_cost = 0.0
         self.final_content = None
@@ -243,6 +243,7 @@ class AgentState:
     def update_post_llm_response(self, completion):
         self.update_cost(completion.model, completion.usage)
         self.add_message(completion.choices[0].message)
+        self.state.final_content = completion.choices[0].message.content
 
     def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
         self.last_similarities = similarities
@@ -349,8 +350,8 @@ class Agent:
     def _call_llm(self, force_format_resp: bool = False):
         args = { 'tools': self.search_tool.get_definitions() }
         
-        is_final_attempt = self.state.iterations == self.state.max_iterations
-        should_check_analysis = self.state.iterations % 3 == 0
+        is_final_attempt = self.state.iteration == self.state.max_iterations
+        should_check_analysis = self.state.iteration % 3 == 0
         should_format_resp = force_format_resp or (self.state.has_params and is_final_attempt)
         
         if is_final_attempt:
@@ -391,43 +392,42 @@ class Agent:
         query = args.get('query', '')
         
         if self.state.is_query_redundant(query, tool_call.function.name):
-            logger.info(f"Iteration #{self.state.iterations} | Skipping redundant query: '{query}'")
+            logger.info(f"Skipping redundant query: '{query}'")
             self.state.update_post_tool_usage(tool_call, error_msg="This search appears in previous attempts. Try a different approach or more specific terms.")
             return
         
         similarities = None
         error_msg = None
         
-        logger.info(f"Iteration #{self.state.iterations} | calling {tool_call.function.name} with '{query}'")
+        logger.info(f"Calling {tool_call.function.name} with '{query}'")
         
         try:
             similarities = self.search_tool.call(tool_call.function.name, args)
-            logger.info(f"Iteration #{self.state.iterations} | Found {len(similarities) if similarities else 0} similarities")
+            logger.info(f"Found {len(similarities) if similarities else 0} similarities")
         except Exception as e:
-            logger.error(f"Iteration #{self.state.iterations} | Tool execution failed: {e}")
+            logger.error(f"Tool execution failed: {e}")
             error_msg = f"Error executing tool: {str(e)}. Please try a different search query."
         
         self.state.update_post_tool_usage(tool_call, similarities, error_msg)
     
     def run(self) -> AgentState:
-        logger.info(f"User Prompt: {self.state.prompt.text}")
+        logger.info(f"Prompt Name:{self.state.prompt.name} | Prompt Text:{self.state.prompt.text}")
         
-        while self.state.iterations < self.state.max_iterations:
-            self.state.iterations += 1
+        while self.state.iteration < self.state.max_iterations:
+            self.state.iteration += 1
             
             msg = self._call_llm()
             
-            logger.info(f"Iteration #{self.state.iterations} | prompt = {self.state.prompt.name}")
+            logger.info(f"*********************")
+            logger.info(f"*** Iteration #{self.state.iteration} ***")
+            logger.info(f"*********************")
 
             if msg.tool_calls:
                 for tool_call in msg.tool_calls:
                     self._call_tool(tool_call)
-                continue # continue while loop
-            
-            logger.info(f"Iteration #{self.state.iterations} | final answer = '{msg.content}'")
-            
-            self.state.final_content = msg.content
-            break
+            elif msg.content is not None and len(msg.content.strip()) > 0:
+                logger.info(f"Final answer: '{msg.content}'")
+                break
         
         return self.state
 
