@@ -98,6 +98,10 @@ export class PythonFunctionsExpansionPanelComponent {
         {name: "nextafter(x, y)", description: "Return the next floating-point value after x towards y"}
     ]);
 
+    this.functions.set('Error Handling Functions', [
+        {name: "isnull(x, y)", description: "Returns y if x is not availabe. Otherwise, returns x.", link: null},
+    ]);
+
     this.totalFunctionCount = this.getTotalFunctionCount();
   }
 
