@@ -6,4 +6,5 @@
 5. [Prompts](./prompts.md)
 6. [Reports](./reports.md)
 7. [Batches](./batches.md)
-8. [Rabbit](https://www.rabbitmq.com/docs/management)
+8. [RabbitMQ Management](https://www.rabbitmq.com/docs/management)
+8. [Apache Superset](https://superset.apache.org/docs/6.0.0/using-superset/)
