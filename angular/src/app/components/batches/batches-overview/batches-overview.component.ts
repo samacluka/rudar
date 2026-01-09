@@ -4,7 +4,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpService } from '../../../services/http.service';
-import { Observable, scan, shareReplay, Subject, Subscription, takeUntil } from 'rxjs';
+import { Observable, scan, shareReplay, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { BatchOverviewResponse, Step, Task, TASK_STATUS } from '../../../models';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
@@ -193,6 +193,22 @@ export class BatchesOverviewComponent {
 
     // Subscribe to activate
     this.socketSubscription = this.logs$.subscribe(() => { /* DNGN */ });
+  }
+
+  copyLogsToClipboard() {
+    this.logs$.pipe(take(1)).subscribe((logs: string[]) => {
+      if (logs && logs.length > 0) {
+        const text = logs.join('\n');
+        navigator.clipboard.writeText(text)
+          .then(() => {
+            this.toastr.success(`Succesfully copied ${logs.length} logs to clipboard.`, 'Copied');
+          })
+          .catch(err => {
+            this.toastr.error(`Failed to copy logs to clipboard. Try again.`, 'Failed to Copy');
+            console.error('Failed to copy logs:', err);
+          });
+      }
+    });
   }
 
   rerunBatch(): void {

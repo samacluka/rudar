@@ -84,6 +84,9 @@
                 <div class="section">
                     <h3 class="section-title" [style]="(isSmallScreen ? 'width: 80%; margin: 0 auto;' : '')">Logs</h3>
                     <div class="logs" #logsContainer>
+                        <button matIconButton class="copy-logs" matTooltip="Copy Logs" (click)="copyLogsToClipboard()">
+                            <mat-icon>file_copy</mat-icon>
+                        </button>
                         <ul>
                             @for(log of logs$ | async; track log) {
                                 <li [innerHTML]="log"></li>
