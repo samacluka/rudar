@@ -251,7 +251,7 @@ class AgentState:
     def update_post_llm_response(self, completion):
         self.update_cost(completion.model, completion.usage)
         self.add_message(completion.choices[0].message)
-        self.state.final_content = completion.choices[0].message.content
+        self.final_content = completion.choices[0].message.content
 
     def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
         self.last_similarities = similarities
@@ -350,7 +350,7 @@ class SearchTool:
 class Agent:
     def __init__(self, report: Report, prompt: Prompt):
         self.formatter = MessageFormatter(prompt.parameters)
-        self.state = AgentState(prompt, self.formatter)
+        self.state = AgentState(prompt, self.formatter, 10)
         self.search_tool = SearchTool(report.id)
         self.deepseek = OpenAI(api_key=Config.DEEPSEEK_API_KEY, base_url=get_deepseek_url()) if Config.DEEPSEEK_API_KEY is not None else None
         self.openai = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=get_openai_url()) if Config.OPENAI_API_KEY is not None else None
