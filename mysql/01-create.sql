@@ -471,7 +471,7 @@ BEGIN
     SET vec_len = (LENGTH(vectorStr) - LENGTH(REPLACE(vectorStr, ',', ''))) + 1;
 
     -- Calculate offset from page and size
-    SET offset_val = (page - 1) * size;
+    SET offset_val = page * size;
 
     CASE vec_len
         WHEN 768 THEN
