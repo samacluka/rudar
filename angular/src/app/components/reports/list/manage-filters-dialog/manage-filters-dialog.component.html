@@ -9,7 +9,7 @@
       <mat-form-field class="full-width-input">
         <input type="text" matInput [(ngModel)]="name" name="name" placeholder="Name">
       </mat-form-field>
-      <button mat-icon-button class="save-button" color="primary" [disabled]="!data.request?.filterModels && !data.request?.sortModels" (click)="save(data.request)">
+      <button matIconButton class="save-button" color="primary" [disabled]="!data.request?.filterModels && !data.request?.sortModels" (click)="save(data.request)">
         <mat-icon>save</mat-icon>
       </button>
     </div>
@@ -32,10 +32,10 @@
             }
 
             <div matListItemMeta>
-              <button mat-icon-button color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i); $event.stopPropagation()">
+              <button matIconButton color="primary" aria-label="Favourite" title="Favourite" (click)="toggleFavourtite(filter, i); $event.stopPropagation()">
                 <mat-icon>{{ filter.favourite ? 'star' : 'star_border' }}</mat-icon>
               </button>
-              <button mat-icon-button color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i); $event.stopPropagation()">
+              <button matIconButton color="warn" aria-label="Delete" title="Delete" (click)="deleteFilters(filter, i); $event.stopPropagation()">
                 <mat-icon>delete</mat-icon>
               </button>
             </div>

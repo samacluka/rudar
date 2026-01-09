@@ -25,6 +25,14 @@
           </mat-option>
         }
       </mat-select>
+      <button
+        matIconButton
+        matSuffix
+        (click)="getWorkers()"
+        matTooltip="Update List"
+      >
+        <mat-icon>update</mat-icon>
+      </button>
       @if(!workers?.length){
         <mat-hint>No workers found</mat-hint>
       }

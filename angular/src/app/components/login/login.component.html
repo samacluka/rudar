@@ -13,9 +13,17 @@
 
                 <mat-form-field>
                     <mat-label>Password</mat-label>
-                    <input type="{{ passwordVisible ? 'text' : 'password' }}" matInput [formControl]="passwordFormControl" placeholder="Password">
+                    <input [type]="passwordVisible ? 'text' : 'password'" matInput [formControl]="passwordFormControl" placeholder="Password">
 
-                    <button type="button" mat-icon-button matSuffix matTooltip="{{ passwordVisible ? 'hide' : 'show' }}" matTooltipPosition="above" class="{{ passwordVisible ? '' : 'greyed' }}" (click)="passwordVisible = !passwordVisible" tabindex="-1">
+                    <button type="button"
+                        matIconButton
+                        matSuffix
+                        [matTooltip]="passwordVisible ? 'hide' : 'show'"
+                        matTooltipPosition="above"
+                        class="{{ passwordVisible ? '' : 'greyed' }}"
+                        (click)="passwordVisible = !passwordVisible"
+                        tabindex="-1"
+                    >
                         <mat-icon>remove_red_eye</mat-icon>
                     </button>
 

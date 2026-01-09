@@ -13,7 +13,7 @@ import { Evaluation, Expression } from "../../../../models";
 @Component({
     imports: [MatButtonModule, MatIconModule, MatTooltipModule],
     template: `
-        <button mat-icon-button class="verify-button" [matTooltip]="evaluation?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!evaluation?.id" (click)="toggle()" tabindex="-1">
+        <button matIconButton class="verify-button" [matTooltip]="evaluation?.verified ? 'Unverify' : 'Verify'" color="primary" [disabled]="!evaluation?.id" (click)="toggle()" tabindex="-1">
             @if(evaluation?.verified){
                 <mat-icon>verified</mat-icon>
             }
@@ -21,7 +21,7 @@ import { Evaluation, Expression } from "../../../../models";
                 <mat-icon>remove_circle_outline</mat-icon>
             }
         </button>
-        <button mat-icon-button color="primary" aria-label="Download" matTooltip="Save" (click)="save()">
+        <button matIconButton color="primary" aria-label="Download" matTooltip="Save" (click)="save()">
             <mat-icon>save</mat-icon>
         </button>
     `

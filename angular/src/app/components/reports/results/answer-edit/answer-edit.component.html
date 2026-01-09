@@ -10,11 +10,11 @@
             ></textarea>
         </mat-form-field>        
 
-        <button mat-icon-button color="primary" matTooltip="Close" (click)="editting = false" tabindex="-1">
+        <button matIconButton color="primary" matTooltip="Close" (click)="editting = false" tabindex="-1">
             <mat-icon>close</mat-icon>
         </button>
 
-        <button mat-icon-button class="save-button" color="primary" matTooltip="Save" (click)="save()" tabindex="-1">
+        <button matIconButton class="save-button" color="primary" matTooltip="Save" (click)="save()" tabindex="-1">
             <mat-icon>save</mat-icon>
         </button>
     }
@@ -35,7 +35,7 @@
         </h4>
 
         @if (answer.id) {
-            <button mat-icon-button class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" color="primary" (click)="toggleVerified()" tabindex="-1">
+            <button matIconButton class="verify-button" [matTooltip]="answer.verified ? 'Unverify' : 'Verify'" color="primary" (click)="toggleVerified()" tabindex="-1">
                 @if(answer.verified){
                     <mat-icon>verified</mat-icon>
                 }

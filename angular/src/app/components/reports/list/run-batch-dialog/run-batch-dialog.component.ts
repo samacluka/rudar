@@ -75,14 +75,18 @@ export class RunBatchDialogComponent implements OnInit {
       this.endStep = steps.find((step: Step) => step.id == this.data.prevRequest?.endStepId) || null;
     });
 
+    this.getWorkers();
+
+    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe(result => {
+      this.isSmallScreen = result.matches;
+    });
+  }
+
+  getWorkers(): void {
     this.getQueuesSubscription = this.httpService.getWorkers().subscribe((workers: Worker[]) => {
       this.workers = workers;
       const activeWorkers: Worker[] = workers?.filter(w => w.active && (!this.data.prevRequest || w.name == this.data.prevRequest.workerName));
       if(activeWorkers?.length) this.selectedWorker = activeWorkers[0];
-    });
-
-    this.breakpointObserverSubscription = this.breakpointObserver.observe([Breakpoints.XSmall, Breakpoints.Small, Breakpoints.Handset]).subscribe(result => {
-      this.isSmallScreen = result.matches;
     });
   }
 
@@ -93,7 +97,6 @@ export class RunBatchDialogComponent implements OnInit {
   disallowedByConfig(step: Step): boolean {
     return !this.selectedWorker?.allowedSteps?.[step.id];
   }
-
   
   takesALongTime(){
     return this.startStep?.orderNumber <= STEP.EMBEDDING_GENERATION && this.endStep?.orderNumber >= STEP.EMBEDDING_GENERATION;
