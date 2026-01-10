@@ -1,7 +1,10 @@
 import logging
 logger = logging.getLogger(__name__)
 
+from datetime import datetime
+
 from app.models.base import Base, Column
+from app.utils.validator_util import validate_date
 
 class ReportParameter(Base):
     __tablename__ = 'report_parameters'
@@ -12,7 +15,7 @@ class ReportParameter(Base):
     prompt_id = Column('prompt_id')
     error_notes = Column('error_notes')
     processing_cost = Column('processing_cost')
-    date_value = Column('date_value')
+    date_value = Column('date_value', to_db_mapper=lambda dt: dt.strftime("%Y-%m-%d %H:%M:%S") if dt else None, from_db_mapper=lambda db_val: datetime.strptime(db_val, "%Y-%m-%d %H:%M:%S") if db_val else None, validators=[validate_date])
     string_value = Column('string_value')
     number_value = Column('number_value')
     boolean_value = Column('boolean_value')

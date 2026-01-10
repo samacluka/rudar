@@ -402,7 +402,14 @@ class Agent:
             completion = self.openai.chat.completions.create(**args)
         else:
             raise ValueError("No LLM is available under the current conditions. Be sure to add API keys.")
-            
+        
+        print(f"""
+              model={model}
+              is_final_attempt={is_final_attempt}
+              should_check_analysis={should_check_analysis}
+              format={str(self.formatter.response_format['json_schema']['schema']['properties']) if should_format_resp else '<any>'}
+              resp={str(completion.choices[0].message.content)}
+            """)
         self.state.update_post_llm_response(completion, is_structured=should_format_resp)
         
         # We need one more LLM call if deepseek gave a response when we specifically want a formatted answer
@@ -454,7 +461,7 @@ class Agent:
                 for tool_call in msg.tool_calls:
                     self._call_tool(tool_call)
             elif msg.content is not None and len(msg.content.strip()) > 0:
-                logger.info(f"Final answer: '{msg.content}'")
+                logger.info(f"Final answer: '{self.state.free_text_content}' | {self.state.structured_content}")
                 break
         
         return self.state

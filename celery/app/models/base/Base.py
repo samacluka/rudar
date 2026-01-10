@@ -188,6 +188,16 @@ class Base:
         """
         if not instances:
             return []  # Nothing to save
+        
+        def should_be_skipped(instance: 'Base', attr: str, column: Column) -> bool:
+            if attr == 'id':
+                return True  # Skip id
+            value = getattr(instance, attr)
+            if value is None and getattr(column, 'nullable', False):
+                return True  # Skip NULL values for nullable columns
+            if not column.validate(value):
+                return True # Skip invalid values
+            return False
 
         with get_db_connection() as connection:
             if not connection:
@@ -211,11 +221,9 @@ class Base:
                         placeholders = []
                         values = []
                         for attr, column in columns.items():
-                            if attr == 'id':
-                                continue  # Skip id for insert
+                            if should_be_skipped(instance, attr, column):
+                                continue
                             value = getattr(instance, attr)
-                            if value is None and getattr(column, 'nullable', False):
-                                continue  # Skip NULL values for nullable columns
                             column_names.append(column.db_column_name)
                             placeholders.append(column.to_db_placeholder())
                             values.append(column.to_db_mapper(value))
@@ -228,11 +236,9 @@ class Base:
                         updates = []
                         values = []
                         for attr, column in columns.items():
-                            if attr == 'id':
-                                continue  # Skip id for update
+                            if should_be_skipped(instance, attr, column):
+                                continue
                             value = getattr(instance, attr)
-                            if value is None and getattr(column, 'nullable', False):
-                                continue  # Skip NULL values for nullable columns
                             updates.append(f"{column.db_column_name} = {column.to_db_placeholder()}")
                             values.append(column.to_db_mapper(value))
 

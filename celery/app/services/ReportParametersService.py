@@ -1,8 +1,8 @@
 import logging
 logger = logging.getLogger(__name__)
 
-import datetime
 import json
+from datetime import datetime
 from typing import List
 from app.models import Parameter, ReportParameter, DataType, Report, Task, UOM
 from app.models.ReportParameter import ReportParameter
