@@ -223,8 +223,10 @@ class AgentState:
         ]
         self.iteration = 0
         self.max_iterations = max_iterations
-        self.total_cost = 0.0
-        self.final_content = None
+        self.free_text_cost = 0.0
+        self.structured_cost = 0.0
+        self.free_text_content = None
+        self.structured_content = None
         self.last_similarities = None
         self.has_params = prompt.parameters is not None and len(prompt.parameters) > 0
         self.search_history = set()
@@ -249,10 +251,15 @@ class AgentState:
         key = self._get_key(tool_call)
         return key in self.search_history
         
-    def update_post_llm_response(self, completion):
-        self.update_cost(completion.model, completion.usage)
+    def update_post_llm_response(self, completion, is_structured: bool = False):
+        self.update_cost(completion.model, completion.usage, is_structured)
         self.add_message(completion.choices[0].message)
-        self.final_content = completion.choices[0].message.content
+        
+        content = completion.choices[0].message.content
+        if is_structured:
+            self.structured_content = content
+        elif self.free_text_content is None: # Only set the first, non-structured response
+            self.free_text_content = content
 
     def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
         self.last_similarities = similarities
@@ -268,22 +275,33 @@ class AgentState:
     def add_analysis_check_message(self):
         self.add_message(self.formatter.get_analysis_check_message())
 
-    def update_cost(self, model: str, usage: Any):
-        self.total_cost += get_input_cost(model, usage.prompt_tokens) + get_output_cost(model, usage.completion_tokens)
+    @property
+    def total_cost(self) -> float:
+        return self.free_text_cost + self.structured_cost
+
+    def update_cost(self, model: str, usage: Any, is_structured: bool = False):
+        cost = get_input_cost(model, usage.prompt_tokens) + get_output_cost(model, usage.completion_tokens)
+        if is_structured:
+            self.structured_cost += cost
+        else:
+            self.free_text_cost += cost
     
-    def is_valid_final_content(self) -> bool:
-        """Checks if the result is meaningful or just a 'Not Found' state."""
-        if not self.final_content or self.final_content.strip() == MessageFormatter.NOT_FOUND_MSG:
+    def is_valid_free_text(self) -> bool:
+        """Checks if the free text result is meaningful."""
+        return self.free_text_content and self.free_text_content.strip() != MessageFormatter.NOT_FOUND_MSG
+
+    def is_valid_structured_content(self) -> bool:
+        """Checks if the structured result is meaningful and valid."""
+        if not self.structured_content or self.structured_content.strip() == MessageFormatter.NOT_FOUND_MSG:
             return False
-            
+        
         try:
-            data = json.loads(self.final_content)
-            if isinstance(data, dict):
-                if all(value is None for value in data.values()):
-                    return False
+            data = json.loads(self.structured_content)
+            if isinstance(data, dict) and all(value is None for value in data.values()):
+                return False
         except (json.JSONDecodeError, TypeError):
-            pass
-            
+            return False
+        
         return True
 
     def commit_last_similarities(self):
@@ -294,7 +312,7 @@ class AgentState:
             similarity.prompt_id = self.prompt.id
     
         Similarity.saveAll(self.last_similarities)
-    
+
 class SearchTool:
     """Encapsulates the search logic for the agent."""
     def __init__(self, report_id: int):
@@ -385,7 +403,7 @@ class Agent:
         else:
             raise ValueError("No LLM is available under the current conditions. Be sure to add API keys.")
             
-        self.state.update_post_llm_response(completion)
+        self.state.update_post_llm_response(completion, is_structured=should_format_resp)
         
         # We need one more LLM call if deepseek gave a response when we specifically want a formatted answer
         # This is a limitation with the LLM itself (deepseek response formatting is not refined and sometimes throws errors)
@@ -446,28 +464,25 @@ def ask_and_save(batch_id: int, prompt: Prompt, report: Report, task: Task):
     state = agent.run()
     
     state.commit_last_similarities()
-    
-    if state.has_params:
-        if not state.is_valid_final_content():
-            return state.total_cost
-        
+
+    answer_text = state.free_text_content if state.is_valid_free_text() else None
+    answer = Answer(
+        batch_id=batch_id,
+        report_id=report.id,
+        prompt_id=prompt.id,
+        answer=answer_text,
+        processing_cost=state.free_text_cost
+    )
+    answer.save()
+
+    if state.has_params and state.is_valid_structured_content():
         parse_and_save_json(
-            state.final_content, 
+            state.structured_content, 
             prompt.parameters, 
             report, 
             task, 
             batch_id, 
-            state.total_cost
+            state.structured_cost
         )
-    else:
-        answer_text = state.final_content if state.is_valid_final_content() else None
-        answer = Answer(
-            batch_id=batch_id,
-            report_id=report.id,
-            prompt_id=prompt.id,
-            answer=answer_text,
-            processing_cost=state.total_cost
-        )
-        answer.save()
     
     return state.total_cost
