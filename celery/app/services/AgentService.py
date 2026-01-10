@@ -37,7 +37,6 @@ class MessageFormatter:
             - Stop when confident
             - If answer cannot be found, reply exactly: "{MessageFormatter.NOT_FOUND_MSG}"
             
-            Here is an example (biology for subject matter):
             {self._gen_example()}
         """
         logger.info(f"System Prompt: {sys_prompt}")
@@ -152,7 +151,6 @@ class MessageFormatter:
         
         question = "What species of lizard was being examined?"
         chunks = []
-        params = []
         expected = MessageFormatter.NOT_FOUND_MSG
         
         chunks.append("Photosynthesis in plants was not studied.")
@@ -160,24 +158,24 @@ class MessageFormatter:
         if DataType.STRING in data_types:
             question = "What was the name of the protein being researched?"
             chunks.append("The protein studied was Cyclin-Dependent Kinase 2.")
-            params.append({"proteinName": "Cyclin-Dependent Kinase 2"})
+            expected = "Cyclin-Dependent Kinase 2"
         
         if DataType.NUMBER in data_types:
             question = "What was the dividion rate of the cells?"
             chunks.append("Cell division rate was 24 per day.")
-            params.append({"divisionRate": 24, "divisionRate_units": "Each per day"})
+            expected = "24 per day"
             
         chunks.append("DNA replication mechanisms were not examined.")
         
         if DataType.BOOLEAN in data_types:
             question = "Did the cells contain a mitochondria?"
             chunks.append("Mitochondria were present.")
-            params.append({"containMitochondria": True})
+            expected = "Yes, the cells did contain mitochondria"
         
         if DataType.DATE in data_types:
             question = "When did the research begin?"
             chunks.append("Research began March 15, 2023.")
-            params.append({"researchStartDate": "2024-03-15"})
+            expected = "Research began March 15, 2023"
         
         if len(data_types) == 0:
             question = "Where was the research conducted?"
@@ -196,6 +194,8 @@ class MessageFormatter:
         content = self.gen_augmentation(sims)
         
         return f"""
+            Here is an example (biology for subject matter):
+            
             Given the following question:
             ```
             {question}
@@ -398,7 +398,7 @@ class Agent:
         if 'deepseek' in model and self.deepseek is not None:
             args['extra_body'] = {"thinking": {"type": "enabled"}}
             completion = self.deepseek.chat.completions.create(**args)
-        elif self.openai is not None:
+        elif 'gpt' in model and self.openai is not None:
             completion = self.openai.chat.completions.create(**args)
         else:
             raise ValueError("No LLM is available under the current conditions. Be sure to add API keys.")
@@ -408,8 +408,8 @@ class Agent:
         # We need one more LLM call if deepseek gave a response when we specifically want a formatted answer
         # This is a limitation with the LLM itself (deepseek response formatting is not refined and sometimes throws errors)
         # So to avoid this we force response formatting to be done by openai, but tool calls to be done by deepseek.
-        # Therefore, if we have params, and deepseek is being used but the LLM is trying to answer the question 
-        if self.state.has_params and 'deepseek' in model and not completion.choices[0].message.tool_calls:
+        # Therefore, if we have params, and deepseek is being used but the LLM is trying to answer the question: call openai.
+        if self.state.has_params and 'deepseek' in model and completion.choices[0].message.content:
             return self._call_llm(True)
         
         return completion.choices[0].message
