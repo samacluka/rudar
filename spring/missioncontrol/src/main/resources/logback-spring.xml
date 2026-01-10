@@ -1,7 +1,7 @@
 <configuration>
 
     <!-- Define pattern for log messages -->
-    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss} - %msg%n"/>
+    <property name="LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"/>
 
     <!-- Console appender -->
     <appender name="Console" class="ch.qos.logback.core.ConsoleAppender">

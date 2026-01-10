@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { MatMenuModule } from '@angular/material/menu';
 import { AuthService } from '../../../services/auth.service';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -30,7 +30,7 @@ export class ToolbarComponent implements OnInit {
 
   dialogRef: MatDialogRef<any> = null;
 
-  constructor(private authService: AuthService, private router: Router, private route: ActivatedRoute, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
+  constructor(private authService: AuthService, private router: Router, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngOnInit(): void {
     this.breakpointSubscription = this.breakpointObserver.observe([Breakpoints.Small, Breakpoints.Handset])
@@ -77,7 +77,7 @@ export class ToolbarComponent implements OnInit {
 
   logout(): void {
     this.authService.logout();
-    this.router.navigate(['login'], {queryParams: { next: this.route.routeConfig.path }});
+    this.router.navigate(['login'], {queryParams: { next: window.location.pathname }});
   }
 
   ngOnDestroy(): void {
