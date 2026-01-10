@@ -77,12 +77,10 @@ button {
     margin-bottom: 10px;
     border-radius: 10px;
     white-space: pre-line;
-    position: relative;
 
     .copy-logs {
         position: absolute;
-        right: 0;
-        top: 0;
+        right: 15px;
         color: white;
     }
 }
