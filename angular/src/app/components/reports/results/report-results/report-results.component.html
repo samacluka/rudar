@@ -67,9 +67,9 @@
                 ></app-answer-edit>
               }
               @else if(answersLoaded.get(selectedPromptGroupId) === false) {
-              <mat-spinner diameter="20"></mat-spinner>
-            }
-          </div>
+                <mat-spinner diameter="20"></mat-spinner>
+              }
+            </div>
 
           @if(shouldShowFoundParameters(selectedPromptGroupId, prompt.id)) {
             <small class="ml-1">Expand below to see parameters</small>
@@ -111,8 +111,11 @@
                 [gridOptions]="getGridOptions()"
                 class="ag-theme-quartz"
                 style="height: 100%; width: 100%;"
-                />
-              }
+              />
+            }
+            @else if(!loadingSimilarities.get(prompt.id)) {
+              <h2>No related texts found.</h2>
+            }
             </div>
           </mat-expansion-panel>
         </div>

@@ -190,7 +190,7 @@ export class ReportResultsComponent {
           headerName: 'Relatedness (%)',
           field: 'relatedness',
           filter: 'agNumberColumnFilter',
-          valueFormatter: (params) => Math.round(params.value * 100),
+          valueFormatter: (params) => params.value !== undefined ? Math.round(params.value * 100) : "",
           minWidth: 75
         },
       ],

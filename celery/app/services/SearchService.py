@@ -90,7 +90,7 @@ class SearchService:
         similarities = []
         for result in results:
             block_id = result['block_id'] if snake_case else result["blockId"]
-            relatedness = result['relatedness'] if has_relatedness else -1
+            relatedness = result['relatedness'] if has_relatedness else None
             s = Similarity(report_id=report_id, block_id=block_id, relatedness=relatedness)
             s.block = Block(id=block_id, report_id=report_id, text=result['text'])
             similarities.append(s)
