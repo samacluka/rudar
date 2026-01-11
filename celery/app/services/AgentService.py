@@ -6,6 +6,7 @@ import copy
 from typing import List, Dict, Any
 
 from openai import OpenAI
+from openai.types.chat import ChatCompletionMessage
 
 from app import Config
 from app.models import Answer, Block, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
@@ -70,6 +71,28 @@ class MessageFormatter:
             "content": content
         }
         
+    def get_messages_for_structured_response(self, messages: List, prompt: Prompt) -> List[dict]:
+        msgs = []
+        for msg in messages:
+            if isinstance(msg, ChatCompletionMessage) and msg.role == "assistant" and msg.content is not None and len(msg.content) > 0:
+                msgs.append({"role": "user", "content": msg.content})
+                
+        if len(msgs) == 0:
+            return None
+        
+        return [
+            {
+                "role": "system",
+                "content": f"""
+                    The user is trying to answer the question: `{prompt.text}`.
+                    The following content should contain the answer to this question.
+                    Format the answer according to the schema.
+                    If the answer is not provided (especially if you see "{MessageFormatter.NOT_FOUND_MSG}" in the content), use null.
+                """
+            },
+            *msgs
+        ]
+        
     def _get_allowed_units(self, parameter: Parameter):
         if parameter is not None and parameter.uom_id is not None:
             all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
@@ -95,16 +118,17 @@ class MessageFormatter:
                 
                 units = self._get_allowed_units(parameter)
 
+                description = parameter.short_description
                 value_schema = {"type": base_type}
                 
                 if parameter.data_type_id == DataType.DATE:
-                    value_schema["format"] = "date"
+                    description = f"{description}\nUse the ISO format `YYYY-MM-DD`."
                 
                 if parameter.data_type_id == DataType.STRING and units:
                     value_schema["enum"] = units
 
                 property_entry = {
-                    "description": parameter.short_description,
+                    "description": description,
                     "anyOf": [
                         {"type": "null"},
                         value_schema
@@ -369,7 +393,7 @@ class Agent:
         self.deepseek = OpenAI(api_key=Config.DEEPSEEK_API_KEY, base_url=get_deepseek_url()) if Config.DEEPSEEK_API_KEY is not None else None
         self.openai = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=get_openai_url()) if Config.OPENAI_API_KEY is not None else None
 
-    def _call_deepseek(self, common_args: dict):
+    def _call_reasoning_llm(self, common_args: dict):
         if self.deepseek is None:
             return None
         
@@ -378,14 +402,19 @@ class Agent:
         args['extra_body'] = {"thinking": {"type": "enabled"}}
         return self.deepseek.chat.completions.create(**args)
     
-    def _call_openai(self, common_args: dict):
+    def _call_structuring_llm(self):
         if self.openai is None:
             return None
+
+        args = {
+            'model': 'gpt-5-mini',
+            'messages': self.formatter.get_messages_for_structured_response(self.state.messages, self.state.prompt),
+            'response_format': self.formatter.response_format
+        }
         
-        args = copy.deepcopy(common_args)
-        args['model'] = 'gpt-5-mini'
-        if self.state.has_params:
-            args['response_format'] = self.formatter.response_format
+        if args['messages'] is None:
+            return None
+        
         return self.openai.chat.completions.create(**args)
         
     def _call_llm(self):
@@ -399,7 +428,7 @@ class Agent:
             
         args['messages'] = self.state.messages
         
-        completion = self._call_deepseek(args)
+        completion = self._call_reasoning_llm(args)
         if completion is not None:
             self.state.update_post_llm_response(completion)
             print(f"DeepSeek: resp={str(completion.choices[0].message.content)}")
@@ -408,7 +437,7 @@ class Agent:
             return None
         
         if self.state.has_params and completion.choices[0].message.content:
-            completion = self._call_openai(args)
+            completion = self._call_structuring_llm()
             if completion is not None:
                 self.state.update_post_llm_response(completion, is_structured=True)
                 print(f"OpenAI: format={str(self.formatter.response_format['json_schema']['schema']['properties'])} resp={str(completion.choices[0].message.content)}")
