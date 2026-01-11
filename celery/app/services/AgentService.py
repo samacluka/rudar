@@ -2,6 +2,7 @@ import logging
 logger = logging.getLogger(__name__)
 
 import json
+import copy
 from typing import List, Dict, Any
 
 from openai import OpenAI
@@ -45,9 +46,6 @@ class MessageFormatter:
     def get_final_attempt_message(self):
         return { "role": "user", "content": "FINAL ATTEMPT: Provide your best final answer now based on all information gathered." }
     
-    def get_analysis_check_message(self):
-        return { "role": "user", "content": "ANALYSIS CHECK: Before using more tools review all gathered evidence. Continue using tools if an answer can not be found." }
-
     def gen_augmentation(self, similarities: List[Similarity]) -> str:
         if similarities is None:
             return None
@@ -258,7 +256,7 @@ class AgentState:
         content = completion.choices[0].message.content
         if is_structured:
             self.structured_content = content
-        elif self.free_text_content is None: # Only set the first, non-structured response
+        else:
             self.free_text_content = content
 
     def update_post_tool_usage(self, tool_call, similarities: List[Similarity] = None, error_msg: str = ""):
@@ -271,9 +269,6 @@ class AgentState:
 
     def add_final_attempt_message(self):
         self.add_message(self.formatter.get_final_attempt_message())
-        
-    def add_analysis_check_message(self):
-        self.add_message(self.formatter.get_analysis_check_message())
 
     @property
     def total_cost(self) -> float:
@@ -373,51 +368,53 @@ class Agent:
         self.search_tool = SearchTool(report.id)
         self.deepseek = OpenAI(api_key=Config.DEEPSEEK_API_KEY, base_url=get_deepseek_url()) if Config.DEEPSEEK_API_KEY is not None else None
         self.openai = OpenAI(api_key=Config.OPENAI_API_KEY, base_url=get_openai_url()) if Config.OPENAI_API_KEY is not None else None
+
+    def _call_deepseek(self, common_args: dict):
+        if self.deepseek is None:
+            return None
         
-    def _call_llm(self, force_format_resp: bool = False):
+        args = copy.deepcopy(common_args)
+        args['model'] = 'deepseek-reasoner'
+        args['extra_body'] = {"thinking": {"type": "enabled"}}
+        return self.deepseek.chat.completions.create(**args)
+    
+    def _call_openai(self, common_args: dict):
+        if self.openai is None:
+            return None
+        
+        args = copy.deepcopy(common_args)
+        args['model'] = 'gpt-5-mini'
+        if self.state.has_params:
+            args['response_format'] = self.formatter.response_format
+        return self.openai.chat.completions.create(**args)
+        
+    def _call_llm(self):
         args = { 'tools': self.search_tool.get_definitions() }
         
         is_final_attempt = self.state.iteration == self.state.max_iterations
-        should_check_analysis = self.state.iteration % 3 == 0
-        should_format_resp = force_format_resp or (self.state.has_params and is_final_attempt)
         
         if is_final_attempt:
             args['tool_choice'] = 'none'
             self.state.add_final_attempt_message()
-        elif should_check_analysis:
-            self.state.add_analysis_check_message()
-        
-        model = 'deepseek-reasoner'
-        if should_format_resp:
-            model = 'gpt-5-mini'
-            args['response_format'] = self.formatter.response_format
             
-        args['model'] = model
         args['messages'] = self.state.messages
         
-        if 'deepseek' in model and self.deepseek is not None:
-            args['extra_body'] = {"thinking": {"type": "enabled"}}
-            completion = self.deepseek.chat.completions.create(**args)
-        elif 'gpt' in model and self.openai is not None:
-            completion = self.openai.chat.completions.create(**args)
+        completion = self._call_deepseek(args)
+        if completion is not None:
+            self.state.update_post_llm_response(completion)
+            print(f"DeepSeek: resp={str(completion.choices[0].message.content)}")
         else:
-            raise ValueError("No LLM is available under the current conditions. Be sure to add API keys.")
+            print("Failed to initiate DeepSeek call.")
+            return None
         
-        print(f"""
-              model={model}
-              is_final_attempt={is_final_attempt}
-              should_check_analysis={should_check_analysis}
-              format={str(self.formatter.response_format['json_schema']['schema']['properties']) if should_format_resp else '<any>'}
-              resp={str(completion.choices[0].message.content)}
-            """)
-        self.state.update_post_llm_response(completion, is_structured=should_format_resp)
-        
-        # We need one more LLM call if deepseek gave a response when we specifically want a formatted answer
-        # This is a limitation with the LLM itself (deepseek response formatting is not refined and sometimes throws errors)
-        # So to avoid this we force response formatting to be done by openai, but tool calls to be done by deepseek.
-        # Therefore, if we have params, and deepseek is being used but the LLM is trying to answer the question: call openai.
-        if self.state.has_params and 'deepseek' in model and completion.choices[0].message.content:
-            return self._call_llm(True)
+        if self.state.has_params and completion.choices[0].message.content:
+            completion = self._call_openai(args)
+            if completion is not None:
+                self.state.update_post_llm_response(completion, is_structured=True)
+                print(f"OpenAI: format={str(self.formatter.response_format['json_schema']['schema']['properties'])} resp={str(completion.choices[0].message.content)}")
+            else:
+                print("Failed to initiate OpenAI call.")
+                return None
         
         return completion.choices[0].message
     
@@ -451,11 +448,15 @@ class Agent:
         while self.state.iteration < self.state.max_iterations:
             self.state.iteration += 1
             
-            msg = self._call_llm()
-            
             logger.info(f"*********************")
             logger.info(f"*** Iteration #{self.state.iteration} ***")
             logger.info(f"*********************")
+            
+            msg = self._call_llm()
+            
+            if msg is None:
+                print("No response from LLM.")
+                continue
 
             if msg.tool_calls:
                 for tool_call in msg.tool_calls:
