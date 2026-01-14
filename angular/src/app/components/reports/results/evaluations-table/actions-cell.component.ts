@@ -9,6 +9,7 @@ import { ToastrService } from "ngx-toastr";
 import { Subscription } from "rxjs";
 import { MatTooltipModule } from "@angular/material/tooltip";
 import { Evaluation, Expression } from "../../../../models";
+import { ModelUtil } from '../../../../utils/model-util';
 
 @Component({
     imports: [MatButtonModule, MatIconModule, MatTooltipModule],
@@ -74,7 +75,9 @@ export class ActionsCellComponent implements ICellRendererAngularComp {
 
     save(): void {
         this.httpSaveEvaluationSubscription = this.httpService.saveEvaluation(this.evaluation).subscribe((savedEvaluation: Evaluation) => {
-            if(this.evaluation.value === savedEvaluation.value){
+            const thisValue = ModelUtil.getValueFromDataType(this.evaluation);
+            const savedValue = ModelUtil.getValueFromDataType(savedEvaluation);
+            if(thisValue === savedValue){
                 this.toastr.success(`Successfully saved evaluated expression`, 'Success');
             }
             else {

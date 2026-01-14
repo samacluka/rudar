@@ -31,6 +31,9 @@ public class Expression extends BaseModel {
     @Column(name="expression")
     private String expression;
 
+    @Column(name="data_type_id", nullable=false)
+    private Long dataTypeId;
+
     @Column(name="uom_id")
     private Long uomId;
 

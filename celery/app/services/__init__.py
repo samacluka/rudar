@@ -4,6 +4,8 @@ from .BatchService import BatchService
 from .PromptsService import PromptsService
 from .TaskService import TaskService
 from .SearchService import SearchService
+from .EvaluationsService import EvaluationsService
+from .ExpressionsService import ExpressionsService
 # from .ParametersService import ParametersService
 # from .ReportParametersService import ReportParametersService
 # from .SimilaritiesService import SimilaritiesService
@@ -11,4 +13,3 @@ from .SearchService import SearchService
 # NOT CLASSES
 # from .StorageService import StorageService
 # from .EmbeddingService import EmbeddingService
-# from .PDFService import PDFService

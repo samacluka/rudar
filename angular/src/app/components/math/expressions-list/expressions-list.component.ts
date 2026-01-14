@@ -3,7 +3,7 @@ import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
-import { Expression } from '../../../models';
+import { DATA_TYPE, DataType, Expression } from '../../../models';
 import { GridOptions, ValueFormatterParams, ValueSetterParams, RowDragEndEvent, ValueGetterParams, RowNode, CellValueChangedEvent } from 'ag-grid-community';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { Observable, Subscription } from 'rxjs';
@@ -36,7 +36,12 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
   expressionValidityMap: Map<number, boolean>;
   expressionValidityMapIsBuilt: boolean;
 
-  availableVariableNamesSubscription: Subscription;
+  dataTypes: DataType[];
+  dataTypeMap: Map<number, string>;
+  dataTypeMapBuilt: boolean = false;
+
+  private availableVariableNamesSubscription: Subscription;
+  private httpGetDataTypesSubscription: Subscription;
 
   override dialogRef: MatDialogRef<any> = null;
 
@@ -54,6 +59,12 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
     this.availableVariableNamesSubscription = this.availableVariableName$.subscribe((availableVariableNames: string[]) => {
       this.availableVariableNames = availableVariableNames;
       this.checkExpressionValidity();
+    });
+
+    this.httpGetDataTypesSubscription = this.httpService.getDataTypes().subscribe((dataTypes: DataType[]) => {
+      this.dataTypes = dataTypes ?? [];
+      this.dataTypeMap = new Map( this.dataTypes.map(c => [c.id, c.name ?? '']) );
+      setTimeout(() => this.dataTypeMapBuilt = true);
     });
   }
 
@@ -135,6 +146,9 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
           editable: true,
           cellEditor: 'agLargeTextCellEditor',
           cellEditorPopup: true,
+          cellEditorParams: {
+            maxLength: 5000
+          },
           flex: 3,
           cellStyle: params => {
             if (this.expressionValidityMap?.has(params.node.rowIndex) && !this.expressionValidityMap?.get(params.node.rowIndex)) {
@@ -149,6 +163,31 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
               return true;
             }
             return false;
+          }
+        },
+        {
+          headerName: 'Data Type',
+          field: 'dataTypeId',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: AutocompleteEditorComponent,
+          cellEditorParams: {
+            getOptions: () => this.dataTypes,
+            multiple: false,
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            switch(params.data.dataTypeId){
+              case DATA_TYPE.STRING: return "String";
+              case DATA_TYPE.DATE: return "Date";
+              case DATA_TYPE.NUMBER: return "Number";
+              case DATA_TYPE.BOOLEAN: return "Boolean";
+              default: return null;
+            }
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            return this.dataTypeMap?.get(params.value) ?? '';
           }
         },
         {
@@ -169,8 +208,7 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
           },
           valueFormatter: (params: ValueFormatterParams) => {
             return this.uomMap?.get(params.value) ?? '';
-          },
-          flex: 2
+          }
         }
       ],
       ...this.getDefaultGridParameters()
@@ -202,6 +240,7 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
   override ngOnDestroy(): void {
     super.ngOnDestroy();
     if(this.availableVariableNamesSubscription) this.availableVariableNamesSubscription.unsubscribe();
+    if(this.httpGetDataTypesSubscription) this.httpGetDataTypesSubscription.unsubscribe();
   }
 
 }

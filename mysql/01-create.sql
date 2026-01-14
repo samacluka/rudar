@@ -136,16 +136,21 @@ CREATE TABLE IF NOT EXISTS `evaluations` (
   `is_deleted` tinyint(1) GENERATED ALWAYS AS (`deleted_at` IS NOT NULL) PERSISTENT,
   `report_id` bigint(20) unsigned NOT NULL,
   `expression_id` bigint(20) unsigned NOT NULL,
+  `data_type_id` tinyint(3) unsigned NOT NULL,
   `verified` tinyint(1) unsigned NOT NULL DEFAULT 0,
-  `value` decimal(50,20) DEFAULT NULL,
+  `date_value` timestamp NULL DEFAULT NULL,
+  `string_value` varchar(250) DEFAULT NULL,
+  `number_value` decimal(50,20) DEFAULT NULL,
+  `boolean_value` tinyint(1) unsigned DEFAULT NULL,
   `error_notes` varchar(300) DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`),
   KEY `expression_id` (`expression_id`),
-  KEY `value` (`value`),
+  KEY `data_type_id` (`data_type_id`) USING BTREE,
   CONSTRAINT `FK_evaluation_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
-  CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+  CONSTRAINT `FK_evaluation_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_evaluation_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `expressions` (
@@ -158,12 +163,15 @@ CREATE TABLE IF NOT EXISTS `expressions` (
   `display_name` varchar(100) DEFAULT NULL,
   `short_description` varchar(250) DEFAULT NULL,
   `expression` text DEFAULT NULL,
+  `data_type_id` tinyint(3) unsigned NOT NULL,
   `uom_id` bigint(20) unsigned DEFAULT NULL,
   `order_number` int(10) unsigned NOT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `variable_name` (`variable_name`),
-  KEY `uom_id` (`uom_id`),
-  CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
+  KEY `data_type_id` (`data_type_id`) USING BTREE,
+  KEY `uom_id` (`uom_id`) USING BTREE,
+  CONSTRAINT `FK_expression_uom` FOREIGN KEY (`uom_id`) REFERENCES `uoms` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION,
+  CONSTRAINT `FK_expression_data_type` FOREIGN KEY (`data_type_id`) REFERENCES `data_types` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `filters` (
@@ -265,10 +273,6 @@ CREATE TABLE IF NOT EXISTS `report_parameters` (
   PRIMARY KEY (`id`) USING BTREE,
   KEY `report_id` (`report_id`) USING BTREE,
   KEY `parameter_id` (`parameter_id`) USING BTREE,
-  KEY `date_value` (`date_value`),
-  KEY `string_value` (`string_value`),
-  KEY `number_value` (`number_value`),
-  KEY `boolean_value` (`boolean_value`),
   KEY `prompt_id` (`prompt_id`),
   KEY `FK_report_parameter_batch` (`batch_id`),
   CONSTRAINT `FK_report_parameter_batch` FOREIGN KEY (`batch_id`) REFERENCES `batches` (`id`) ON DELETE NO ACTION ON UPDATE NO ACTION,

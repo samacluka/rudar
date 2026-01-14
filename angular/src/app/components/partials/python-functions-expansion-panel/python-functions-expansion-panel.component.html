@@ -7,18 +7,18 @@
     <mat-nav-list>
         @for (group of functions.keys(); track group) {
           <h2 class="function-group-title">{{ group }}</h2>
-          @for (func of functions.get(group); track func) {
-            @if(func.link === null) {
-              <div mat-list-item>
-                {{ func.name }} - {{ func.description }}
-              </div>
+          <ul>
+            @for (func of functions.get(group); track func) {
+              <li mat-list-item>
+                <span>{{ func.name }} - {{ func.description }}</span>
+                @if(func.link !== null) {
+                  <a [href]="func.link" target="_blank" matTooltip="Documentation">
+                    <mat-icon>open_in_new</mat-icon>
+                  </a>
+                }
+            </li>
             }
-            @else {
-              <a mat-list-item [href]="getLink(func)" target="_blank">
-                {{ func.name }} - {{ func.description }}
-              </a>
-            }
-          }
+          </ul>
           <hr/>
         }
     </mat-nav-list>

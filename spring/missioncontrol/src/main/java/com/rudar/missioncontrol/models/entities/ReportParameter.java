@@ -8,7 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.*;
 
-import java.util.Date;
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -34,7 +34,7 @@ public class ReportParameter extends BTRModel {
     private Boolean verified;
 
     @Column(name="date_value")
-    private Date dateValue;
+    private LocalDate dateValue;
 
     @Column(name="string_value", length=250)
     private String stringValue;

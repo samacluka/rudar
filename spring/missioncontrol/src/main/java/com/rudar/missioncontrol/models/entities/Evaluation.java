@@ -8,6 +8,9 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import lombok.*;
 
+import java.time.LocalDate;
+import java.util.Objects;
+
 @Getter
 @Setter
 @ToString
@@ -22,16 +25,36 @@ public class Evaluation extends BTRModel {
     @Column(name="expression_id", nullable=false)
     private Long expressionId;
 
+    @Column(name="data_type_id", nullable=false)
+    private Long dataTypeId;
+
     @Column(name="verified")
     private Boolean verified;
 
-    @Column(name="value", precision=20)
-    private Double value;
+    @Column(name="date_value")
+    private LocalDate dateValue;
+
+    @Column(name="string_value")
+    private String stringValue;
+
+    @Column(name="number_value", precision=20)
+    private Double numberValue;
+
+    @Column(name="boolean_value")
+    private Boolean booleanValue;
 
     @Column(name="error_notes")
     private String errorNotes;
 
     @Column(name="order_number", nullable=false)
     private Integer orderNumber;
+
+    public Object getValue() {
+        if(Objects.equals(this.dataTypeId, DataType.BOOLEAN)) return this.booleanValue;
+        else if(Objects.equals(this.dataTypeId, DataType.NUMBER)) return this.numberValue;
+        else if(Objects.equals(this.dataTypeId, DataType.STRING)) return this.stringValue;
+        else if(Objects.equals(this.dataTypeId, DataType.DATE)) return this.dateValue;
+        else return null;
+    }
 
 }

@@ -6,10 +6,10 @@ from datetime import datetime
 from typing import List
 from app.models import Parameter, ReportParameter, DataType, Report, Task, UOM
 from app.models.ReportParameter import ReportParameter
-from app.utils.units_util import converter
+from app.services import ConversionsService
 from app.utils.db_util import get_db_connection
 
-def get_number_types_by_report_id_with_parameters(report_id):
+def get_by_report_id(report_id):
     logger.info(f"Getting parameters with number types for report {report_id}")
     
     with get_db_connection() as connection:
@@ -30,11 +30,11 @@ def get_number_types_by_report_id_with_parameters(report_id):
                     p.order_number AS parameter_order_number
                 FROM report_parameters rp
                 LEFT JOIN parameters p ON rp.parameter_id = p.id
-                WHERE rp.is_deleted = 0 AND rp.report_id = %s AND p.data_type_id = %s
+                WHERE rp.is_deleted = 0 AND rp.report_id = %s
             """
 
             cursor = connection.cursor(dictionary=True)
-            cursor.execute(sql, (report_id, DataType.NUMBER))
+            cursor.execute(sql, (report_id, ))
             results = cursor.fetchall()
 
             report_parameters = []
@@ -108,7 +108,7 @@ def parse_json_to_report_parameters(json_str: str, parameters: List[Parameter], 
                         error_notes = "The AI could not find the correct units"
                     else:
                         try:
-                            report_param.number_value = converter(
+                            report_param.number_value = ConversionsService.converter(
                                 value       = parsed_json[parameter.variable_name], 
                                 from_uom    = UOM.get_by_name(parsed_json[f"{parameter.variable_name}_units"]), 
                                 to_uom      = parameter.uom,

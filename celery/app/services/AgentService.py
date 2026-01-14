@@ -11,8 +11,7 @@ from openai.types.chat import ChatCompletionMessage
 from app import Config
 from app.models import Answer, Block, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
 from app.services.ReportParametersService import parse_and_save_json
-from app.services.SearchService import SearchService
-from app.utils.units_util import get_by_conversions_leading_to
+from app.services import SearchService, ConversionsService
 from app.utils.cost_util import get_input_cost, get_output_cost
 from app.utils.url_util import get_deepseek_url, get_openai_url
 
@@ -95,7 +94,7 @@ class MessageFormatter:
         
     def _get_allowed_units(self, parameter: Parameter):
         if parameter is not None and parameter.uom_id is not None:
-            all_uom = get_by_conversions_leading_to(parameter.uom_id, 'UOM')
+            all_uom = ConversionsService.get_by_conversions_leading_to(parameter.uom_id, 'UOM')
             parameter.uom = next((uom for uom in all_uom if parameter.uom_id == uom.id), None)
         elif parameter is not None and parameter.dimension_id is not None:
             all_uom = Dimension.get_uoms(parameter.dimension_id)

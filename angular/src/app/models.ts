@@ -89,7 +89,11 @@ export interface Evaluation {
     id: number,
     reportId: number,
     expressionId: number,
-    value: number,
+    dataTypeId: number,
+    dateValue: Date,
+    stringValue: string,
+    numberValue: number,
+    booleanValue: boolean,
     verified: boolean,
     errorNotes: String,
     orderNumber: number
@@ -115,6 +119,7 @@ export interface Expression {
     displayName: string,
     shortDescription: string,
     expression: string,
+    dataTypeId: number,
     uomId: number,
     orderNumber: number,
     updatable: boolean

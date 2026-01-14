@@ -18,6 +18,7 @@ public class ExpressionRowMapper implements RowMapper<Expression> {
         expression.setDisplayName(getString(rs, "display_name"));
         expression.setShortDescription(getString(rs, "short_description"));
         expression.setExpression(getString(rs, "expression"));
+        expression.setDataTypeId(getLong(rs, "data_type_id"));
         expression.setUomId(getLong(rs, "uom_id"));
         expression.setOrderNumber(getInt(rs, "order_number"));
         expression.setUpdatable(getBoolean(rs, "updatable"));

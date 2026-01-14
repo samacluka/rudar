@@ -3,9 +3,9 @@ package com.rudar.missioncontrol.utils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
-import java.sql.Date;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
@@ -31,8 +31,8 @@ public class RowMapperUtil {
         return rs.getObject(field) != null ? rs.getObject(field, LocalDateTime.class) : null;
     }
 
-    public static Date getDate(ResultSet rs, String field) throws SQLException {
-        return rs.getObject(field) != null ? rs.getDate(field) : null;
+    public static LocalDate getLocalDate(ResultSet rs, String field) throws SQLException {
+        return rs.getObject(field) != null ? rs.getDate(field).toLocalDate() : null;
     }
 
     public static Integer getInt(ResultSet rs, String field) throws SQLException {

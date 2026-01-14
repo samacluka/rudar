@@ -3,9 +3,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { Evaluation, Expression } from '../../../../models';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
-import { GetRowIdParams, GridOptions, ValueFormatterParams, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { GetRowIdParams, GridOptions, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { ActionsCellComponent } from './actions-cell.component';
+import { ModelUtil } from '../../../../utils/model-util';
+import { GeneralUtil } from '../../../../utils/general-util';
 
 @Component({
     selector: 'app-evaluations-table',
@@ -16,8 +18,9 @@ import { ActionsCellComponent } from './actions-cell.component';
 export class EvaluationsTableComponent {
 
   @Input() evaluations: Map<number, Evaluation>;
-  @Input() variables: Map<string, number>;
+  @Input() variables: Map<string, any>;
   @Input() expressions: Expression[];
+  @Input() dataTypeMap: Map<number, string>;
   @Input() isSmallScreen: boolean;
 
   constructor(){}
@@ -27,9 +30,12 @@ export class EvaluationsTableComponent {
     const foundVariables = this.getVariables(exp);
 
     for (const variable of foundVariables) {
-      const value = this.variables.get(variable);
+      let value = this.variables.get(variable);
       if (value !== undefined) {
-        exp = exp.replace(new RegExp(`\\$${variable}`, 'g'), this.roundToPrecision(value));
+        if(value instanceof Number) {
+          value = GeneralUtil.roundToPrecision(Number(value));
+        }
+        exp = exp.replace(new RegExp(`\\$${variable}`, 'g'), value);
       }
     }
 
@@ -41,14 +47,6 @@ export class EvaluationsTableComponent {
       const matches = expression.match(pattern);
       const variables = matches ? matches.map(match => match.slice(1)) : [];
       return variables.filter(s => !!s.length).sort((a, b) => b.length - a.length);
-  }
-
-  roundToPrecision(value: number, precision: number = 2, base: number = 10): string {
-    const numerator: number = value * Math.pow(base, precision);
-    const denominator: number = Math.pow(base, precision);
-    value = Math.round(numerator) / denominator;
-    value = Number.isNaN(value) ? null : value;
-    return value?.toLocaleString(navigator.language, { minimumFractionDigits: precision, maximumFractionDigits: precision });
   }
 
   getGridOptions(): GridOptions {
@@ -75,20 +73,30 @@ export class EvaluationsTableComponent {
         },
         {
           headerName: 'Value',
-          filter: 'agNumberColumnFilter',
+          filter: 'agTextColumnFilter',
           editable: (params) => (this.evaluations?.get(params.data.id) ?? null) !== null,
-          cellEditor: 'agNumberCellEditor',
+          cellEditor: 'agTextCellEditor',
           minWidth: 125,
           type: 'rightAligned',
           valueGetter: (params: ValueGetterParams) => {
-            return this.evaluations?.get(params.data.id)?.value;
+            const evaluation = this.evaluations?.get(params.data.id);
+            return ModelUtil.getValueFromDataType(evaluation) ?? '';
           },
-          valueFormatter: (params: ValueFormatterParams) => {
-            return this.roundToPrecision(params.value);
+          filterValueGetter: (params: ValueGetterParams) => {
+            const evaluation = this.evaluations?.get(params.data.id);
+            const value = ModelUtil.getValueFromDataType(evaluation) ?? '';
+            const dataType = this.dataTypeMap?.get(params.data.dataTypeId) ?? '';
+            return `${dataType} ${value}`;
+          },
+          cellRenderer: (params: ValueGetterParams) => {
+            const evaluation = this.evaluations?.get(params.data.id);
+            const value = ModelUtil.formatValueFromDataType(evaluation) ?? '';
+            const dataType = this.dataTypeMap?.get(params.data.dataTypeId) ?? '';
+            return `Type:  ${dataType}<hr style="border: none; border-top: 1px solid #ccc; margin: 2px 0;">${value}`;
           },
           valueSetter: (params: ValueSetterParams) => {
             const evaluation = this.evaluations?.get(params.data.id);
-            evaluation.value = params.newValue;
+            ModelUtil.setValueFromDataType(evaluation, params.newValue);
             this.evaluations.set(params.data.id, evaluation);
             return params.newValue !== params.oldValue;
           }

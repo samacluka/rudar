@@ -19,7 +19,7 @@ public class ReportParameterRowMapper implements RowMapper<ReportParameter> {
         reportParameter.setErrorNotes(getString(rs,"error_notes"));
         reportParameter.setVerified(getBoolean(rs,"verified"));
         reportParameter.setReportId(getLong(rs,"report_id"));
-        reportParameter.setDateValue(getDate(rs,"date_value"));
+        reportParameter.setDateValue(getLocalDate(rs,"date_value"));
         reportParameter.setStringValue(getString(rs,"string_value"));
         reportParameter.setNumberValue(getDouble(rs,"number_value"));
         reportParameter.setBooleanValue(getBoolean(rs,"boolean_value"));
