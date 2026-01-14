@@ -13,6 +13,8 @@ import { BaseEditableListComponent } from './base-editable-list.component';
 })
 export abstract class BaseEditableListOrderNumberComponent<T extends { id: number, orderNumber: number }> extends BaseEditableListComponent<T> implements CanComponentDeactivate {
 
+  private orderNumberKey: string = "orderNumber";
+
   private listDataOrderMap: Map<number, number>;
 
   constructor(toastr: ToastrService, dialog: MatDialog, breakpointObserver: BreakpointObserver) {
@@ -44,14 +46,14 @@ export abstract class BaseEditableListOrderNumberComponent<T extends { id: numbe
     this.gridApi.forEachNode((node: IRowNode, index: number) => {
       if(this.listDataOrderMap.get(node.data.id) !== node.rowIndex) {
         this.setRowAsDirty({...node.data} as T, {...node.data, orderNumber: index+1} as T);
-        node.setDataValue('order_number', index+1);
+        node.setDataValue(this.orderNumberKey, index+1);
         this.listDataOrderMap.set(node.data.id, index);
         modified.push(node);
       }
       listData.push(node.data);
     });
     
-    this.gridApi.refreshCells({rowNodes: modified, columns: ['order_number'], force: true, suppressFlash: true} as RefreshCellsParams);
+    this.gridApi.refreshCells({rowNodes: modified, columns: [this.orderNumberKey], force: true, suppressFlash: true} as RefreshCellsParams);
 
     this.listData = listData;
     if(this.syncListDataCallback) this.syncListDataCallback(listData);
@@ -61,7 +63,7 @@ export abstract class BaseEditableListOrderNumberComponent<T extends { id: numbe
   override syncListData(): T[] {
     let listData: T[] = [];
     this.gridApi.forEachNode((node: IRowNode, index: number) => {
-      node.setDataValue('order_number', index+1);
+      node.setDataValue(this.orderNumberKey, index+1);
       listData.push(node.data);
     });
     this.listData = listData;
@@ -71,7 +73,7 @@ export abstract class BaseEditableListOrderNumberComponent<T extends { id: numbe
 
   getDefaultOrderNumberColDef(): ColDef {
     return {
-      colId: 'order_number',
+      colId: this.orderNumberKey,
       headerName: 'Order',
       field: 'orderNumber',
       headerCheckboxSelection: true,
@@ -110,7 +112,7 @@ export abstract class BaseEditableListOrderNumberComponent<T extends { id: numbe
     const index = node.rowIndex + 1;
     this.gridApi.forEachNode((node: IRowNode, i: number) => {
       if(i < index) return;
-      node.setDataValue('order_number', node.data.orderNumber+1);
+      node.setDataValue(this.orderNumberKey, node.data.orderNumber+1);
     });
     if(this.preInsertDuplicateRowCallback){
       newRow = this.preInsertDuplicateRowCallback(newRow, index);

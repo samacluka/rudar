@@ -137,8 +137,9 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
           field: 'shortDescription',
           filter: 'agTextColumnFilter',
           editable: true,
-          cellEditor: 'agTextCellEditor',
-          flex: 2
+          cellEditor: 'agLargeTextCellEditor',
+          flex: 2,
+          minWidth: 350
         },
         {
           headerName: 'Expression',
@@ -150,6 +151,7 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
             maxLength: 5000
           },
           flex: 3,
+          minWidth: 500,
           cellStyle: params => {
             if (this.expressionValidityMap?.has(params.node.rowIndex) && !this.expressionValidityMap?.get(params.node.rowIndex)) {
                 return {'border-color': 'red'};

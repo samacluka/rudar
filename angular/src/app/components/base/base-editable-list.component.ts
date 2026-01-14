@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent, SelectionChangedEvent } from 'ag-grid-community';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent, SelectionChangedEvent, RowNodeTransaction, RowDataTransaction } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -41,7 +41,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
   httpDelete?(list: T[]): Observable<void>;
 
   syncListDataCallback?(allListData?: T[]): void;
-  applyGridTransactionCallback?(transaction: any, result: any): void;
+  applyGridTransactionCallback?(transaction: RowDataTransaction, result: RowNodeTransaction): void;
   addNewRowCallback?(newRow: T, index: number): void;
   preInsertDuplicateRowCallback?(newRow: T, index: number): T;
   postInsertDuplicateRowCallback?(newRow: T, index: number): void;
@@ -111,7 +111,7 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
       this.toastr.warning(
         `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs.`,
         `Edit?`,
-        { timeOut: 120_000 } // two minutes - or user can close manually - purposefully annoying
+        { timeOut: 60_000 } // one minute - or user can close manually - purposefully annoying
       );
     }
   }
@@ -158,13 +158,14 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     };
   }
 
-  applyGridTransaction(transaction: any) {
-    const result = this.gridApi?.applyTransaction(transaction) ?? null;
+  applyGridTransaction(transaction: RowDataTransaction) {
+    const deleteDirty = (row: IRowNode) => this.dirtyRows.delete(row.data.id);
+    const result: RowNodeTransaction<T> = this.gridApi?.applyTransaction(transaction) ?? null;
     if(result == null) return;
     
-    result.add.forEach((row: any) => this.dirtyRows.delete(row.data.id));
-    result.update.forEach((row: any) => this.dirtyRows.delete(row.data.id));
-    result.remove.forEach((row: any) => this.dirtyRows.delete(row.data.id));
+    result.add.forEach(deleteDirty);
+    result.update.forEach(deleteDirty);
+    result.remove.forEach(deleteDirty);
     
     this.isGridDirty = this.dirtyRows.size > 0;
     this.onGridDirtyChange.emit(this.isGridDirty);
