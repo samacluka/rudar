@@ -11,9 +11,9 @@ class Block(Base):
     page_number: int = Column('page_number')
     text: str = Column('text')
     
-    embedding_768 = Column('embedding_768', to_db_placeholder=lambda: r"Vec_FromText(%s)", from_db_placeholder=lambda: r"VEC_ToText(`embedding_768`) AS embedding_768", to_db_mapper=json.dumps, from_db_mapper=json.loads, nullable=True)
-    embedding_1024 = Column('embedding_1024', to_db_placeholder=lambda: r"Vec_FromText(%s)", from_db_placeholder=lambda: r"VEC_ToText(`embedding_1024`) AS embedding_1024", to_db_mapper=json.dumps, from_db_mapper=json.loads, nullable=True)
-    embedding_4096 = Column('embedding_4096', to_db_placeholder=lambda: r"Vec_FromText(%s)", from_db_placeholder=lambda: r"VEC_ToText(`embedding_4096`) AS embedding_4096", to_db_mapper=json.dumps, from_db_mapper=json.loads, nullable=True)
+    embedding_768 = Column('embedding_768', vector_size=768)
+    embedding_1024 = Column('embedding_1024', vector_size=1024)
+    embedding_4096 = Column('embedding_4096', vector_size=4096)
 
     report = None
 

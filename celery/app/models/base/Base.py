@@ -9,7 +9,7 @@ from .Column import Column
 
 class Base:
     id = Column('id')
-    deleted_at = Column('deleted_at')
+    deleted_at = Column('deleted_at', is_date=True)
     
     _batch_size = 100
     

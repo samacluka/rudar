@@ -7,8 +7,6 @@ from app.models.UOM import UOM
 
 class Dimension(Base):
     __tablename__ = 'dimensions'
-    
-    VOID = 1
 
     name = Column('name')
     

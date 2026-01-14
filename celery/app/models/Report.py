@@ -6,7 +6,7 @@ class Report(Base):
     path = Column('path')
     name = Column('name')
     is_ignored = Column('is_ignored')
-    notes = Column('notes')
+    notes = Column('notes', max_length=1000)
     
     def __init__(self, id=None, deleted_at=None, path=None, name=None, is_ignored=None, notes=None):
         super().__init__(id, deleted_at)

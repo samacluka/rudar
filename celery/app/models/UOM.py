@@ -6,8 +6,6 @@ from app.models.base import Base, Column
 
 class UOM(Base):
     __tablename__ = 'uoms'
-    
-    VOID = 1
 
     name = Column('name')
     symbol = Column('symbol')

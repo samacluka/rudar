@@ -4,6 +4,7 @@ logger = logging.getLogger(__name__)
 from datetime import datetime
 
 from app.models.base import Base, Column
+from app.models import DataType
 from app.utils.validator_util import validate_date
 
 class ReportParameter(Base):
@@ -15,7 +16,7 @@ class ReportParameter(Base):
     prompt_id = Column('prompt_id')
     error_notes = Column('error_notes')
     processing_cost = Column('processing_cost')
-    date_value = Column('date_value', to_db_mapper=lambda dt: dt.strftime("%Y-%m-%d %H:%M:%S") if dt else None, from_db_mapper=lambda db_val: datetime.strptime(db_val, "%Y-%m-%d %H:%M:%S") if db_val else None, validators=[validate_date])
+    date_value = Column('date_value', is_date=True)
     string_value = Column('string_value')
     number_value = Column('number_value')
     boolean_value = Column('boolean_value')
@@ -37,6 +38,13 @@ class ReportParameter(Base):
         self.string_value = string_value
         self.number_value = number_value
         self.boolean_value = boolean_value
+        
+    def getValue(self, dataTypeId: int):
+        if(dataTypeId == DataType.STRING): return self.string_value
+        elif(dataTypeId == DataType.NUMBER): return self.number_value
+        elif(dataTypeId == DataType.DATE): return self.date_value
+        elif(dataTypeId == DataType.BOOLEAN): return self.boolean_value
+        return None
         
     @classmethod
     def beforeInsertHook(cls, connection, insert_instances):
