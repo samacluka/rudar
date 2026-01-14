@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { Step, SystemSettings, UOM } from '../models';
+import { DataType, Step, SystemSettings, UOM } from '../models';
 import { LsService } from './ls.service';
 
 @Injectable({
@@ -45,6 +45,14 @@ export class StaticService {
   public getSteps(){ return this.lsGetAndSync('steps'); }
   public unsetSteps(){ return this.lsUnsetAndSync('steps'); }
   public triggerSteps(){ this._Steps.next(this.getSteps()); }
+
+  // DataTypes
+  private _DataTypes = new BehaviorSubject<DataType[]>([]);
+  public DataTypes = this._DataTypes.asObservable(); // observable (subscribable) object exposed externally
+  public setDataTypes(dataTypes: DataType[]){ this.lsSetAndSync('DataTypes', dataTypes); }
+  public getDataTypes(){ return this.lsGetAndSync('DataTypes'); }
+  public unsetDataTypes(){ return this.lsUnsetAndSync('DataTypes'); }
+  public triggerDataTypes(){ this._DataTypes.next(this.getDataTypes()); }
 
   // System Settings
   private _SystemSettings = new BehaviorSubject<SystemSettings>({} as SystemSettings);

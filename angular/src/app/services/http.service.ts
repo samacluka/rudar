@@ -30,7 +30,7 @@ export class HttpService {
       return obs;
     }
 
-    return this.get(path).pipe(tap((vals: T) => setter(vals) ));
+    return this.get(path).pipe(tap((vals: T) => setter(vals)));
   }
 
   private save<T>(path: string, entity: T): Observable<T> {
@@ -120,7 +120,7 @@ export class HttpService {
   /* *** ********** DATA TYPE ******** *** */
   /* *** ***************************** *** */
 
-  public getDataTypes = (): Observable<DataType[]> => this.getList('dataTypes');
+  public getDataTypes = (): Observable<DataType[]> => this.getWithCache('dataTypes', this.staticService.DataTypes, this.staticService.getDataTypes.bind(this.staticService), this.staticService.setDataTypes.bind(this.staticService), this.staticService.triggerDataTypes.bind(this.staticService));
 
   /* *** ************************** *** */
   /* *** ******* EVALUATIONS ****** *** */
