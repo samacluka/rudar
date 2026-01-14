@@ -1,5 +1,4 @@
 import { Component, ViewChild } from '@angular/core';
-
 import { ToolbarComponent } from '../partials/toolbar/toolbar.component';
 import { ConstantsListComponent } from "./constants-list/constants-list.component";
 import { HttpService } from '../../services/http.service';
