@@ -24,8 +24,6 @@ export class BatchesListComponent extends BaseEditableListComponent<Batch> imple
 
   override itemNameSingular: string = 'batch';
   override itemNamePlural: string = 'batches';
-  override hasUpdateable: boolean = false;
-  listData: Batch[];
 
   stepsMap: Map<number, Step>
   stepsLoaded: boolean = false;

@@ -22,8 +22,6 @@ export class PromptGroupsListComponent extends BaseEditableListOrderNumberCompon
 
   override itemNameSingular: string = 'prompt group';
   override itemNamePlural: string = 'prompt groups';
-  override hasUpdateable: boolean = false;
-  override listData: PromptGroup[];
 
   @Output() promptGroupsChange: EventEmitter<PromptGroup[]> = new EventEmitter<PromptGroup[]>();
 

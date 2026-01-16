@@ -24,8 +24,6 @@ export class ConversionsListComponent extends BaseEditableListComponent<Conversi
 
   override itemNameSingular: string = 'conversion';
   override itemNamePlural: string = 'conversions';
-  override hasUpdateable: boolean = false;
-  override listData: Conversion[];
 
   override httpGet = this.httpService.getConversions.bind(this.httpService); 
   override httpSave = this.httpService.saveConversions.bind(this.httpService); 

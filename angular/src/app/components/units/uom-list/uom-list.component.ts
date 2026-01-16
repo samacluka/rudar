@@ -27,8 +27,6 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
 
   override itemNameSingular: string = 'unit';
   override itemNamePlural: string = 'units';
-  override hasUpdateable: boolean = false;
-  override listData: UOM[];
 
   public dimensions: Dimension[];
   @Input() dimension$: Observable<Dimension[]>;

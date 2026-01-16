@@ -24,8 +24,8 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
 
   override itemNamePlural: string = 'parameters';
   override itemNameSingular: string = 'parameter';
-  override hasUpdateable: boolean = true;
-  override listData: Parameter[] = [];
+
+  override nonProtectedFields: string[] = ['orderNumber', 'variableName', 'displayName'];
   
   dataTypes: DataType[];
   dataTypeMap: Map<number, string>;

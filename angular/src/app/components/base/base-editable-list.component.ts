@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, CellEditingStartedEvent, SelectionChangedEvent, RowNodeTransaction, RowDataTransaction } from 'ag-grid-community';
+import { GetRowIdParams, GridReadyEvent, GridOptions, GridApi, ColDef, ValueFormatterParams, CellValueChangedEvent, IRowNode, RowDragEndEvent, SelectionChangedEvent, RowNodeTransaction, RowDataTransaction } from 'ag-grid-community';
 import { ToastrService } from 'ngx-toastr';
 import { Observable, Subscription } from 'rxjs';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
@@ -17,10 +17,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
   abstract itemNameSingular: string;
   abstract itemNamePlural: string;
-  abstract hasUpdateable: boolean;
-  alwaysUpdateableFields: string[] = [];
   
-  abstract listData: T[];
+  listData: T[] = [];
   selectedListData: T[] = [];
   anySelected: boolean = false;
   numSelected: number;
@@ -104,18 +102,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
     this.numSelected = this.selectedListData?.length ?? 0;
   }
 
-  protected onCellEditingStarted(event: CellEditingStartedEvent): void {
-    const isFirstClick: boolean = event.event === null; // onClick = null | onKeydown = Event // this prevents popups while tabbing
-
-    if(this.hasUpdateable && isFirstClick && !event.data.updatable && event.data.id > 0 && !this.dirtyRows.has(event.data.id) && !this.alwaysUpdateableFields.includes(event.column.getColId())) {
-      this.toastr.warning(
-        `This ${this.itemNameSingular} has batch outputs. By editing it, you may be modifying the very reason these ouputs were created. It is recommended that after editing you regenerate all outputs.`,
-        `Edit?`,
-        { timeOut: 60_000 } // one minute - or user can close manually - purposefully annoying
-      );
-    }
-  }
-
   protected onCellValueChanged(event: CellValueChangedEvent): void {
     if(event.newValue === event.oldValue){
       return;
@@ -153,7 +139,6 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
         tooltipShowDelay: 0,
         tooltipHideDelay: 3000,
         tooltipMouseTrack: true,
-        onCellEditingStarted: this.onCellEditingStarted.bind(this),
         onCellValueChanged: this.onCellValueChanged.bind(this)
     };
   }
@@ -231,9 +216,8 @@ export abstract class BaseEditableListComponent<T extends { id: number }> implem
 
     let toBeSaved: T[] = [];
     this.gridApi.forEachNode((node, i) => {
-        let item = {...node.data} as T
         if(this.dirtyRows.has(node.data.id)){
-            toBeSaved.push(item);
+            toBeSaved.push({...node.data} as T);
         }
     });
 

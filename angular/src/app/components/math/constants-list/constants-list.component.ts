@@ -23,8 +23,8 @@ export class ConstantsListComponent extends BaseMathComponent<Constant> implemen
 
   override itemNamePlural: string = 'constants';
   override itemNameSingular: string = 'constant';
-  override hasUpdateable: boolean = false;
-  override listData: Constant[] = [];
+
+  override nonProtectedFields: string[] = ['orderNumber', 'variableName', 'displayName', 'shortDescription', 'uomId'];
 
   override httpGet = this.httpService.getConstants.bind(this.httpService);
   override httpSave = this.httpService.saveConstants.bind(this.httpService);

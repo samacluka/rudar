@@ -26,8 +26,8 @@ export class ExpressionsListComponent extends BaseMathComponent<Expression> impl
 
   override itemNamePlural: string = 'expressions';
   override itemNameSingular: string = 'expression';
-  override hasUpdateable: boolean = true;
-  override listData: Expression[] = [];
+
+  override nonProtectedFields: string[] = ['orderNumber', 'variableName', 'displayName', 'shortDescription', 'uomId'];
 
   availableVariableNames: string[];
   @Input() availableVariableName$: Observable<string[]>;

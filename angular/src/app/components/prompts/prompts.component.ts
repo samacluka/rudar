@@ -9,15 +9,14 @@ import { HttpService } from '../../services/http.service';
 import { ToastrService } from 'ngx-toastr';
 import { AgGridAngular } from 'ag-grid-angular';
 import { MatButtonModule } from '@angular/material/button';
-
 import { EditableListButtonsComponent } from '../base/editable-list-buttons/editable-list-buttons.component';
-import { BaseEditableListOrderNumberComponent } from '../base/base-editable-list-order-number.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ConfirmationDialogComponent } from '../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { PromptGroupsListComponent } from "./prompt-groups-list/prompt-groups-list.component";
 import { AutocompleteEditorComponent } from '../partials/autocomplete-editor.component';
+import { BaseEditableListProtectedColumnComponent } from '../base/base-editable-list-protected-columns';
 
 @Component({
     selector: 'app-prompts',
@@ -25,13 +24,12 @@ import { AutocompleteEditorComponent } from '../partials/autocomplete-editor.com
     templateUrl: './prompts.component.html',
     styleUrl: './prompts.component.scss'
 })
-export class PromptsComponent extends BaseEditableListOrderNumberComponent<Prompt> implements OnInit {
+export class PromptsComponent extends BaseEditableListProtectedColumnComponent<Prompt> implements OnInit {
 
   override itemNameSingular: string = 'prompt';
   override itemNamePlural: string = 'prompts';
-  override hasUpdateable: boolean = true;
-  override alwaysUpdateableFields: string[] = ['name', 'prompt_group'];
-  override listData: Prompt[];
+  
+  override nonProtectedFields: string[] = ['name', 'prompt_group'];
 
   public promptGroups: PromptGroup[];
   public promptGroupsMap: Map<number, string>;
