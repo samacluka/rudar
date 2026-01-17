@@ -10,9 +10,10 @@ import { CommonModule } from '@angular/common';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionSelectionChange } from '@angular/material/core';
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
-    imports: [CommonModule, MatAutocompleteModule, MatCheckboxModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule],
+    imports: [CommonModule, MatAutocompleteModule, MatCheckboxModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule, MatDividerModule],
     template: `
     <div class="container">
       <input matInput
@@ -22,6 +23,16 @@ import { MatOptionSelectionChange } from '@angular/material/core';
         #input
         >
         <mat-autocomplete #auto="matAutocomplete" (optionSelected)="onOptionSelected($event)">
+
+          @if (allowNull && !multiple) {
+            <mat-option [value]="undefined">
+              <div class="option-container">
+                <span>{{nullDisplayText}}</span>
+              </div>
+            </mat-option>
+            <mat-divider></mat-divider>
+          }
+          
           @if (getGroup) {
             @for (group of filteredGroups | async; track group) {
               <mat-optgroup [label]="group.name">
@@ -66,14 +77,18 @@ import { MatOptionSelectionChange } from '@angular/material/core';
       .container { width: 100%; height: 100% }
       .option-container { display: flex; align-items: center }
       input { width: 100%; height: 100% }
+      mat-divider { margin: 4px 0 }
     `
 })
 export class AutocompleteEditorComponent implements AgEditorComponent {
   params: ICellEditorParams;
   options: any[] = [];
   multiple: boolean = false;
-  selectedValues: any[] = [];
+  selectedKeys: Set<any> = new Set();
   disabledKeys: Set<any> = new Set();
+  
+  allowNull: boolean = false;
+  nullDisplayText: string = '(None)';
 
   getKey: (option: any) => any;
   getDisp: (option: any) => any;
@@ -96,9 +111,12 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
     this.getDisp = params.getDisp;
     this.getGroup = params.getGroup;
     
-    let vals = this.multiple ? params.value : [params.value];
-    vals = (vals ?? []).filter(v => !!v);
-    this.selectedValues = [...vals];
+    this.allowNull = params.allowNull || false;
+    this.nullDisplayText = params.nullDisplayText || '(None)';
+    
+    let keys = this.multiple ? params.value : [params.value];
+    keys = (keys ?? []).filter(k => k !== undefined && k !== null);
+    this.selectedKeys = new Set(keys);
 
     this.setupFiltering();
   }
@@ -122,7 +140,13 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
   }
 
   getValue(): any {
-    return this.multiple ? [...this.selectedValues] : this.selectedValues[0];
+    const values = Array.from(this.selectedKeys);
+
+    if (this.multiple) {
+      return values;
+    } else {
+      return values.length > 0 ? values[0] : null;
+    }
   }
 
   private setupFiltering() {
@@ -164,7 +188,7 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
   }
 
   isSelected(option: any): boolean {
-    return this.selectedValues.includes(this.getKey(option));
+    return this.selectedKeys.has(this.getKey(option));
   }
 
   isDisabled(option: any): boolean {
@@ -174,11 +198,11 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
   toggleSelection(option: any): void {
     if (!this.multiple || this.isDisabled(option)) return;
 
-    const index: number = this.selectedValues.findIndex(val => val === option.value);
-    if (index >= 0) {
-        this.selectedValues.splice(index, 1);
+    const key = this.getKey(option);
+    if (this.selectedKeys.has(key)) {
+        this.selectedKeys.delete(key);
     } else {
-        this.selectedValues.push(option.value);
+        this.selectedKeys.add(key);
     }
   }
 
@@ -189,14 +213,21 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
         this.input.nativeElement.focus();
         event.option.deselect();
     } else {
-        this.selectedValues = [event.option.value];
-        this.params.stopEditing();
+      this.selectedKeys.clear();
+      if(event.option.value !== null) this.selectedKeys.add(event.option.value);
+      this.params.stopEditing();
     }
   }
 
   onKeyDown(event: KeyboardEvent): void {
     if (event.key === 'Enter' && !this.autocompleteTrigger.panelOpen) {
       this.close();
+    } else if (event.key === 'Escape') {
+      this.close();
+    } else if (event.key === 'Delete' || event.key === 'Backspace') {
+      if (!this.multiple && this.allowNull) {
+        this.selectedKeys.clear();
+      }
     }
   }
 
