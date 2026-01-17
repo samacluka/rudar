@@ -12,7 +12,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionSelectionChange } from '@angular/material/core';
 
 @Component({
-    selector: 'app-autocomplete-editor',
     imports: [CommonModule, MatAutocompleteModule, MatCheckboxModule, MatInputModule, ReactiveFormsModule, MatFormFieldModule],
     template: `
     <div class="container">
@@ -44,7 +43,7 @@ import { MatOptionSelectionChange } from '@angular/material/core';
             }
           }
     
-          @if (!getGroup) {
+          @else {
             @for (option of filteredOptions | async; track option) {
               <mat-option [value]="getKey(option)" [disabled]="isDisabled(option)">
                 <div class="option-container">
@@ -63,18 +62,18 @@ import { MatOptionSelectionChange } from '@angular/material/core';
         </mat-autocomplete>
       </div>
     `,
-    styles: [`
-    .container { width: 100%; height: 100% }
-    .option-container { display: flex; align-items: center }
-    input { width: 100%; height: 100% }
-  `]
+    styles: `
+      .container { width: 100%; height: 100% }
+      .option-container { display: flex; align-items: center }
+      input { width: 100%; height: 100% }
+    `
 })
 export class AutocompleteEditorComponent implements AgEditorComponent {
   params: ICellEditorParams;
   options: any[] = [];
   multiple: boolean = false;
   selectedValues: any[] = [];
-  disabledKeys: any[] = [];
+  disabledKeys: Set<any> = new Set();
 
   getKey: (option: any) => any;
   getDisp: (option: any) => any;
@@ -91,7 +90,7 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
     this.params = params as ICellEditorParams;
     this.options = params.getOptions?.() || [];
     this.multiple = params.multiple || false;
-    this.disabledKeys = params.getDisabledKeys?.(params.node) || [];
+    this.disabledKeys = new Set(params.getDisabledKeys?.(params.node) || []);
     
     this.getKey = params.getKey;
     this.getDisp = params.getDisp;
@@ -169,7 +168,7 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
   }
 
   isDisabled(option: any): boolean {
-    return this.disabledKeys.includes(this.getKey(option));
+    return this.disabledKeys.has(this.getKey(option));
   }
 
   toggleSelection(option: any): void {

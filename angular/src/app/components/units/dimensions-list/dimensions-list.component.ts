@@ -46,9 +46,9 @@ export class DimensionsListComponent extends BaseEditableListComponent<Dimension
   }
 
   override httpDeleteCallback(deleted: Dimension[]): void {
-    const deletedIds = deleted.map(pg => pg.id);
-    const promptGroups = this.listData.filter(pg => !deletedIds.includes(pg.id));
-    this.dimensionsChange.emit(promptGroups);
+    const deletedIds = new Set(deleted.map(d => d.id));
+    const dimensions = this.listData.filter(d => !deletedIds.has(d.id));
+    this.dimensionsChange.emit(dimensions);
   }
 
   override syncListDataCallback(allListData?: Dimension[]): void {

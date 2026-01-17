@@ -56,8 +56,8 @@ export class UomListComponent extends BaseEditableListComponent<UOM> implements 
   }
 
   override httpDeleteCallback(deleted: UOM[]): void {
-    const deletedIds = new Set(deleted.map(pg => pg.id));
-    const uoms = this.listData.filter(pg => !deletedIds.has(pg.id));
+    const deletedIds = new Set(deleted.map(uom => uom.id));
+    const uoms = this.listData.filter(uom => !deletedIds.has(uom.id));
     this.uomsChange.emit(uoms);
   }
 
