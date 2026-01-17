@@ -12,11 +12,12 @@
               <li mat-list-item>
                 <span>{{ func.name }} - {{ func.description }}</span>
                 @if(func.link !== null) {
-                  <a [href]="func.link" target="_blank" matTooltip="Documentation">
+                  <button matIconButton (click)="openLink(func.link)" matTooltip="Documentation">
                     <mat-icon>open_in_new</mat-icon>
-                  </a>
+                  </button>
                 }
-            </li>
+              </li>
+              <mat-divider class="func-divider"></mat-divider>
             }
           </ul>
           <hr/>

@@ -3,6 +3,8 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from "@angular/material/tooltip";
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 
 interface MathFunction {
   name: string,
@@ -12,7 +14,7 @@ interface MathFunction {
 
 @Component({
     selector: 'app-python-functions-expansion-panel',
-    imports: [MatExpansionModule, MatListModule, MatIconModule, MatTooltipModule],
+    imports: [MatExpansionModule, MatListModule, MatButtonModule, MatIconModule, MatTooltipModule, MatDividerModule],
     templateUrl: './python-functions-expansion-panel.component.html',
     styleUrl: './python-functions-expansion-panel.component.scss'
 })
@@ -155,6 +157,9 @@ export class PythonFunctionsExpansionPanelComponent {
       sum += functions.length;
     }
     return sum;
-  }  
+  }
 
+  openLink(link: string): void {
+    window.open(link, '_blank');
+  }
 }
