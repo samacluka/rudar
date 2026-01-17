@@ -187,18 +187,19 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
     );
   }
 
-  isSelected(option: any): boolean {
-    return this.selectedKeys.has(this.getKey(option));
+  isSelected(key: any, isKey: boolean = false): boolean {
+    if (!isKey) key = this.getKey(key);
+    return this.selectedKeys.has(key);
   }
 
-  isDisabled(option: any): boolean {
-    return this.disabledKeys.has(this.getKey(option));
+  isDisabled(key: any, isKey: boolean = false): boolean {
+    if (!isKey) key = this.getKey(key);
+    return this.disabledKeys.has(key);
   }
 
-  toggleSelection(option: any): void {
-    if (!this.multiple || this.isDisabled(option)) return;
+  toggleSelection(key: any): void {
+    if (!this.multiple || this.isDisabled(key, true)) return;
 
-    const key = this.getKey(option);
     if (this.selectedKeys.has(key)) {
         this.selectedKeys.delete(key);
     } else {
@@ -209,7 +210,7 @@ export class AutocompleteEditorComponent implements AgEditorComponent {
   onOptionSelected(event: any): void {
     if (this.multiple) {
         this.searchControl.setValue('');
-        this.toggleSelection(event.option);
+        this.toggleSelection(event.option.value);
         this.input.nativeElement.focus();
         event.option.deselect();
     } else {

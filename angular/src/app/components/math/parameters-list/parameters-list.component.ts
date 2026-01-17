@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { AgGridAngular } from 'ag-grid-angular';
 import { DATA_TYPE, DataType, Dimension, Parameter } from '../../../models';
-import { GridOptions, ValueFormatterParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent } from 'ag-grid-community';
+import { GridOptions, ValueFormatterParams, ValueSetterParams, ValueGetterParams, CellValueChangedEvent, EditableCallbackParams } from 'ag-grid-community';
 import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
@@ -122,7 +122,9 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
           headerName: 'Unit / Dimension',
           filter: 'agTextColumnFilter',
           field: 'DimensionOrUomId',
-          editable: true,
+          editable: (params: EditableCallbackParams): boolean => {
+            return params.data.dataTypeId === DATA_TYPE.NUMBER || params.data.dataTypeId === DATA_TYPE.STRING;
+          },
           cellEditor: AutocompleteEditorComponent,
           cellEditorParams: (params) => {
             if(params.data.dataTypeId === DATA_TYPE.NUMBER){
@@ -152,7 +154,10 @@ export class ParametersListComponent extends BaseMathComponent<Parameter> implem
             else if(params.data.dataTypeId === DATA_TYPE.STRING){
               return this.dimensionsMap?.get(params.data.dimensionId)?.name ?? '';
             }
-            return null;
+            else if(params.data.dataTypeId === DATA_TYPE.DATE || params.data.dataTypeId === DATA_TYPE.BOOLEAN){
+              return 'N/A';
+            }
+            return '';
           },
           valueGetter: (params: ValueGetterParams) => {
             if(params.data.dataTypeId === DATA_TYPE.NUMBER){
