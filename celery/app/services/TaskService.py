@@ -4,10 +4,11 @@ logger = logging.getLogger(__name__)
 
 from typing import List
 
-from app.models import Batch, Block, Report, Task, TaskStatus, Step, Prompt
-from app.services import BlocksService, AnswersService
-from app.services.SearchService import SearchService
+from app.models import Batch, Block, Report, Task, TaskStatus, Step
+from app.services.AnswersService import AnswersService 
+from app.services.BlocksService import BlocksService
 from app.services.EvaluationsService import EvaluationsService
+from app.services.SearchService import SearchService
 from app.services.PDFService.PDFService import get_and_save_blocks_by_report
 from app.utils.db_util import get_db_connection
 

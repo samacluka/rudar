@@ -11,7 +11,8 @@ from openai.types.chat import ChatCompletionMessage
 from app import Config
 from app.models import Answer, Block, Dimension, Prompt, Report, DataType, Parameter, Similarity, Task
 from app.services.ReportParametersService import parse_and_save_json
-from app.services import SearchService, ConversionsService
+from app.services.SearchService import SearchService
+from app.services.ConversionsService import ConversionsService
 from app.utils.cost_util import get_input_cost, get_output_cost
 from app.utils.url_util import get_deepseek_url, get_openai_url
 
