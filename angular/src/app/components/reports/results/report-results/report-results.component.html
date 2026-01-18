@@ -16,141 +16,148 @@
           <small [class.mx-2]="isSmallScreen"><i>Select a prompt group...</i></small>
         }
         @else {
-        <small><i>&nbsp;</i></small>
-      }
+          <small><i>&nbsp;</i></small>
+        }
 
-      <mat-chip-listbox class="chip-container" [class.mx-2]="isSmallScreen" aria-label="Prompt Group Selection" (change)="onChipSelectionChange($event)">
-        <mat-chip-option [value]="0">
-          <span class="no-wrap">
-            <i>No Group</i>
-            @if (loadingPrompts.get(0)) {
-              <mat-spinner class="ml-5px" color="warn" diameter="20"></mat-spinner>
-            }
-          </span>
-        </mat-chip-option>
-        <mat-divider [vertical]="true" class="ml-8px"></mat-divider>
-        @for (promptGroup of promptGroups; track promptGroup) {
-          <mat-chip-option [value]="promptGroup.id">
+        <mat-chip-listbox class="chip-container" [class.mx-2]="isSmallScreen" aria-label="Prompt Group Selection" (change)="onChipSelectionChange($event)">
+          <mat-chip-option [value]="0">
             <span class="no-wrap">
-              {{ promptGroup.name }}
-              @if (loadingPrompts.get(promptGroup.id)) {
+              <i>No Group</i>
+              @if (loadingPrompts.get(0)) {
                 <mat-spinner class="ml-5px" color="warn" diameter="20"></mat-spinner>
               }
             </span>
           </mat-chip-option>
-        }
-      </mat-chip-listbox>
-
-      <mat-divider class="mb-20px"></mat-divider>
-
-      @if (report && selectedPromptGroupId !== undefined && prompts?.size > 0) {
-        @for (prompt of prompts.get(selectedPromptGroupId); track prompt) {
-          <div class="custom-card">
-            <div class="custom-card-title">
-              <h3 class="m-0 lh-small" matTooltip="Prompt: {{ prompt.text }}">
-                <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
-              </h3>
-
-              <button matIconButton class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
-                <mat-icon>delete</mat-icon>
-              </button>
-            </div>
-
-            <mat-divider></mat-divider>
-
-            <div class="pxt-10">
-              @if(answersLoaded.get(selectedPromptGroupId)) {
-                <app-answer-edit
-                  [report]="report"
-                  [prompt]="prompt"
-                  [answer]="answers?.get(prompt.id)"
-                ></app-answer-edit>
-              }
-              @else if(answersLoaded.get(selectedPromptGroupId) === false) {
-                <mat-spinner diameter="20"></mat-spinner>
-              }
-            </div>
-
-          @if(shouldShowFoundParameters(selectedPromptGroupId, prompt.id)) {
-            <small class="ml-1">Expand below to see parameters</small>
-            
-            <mat-divider></mat-divider>
-
-            <mat-expansion-panel class="ng-container">
-              <mat-expansion-panel-header>
-                <mat-panel-title>
-                  <span>Parameters Found</span>
-                </mat-panel-title>
-              </mat-expansion-panel-header>
-              @for (parameter of parameters?.get(prompt.id); track parameter) {
-                <app-report-parameter-edit
-                  [parameter]="parameter"
-                  [report]="report"
-                  [prompt]="prompt"
-                  [reportParameter]="reportParameters.get(parameter.id)"
-                  [uom]="uomMap.get(parameter.uomId)"
-                ></app-report-parameter-edit>
-                <mat-divider class="report-parameter-divider"></mat-divider>
-              }
-            </mat-expansion-panel>
+          <mat-divider [vertical]="true" class="ml-8px"></mat-divider>
+          @for (promptGroup of promptGroups; track promptGroup) {
+            <mat-chip-option [value]="promptGroup.id">
+              <span class="no-wrap">
+                {{ promptGroup.name }}
+                @if (loadingPrompts.get(promptGroup.id)) {
+                  <mat-spinner class="ml-5px" color="warn" diameter="20"></mat-spinner>
+                }
+              </span>
+            </mat-chip-option>
           }
+        </mat-chip-listbox>
 
-          <mat-divider></mat-divider>
+        <mat-divider class="mb-20px"></mat-divider>
 
-          <mat-expansion-panel class="ng-container" (opened)="onSimilaritiesExpansionPanelOpened(prompt.id)">
-            <mat-expansion-panel-header>
-              <mat-panel-title>
-                <span>Related Texts</span>&nbsp;@if (loadingSimilarities.get(prompt.id)) {
-                <mat-spinner diameter="20"></mat-spinner>
-              }
-            </mat-panel-title>
-          </mat-expansion-panel-header>
-          <div class="ag-container">
-            @if (similarities?.get(prompt.id)?.length > 0){
-              <ag-grid-angular
-                [rowData]="similarities.get(prompt.id)"
-                [gridOptions]="getGridOptions()"
-                class="ag-theme-quartz"
-                style="height: 100%; width: 100%;"
-              />
+        @if (report && selectedPromptGroupId !== undefined && prompts?.size > 0) {
+          @for (prompt of prompts.get(selectedPromptGroupId); track prompt) {
+            @if(answersLoaded.get(selectedPromptGroupId) && !!answers.get(prompt.id)) {
+              <div class="custom-card">
+                <div class="custom-card-title">
+                  <h3 class="m-0 lh-small" matTooltip="Prompt: {{ prompt.text }}">
+                    <strong>{{ prompt.orderNumber }}. {{ prompt.name ?? '' }}</strong>
+                  </h3>
+
+                  <button matIconButton class="float-right" color="warn" matTooltip="Delete Outputs" (click)="openDeleteResultsConfirmationDialog(prompt.id)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+
+                <mat-divider></mat-divider>
+
+                <div class="pxt-10">
+                  <app-answer-edit
+                    [report]="report"
+                    [prompt]="prompt"
+                    [answer]="answers.get(prompt.id)"
+                  ></app-answer-edit>
+                </div>
+
+                @if(shouldShowFoundParameters(selectedPromptGroupId, prompt.id)) {
+                  <small class="ml-1">Expand below to see parameters</small>
+                  
+                  <mat-divider></mat-divider>
+
+                  <mat-expansion-panel class="ng-container">
+                    <mat-expansion-panel-header>
+                      <mat-panel-title>
+                        <span>Parameters Found</span>
+                      </mat-panel-title>
+                    </mat-expansion-panel-header>
+                    @for (parameter of parameters?.get(prompt.id); track parameter) {
+                      <app-report-parameter-edit
+                        [parameter]="parameter"
+                        [report]="report"
+                        [prompt]="prompt"
+                        [reportParameter]="reportParameters.get(parameter.id)"
+                        [uom]="uomMap.get(parameter.uomId)"
+                      ></app-report-parameter-edit>
+                      <mat-divider class="report-parameter-divider"></mat-divider>
+                    }
+                  </mat-expansion-panel>
+                }
+
+                <mat-divider></mat-divider>
+
+                <mat-expansion-panel class="ng-container" (opened)="onSimilaritiesExpansionPanelOpened(prompt.id)">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <span>Related Texts</span>&nbsp;@if (loadingSimilarities.get(prompt.id)) {
+                      <mat-spinner diameter="20"></mat-spinner>
+                    }
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <div class="ag-container">
+                  @if (similarities?.get(prompt.id)?.length > 0){
+                    <ag-grid-angular
+                      [rowData]="similarities.get(prompt.id)"
+                      [gridOptions]="getGridOptions()"
+                      class="ag-theme-quartz"
+                      style="height: 100%; width: 100%;"
+                    />
+                  }
+                  @else if(!loadingSimilarities.get(prompt.id)) {
+                    <h2>No related texts found.</h2>
+                  }
+                  </div>
+                </mat-expansion-panel>
+              </div>
             }
-            @else if(!loadingSimilarities.get(prompt.id)) {
-              <h2>No related texts found.</h2>
+            @else {
+              <h3 class="lh-small no-answer-text">
+                <span matTooltip="Prompt: {{ prompt.text }}">
+                  {{ prompt.orderNumber }}. {{ prompt.name ?? '' }}
+                </span>
+                <small>
+                  No Answer Yet
+                </small>
+              </h3>
             }
-            </div>
-          </mat-expansion-panel>
+          }
+        }
+      </div>
+    </mat-tab>
+
+    <mat-tab label="Evaluated Expressions">
+      @if (allVariablesLoaded) {
+        <div class="tab-content">
+          <app-evaluations-table
+            [evaluations]="evaluations"
+            [variables]="variables"
+            [expressions]="expressions"
+            [dataTypeMap]="dataTypeMap"
+            [isSmallScreen]="isSmallScreen">
+          </app-evaluations-table>
         </div>
       }
-    }
-  </div>
-</mat-tab>
+    </mat-tab>
 
-<mat-tab label="Evaluated Expressions">
-  @if (allVariablesLoaded) {
-    <div class="tab-content">
-      <app-evaluations-table
-        [evaluations]="evaluations"
-        [variables]="variables"
-        [expressions]="expressions"
-        [dataTypeMap]="dataTypeMap"
-        [isSmallScreen]="isSmallScreen">
-      </app-evaluations-table>
-    </div>
-  }
-</mat-tab>
-
-<mat-tab label="All Report Content">
-  <div class="tab-content">
-    @if (blocks?.length > 0) {
-      <ag-grid-angular
-        [rowData]="blocks"
-        [gridOptions]="getBlockListGridOptions()"
-        class="ag-theme-quartz"
-        [style]="'height: 100%; width: 100%; margin: 0 auto;'"
-      />
-    }
-    </div>
-  </mat-tab>
-</mat-tab-group>
+    <mat-tab label="All Report Content">
+      <div class="tab-content">
+        @if (blocks?.length > 0) {
+          <ag-grid-angular
+            [rowData]="blocks"
+            [gridOptions]="getBlockListGridOptions()"
+            class="ag-theme-quartz"
+            [style]="'height: 100%; width: 100%; margin: 0 auto;'"
+          />
+        }
+      </div>
+    </mat-tab>
+  </mat-tab-group>
 
 </app-toolbar>

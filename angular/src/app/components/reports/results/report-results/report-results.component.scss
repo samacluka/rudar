@@ -103,8 +103,18 @@
         margin-bottom: 20px;
     }
 
+    .no-answer-text {
+        margin-bottom: 12px;
+        display: flex;
+        justify-content: space-between;
+
+        small {
+            font-style: italic;
+        }
+    }
+
     .custom-card {
-        margin-bottom: 40px;
+        margin: 20px 0;
         border: 1px solid #ccc;
         overflow: visible;
 
