@@ -3,11 +3,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { Evaluation, Expression } from '../../../../models';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatButtonModule } from '@angular/material/button';
-import { GetRowIdParams, GridOptions, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
+import { CellClickedEvent, GetRowIdParams, GridOptions, ValueGetterParams, ValueSetterParams } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
 import { ActionsCellComponent } from './actions-cell.component';
 import { ModelUtil } from '../../../../utils/model-util';
 import { GeneralUtil } from '../../../../utils/general-util';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 
 @Component({
     selector: 'app-evaluations-table',
@@ -23,7 +25,11 @@ export class EvaluationsTableComponent {
   @Input() dataTypeMap: Map<number, string>;
   @Input() isSmallScreen: boolean;
 
-  constructor(){}
+  private dialogRef: MatDialogRef<ConfirmationDialogComponent>;
+
+  private hr: string = '<hr style="border: none; border-top: 1px solid #ccc; margin: 2px 0;">';
+
+  constructor(private dialog: MatDialog){}
 
   populate(expression: Expression): string {
     let exp: string = expression.expression;
@@ -66,9 +72,26 @@ export class EvaluationsTableComponent {
           wrapText: true,
           autoHeight: true,
           cellRenderer: (params: ValueGetterParams) => {
-            const originalExpression = params.data.expression;
-            const populatedExpression = this.populate(params.data as Expression);
-            return `${originalExpression}<hr style="border: none; border-top: 1px solid #ccc; margin: 2px 0;">${populatedExpression}`;
+            const maxLength: number = 100;
+            let originalExpression: string = params.data.expression;
+            let populatedExpression: string = this.populate(params.data as Expression);
+            if (originalExpression?.length > maxLength) {
+              originalExpression = `${originalExpression.slice(0, maxLength)}...`;
+              populatedExpression = `${populatedExpression.slice(0, maxLength)}...`;
+            }
+            return `${originalExpression}${this.hr}${populatedExpression}`;
+          },
+          onCellClicked: (event: CellClickedEvent) => {
+            const originalExpression = event.data.expression;
+            const populatedExpression = this.populate(event.data as Expression);
+            this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+              data: {
+                title: `Expression: ${event.data.displayName}`,
+                message: `${originalExpression}<br/>${this.hr}<br/>${populatedExpression}`,
+                confirm: false,
+                cancel: false
+              }
+            });
           }
         },
         {
@@ -92,7 +115,7 @@ export class EvaluationsTableComponent {
             const evaluation = this.evaluations?.get(params.data.id);
             const value = ModelUtil.formatValueFromDataType(evaluation) ?? '';
             const dataType = this.dataTypeMap?.get(params.data.dataTypeId) ?? '';
-            return `Type:  ${dataType}<hr style="border: none; border-top: 1px solid #ccc; margin: 2px 0;">${value}`;
+            return `Type: ${dataType}${this.hr}${value}`;
           },
           valueSetter: (params: ValueSetterParams) => {
             const evaluation = this.evaluations?.get(params.data.id);
