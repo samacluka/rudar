@@ -14,7 +14,7 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialog/confirmation-dialog.component';
 import { ToastrService } from 'ngx-toastr';
 import { MatInputModule } from '@angular/material/input';
-import { buildParameterColumns, buildExpressionColumns } from './reports-list.util';
+import { buildColumns } from './reports-list.util';
 import { BooleanFilter } from '../../../../utils/ag-grid-utils';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
@@ -175,13 +175,13 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
           headerName: 'Parameters',
           marryChildren: true,
           openByDefault: true,
-          children: buildParameterColumns(this.parameters, this.uomMap)
+          children: buildColumns(this.parameters, this.uomMap)
         },
         {
           headerName: 'Expressions',
           marryChildren: true,
           openByDefault: true,
-          children: buildExpressionColumns(this.expressions, this.uomMap)
+          children: buildColumns(this.expressions, this.uomMap)
         }
       ],
       ...Object.assign({}, this.getDefaultGridParameters(), { defaultColDef: { width: 225, suppressMovable: this.isSmallScreen } }),

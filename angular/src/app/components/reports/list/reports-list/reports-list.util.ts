@@ -1,58 +1,30 @@
 import { Parameter, Expression, DATA_TYPE, UOM } from "../../../../models";
-import { ColDef, ValueSetterParams, ValueParserParams, ValueFormatterParams, ValueSetterFunc, ValueParserFunc, ValueFormatterFunc } from 'ag-grid-community';
-import { StaticService } from "../../../../services/static.service";
+import { ColDef, ValueFormatterParams, ValueFormatterFunc } from 'ag-grid-community';
 import { BooleanFilter } from "../../../../utils/ag-grid-utils";
 
-export function buildParameterColumns(parameters: Parameter[], uomMap: Map<number, UOM>): ColDef[] {
-  return parameters?.filter(p => p !== null && p !== undefined)?.map((parameter) => {
+export function buildColumns(elements: (Expression | Parameter)[], uomMap: Map<number, UOM>): ColDef[] {
+  if (elements == null || elements == undefined || elements.length == 0) {
+    return [];
+  }
+
+  const ref: string = 'expression' in elements[0] ? 'evaluations' : 'reportParameters';
+
+  return elements.filter(e => e !== null && e !== undefined).map((elem) => {
     return {
-      headerName: parameter.displayName ? `${parameter.displayName}${getUOMSymbol(parameter.uomId, uomMap)}` : "Parameter",
-      headerTooltip: parameter.shortDescription,
-      field: `reportParameters.${parameter.id}.${getDataTypeName(parameter.dataTypeId)}Value`,
-      cellDataType: getCellDataType(parameter.dataTypeId),
-      ...getDataTypeSpecificProperties(parameter.dataTypeId),
-      editable: params => !!params.data.reportParameters[parameter.id],
-      valueSetter: (params: ValueSetterParams) => {
-        return reportParamsValueSetter(params, parameter);
-      },
-      tooltipValueGetter: (params) => {
-        if(reportParameterInError(params, parameter)){
-          return params.data.reportParameters[parameter.id].errorNotes;
-        }
-        return '';
-      },
-      cellStyle: (params) => {
-        if(reportParameterInError(params, parameter)){
+      headerName: elem.displayName ? `${elem.displayName}${getUOMSymbol(elem.uomId, uomMap)}` : elem.variableName,
+      headerTooltip: elem.shortDescription,
+      field: `${ref}.${elem.id}.${getDataTypeName(elem.dataTypeId)}Value`,
+      cellDataType: getCellDataType(elem.dataTypeId),
+      ...getDataTypeSpecificProperties(elem.dataTypeId),
+      tooltipValueGetter: (params) => params.data?.[ref]?.[elem.id]?.errorNotes,
+      cellStyle: params => {
+        if(!!params.data?.[ref]?.[elem.id]?.errorNotes){
           return {'border-color': 'red'};
         }
         return {'border-color': ''};
       }
     } as ColDef;
-  })?.filter(cd => cd !== null) ?? [];
-}
-
-export function buildExpressionColumns(expressions: Expression[], uomMap: Map<number, UOM>): ColDef[] {
-  return expressions?.filter(e => e !== null && e !== undefined)?.map((expression) => {
-    return {
-      headerName: expression.displayName ? `${expression.displayName}${getUOMSymbol(expression.uomId, uomMap)}` : 'Expression',
-      headerTooltip: expression.shortDescription,
-      field: `evaluations.${expression.id}.value`,
-      cellDataType: 'number',
-      filter: 'agNumberColumnFilter',
-      editable: params => !!params.data.evaluation[expression.id],
-      valueFormatter: numberValueFormatter,
-      valueSetter: numberValueSetter,
-      valueParser: numberValueParser,
-      tooltipValueGetter: (params) => (params.data.evaluations && params.data.evaluations[expression.id]?.errorNotes) || params.data.expression || '',
-      cellStyle: params => {
-        if(!!params.data.evaluations && !!params.data.evaluations[expression.id]?.errorNotes){
-          return {'border-color': 'red'};
-        }
-        return {'border-color': ''};
-      },
-      type: 'rightAligned'
-    } as ColDef;
-  })?.filter(cd => cd !== null) ?? [];
+  }).filter(cd => cd !== null);
 }
 
 function getDataTypeName(dataTypeId: number): string {
@@ -112,39 +84,10 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
 }
 
 function getUOMSymbol(id: number, uomMap: Map<number, UOM>): string {
-  if(id && id != 1 && uomMap && uomMap.has(id)) {
+  if(id && uomMap && uomMap.has(id)) {
     return uomMap.get(id).symbol ? ` (${uomMap.get(id).symbol})` : '';
   }
   return '';
-}
-
-function reportParameterInError(params: any, parameter: Parameter): boolean {
-  return !!params.data.reportParameters
-    && !!params.data.reportParameters[parameter.id]?.errorNotes;
-}
-
-function reportParamsValueSetter(params: ValueSetterParams, parameter: Parameter){
-  if(parameter.dataTypeId === DATA_TYPE.STRING){
-    StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
-  } else if(parameter.dataTypeId === DATA_TYPE.DATE){
-    StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
-  } else if(parameter.dataTypeId === DATA_TYPE.NUMBER){
-    return numberValueSetter(params);
-  } else if(parameter.dataTypeId === DATA_TYPE.BOOLEAN){
-    StaticService.setNestedProperty(params.data, params.colDef.field, params.newValue);
-  }
-  
-  return params.newValue !== params.oldValue;
-}
-
-const numberValueParser: ValueParserFunc = (params: ValueParserParams): number => !isNaN(Number(params.newValue)) ? Number(params.newValue) : null;
-
-const numberValueSetter: ValueSetterFunc = (params: ValueSetterParams): boolean => {
-  const val: number = Number(params.newValue);
-  if(!Number.isNaN(val)) {
-    StaticService.setNestedProperty(params.data, params.colDef.field, val);
-  }
-  return params.newValue !== params.oldValue;
 }
 
 const numberValueFormatter: ValueFormatterFunc = (params: ValueFormatterParams): string => {
