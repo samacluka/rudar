@@ -271,7 +271,7 @@ public class ReportsService {
         if(report == null) return null;
 
         byte[] content = fileStorageService.readFile(report.getName());
-        if(content.length == 0) return null;
+        if(content == null || content.length == 0) return null;
 
         report.setContent(content);
         return report;

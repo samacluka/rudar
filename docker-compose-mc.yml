@@ -55,7 +55,7 @@ services:
       - rabbitmqapp
     env_file: ".env"
     volumes:
-      - ${FILE_STORAGE_LOCATION}:/data/pdfs:z
+      - ${FILE_STORAGE_LOCATION}:/data/pdfs
     networks:
       - rudarnet
     healthcheck:

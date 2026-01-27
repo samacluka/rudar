@@ -18,8 +18,8 @@ class Config:
     MYSQL_USER                          = os.getenv('MYSQL_USER')
     MYSQL_PASSWORD                      = os.getenv('MYSQL_PASSWORD')
     
-    NLTK_DIRECTORY                      = os.getenv('NLTK_DIRECTORY', '/usr/share/nltk_data')
-    FILE_STORAGE_LOCATION               = os.getenv('FILE_STORAGE_LOCATION', '/data/pdfs')
+    NLTK_DIRECTORY                      = os.getenv('NLTK_DIRECTORY', '/usr/share/nltk_data'.replace("/", os.path.sep))
+    FILE_STORAGE_LOCATION               = os.getenv('FILE_STORAGE_LOCATION', '/data/pdfs'.replace("/", os.path.sep)) + (os.path.sep + 'celery' if ENVIRONMENT == 'dev' else '')
     
     CELERY_WORKER_NAME                  = os.getenv('CELERY_WORKER_NAME', "").replace(" ", "")
     IS_DEFAULT_WORKER                   = os.getenv("IS_DEFAULT_WORKER", "FALSE").upper() == "TRUE"
