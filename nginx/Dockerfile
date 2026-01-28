@@ -14,7 +14,7 @@ RUN npm run build.prod
 # Step 2: Build the public site
 FROM node:22 AS psbuild
 
-WORKDIR /mcapp
+WORKDIR /psapp
 
 COPY ./publicsite/package*.json ./
 COPY ./publicsite/angular.json ./
@@ -31,7 +31,7 @@ RUN mkdir -p /usr/share/nginx/html/mc
 RUN mkdir -p /usr/share/nginx/html/root
 
 COPY --from=mcbuild /mcapp/dist/rudarmc/browser /usr/share/nginx/html/mc
-COPY --from=psbuild /mcapp/dist/rudarca/browser /usr/share/nginx/html/root
+COPY --from=psbuild /psapp/dist/rudarca/browser /usr/share/nginx/html/root
 
 COPY ./nginx/nginx.conf /etc/nginx/nginx.conf
 COPY ./nginx/error502.html /usr/share/nginx/html/
