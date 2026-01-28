@@ -30,22 +30,36 @@ public class ScheduledService {
     LuceneIndexService luceneIndexService;
 
     @Scheduled(cron = "0 0 3 * * *")
-    public void copyDatabase() {
-        LOG.info("Starting database copy cron");
-        List<String> targets = appProperties.getTargetDatabases();
-        for (String target : targets) {
-            replicateData.copyDatabase(target);
+    public void runNightlyTasks() {
+        try {
+            LOG.info("Starting database copy cron");
+            List<String> targets = appProperties.getTargetDatabases();
+            for (String target : targets) {
+                replicateData.copyDatabase(target);
+            }
+        } catch (Exception ex) {
+            LOG.error("Nightly task failed: copy database", ex);
+        } finally {
+            LOG.info("Finished database copy cron");
         }
-    }
 
-    @Scheduled(cron = "0 0 4 * * *")
-    public void scheduledIndexMaintenance() {
-        luceneIndexService.optimizeIndex();
-    }
+        try {
+            LOG.info("Starting index maintenance cron");
+            luceneIndexService.optimizeIndex();
+        } catch (Exception ex) {
+            LOG.error("Nightly task failed: index maintenance", ex);
+        } finally {
+            LOG.info("Finished index maintenance cron");
+        }
 
-    @Scheduled(cron = "0 0 5 * * *")
-    public void filesystemReconciliation() {
-        reportReconciliationService.reconcileReports();
+        try {
+            LOG.info("Starting filesystem reconciliation cron");
+            reportReconciliationService.reconcileReports();
+        } catch (Exception ex) {
+            LOG.error("Nightly task failed: filesystem reconciliation", ex);
+        } finally {
+            LOG.info("Finished filesystem reconciliation cron");
+        }
     }
 
 }
