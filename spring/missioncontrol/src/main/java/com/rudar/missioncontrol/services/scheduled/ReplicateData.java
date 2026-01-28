@@ -140,12 +140,14 @@ public class ReplicateData {
 
     private void executeQueries(List<String> initQueries, List<String> copyQueries) {
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
+            connection.setAutoCommit(false);
             for (String query : initQueries) {
                 statement.execute(query);
             }
             for (String query : copyQueries) {
                 statement.execute(query);
             }
+            connection.commit();
         } catch (SQLException e) {
             LOG.error("Failed to execute replication queries", e);
         }
@@ -316,10 +318,11 @@ public class ReplicateData {
             """, target, source);
 
         String deleteReports = String.format("""
-            DELETE FROM `%s`.`reports`
-            WHERE id NOT IN (
-                SELECT id FROM `%s`.`reports` WHERE is_deleted = 0
-            );
+            DELETE tr
+            FROM `%s`.`reports` AS tr
+            LEFT JOIN `%s`.`reports` AS sr
+                ON sr.`id` = tr.`id` AND sr.`is_deleted` = 0
+            WHERE sr.`id` IS NULL;
             """, target, source);
 
         String insertParameters = String.format("""
@@ -350,10 +353,11 @@ public class ReplicateData {
             """, target, source, source, source, source);
 
         String deleteParameters = String.format("""
-            DELETE FROM `%s`.`parameters`
-            WHERE id NOT IN (
-                SELECT id FROM `%s`.`parameters` WHERE is_deleted = 0
-            );
+            DELETE tp
+            FROM `%s`.`parameters` AS tp
+            LEFT JOIN `%s`.`parameters` AS sp
+                ON sp.`id` = tp.`id` AND sp.`is_deleted` = 0
+            WHERE sp.`id` IS NULL;
             """, target, source);
 
         String insertExpressions = String.format("""
@@ -380,10 +384,11 @@ public class ReplicateData {
             """, target, source, source);
 
         String deleteExpressions = String.format("""
-            DELETE FROM `%s`.`expressions`
-            WHERE id NOT IN (
-                SELECT id FROM `%s`.`expressions` WHERE is_deleted = 0
-            );
+            DELETE te
+            FROM `%s`.`expressions` AS te
+            LEFT JOIN `%s`.`expressions` AS se
+                ON se.`id` = te.`id` AND se.`is_deleted` = 0
+            WHERE se.`id` IS NULL;
             """, target, source);
 
         String insertParameterResults = String.format("""
@@ -410,11 +415,13 @@ public class ReplicateData {
             """, target, source, source);
 
         String deleteParameterResults = String.format("""
-            DELETE FROM `%s`.`parameter_results`
-            WHERE id NOT IN (
-                SELECT id FROM `%s`.`report_parameters` 
-                WHERE is_deleted = 0 AND verified = 1
-            );
+            DELETE tpr
+            FROM `%s`.`parameter_results` AS tpr
+            LEFT JOIN `%s`.`report_parameters` AS srp
+                ON srp.`id` = tpr.`id`
+                AND srp.`is_deleted` = 0
+                AND srp.`verified` = 1
+            WHERE srp.`id` IS NULL;
             """, target, source);
 
         String insertExpressionResults = String.format("""
@@ -434,11 +441,13 @@ public class ReplicateData {
             """, target, source);
 
         String deleteExpressionResults = String.format("""
-            DELETE FROM `%s`.`expression_results`
-            WHERE id NOT IN (
-                SELECT id FROM `%s`.`evaluations` 
-                WHERE is_deleted = 0 AND verified = 1
-            );
+            DELETE ter
+            FROM `%s`.`expression_results` AS ter
+            LEFT JOIN `%s`.`evaluations` AS se
+                ON se.`id` = ter.`id`
+                AND se.`is_deleted` = 0
+                AND se.`verified` = 1
+            WHERE se.`id` IS NULL;
             """, target, source);
 
         queries.add(insertReports);
