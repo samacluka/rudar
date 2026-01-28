@@ -1,24 +1,22 @@
 package com.rudar.missioncontrol.controllers;
 
-import com.rudar.missioncontrol.config.AppProperties;
 import com.rudar.missioncontrol.models.entities.Report;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.responses.ListResponse;
 import com.rudar.missioncontrol.services.communication.RabbitMQSender;
 import com.rudar.missioncontrol.services.entities.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/reports")
 public class ReportController {
-
-    @Autowired
-    AppProperties appProperties;
 
     @Autowired
     ReportsService reportsService;
@@ -44,21 +42,25 @@ public class ReportController {
     }
 
     @GetMapping("download")
-    public ResponseEntity<byte[]> downloadFile(@RequestParam("report_id") Long id) {
-        if(appProperties.getFileStorageLocation() == null) return ResponseEntity.badRequest().build();
+    public ResponseEntity<Resource> downloadFile(@RequestParam("report_id") Long id) {
+        try {
+            Report report = reportsService.getById(id);
+            if(report == null) return ResponseEntity.notFound().build();
 
-        Report report = reportsService.downloadPDF(id);
-        if(report == null) return ResponseEntity.notFound().build();
+            Resource resource = reportsService.loadReportResource(report);
+            if(resource == null) return ResponseEntity.notFound().build();
 
-        // Set content type as PDF
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_PDF);
-        headers.setContentDisposition(ContentDisposition.builder("attachment").filename(report.getName()).build());
-        headers.setContentLength(report.getContent().length);
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_PDF);
+            headers.setContentDisposition(ContentDisposition.builder("attachment").filename(report.getName()).build());
+            headers.setContentLength(resource.contentLength());
 
-        return ResponseEntity.ok()
-                .headers(headers)
-                .body(report.getContent());
+            return ResponseEntity.ok()
+                    .headers(headers)
+                    .body(resource);
+        } catch (IOException e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
     @PostMapping
@@ -74,8 +76,6 @@ public class ReportController {
 
     @PostMapping("upload")
     public ResponseEntity<String> uploadPDF(@RequestParam("pdf") MultipartFile pdf) {
-        if(appProperties.getFileStorageLocation() == null) return ResponseEntity.badRequest().build();
-
         String errorMessage = reportsService.processUploadedPDF(pdf);
         if(errorMessage == null) return ResponseEntity.ok().build();
         else return ResponseEntity.unprocessableEntity().body(errorMessage);

@@ -9,6 +9,7 @@ import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.filters.QueryConditions;
 import com.rudar.missioncontrol.models.responses.ListResponse;
 import com.rudar.missioncontrol.services.storage.LocalFileStorageService;
+import org.springframework.core.io.Resource;
 import com.rudar.missioncontrol.utils.QueryUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -247,6 +248,12 @@ public class ReportsService {
         if(existingReport != null){
             message = pdf.getOriginalFilename() + " already exists";
         }
+        else if(appProperties.getFileStorageLocation() == null) {
+            message = "No file storage location defined";
+        }
+        else if(pdf.getOriginalFilename() == null) {
+            message = "The PDF file nme could not be read";
+        }
         else {
             try {
                 String directoryPath = fileStorageService.saveFile(pdf.getOriginalFilename(), pdf.getBytes());
@@ -266,15 +273,12 @@ public class ReportsService {
         return message;
     }
 
-    public Report downloadPDF(Long id){
-        Report report = getById(id);
-        if(report == null) return null;
+    public Resource loadReportResource(Report report) {
+        if (report == null || report.getName() == null) {
+            return null;
+        }
 
-        byte[] content = fileStorageService.readFile(report.getName());
-        if(content == null || content.length == 0) return null;
-
-        report.setContent(content);
-        return report;
+        return fileStorageService.loadFileAsResource(report.getName());
     }
 
     public void deleteById(long id, boolean hard) {

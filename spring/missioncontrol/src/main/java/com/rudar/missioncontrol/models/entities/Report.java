@@ -61,11 +61,6 @@ public class Report extends BaseModel {
     @JsonIgnoreProperties({"report", "expression", "uom"})
     private Map<Long, Evaluation> evaluations;
 
-    @Transient
-    @ToString.Exclude
-    @JsonIgnore
-    private byte[] content;
-
     @JsonIgnore
     public void setReportParametersMap(List<ReportParameter> reportParameters){
         this.reportParameters = reportParameters.stream()

@@ -4,10 +4,13 @@ import com.rudar.missioncontrol.config.AppProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -63,6 +66,27 @@ public class LocalFileStorageService {
                     });
         } catch (IOException e) {
             LOG.error(e.getMessage());
+        }
+    }
+
+    public Resource loadFileAsResource(String filename) {
+        if (!new File(appProperties.getFileStorageLocation()).exists()) {
+            LOG.info(String.format("Invalid storage directory (%s).", appProperties.getFileStorageLocation()));
+            return null;
+        }
+
+        try {
+            Path filePath = Paths.get(appProperties.getFileStorageLocation(), filename);
+            Resource resource = new UrlResource(filePath.toUri());
+            if (resource.exists() && resource.isReadable()) {
+                return resource;
+            } else {
+                LOG.info(String.format("File %s not found or not readable.", filePath));
+                return null;
+            }
+        } catch (MalformedURLException e) {
+            LOG.error(e.getMessage());
+            return null;
         }
     }
 
