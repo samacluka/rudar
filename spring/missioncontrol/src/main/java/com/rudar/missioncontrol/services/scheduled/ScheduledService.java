@@ -1,7 +1,6 @@
 package com.rudar.missioncontrol.services.scheduled;
 
 import com.rudar.missioncontrol.config.AppProperties;
-import com.rudar.missioncontrol.services.communication.RabbitMQSender;
 import com.rudar.missioncontrol.services.entities.AnswersService;
 import com.rudar.missioncontrol.services.search.LuceneIndexService;
 
@@ -22,7 +21,7 @@ public class ScheduledService {
     AppProperties appProperties;
 
     @Autowired
-    RabbitMQSender rabbitMQSender;
+    ReplicateData replicateData;
 
     @Autowired
     ReportReconciliationService reportReconciliationService;
@@ -35,7 +34,7 @@ public class ScheduledService {
         LOG.info("Starting database copy cron");
         List<String> targets = appProperties.getTargetDatabases();
         for (String target : targets) {
-            rabbitMQSender.copyDB(target);
+            replicateData.copyDatabase(target);
         }
     }
 

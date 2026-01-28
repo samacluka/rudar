@@ -11,7 +11,6 @@ from celery.signals import after_setup_logger
 from kombu import Queue, Exchange
 from app import Config, RabbitMQLogHandler
 from app.services import BatchService
-from app.services.DBCopy.copydb import sync_databases
 from app.utils.url_util import get_rabbit_url
 
 celery_app = Celery(
@@ -76,12 +75,6 @@ def process_report(batch_id=None, task_id=None):
     
     current_task.batch_id = None
     
-@celery_app.task(name='copydb')
-def rescan(target=None):
-    if target is None:
-        logger.error("No provided target database")
-    sync_databases(target)
-
 if Config.ENVIRONMENT == 'dev':
     for key, value in vars(Config).items():
         if not key.startswith('_'):
