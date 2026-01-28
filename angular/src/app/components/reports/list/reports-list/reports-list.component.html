@@ -23,9 +23,6 @@
                 <button mat-mini-fab color="primary" aria-label="Download" matTooltip="Download" [disabled]="!anySelected" (click)="downloadPDFs()">
                     <mat-icon>download_file</mat-icon>
                 </button>
-                <button mat-mini-fab color="primary" aria-label="Rescan Drive" matTooltip="Rescan Drive" (click)="openDriveRescanConfirmationDialog()">
-                    <mat-icon>sync</mat-icon>
-                </button>
             }
             <button mat-mini-fab color="primary" aria-label="Run Batch Process" matTooltip="Run Batch Process" [disabled]="totalNumReports == 0" (click)="openRunBatchDialog()">
                 <mat-icon>bolt</mat-icon>

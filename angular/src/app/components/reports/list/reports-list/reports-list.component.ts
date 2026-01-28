@@ -337,34 +337,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
     });
   }
 
-  openDriveRescanConfirmationDialog(): void {
-    this.dialogRef = this.dialog.open(ConfirmationDialogComponent, {
-      data: {
-        title: `rescan?`,
-        message: `This will syncrhonize the filesystem with the database. This operation has the highest priority and may take resources away from any currently running batch operations. Are you sure you want to recan the drive?`,
-        confirm: {
-          text: `Yes`,
-          callback: () => {
-            this.httpRescanDriveSubscription = this.httpService.rescanDrive().subscribe(() => {
-              this.toastr.success(`Rescanning of the drive has been initiated`);
-            });
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        },
-        cancel: {
-          text: `Cancel`,
-          callback: () => {
-            this.dialogRef.close();
-          },
-          that: this,
-          args: []
-        }
-      }
-    });
-  }
-
   openManageFiltersDialog(): void {
     this.dialogRef = this.dialog.open(ManageFiltersDialogComponent, {
       height: "500px",

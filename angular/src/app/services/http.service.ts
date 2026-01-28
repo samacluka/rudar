@@ -208,12 +208,6 @@ export class HttpService {
     return this.http.post<Report[]>(url, JSON.stringify(pdfNames), {headers});
   }
 
-  public rescanDrive(): Observable<void> {
-    const url: string = HttpService.prepareURL(`/api/reports/rescan`);
-    const headers = new HttpHeaders().set('Content-Type', 'application/json');
-    return this.http.post<void>(url, null, {headers});
-  }
-
   /* *** ******************************** *** */
   /* *** ******* REPORT PARAMETERS ****** *** */
   /* *** ******************************** *** */
