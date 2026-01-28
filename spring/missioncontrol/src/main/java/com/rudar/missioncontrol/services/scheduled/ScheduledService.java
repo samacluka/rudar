@@ -25,6 +25,9 @@ public class ScheduledService {
     RabbitMQSender rabbitMQSender;
 
     @Autowired
+    ReportReconciliationService reportReconciliationService;
+
+    @Autowired
     LuceneIndexService luceneIndexService;
 
     @Scheduled(cron = "0 0 3 * * *")
@@ -39,6 +42,11 @@ public class ScheduledService {
     @Scheduled(cron = "0 0 4 * * *")
     public void scheduledIndexMaintenance() {
         luceneIndexService.optimizeIndex();
+    }
+
+    @Scheduled(cron = "0 0 5 * * *")
+    public void filesystemReconciliation() {
+        reportReconciliationService.reconcileReports();
     }
 
 }

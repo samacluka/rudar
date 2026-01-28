@@ -3,7 +3,6 @@ package com.rudar.missioncontrol.controllers;
 import com.rudar.missioncontrol.models.entities.Report;
 import com.rudar.missioncontrol.models.filters.ListQuery;
 import com.rudar.missioncontrol.models.responses.ListResponse;
-import com.rudar.missioncontrol.services.communication.RabbitMQSender;
 import com.rudar.missioncontrol.services.entities.ReportsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -20,9 +19,6 @@ public class ReportController {
 
     @Autowired
     ReportsService reportsService;
-
-    @Autowired
-    RabbitMQSender rabbitMQSender;
 
     @GetMapping(params = "reportId")
     public ResponseEntity<Report> getReportResults(@RequestParam Long reportId){
@@ -85,12 +81,6 @@ public class ReportController {
     public ResponseEntity<List<Report>> getReportList(@RequestBody List<String> names){
         List<Report> reports = reportsService.getByNames(names);
         return new ResponseEntity<>(reports, HttpStatus.OK);
-    }
-
-    @PostMapping("rescan")
-    public ResponseEntity<Void> rescanDrive(){
-        rabbitMQSender.rescanDrive();
-        return ResponseEntity.ok().build();
     }
 
     @DeleteMapping

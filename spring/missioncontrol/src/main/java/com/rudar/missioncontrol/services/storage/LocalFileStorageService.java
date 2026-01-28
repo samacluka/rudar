@@ -58,7 +58,7 @@ public class LocalFileStorageService {
     public void forEachPDF(BiConsumer<String, String> method){
         Path pdfRoot = Paths.get(appProperties.getFileStorageLocation());
         try (Stream<Path> stream = Files.walk(pdfRoot)) {
-            stream.filter(this::isPDF)
+            stream.filter(LocalFileStorageService::isPDF)
                     .forEach(path -> {
                         String directoryPath = path.getParent().toAbsolutePath().toString();
                         String fileName = path.getFileName().toString();
@@ -90,7 +90,7 @@ public class LocalFileStorageService {
         }
     }
 
-    private boolean isPDF(Path path){
+    public static boolean isPDF(Path path){
         try {
             return !Files.isDirectory(path)
                     && (

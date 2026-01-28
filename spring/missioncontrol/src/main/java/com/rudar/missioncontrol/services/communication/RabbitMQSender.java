@@ -71,33 +71,6 @@ public class RabbitMQSender {
         rabbitTemplate.convertAndSend(batch.getWorkerName(), message);
     }
 
-    public void rescanDrive() {
-        String id = UUID.randomUUID().toString();
-
-        Map<String, Object> headers = new HashMap<>();
-        headers.put("lang", "py");
-        headers.put("task", "rescan_drive");
-        headers.put("id", id);
-
-        MessageProperties messageProperties = new MessageProperties();
-        messageProperties.setCorrelationId(id);
-        messageProperties.setContentType(MessageProperties.CONTENT_TYPE_JSON);
-        messageProperties.setContentEncoding("utf-8");
-        messageProperties.setDeliveryMode(MessageDeliveryMode.PERSISTENT);
-        messageProperties.setPriority(10);
-        messageProperties.setHeaders(headers);
-
-        Map<String, Object> messageBody = new HashMap<>();
-        messageBody.put("args", new Object[0]);
-        messageBody.put("kwargs", new HashMap<>());
-
-        String messageBodyJson = JSON.stringify(messageBody);
-        if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
-        Message message = new Message(messageBodyJson.getBytes(), messageProperties);
-
-        rabbitTemplate.convertAndSend("default_task_queue", message);
-    }
-
     public void copyDB(String target) {
         String id = UUID.randomUUID().toString();
 
