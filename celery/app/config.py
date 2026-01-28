@@ -22,7 +22,6 @@ class Config:
     FILE_STORAGE_LOCATION               = os.getenv('FILE_STORAGE_LOCATION', '/data/pdfs'.replace("/", os.path.sep)) + (os.path.sep + 'celery' if ENVIRONMENT == 'dev' else '')
     
     CELERY_WORKER_NAME                  = os.getenv('CELERY_WORKER_NAME', "").replace(" ", "")
-    IS_DEFAULT_WORKER                   = os.getenv("IS_DEFAULT_WORKER", "FALSE").upper() == "TRUE"
     
     RABBITMQ_HOST                       = os.getenv('RABBITMQ_HOST', 'localhost')
     RABBITMQ_PORT                       = int(os.getenv('RABBITMQ_PORT', 5672))

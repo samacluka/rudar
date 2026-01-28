@@ -41,12 +41,9 @@ if Config.CELERY_WORKER_NAME:
     steps = ".".join(allowed_steps) or ""
     queue_name = f"celery_{Config.CELERY_WORKER_NAME}:{steps}"
     queues.append(Queue(queue_name, Exchange('celery', delivery_mode=2), routing_key=queue_name, durable=True))
-
-if Config.IS_DEFAULT_WORKER:
-    queues.append(Queue('default_task_queue', Exchange('celery', delivery_mode=2), routing_key='default_task_queue', queue_arguments={'x-max-priority': 10}, durable=True, exclusive=True))
         
 if len(queues) == 0:
-    raise ValueError("No queues to subscribe to. Set either CELERY_WORKER_NAME or IS_DEFAULT_WORKER")
+    raise ValueError("No queues to subscribe to. Set either CELERY_WORKER_NAME")
 
 celery_app.conf.update(
     task_queues=queues,
