@@ -7,8 +7,7 @@ import { ToastrService } from 'ngx-toastr';
 import { finalize, forkJoin, Observable, of, shareReplay, Subscription, tap } from 'rxjs';
 import { Answer, Block, DataType, Evaluation, Expression, Parameter, Prompt, PromptGroup, Report, ReportParameter, Similarity, UOM } from "../../../../models";
 import { AgGridAngular } from 'ag-grid-angular';
-import { GridOptions, GetRowIdParams, CellClickedEvent, ValueFormatterParams, ValueGetterParams } from 'ag-grid-community';
-
+import { GridOptions, GetRowIdParams, CellClickedEvent } from 'ag-grid-community';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
@@ -24,6 +23,8 @@ import { MatDividerModule } from '@angular/material/divider';
 import { MatChipListboxChange, MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ModelUtil } from '../../../../utils/model-util';
+import { AgBooleanBadgeComponent } from '../../../partials/ag-boolean-badge.component';
+import { BooleanFilterComponent } from '../../../partials/ag-boolean-filter.component';
 
 enum TABS {
   PARAMETERS_AND_ANSWERS = 0,
@@ -165,7 +166,7 @@ export class ReportResultsComponent {
       });
   }
 
-  getGridOptions(): GridOptions {
+  getSimilaritiesListGridOptions(): GridOptions {
     return {
       columnDefs: [
         {
@@ -231,19 +232,11 @@ export class ReportResultsComponent {
         },
         {
           headerName: 'Has Embedding',
-          filter: 'agStringColumnFilter',
-          minWidth: 75,
-          valueGetter: (params: ValueGetterParams) => {
-            return params.data.hasEmbedding;
-          },
-          valueFormatter: (params: ValueFormatterParams) => {
-            if(params.value === null || params.value === undefined) return '';
-            return params.value ? 'Yes' : 'No'
-          },
-          filterValueGetter: (params: ValueGetterParams) => {
-            if(params.data.hasEmbedding === null || params.data.hasEmbedding === undefined) return '';
-            return params.data.hasEmbedding ? 'Yes' : 'No'
-          }
+          field: 'hasEmbedding',
+          cellDataType: 'boolean',
+          filter: BooleanFilterComponent,
+          cellRenderer: AgBooleanBadgeComponent,
+          minWidth: 100
         }
       ],
       defaultColDef: { flex: 1, suppressMovable: this.isSmallScreen },

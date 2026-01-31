@@ -54,7 +54,7 @@ class ReportParameter(Base):
         update_query = f"CALL _delete_report_parameters_by_report_and_parameter(%s, %s);"
         for instance in insert_instances:
             values = (instance.report_id, instance.parameter_id)
-            if values in seen and not all(values):
+            if values in seen or not all(values):
                 logger.info(f"Skipping deletion hook for: {values}")
                 continue
             seen.add(values)

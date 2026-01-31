@@ -78,7 +78,8 @@ public class QueryUtil {
                 "numberValue", "number_value",
                 "booleanValue", "boolean_value",
                 "reportStatusId", "report_status_id",
-                "isIgnored", "is_ignored",
+                "hasBlocks", "has_blocks",
+                "hasEmbeddings", "has_embeddings",
                 "id", "id"
         );
     }
@@ -195,22 +196,11 @@ public class QueryUtil {
 
     private static void appendFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         switch (filter.getFilterType()) {
-            case DATA_TYPE_NUMBER -> appendNumberOrBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
+            case DATA_TYPE_NUMBER -> appendNumberFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
+            case DATA_TYPE_BOOLEAN -> appendBooleanFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
             case DATA_TYPE_STRING -> appendTextFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
             case DATA_TYPE_DATE -> appendDateFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
             default -> throw new IllegalArgumentException("Unsupported filter type: " + filter.getFilterType());
-        }
-    }
-
-    private static void appendNumberOrBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
-        List<String> numberColumns = columnNames.values().stream().filter(k -> !k.matches("[a-z]+_value")).toList();
-        if(columnName.startsWith(DATA_TYPE_BOOLEAN)){
-            appendBooleanFilterCondition(whereClause, filter, tableAlias, columnName);
-        } else if(columnName.startsWith(DATA_TYPE_NUMBER) || numberColumns.contains(columnName)) {
-            appendNumberFilterCondition(whereClause, queryParams, filter, tableAlias, columnName, parameterName);
-        }
-        else {
-            throw new IllegalStateException("If filter type is number then column name must be either boolean or number");
         }
     }
 
@@ -308,7 +298,7 @@ public class QueryUtil {
         }
     }
 
-    private static void appendBooleanFilterCondition(StringBuilder whereClause, AgFilterModel filter, String tableAlias, String columnName) {
+    private static void appendBooleanFilterCondition(StringBuilder whereClause, Map<String, Object> queryParams, AgFilterModel filter, String tableAlias, String columnName, String parameterName) {
         if (FILTER_TYPE_BLANK.equals(filter.getType())) {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)
@@ -319,24 +309,32 @@ public class QueryUtil {
                     .append(OP_DELIMITER)
                     .append(columnName)
                     .append(OP_IS_NOT_NULL);
-        } else if ("true".equals(filter.getType())) {
+        } else if (FILTER_TYPE_EQUAL.equals(filter.getType())) {
             whereClause.append(tableAlias)
                     .append(OP_DELIMITER)
                     .append(columnName)
                     .append(OP_EQUAL)
-                    .append("1");
-        } else if ("false".equals(filter.getType())) {
-            whereClause.append(tableAlias)
-                    .append(OP_DELIMITER)
-                    .append(columnName)
-                    .append(OP_EQUAL)
-                    .append("0");
+                    .append(OP_PARAM_START)
+                    .append(parameterName);
+            queryParams.put(parameterName, parseBooleanFilterValue(filter.getFilter()));
         } else if (FILTER_TYPE_NONE.equals(filter.getType())) {
             // DNGN - Boolean None filter type must reach here
+        } else {
+            throw new IllegalStateException("Boolean filter type must be either blank, notBlank, equals, or none");
         }
-        else {
-            throw new IllegalStateException("Boolean filter type must be either blank, not blank, true, false, or none");
+    }
+
+    private static Boolean parseBooleanFilterValue(Object filterValue) {
+        if (filterValue == null) {
+            throw new IllegalStateException("Boolean filter value cannot be null when using equals");
         }
+        if (filterValue instanceof Boolean booleanValue) {
+            return booleanValue;
+        }
+        if (filterValue instanceof String stringValue) {
+            return Boolean.parseBoolean(stringValue);
+        }
+        throw new IllegalStateException("Boolean filter value must be either boolean or string");
     }
 
     private static String getTableAlias(String key) {

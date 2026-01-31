@@ -1,4 +1,3 @@
-
 import { Component, OnInit } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -15,7 +14,6 @@ import { ConfirmationDialogComponent } from '../../../dialogs/confirmation-dialo
 import { ToastrService } from 'ngx-toastr';
 import { MatInputModule } from '@angular/material/input';
 import { buildColumns } from './reports-list.util';
-import { BooleanFilter } from '../../../../utils/ag-grid-utils';
 import { ManageFiltersDialogComponent } from '../manage-filters-dialog/manage-filters-dialog.component';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -24,6 +22,8 @@ import { BaseEditableListComponent } from '../../../base/base-editable-list.comp
 import { EditableListButtonsComponent } from '../../../base/editable-list-buttons/editable-list-buttons.component';
 import { RunBatchDialogComponent } from '../run-batch-dialog/run-batch-dialog.component';
 import { BreakpointObserver } from '@angular/cdk/layout';
+import { BooleanFilterComponent } from '../../../partials/ag-boolean-filter.component';
+import { AgBooleanBadgeComponent } from '../../../partials/ag-boolean-badge.component';
 
 @Component({
     selector: 'app-reports-list',
@@ -107,9 +107,17 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
   }
 
   getReports(){
+    if (!!this.filterModels && Object.keys(this.filterModels).length == 0) {
+      this.filterModels = null;
+    }
+    if (!!this.sortModels && Object.keys(this.sortModels).length == 0) {
+      this.sortModels = null;
+    }
+    
     let oldReports: Report[] = [];
     this.gridApi?.forEachNode(node => oldReports.push(node.data as Report));
     this.gridApi?.setGridOption("loading", true);
+
     this.httpGetReportListSubscription = this.httpService.getReports(this.filterModels, this.sortModels, this.pageSize, (this.pageIndex * this.pageSize))
       .pipe(finalize(() => this.gridApi?.setGridOption("loading", false)))
       .subscribe((res: ListResponse<Report>) => {
@@ -150,16 +158,6 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               width: 400
             },
             {
-              headerName: 'Ignore',
-              headerTooltip: 'Check this field to remove this report from future processing',
-              field: `isIgnored`,
-              editable: true,
-              cellDataType: 'boolean',
-              filter: 'agNumberColumnFilter', 
-              filterParams: BooleanFilter,
-              width: 120
-            },
-            {
               headerName: 'Notes',
               field: 'notes',
               filter: 'agTextColumnFilter',
@@ -168,6 +166,22 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
               cellEditor: 'agLargeTextCellEditor',
               cellEditorPopup: true,
               width: 400
+            },
+            {
+              headerName: 'Has Blocks',
+              field: 'hasBlocks',
+              cellDataType: 'boolean',
+              filter: BooleanFilterComponent, 
+              cellRenderer: AgBooleanBadgeComponent,
+              width: 160
+            },
+            {
+              headerName: 'Has Embeddings',
+              field: 'hasEmbeddings',
+              cellDataType: 'boolean',
+              filter: BooleanFilterComponent,
+              cellRenderer: AgBooleanBadgeComponent,
+              width: 160
             }
           ]
         },

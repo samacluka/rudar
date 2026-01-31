@@ -246,12 +246,15 @@ CREATE TABLE IF NOT EXISTS `reports` (
   `is_deleted` tinyint(1) GENERATED ALWAYS AS (`deleted_at` IS NOT NULL) PERSISTENT,
   `path` varchar(300) NOT NULL,
   `name` varchar(100) NOT NULL,
-  `is_ignored` tinyint(1) unsigned NOT NULL DEFAULT 0,
   `notes` varchar(1000) DEFAULT NULL,
+  `has_blocks` tinyint(1) DEFAULT 0,
+  `has_embeddings` tinyint(1) DEFAULT 0,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE KEY `report_path_plus_name` (`path`,`name`) USING BTREE,
-  KEY `report_notes` (`notes`(100)) USING BTREE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+  KEY `report_notes` (`notes`(100)) USING BTREE,
+  KEY `report_has_blocks` (`has_blocks`) USING BTREE,
+  KEY `report_has_embeddings` (`has_embeddings`) USING BTREE
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `report_parameters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
@@ -410,6 +413,8 @@ BEGIN
 	DELETE FROM blocks
   WHERE report_id = reportId
   AND NOT(is_deleted);
+
+  CALL _update_report_flags(reportId);
    
 END//
 DELIMITER ;
@@ -506,6 +511,39 @@ BEGIN
             SIGNAL SQLSTATE '45000' 
 	        	SET MESSAGE_TEXT = 'Invalid vector length. Expected 768, 1024, or 4096.';
     END CASE;
+END//
+DELIMITER ;
+
+DELIMITER //
+CREATE PROCEDURE `_update_report_flags`(
+	IN `reportId` BIGINT
+)
+BEGIN
+	 DECLARE v_has_blocks TINYINT(1) DEFAULT 0;
+    DECLARE v_has_embeddings TINYINT(1) DEFAULT 0;
+    
+    SELECT EXISTS(
+        SELECT 1 FROM blocks 
+        WHERE report_id = reportId
+        LIMIT 1
+    ) INTO v_has_blocks;
+    
+    IF v_has_blocks = 1 THEN
+        SELECT NOT EXISTS(
+            SELECT 1 FROM blocks 
+            WHERE report_id = reportId
+            AND embedding_768 IS NULL 
+            AND embedding_1024 IS NULL 
+            AND embedding_4096 IS NULL
+            LIMIT 1
+        ) INTO v_has_embeddings;
+    END IF;
+    
+    UPDATE reports
+    SET 
+        has_blocks = v_has_blocks,
+        has_embeddings = v_has_embeddings
+    WHERE id = reportId;
 END//
 DELIMITER ;
 

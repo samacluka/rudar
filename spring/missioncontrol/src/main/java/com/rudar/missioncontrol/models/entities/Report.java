@@ -30,11 +30,14 @@ public class Report extends BaseModel {
     @Column(name="name", nullable=false, unique=true, updatable=false, length=100)
     private String name;
 
-    @Column(name="is_ignored", nullable=false)
-    private Boolean isIgnored;
-
     @Column(name="notes", length=1000)
     private String notes;
+
+    @Column(name="has_blocks", nullable=false)
+    private Boolean hasBlocks;
+
+    @Column(name="has_embeddings", nullable=false)
+    private Boolean hasEmbeddings;
 
     @Transient
     @ToString.Exclude

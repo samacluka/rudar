@@ -98,7 +98,7 @@ export class HttpService {
   /* *** ********* BLOCKS ************ *** */
   /* *** ***************************** *** */
 
-  public getBlocksByReportId = (reportId: number): Observable<Block[]> => this.getList('blocks', {'deleted': false, reportId});
+  public getBlocksByReportId = (reportId: number): Observable<Block[]> => this.getList('blocks/byReportId', { reportId });
 
   /* *** ***************************** *** */
   /* *** ********* CONSTANTS ********* *** */

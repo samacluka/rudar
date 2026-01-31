@@ -216,7 +216,6 @@ public class ReportReconciliationService {
         Report report = new Report();
         report.setPath(directory);
         report.setName(name);
-        report.setIsIgnored(Boolean.FALSE);
         return report;
     }
 

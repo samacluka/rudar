@@ -1,6 +1,13 @@
 import { FilterModel } from 'ag-grid-community';
 import { AgSortModel } from '../../../../models';
 
+const reportColumns: Map<string, string> = new Map([
+    ['name', 'Name'],
+    ['notes', 'Notes'],
+    ['hasBlocks', 'Has Blocks'],
+    ['hasEmbeddings', 'Has Embeddings']
+]);
+
 export function isValidFilter(filterModel: FilterModel, sortModels: AgSortModel[], parameters: Map<number, string>, expressions: Map<number, string>): boolean {
     let isValid: boolean = false;
 
@@ -48,7 +55,7 @@ export function generateDescription(filterModel: FilterModel, sortModels: AgSort
 function getColumnName(column: string, parameters: Map<number, string>, expressions: Map<number, string>): string {
     let split: string[] = column.split(".");
     if(split.length == 1) {
-        return split[0];
+        return reportColumns.get(split[0]);
     }
     else if(split.length == 3) {
         if(split[0] === 'reportParameters'){

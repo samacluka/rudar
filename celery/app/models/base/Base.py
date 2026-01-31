@@ -247,6 +247,9 @@ class Base:
                             values.append(instance.id)
                             cursor.execute(sql, values)
 
+                if hasattr(cls, 'afterInsertOrUpdateHook'):
+                    cls.afterInsertOrUpdateHook(connection, instances)
+
                 connection.commit()
                 return instances
 

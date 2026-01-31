@@ -17,8 +17,9 @@ public class ReportRowMapper implements RowMapper<Report> {
         report.setDeletedAt(getLocalDateTime(rs,"deleted_at"));
         report.setPath(getString(rs,"path"));
         report.setName(getString(rs,"name"));
-        report.setIsIgnored(getBoolean(rs,"is_ignored"));
         report.setNotes(getString(rs,"notes"));
+        report.setHasBlocks(getBoolean(rs,"has_blocks"));
+        report.setHasEmbeddings(getBoolean(rs,"has_embeddings"));
 
         return report;
     }

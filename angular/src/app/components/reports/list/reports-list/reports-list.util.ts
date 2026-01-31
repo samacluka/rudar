@@ -1,6 +1,7 @@
 import { Parameter, Expression, DATA_TYPE, UOM } from "../../../../models";
 import { ColDef, ValueFormatterParams, ValueFormatterFunc } from 'ag-grid-community';
-import { BooleanFilter } from "../../../../utils/ag-grid-utils";
+import { BooleanFilterComponent } from "../../../partials/ag-boolean-filter.component";
+import { AgBooleanBadgeComponent } from "../../../partials/ag-boolean-badge.component";
 
 export function buildColumns(elements: (Expression | Parameter)[], uomMap: Map<number, UOM>): ColDef[] {
   if (elements == null || elements == undefined || elements.length == 0) {
@@ -75,8 +76,8 @@ function getDataTypeSpecificProperties(dataTypeId: number): any {
       };
     case DATA_TYPE.BOOLEAN:
       return { 
-        filter: 'agNumberColumnFilter', 
-        filterParams: BooleanFilter
+        filter: BooleanFilterComponent,
+        cellRenderer: AgBooleanBadgeComponent
       };
     default:
       return {};

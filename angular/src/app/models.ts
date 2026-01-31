@@ -34,8 +34,9 @@ export interface Prompt {
 export interface Report {
     id: number,
     name: string,
-    isIgnored: boolean,
     notes: string,
+    hasBlocks: boolean,
+    hasEmbeddings: boolean,
 
     blocks: Block[],
     similarities: Similarity[],

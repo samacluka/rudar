@@ -19,11 +19,11 @@ import { ConfirmationDialogComponent } from '../../dialogs/confirmation-dialog/c
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { BooleanFilter } from '../../../utils/ag-grid-utils';
 import { CheckboxCellComponent } from '../../partials/checkbox-cell.component';
 import { WebSocketSubject } from 'rxjs/webSocket';
 import { GeneralUtil } from '../../../utils/general-util';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { BooleanFilterComponent } from '../../partials/ag-boolean-filter.component';
 
 @Component({
     selector: 'app-batches-overview',
@@ -278,10 +278,9 @@ export class BatchesOverviewComponent {
         },
         {
           headerName: 'Reviewed',
-          cellDataType: 'boolean',
           field: 'reviewed',
-          filter: 'agNumberColumnFilter',
-          filterParams: BooleanFilter,
+          cellDataType: 'boolean',
+          filter: BooleanFilterComponent,
           cellRenderer: CheckboxCellComponent,
           cellStyle: {
             'display': 'flex',
