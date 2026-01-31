@@ -25,7 +25,19 @@ public class SystemSettingsController {
     @GetMapping
     public ResponseEntity<SystemSettings> getSystemSettings() {
         SystemSettings systemSettings = new SystemSettings();
+
         systemSettings.setIsDiskEnabled(appProperties.getFileStorageLocation() != null && !appProperties.getFileStorageLocation().isBlank());
+
+        systemSettings.setDomain(appProperties.getDomain());
+
+        systemSettings.setMissionControlSubDomain(appProperties.getMcSubDomain());
+        systemSettings.setRabbitMQSubDomain(appProperties.getRabbitMqSubDomain());
+        systemSettings.setSuperSetSubDomain(appProperties.getSuperSetSubDomain());
+
+        systemSettings.setMissionControlPort(appProperties.getBackendPort());
+        systemSettings.setSuperSetPort(appProperties.getSuperSetPort());
+        systemSettings.setRabbitMQPort(String.valueOf(appProperties.getRabbitMQPort()));
+
         return ResponseEntity.ok(systemSettings);
     }
 

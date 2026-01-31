@@ -14,6 +14,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { Subscription } from 'rxjs';
+import { HttpService } from '../../../services/http.service';
+import { SystemSettings } from '../../../models';
 
 @Component({
     selector: 'app-toolbar',
@@ -26,13 +28,20 @@ export class ToolbarComponent implements OnInit {
   isSmallScreen: boolean = false;
   isSidenavOpen: boolean = false;
 
+  systemSettings: SystemSettings;
+
   breakpointSubscription: Subscription;
+  systemSettingsSubscription: Subscription;
 
   dialogRef: MatDialogRef<any> = null;
 
-  constructor(private authService: AuthService, private router: Router, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
+  constructor(private authService: AuthService, private httpService: HttpService, private router: Router, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngOnInit(): void {
+    this.systemSettingsSubscription = this.httpService.getSystemSettings().subscribe((systemSettings: SystemSettings) => {
+      this.systemSettings = systemSettings;
+    });
+
     this.breakpointSubscription = this.breakpointObserver.observe([Breakpoints.Small, Breakpoints.Handset])
       .subscribe(result => {
         this.isSmallScreen = result.matches;
@@ -48,9 +57,16 @@ export class ToolbarComponent implements OnInit {
 
   openRabbit(): void {
     const protocol: string = window.location.protocol;
-    const rabbitHost: string = window.location.hostname.replace('mc.', 'rabbit.');
-    const rabbitPort: string = window.location.port ? `:15672` : '';
-    window.open(`${protocol}//${rabbitHost}${rabbitPort}`, '_blank');
+    const host: string = window.location.hostname.replace(this.systemSettings.missionControlSubDomain, this.systemSettings.rabbitMQSubDomain);
+    const port: string = !!this.systemSettings.rabbitMQPort && this.systemSettings.rabbitMQPort !== "80" && this.systemSettings.rabbitMQPort !== "443" ? `:${this.systemSettings.rabbitMQPort}` : '';
+    window.open(`${protocol}//${host}${port}`, '_blank');
+  }
+
+  openSuperSet(): void {
+    const protocol: string = window.location.protocol;
+    const host: string = window.location.hostname.replace(this.systemSettings.missionControlSubDomain, this.systemSettings.superSetSubDomain);
+    const port: string = !!this.systemSettings.superSetPort && this.systemSettings.superSetPort !== "80" && this.systemSettings.superSetPort !== "443" ? `:${this.systemSettings.superSetPort}` : '';
+    window.open(`${protocol}//${host}${port}`, '_blank');
   }
 
   isAdmin(): boolean {

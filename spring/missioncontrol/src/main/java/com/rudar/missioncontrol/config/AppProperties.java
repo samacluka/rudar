@@ -27,6 +27,24 @@ public class AppProperties {
     @Setter(AccessLevel.NONE)
     private final Environment environment;
 
+    @Value("#{'${app.domain}'.trim()}")
+    private String domain;
+
+    @Value("#{'${app.subdomain.missioncontrol}'.trim()}")
+    private String mcSubDomain;
+
+    @Value("#{'${app.subdomain.superset}'.trim()}")
+    private String superSetSubDomain;
+
+    @Value("#{'${app.subdomain.rabbitmq}'.trim()}")
+    private String rabbitMqSubDomain;
+
+    @Value("#{'${app.port.backend}'.trim()}")
+    private String backendPort;
+
+    @Value("#{'${app.port.superset}'.trim()}")
+    private String superSetPort;
+
     @Value("#{'${spring.auth.secretkey}'.trim()}")
     private String secretKey;
 
