@@ -34,7 +34,6 @@ class TaskService:
         SearchService.index_pdf(self.report.id)
         
         self.set_tasks_last_completed_step_id(Step.REPORT_DISSECTION)
-        self.report.save_note(None, f"STP{Step.REPORT_DISSECTION}")
         return self.is_task_cancelled(Step.REPORT_DISSECTION)
         
     def run_embeddings_step(self):
@@ -48,7 +47,6 @@ class TaskService:
         
         if all(success):
             self.set_tasks_last_completed_step_id(Step.EMBEDDING_GENERATION)
-            self.report.save_note(None, f"STP{Step.EMBEDDING_GENERATION}")
             
         return self.is_task_cancelled(Step.EMBEDDING_GENERATION)
         

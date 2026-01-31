@@ -58,9 +58,9 @@
   <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
     <mat-form-field class="w-100 mx-1">
       <mat-label>Start Step</mat-label>
-      <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'" [disabled]="!selectedWorker">
+      <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'" [disabled]="!selectedWorker" (selectionChange)="firstStepSelected($event)">
         @for(step of steps; track step){
-          <mat-option [value]="step" [disabled]="(endStep && step.orderNumber > endStep.orderNumber) || disallowedByConfig(step)">
+          <mat-option [value]="step" [disabled]="disallowedByConfig(step)">
             {{ step.orderNumber }}. {{ step.name }}
             @if(step.iconName){
               <mat-icon>{{ step.iconName }}</mat-icon>
@@ -68,14 +68,17 @@
           </mat-option>
         }
       </mat-select>
+      @if (startStep?.orderNumber > endStep?.orderNumber) {
+        <mat-hint class="error-hint">The start step must be less than or equal to the end step</mat-hint>
+      }
     </mat-form-field>
   </mat-grid-tile>
   <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
     <mat-form-field class="w-100 mx-1">
       <mat-label>End Step</mat-label>
-      <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'"  [disabled]="!selectedWorker">
+      <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'"  [disabled]="!selectedWorker" (selectionChange)="firstStepSelected($event)">
         @for(step of steps; track step){
-          <mat-option [value]="step" [disabled]="(startStep && step.orderNumber < startStep.orderNumber) || disallowedByConfig(step)">
+          <mat-option [value]="step" [disabled]="disallowedByConfig(step)">
             {{ step.orderNumber }}. {{ step.name }}
             @if(step.iconName){
               <mat-icon>{{ step.iconName }}</mat-icon>
@@ -83,6 +86,9 @@
           </mat-option>
         }
       </mat-select>
+      @if (startStep?.orderNumber > endStep?.orderNumber) {
+        <mat-hint class="error-hint">The start step must be less than or equal to the end step</mat-hint>
+      }
     </mat-form-field>
   </mat-grid-tile>
 

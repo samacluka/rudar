@@ -11,7 +11,7 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatRadioModule } from '@angular/material/radio';
-import { MatSelectModule } from '@angular/material/select';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatInputModule } from '@angular/material/input';
 import { GridOptions, ValueFormatterParams, ValueGetterParams, GetRowIdParams, GridApi, GridReadyEvent, IRowNode } from 'ag-grid-community';
 import { AgGridModule } from 'ag-grid-angular';
@@ -110,10 +110,18 @@ export class RunBatchDialogComponent implements OnInit {
     return this.startStep?.orderNumber <= STEP.ANSWERS_EXTRACTION && this.endStep?.orderNumber >= STEP.ANSWERS_EXTRACTION;
   }
 
+  firstStepSelected(event: MatSelectChange): void {
+    if (!this.endStep && event.source.ngControl.name === "startStep") {
+      this.endStep = event.source.value;
+    } else if (!this.startStep && event.source.ngControl.name === "endStep") {
+      this.startStep = event.source.value;
+    }
+  }
+
   canProceed(){
     const hasName = !!this.batchName;
     const validPromptSelection = !this.requiresPrompts() || this.selectedPromptIds.size !== 0;
-    const stepsDefined = !!this.startStep && !!this.endStep;
+    const stepsDefined = this.startStep?.orderNumber <= this.endStep?.orderNumber;
     const workerSelected = !!this.selectedWorker;
 
     const basics = hasName && validPromptSelection && stepsDefined && workerSelected;

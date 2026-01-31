@@ -11,12 +11,12 @@ from app.services.PDFService.components.chunks import get_doc_text_chunked
 
 from app.models import Block, Report
 
-def _save_blocks(report: Report, blocks_dict: List[dict]):
+def _save_blocks(report: Report, blocks_dict: List[dict], skip_hooks: bool = False):
     blocks = [
         Block(report_id=report.id, text=block['text'], page_number=block['page_number'])
         for block in blocks_dict
     ]
-    Block.saveAll(blocks)
+    Block.saveAll(blocks, skip_hooks)
 
 def get_and_save_blocks_by_report(report: Report):    
     pdfio = PDFIO(report)
@@ -31,7 +31,7 @@ def get_and_save_blocks_by_report(report: Report):
     page_offset = 0
     logger.info('Extracting tables and figures')
     all_tables, all_captions, pdf_document = remove_tables_and_image_captions(pdf_document, page_offset)
-    _save_blocks(report, all_tables + all_captions)
+    _save_blocks(report, all_tables + all_captions, True) # save here to release memory
     
     logger.info('removing headers and footers')
     pdf_document = remove_headers_and_footers(pdf_document, page_offset)

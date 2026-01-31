@@ -193,7 +193,7 @@ public class ReportsService {
 
     public List<Report> save(List<Report> reports) {
         if(reports == null || reports.isEmpty()) return Collections.emptyList();
-        String insertSql = "INSERT INTO reports (path, name, notes) VALUES (?, ?, ?, ?)";
+        String insertSql = "INSERT INTO reports (path, name, notes) VALUES (?, ?, ?)";
         String updateSql = "UPDATE reports SET notes = ? WHERE id = ?";
 
         Long generatedId = null;

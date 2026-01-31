@@ -5,18 +5,20 @@ class Report(Base):
 
     path = Column('path')
     name = Column('name')
-    is_ignored = Column('is_ignored')
     notes = Column('notes', max_length=1000)
+    has_blocks = Column('has_blocks')
+    has_embeddings = Column('has_embeddings')
     
-    def __init__(self, id=None, deleted_at=None, path=None, name=None, is_ignored=None, notes=None):
+    def __init__(self, id=None, deleted_at=None, path=None, name=None, notes=None, has_blocks=None, has_embeddings=None):
         super().__init__(id, deleted_at)
         self.path = path
         self.name = name
-        self.is_ignored = is_ignored
         self.notes = notes
+        self.has_blocks = has_blocks
+        self.has_embeddings = has_embeddings
         
     def __repr__(self):
-        return f"Report(path={self.path}, name={self.name}, is_ignored={self.is_ignored})"
+        return f"Report(id={self.id}, path={self.path}, name={self.name}, note_len={len(self.notes)}, has_blocks={self.has_blocks}, has_embeddings={self.has_embeddings})"
     
     def __add_note_body(self, body: str):
         if body is None:

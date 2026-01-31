@@ -23,9 +23,13 @@
   .mx-1 { 
     margin-left: 0.15rem;
     margin-right: 0.15rem;
-   }
+  }
 
-   .xx-small {
-    font-size: xx-small;
-   }
+  .xx-small {
+  font-size: xx-small;
+  }
+
+  .error-hint {
+    color: red;
+  }
 }

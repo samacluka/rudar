@@ -64,10 +64,15 @@ public class BatchController extends BaseController<Batch> {
 
     private boolean validBatchRun(RunBatchRequest req){
         if(req.getReportIds() == null || req.getReportIds().isEmpty()) return false;
-        if(req.getStartStepId() == null || req.getEndStepId() == null) return false;
+
+        if(req.getStartStepId() == null
+                || req.getEndStepId() == null
+                || req.getStartStepId() > req.getEndStepId()) return false;
+
         if((req.getPromptIds() == null || req.getPromptIds().isEmpty())
                 && req.getStartStepId() <= Step.ANSWERS_EXTRACTION
                 && req.getEndStepId() >= Step.ANSWERS_EXTRACTION) return false;
+
         if(req.getWorkerName() == null) return false;
 
         List<Worker> workers = rabbitMQQueueService.getAllWorkers();

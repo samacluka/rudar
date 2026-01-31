@@ -176,12 +176,12 @@ class Base:
         # Execute the query
         return cls.execute_select_query_in_batches(query_template, [])
 
-    def save(self):
+    def save(self, skip_hooks: bool = False):
         saved = self.__class__.saveAll([self])
         return saved[0] if saved is not None and len(saved) > 0 else None
     
     @classmethod
-    def saveAll(cls, instances: List['Base']) -> List['Base']:
+    def saveAll(cls, instances: List['Base'], skip_hooks: bool = False) -> List['Base']:
         """
         Save a list of instances to the database. Handles both inserts and updates.
         Returns True if successful, False otherwise.
@@ -210,7 +210,7 @@ class Base:
                 
                 columns = cls.get_columns(include_transient=False)
                 
-                if hasattr(cls, 'beforeInsertHook'):
+                if not skip_hooks and hasattr(cls, 'beforeInsertHook'):
                     all_insert_instances = [inst for inst in instances if inst.id is None]
                     if len(all_insert_instances) > 0:
                         cls.beforeInsertHook(connection, all_insert_instances)
@@ -247,7 +247,7 @@ class Base:
                             values.append(instance.id)
                             cursor.execute(sql, values)
 
-                if hasattr(cls, 'afterInsertOrUpdateHook'):
+                if not skip_hooks and hasattr(cls, 'afterInsertOrUpdateHook'):
                     cls.afterInsertOrUpdateHook(connection, instances)
 
                 connection.commit()
