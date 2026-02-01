@@ -56,17 +56,11 @@ export class ToolbarComponent implements OnInit {
   }
 
   openRabbit(): void {
-    const protocol: string = window.location.protocol;
-    const host: string = window.location.hostname.replace(this.systemSettings.missionControlSubDomain, this.systemSettings.rabbitMQSubDomain);
-    const port: string = !!this.systemSettings.rabbitMQPort && this.systemSettings.rabbitMQPort !== "80" && this.systemSettings.rabbitMQPort !== "443" ? `:${this.systemSettings.rabbitMQPort}` : '';
-    window.open(`${protocol}//${host}${port}`, '_blank');
+    window.open(this.systemSettings.rabbitmqUrl, '_blank');
   }
 
   openSuperSet(): void {
-    const protocol: string = window.location.protocol;
-    const host: string = window.location.hostname.replace(this.systemSettings.missionControlSubDomain, this.systemSettings.superSetSubDomain);
-    const port: string = !!this.systemSettings.superSetPort && this.systemSettings.superSetPort !== "80" && this.systemSettings.superSetPort !== "443" ? `:${this.systemSettings.superSetPort}` : '';
-    window.open(`${protocol}//${host}${port}`, '_blank');
+    window.open(this.systemSettings.supersetUrl, '_blank');
   }
 
   isAdmin(): boolean {

@@ -28,15 +28,8 @@ public class SystemSettingsController {
 
         systemSettings.setIsDiskEnabled(appProperties.getFileStorageLocation() != null && !appProperties.getFileStorageLocation().isBlank());
 
-        systemSettings.setDomain(appProperties.getDomain());
-
-        systemSettings.setMissionControlSubDomain(appProperties.getMcSubDomain());
-        systemSettings.setRabbitMQSubDomain(appProperties.getRabbitMqSubDomain());
-        systemSettings.setSuperSetSubDomain(appProperties.getSuperSetSubDomain());
-
-        systemSettings.setMissionControlPort(appProperties.getBackendPort());
-        systemSettings.setSuperSetPort(appProperties.getSuperSetPort());
-        systemSettings.setRabbitMQPort(String.valueOf(appProperties.getRabbitMQPort()));
+        systemSettings.setRabbitmqUrl(appProperties.getRabbitmqUrl());
+        systemSettings.setSupersetUrl(appProperties.getSupersetUrl());
 
         return ResponseEntity.ok(systemSettings);
     }

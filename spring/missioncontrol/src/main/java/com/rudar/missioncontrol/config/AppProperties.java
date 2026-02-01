@@ -27,24 +27,6 @@ public class AppProperties {
     @Setter(AccessLevel.NONE)
     private final Environment environment;
 
-    @Value("#{'${app.domain}'.trim()}")
-    private String domain;
-
-    @Value("#{'${app.subdomain.missioncontrol}'.trim()}")
-    private String mcSubDomain;
-
-    @Value("#{'${app.subdomain.superset}'.trim()}")
-    private String superSetSubDomain;
-
-    @Value("#{'${app.subdomain.rabbitmq}'.trim()}")
-    private String rabbitMqSubDomain;
-
-    @Value("#{'${app.port.backend}'.trim()}")
-    private String backendPort;
-
-    @Value("#{'${app.port.superset}'.trim()}")
-    private String superSetPort;
-
     @Value("#{'${spring.auth.secretkey}'.trim()}")
     private String secretKey;
 
@@ -75,12 +57,18 @@ public class AppProperties {
     @Value("#{'${spring.rabbitmq.password}'.trim()}")
     private String rabbitMQPassword;
 
+    @Value("#{'${app.rabbitmq.management.url}'.trim()}")
+    private String rabbitmqUrl;
+
+    @Value("#{'${app.apache.superset.url}'.trim()}")
+    private String supersetUrl;
+
     private List<String> targetDatabases;
 
     @PostConstruct
     private void init() {
         this.targetDatabases = Arrays.stream(
-            Optional.ofNullable(environment.getProperty("cron.copy.database.targets")).orElse("").split(",")
+            Optional.ofNullable(environment.getProperty("app.cron.copy.database.targets")).orElse("").split(",")
         ).filter(t -> !t.isBlank()).map(String::trim).toList();
 
         if(this.apiKey != null && this.apiKey.length() < 50){

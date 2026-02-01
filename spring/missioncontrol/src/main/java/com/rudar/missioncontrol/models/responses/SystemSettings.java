@@ -10,13 +10,6 @@ import lombok.NoArgsConstructor;
 public class SystemSettings {
     private Boolean isDiskEnabled;
 
-    private String domain;
-
-    private String missionControlSubDomain;
-    private String superSetSubDomain;
-    private String rabbitMQSubDomain;
-
-    private String missionControlPort;
-    private String superSetPort;
-    private String rabbitMQPort;
+    private String rabbitmqUrl;
+    private String supersetUrl;
 }

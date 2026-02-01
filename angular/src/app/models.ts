@@ -196,15 +196,8 @@ export interface UserDTO extends User {
 export interface SystemSettings {
     isDiskEnabled: boolean,
 
-    domain: string,
-
-    missionControlSubDomain: string,
-    superSetSubDomain: string,
-    rabbitMQSubDomain: string,
-
-    missionControlPort: string,
-    superSetPort: string,
-    rabbitMQPort: string
+    rabbitmqUrl: string,
+    supersetUrl: string
 }
 
 export interface Batch {
