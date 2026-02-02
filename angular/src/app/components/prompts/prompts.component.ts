@@ -160,7 +160,6 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
         },
         {
           headerName: 'Chained Prompts',
-          headerTooltip: 'Answers from these prompts will be included in the LLM context.',
           field: 'chainedPromptIds',
           filter: 'agTextColumnFilter',
           editable: true,
@@ -168,7 +167,7 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
           flex: 2,
           cellEditorParams: {
             getOptions: () => this.listData,
-            getDisabledKeys: (thisNode: IRowNode) => thisNode.data.id,
+            getDisabledKeys: (thisNode: IRowNode) => [thisNode.data.id],
             multiple: true,
             getKey: (option: any) => option.id,
             getDisp: (option: any) => option.name

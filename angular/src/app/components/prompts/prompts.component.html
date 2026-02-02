@@ -27,7 +27,7 @@
         </mat-grid-tile>
     </mat-grid-list>
 
-    @if (parametersLoaded) {
+    @if (parametersLoaded && promptGroupsMap?.size) {
         <!-- 50px=prompt list header size -->
         <ag-grid-angular
             [rowData]="listData"
