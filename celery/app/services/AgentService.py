@@ -60,15 +60,10 @@ class MessageFormatter:
             if chained_answer is None:
                 continue
 
-            if isinstance(chained_answer, dict):
-                answer_text = chained_answer.get("answer")
-                prompt_name = chained_answer.get("prompt_name")
-                prompt_text = chained_answer.get("prompt_text")
-            else:
-                answer_text = getattr(chained_answer, "answer", None)
-                chained_prompt = getattr(chained_answer, "prompt", None)
-                prompt_name = getattr(chained_prompt, "name", None) if chained_prompt else None
-                prompt_text = getattr(chained_prompt, "text", None) if chained_prompt else None
+            answer_text = getattr(chained_answer, "answer", None)
+            chained_prompt = getattr(chained_answer, "prompt", None)
+            prompt_name = getattr(chained_prompt, "name", None) if chained_prompt else None
+            prompt_text = getattr(chained_prompt, "text", None) if chained_prompt else None
 
             if answer_text is None or str(answer_text).strip() == "":
                 continue
@@ -76,9 +71,9 @@ class MessageFormatter:
             label = prompt_name or prompt_text or "Related prompt"
 
             if prompt_text and prompt_text != label:
-                lines.append(f"- {label}: {answer_text}\n  Prompt: {prompt_text}")
+                lines.append(f"{MessageFormatter.SECTION_DELIMITER}Question: {prompt_text}\nAnswer: {answer_text}")
             else:
-                lines.append(f"- {label}: {answer_text}")
+                lines.append(f"{MessageFormatter.SECTION_DELIMITER}{label}: {answer_text}")
 
         if not lines:
             return []
@@ -86,7 +81,7 @@ class MessageFormatter:
         return [
             {
                 "role": "user",
-                "content": "Here are answers to related prompts that may help:\n" + "\n".join(lines)
+                "content": MessageFormatter.LINE_BREAK.join(lines)
             }
         ]
     
