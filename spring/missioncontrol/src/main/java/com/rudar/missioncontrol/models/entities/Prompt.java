@@ -36,6 +36,9 @@ public class Prompt extends BaseModel {
     @ToString.Exclude
     private transient List<Long> parameterIds;
 
+    @ToString.Exclude
+    private transient List<Long> chainedPromptIds;
+
     private transient Boolean updatable;
 
     public void setParameters(List<Parameter> parameters) {

@@ -10,6 +10,7 @@ class Prompt(Base):
     
     similarities = []
     parameters = []
+    chained_answers = []
     
     def __init__(self, id=None, deleted_at=None, name=None, text=None, order_number=None):
         super().__init__(id, deleted_at)

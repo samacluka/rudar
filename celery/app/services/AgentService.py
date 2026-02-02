@@ -46,6 +46,49 @@ class MessageFormatter:
 
     def get_final_attempt_message(self):
         return { "role": "user", "content": "FINAL ATTEMPT: Provide your best final answer now based on all information gathered." }
+
+    def get_chained_answer_messages(self, prompt: Prompt) -> List[Dict[str, Any]]:
+        if prompt is None:
+            return []
+
+        chained_answers = getattr(prompt, "chained_answers", None)
+        if not chained_answers:
+            return []
+
+        lines = []
+        for chained_answer in chained_answers:
+            if chained_answer is None:
+                continue
+
+            if isinstance(chained_answer, dict):
+                answer_text = chained_answer.get("answer")
+                prompt_name = chained_answer.get("prompt_name")
+                prompt_text = chained_answer.get("prompt_text")
+            else:
+                answer_text = getattr(chained_answer, "answer", None)
+                chained_prompt = getattr(chained_answer, "prompt", None)
+                prompt_name = getattr(chained_prompt, "name", None) if chained_prompt else None
+                prompt_text = getattr(chained_prompt, "text", None) if chained_prompt else None
+
+            if answer_text is None or str(answer_text).strip() == "":
+                continue
+
+            label = prompt_name or prompt_text or "Related prompt"
+
+            if prompt_text and prompt_text != label:
+                lines.append(f"- {label}: {answer_text}\n  Prompt: {prompt_text}")
+            else:
+                lines.append(f"- {label}: {answer_text}")
+
+        if not lines:
+            return []
+
+        return [
+            {
+                "role": "user",
+                "content": "Here are answers to related prompts that may help:\n" + "\n".join(lines)
+            }
+        ]
     
     def gen_augmentation(self, similarities: List[Similarity]) -> str:
         if similarities is None:
@@ -239,8 +282,10 @@ class AgentState:
     def __init__(self, prompt: Prompt, formatter: MessageFormatter, max_iterations: int = 6):
         self.prompt = prompt
         self.formatter = formatter
+        chained_messages = formatter.get_chained_answer_messages(prompt)
         self.messages = [
             {"role": "system", "content": formatter.get_system_prompt(max_iterations)},
+            *chained_messages,
             {"role": "user", "content": prompt.text}
         ]
         self.iteration = 0

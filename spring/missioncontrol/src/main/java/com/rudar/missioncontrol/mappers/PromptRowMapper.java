@@ -24,10 +24,18 @@ public class PromptRowMapper implements RowMapper<Prompt> {
         prompt.setUpdatable(getBoolean(rs, "updatable"));
 
         String parameterIdString = getString(rs, "parameter_ids");
-        if(parameterIdString == null) return prompt;
-        String[] parameterIdStrings = parameterIdString.split(",");
-        List<Long> parameterIds = Arrays.stream(parameterIdStrings).filter(Objects::nonNull).map(Long::parseLong).toList();
-        prompt.setParameterIds(parameterIds);
+        if(parameterIdString != null) {
+            String[] parameterIdStrings = parameterIdString.split(",");
+            List<Long> parameterIds = Arrays.stream(parameterIdStrings).filter(Objects::nonNull).map(Long::parseLong).toList();
+            prompt.setParameterIds(parameterIds);
+        }
+
+        String chainedPromptIdString = getString(rs, "chained_prompt_ids");
+        if(chainedPromptIdString != null) {
+            String[] chainedPromptIdStrings = chainedPromptIdString.split(",");
+            List<Long> chainedPromptIds = Arrays.stream(chainedPromptIdStrings).filter(Objects::nonNull).map(Long::parseLong).toList();
+            prompt.setChainedPromptIds(chainedPromptIds);
+        }
 
         return prompt;
     }

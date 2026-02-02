@@ -33,6 +33,7 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
 
   public promptGroups: PromptGroup[];
   public promptGroupsMap: Map<number, string>;
+  public promptMap: Map<number, string>;
 
   public parameters: Parameter[];
   public parameterMap: Map<number, string>;
@@ -56,6 +57,31 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
       this.parameterMap = new Map( this.parameters?.map(c => [c.id, c.displayName ?? '']) );
       setTimeout(() => this.parametersLoaded = true);
     });
+  }
+
+  override httpGetCallback(retrievedListData?: Prompt[]): void {
+    this.refreshPromptMap(retrievedListData);
+  }
+
+  override httpSaveCallback(oldRowsToSave: Prompt[], newSavedRows: Prompt[]): void {
+    this.refreshPromptMap();
+  }
+
+  override httpDeleteCallback(deleted: Prompt[]): void {
+    this.refreshPromptMap();
+  }
+
+  override syncListDataCallback(allListData?: Prompt[]): void {
+    this.refreshPromptMap(allListData);
+  }
+
+  private refreshPromptMap(prompts: Prompt[] = null): void {
+    const map = new Map<number, string>();
+    const source = prompts ?? this.listData;
+    (source ?? []).forEach(prompt => {
+      map.set(prompt.id, prompt.name ?? '');
+    });
+    this.promptMap = map;
   }
 
   getGridOptions(): GridOptions {
@@ -131,6 +157,28 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
           valueFormatter: (params: ValueFormatterParams) => {
             return params.value?.map(id => this.parameterMap?.get(id) ?? '')?.join(', ');
           }
+        },
+        {
+          headerName: 'Chained Prompts',
+          headerTooltip: 'Answers from these prompts will be included in the LLM context.',
+          field: 'chainedPromptIds',
+          filter: 'agTextColumnFilter',
+          editable: true,
+          cellEditor: AutocompleteEditorComponent,
+          flex: 2,
+          cellEditorParams: {
+            getOptions: () => this.listData,
+            getDisabledKeys: (thisNode: IRowNode) => thisNode.data.id,
+            multiple: true,
+            getKey: (option: any) => option.id,
+            getDisp: (option: any) => option.name
+          },
+          filterValueGetter: (params: ValueGetterParams) => {
+            return params.data.chainedPromptIds?.map(id => this.promptMap?.get(id) ?? '')?.join(', ');
+          },
+          valueFormatter: (params: ValueFormatterParams) => {
+            return params.value?.map(id => this.promptMap?.get(id) ?? '')?.join(', ');
+          }
         }
       ],
       ...this.getDefaultGridParameters() 
@@ -184,6 +232,7 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
 
   override preInsertDuplicateRowCallback(newRow: Prompt, index: number): Prompt {
     newRow.parameterIds = [];
+    newRow.chainedPromptIds = [];
     return newRow;
   }
 

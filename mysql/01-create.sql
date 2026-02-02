@@ -227,6 +227,22 @@ CREATE TABLE IF NOT EXISTS `prompts` (
   CONSTRAINT `FK_prompt_prompt_group` FOREIGN KEY (`prompt_group_id`) REFERENCES `prompt_groups` (`id`) ON DELETE SET NULL ON UPDATE NO ACTION
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS `prompt_chains` (
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `deleted_at` timestamp NULL DEFAULT NULL,
+  `is_deleted` tinyint(1) GENERATED ALWAYS AS (`deleted_at` IS NOT NULL) PERSISTENT,
+  `prompt_id` bigint(20) unsigned NOT NULL,
+  `chained_prompt_id` bigint(20) unsigned NOT NULL,
+  PRIMARY KEY (`id`) USING BTREE,
+  UNIQUE KEY `unique_prompt_chains_prompt_id_chained_prompt_id` (`prompt_id`, `chained_prompt_id`) USING BTREE,
+  KEY `prompt_id` (`prompt_id`) USING BTREE,
+  KEY `chained_prompt_id` (`chained_prompt_id`) USING BTREE,
+  CONSTRAINT `FK_prompt_chains_prompt` FOREIGN KEY (`prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
+  CONSTRAINT `FK_prompt_chains_chained_prompt` FOREIGN KEY (`chained_prompt_id`) REFERENCES `prompts` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 CREATE TABLE IF NOT EXISTS `prompt_groups` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
@@ -631,6 +647,10 @@ CREATE TRIGGER `_before_update_prompts` BEFORE UPDATE ON `prompts` FOR EACH ROW 
       UPDATE answers
       SET deleted_at = CURRENT_TIMESTAMP
       WHERE prompt_id = NEW.id AND NOT(is_deleted);
+
+      UPDATE prompt_chains
+      SET deleted_at = CURRENT_TIMESTAMP
+      WHERE (prompt_id = NEW.id OR chained_prompt_id = NEW.id) AND NOT(is_deleted);
 
       UPDATE parameters
       SET prompt_id = NULL

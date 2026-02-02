@@ -75,7 +75,7 @@ class PromptsService:
         params.append(offset)
 
         return Prompt.execute_select_query(query, params)
-    
+
     @staticmethod
     def generate_and_save_prompt_embeddings(prompts: List[Prompt]) -> List[Prompt]:       
         if len(prompts) == 0:

@@ -34,11 +34,13 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
                 SELECT
                     p.*,
                     GROUP_CONCAT(DISTINCT pa.id ORDER BY pa.id ASC SEPARATOR ',') AS parameter_ids,
+                    GROUP_CONCAT(DISTINCT pc.chained_prompt_id ORDER BY pc.chained_prompt_id ASC SEPARATOR ',') AS chained_prompt_ids,
                     NOT (EXISTS (SELECT 1 FROM similarities s WHERE s.prompt_id = p.id)
                     OR EXISTS (SELECT 1 FROM answers a WHERE a.prompt_id = p.id)
                     OR EXISTS (SELECT 1 FROM report_parameters rp WHERE rp.prompt_id = p.id)) AS updatable
                 FROM prompts p
                 LEFT JOIN parameters pa ON pa.prompt_id = p.id AND pa.is_deleted = 0
+                LEFT JOIN prompt_chains pc ON pc.prompt_id = p.id AND pc.is_deleted = 0
                 WHERE p.is_deleted = 0 %s
                 GROUP BY p.id
                 ORDER BY p.order_number
@@ -62,24 +64,27 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
     public List<Prompt> save(Collection<Prompt> promptsCollection){
         List<Prompt> prompts = (List<Prompt>) promptsCollection;
 
-        // banking on consistent indexes
-        // save parameters in map by index
+        // save in map by index
         Map<Integer, List<Long>> promptParameterIdsMap = new HashMap<>();
+        Map<Integer, List<Long>> promptChainedPromptIdsMap = new HashMap<>();
         for(int i = 0; i < prompts.size(); i++){
             promptParameterIdsMap.put(i, prompts.get(i).getParameterIds());
+            promptChainedPromptIdsMap.put(i, prompts.get(i).getChainedPromptIds());
         }
 
         // use save and flush
-        // this blows away transient fields (parameterIds)
+        // this blows away transient fields (parameterIds, chainedPromptIds)
         prompts = super.save(prompts);
 
-        // reset cached parameterIds
+        // reset cached parameterIds, chainedPromptIds
         for(int i = 0; i < prompts.size(); i++){
             prompts.get(i).setParameterIds(promptParameterIdsMap.get(i));
+            prompts.get(i).setChainedPromptIds(promptChainedPromptIdsMap.get(i));
         }
 
-        // save parameterIds
+        // save parameterIds, chainedPromptIds
         this.updatePromptParameters(prompts);
+        this.updatePromptChains(prompts);
 
         return prompts;
     }
@@ -105,6 +110,40 @@ public class PromptsService extends BaseServiceImpl<Prompt, PromptsRepository> {
         } catch(DataAccessException e) {
             LOG.error(e.getMessage());
             return false;
+        }
+    }
+
+    @Transactional
+    private void updatePromptChains(Collection<Prompt> prompts) {
+        for(Prompt prompt : prompts){
+            List<Long> chainedPromptIds = prompt.getChainedPromptIds();
+            if (chainedPromptIds != null) {
+                chainedPromptIds = chainedPromptIds.stream().filter(Objects::nonNull).distinct().toList();
+                prompt.setChainedPromptIds(chainedPromptIds);
+            }
+
+            if (chainedPromptIds == null || chainedPromptIds.isEmpty()) {
+                db.update("UPDATE prompt_chains SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id = ? AND is_deleted = 0", prompt.getId());
+            } else {
+                List<Long> existingChainedPromptIds = db.queryForList("SELECT chained_prompt_id FROM prompt_chains WHERE prompt_id = ? AND is_deleted = 0", Long.class, prompt.getId());
+
+                for (Long existingChainedPromptId : existingChainedPromptIds) {
+                    if (!chainedPromptIds.contains(existingChainedPromptId)) {
+                        db.update("UPDATE prompt_chains SET deleted_at = CURRENT_TIMESTAMP WHERE prompt_id = ? AND chained_prompt_id = ? AND is_deleted = 0", prompt.getId(), existingChainedPromptId);
+                    }
+                }
+
+                for (Long chainedPromptId : chainedPromptIds) {
+                    if (existingChainedPromptIds.contains(chainedPromptId)) {
+                        continue;
+                    }
+
+                    int revived = db.update("UPDATE prompt_chains SET deleted_at = NULL WHERE prompt_id = ? AND chained_prompt_id = ? AND is_deleted = 1", prompt.getId(), chainedPromptId);
+                    if (revived == 0) {
+                        db.update("INSERT INTO prompt_chains (prompt_id, chained_prompt_id) VALUES (?, ?)", prompt.getId(), chainedPromptId);
+                    }
+                }
+            }
         }
     }
 

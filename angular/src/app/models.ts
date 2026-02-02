@@ -28,6 +28,7 @@ export interface Prompt {
     text: string,
     orderNumber: number,
     parameterIds: number[],
+    chainedPromptIds: number[],
     updatable: boolean
 }
 

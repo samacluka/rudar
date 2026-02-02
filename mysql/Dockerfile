@@ -1,4 +1,4 @@
-FROM mariadb:11.8.1-rc
+FROM mariadb:12.2.1-rc
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends bash gosu && \
