@@ -43,7 +43,7 @@ import { MatDividerModule } from '@angular/material/divider';
                         <mat-checkbox
                           [checked]="isSelected(option)"
                           [disabled]="isDisabled(option)"
-                          (click)="$event.stopPropagation(); toggleSelection(option)"
+                          (click)="$event.stopPropagation(); toggleSelection(getKey(option))"
                         ></mat-checkbox>
                       }
                       <span>{{getDisp(option)}}</span>
@@ -62,7 +62,7 @@ import { MatDividerModule } from '@angular/material/divider';
                     <mat-checkbox
                       [checked]="isSelected(option)"
                       [disabled]="isDisabled(option)"
-                      (click)="$event.stopPropagation(); toggleSelection(option)"
+                      (click)="$event.stopPropagation(); toggleSelection(getKey(option))"
                     ></mat-checkbox>
                   }
                   <span>{{getDisp(option)}}</span>
