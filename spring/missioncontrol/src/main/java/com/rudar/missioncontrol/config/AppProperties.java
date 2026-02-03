@@ -33,7 +33,7 @@ public class AppProperties {
     @Value("#{'${api.security.key}'.trim()}")
     private String apiKey;
 
-    @Value("#{'${lucene.index.path:lucene-index}'.trim()}")
+    @Value("#{'${lucene.index.path}'.trim()}")
     private String luceneIndexPath;
 
     @Value("#{'${spring.application.name}'.trim()}")

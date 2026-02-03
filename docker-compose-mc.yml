@@ -53,6 +53,7 @@ services:
     env_file: ".env"
     volumes:
       - ${FILE_STORAGE_LOCATION}:/data/pdfs
+      - ${LUCENE_INDEX_LOCATION}:/data/lucene
     networks:
       - rudarnet
     healthcheck:

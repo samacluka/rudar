@@ -19,6 +19,6 @@ WORKDIR /app
 
 COPY --from=build /app/target/missioncontrol.jar app.jar
 
-VOLUME ["/data/pdfs"]
+VOLUME ["/data/pdfs", "/data/lucene"]
 
 ENTRYPOINT ["tini", "--", "java", "-jar", "app.jar"]
