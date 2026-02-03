@@ -7,7 +7,7 @@ COPY ./spring/missioncontrol/src ./src
 
 RUN mvn clean package
 
-FROM openjdk:21-jdk-slim
+FROM eclipse-temurin:21-jre-ubi10-minimal
 
 RUN apt-get update && \
     apt-get upgrade -y && \
