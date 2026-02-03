@@ -13,7 +13,7 @@ class Config:
     DEEPSEEK_API_KEY                    = os.getenv('DEEPSEEK_API_KEY')
     
     MYSQL_HOST                          = os.getenv('MYSQL_HOST', 'localhost')
-    MYSQL_PORT                          = int(os.getenv('MYSQL_PORT', 3306))
+    MYSQL_PORT                          = int(os.getenv('MYSQL_PORT', 3306)) + (0 if ENVIRONMENT == 'dev' else 10000)
     MYSQL_DATABASE                      = os.getenv('MYSQL_DATABASE', 'rudar')
     MYSQL_USER                          = os.getenv('MYSQL_USER')
     MYSQL_PASSWORD                      = os.getenv('MYSQL_PASSWORD')
@@ -24,7 +24,7 @@ class Config:
     CELERY_WORKER_NAME                  = os.getenv('CELERY_WORKER_NAME', "").replace(" ", "")
     
     RABBITMQ_HOST                       = os.getenv('RABBITMQ_HOST', 'localhost')
-    RABBITMQ_PORT                       = int(os.getenv('RABBITMQ_PORT', 5672))
+    RABBITMQ_PORT                       = int(os.getenv('RABBITMQ_PORT', 5672)) + (0 if ENVIRONMENT == 'dev' else 10000)
     RABBITMQ_USERNAME                   = os.getenv('RABBITMQ_DEFAULT_USER', 'guest')
     RABBITMQ_PASSWORD                   = os.getenv('RABBITMQ_DEFAULT_PASS', 'guest')
     RABBITMQ_VHOST                      = os.getenv('RABBITMQ_VHOST', '/')
