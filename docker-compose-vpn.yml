@@ -5,9 +5,6 @@ services:
     hostname: ${TS_HOSTNAME}
     restart: unless-stopped
     env_file: ".env"
-    volumes:
-      - ${TAILSCALE_DIRECTORY}:/var/lib/tailscale
-      - /dev/net/tun:/dev/net/tun
     networks:
       - rudarnet
     network_mode: host
