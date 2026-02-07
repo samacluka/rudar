@@ -89,7 +89,7 @@ services:
       - "53306:53306"
     volumes:
       - /mnt/ssd/rudar_root/data/ssl:/etc/nginx/ssl:ro
-      - /mnt/ssd/rudar_root/data/logs/nginx:/var/log/nginx
+      - /home/luka/data/logs/nginx:/var/log/nginx
     networks:
       - rudarnet
 

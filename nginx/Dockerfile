@@ -29,7 +29,6 @@ FROM nginx:alpine
 
 RUN mkdir -p /usr/share/nginx/html/mc
 RUN mkdir -p /usr/share/nginx/html/root
-RUN mkdir -p /etc/nginx/ssl
 
 COPY --from=mcbuild /mcapp/dist/rudarmc/browser /usr/share/nginx/html/mc
 COPY --from=psbuild /psapp/dist/rudarca/browser /usr/share/nginx/html/root
