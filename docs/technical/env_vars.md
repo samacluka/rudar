@@ -15,7 +15,7 @@
 | MISSION_CONTROL_SUBDOMAIN | Subdomain for mission control | \<subdomain> |
 | SUPERSET_SUBDOMAIN | Subdomain for superset | \<subdomain> |
 | RABBIT_MQ_SUBDOMAIN | Subdomain for rabbitmq | \<subdomain> |
-| MYSQL_SUBDOMAIN | Subdomain for database | \<subdomain> |
+| MARIADB_SUBDOMAIN | Subdomain for mariadb | \<subdomain> |
 
 ## MySQL Configuration
 | Env Var Name | Description | Possible Values |

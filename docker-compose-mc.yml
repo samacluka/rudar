@@ -9,8 +9,11 @@ services:
         condition: on-failure
         max_attempts: 5
     env_file: ".env"
+    ports:
+      - "${MYSQL_PORT}:${MYSQL_PORT}"
     volumes:
       - db_vol:/var/lib/mysql
+      - /home/luka/data/ssl/mc:/etc/mysql/certs:ro
     networks:
       - rudarnet
 
