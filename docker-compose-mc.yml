@@ -56,6 +56,7 @@ services:
     env_file: ".env"
     volumes:
       - ${FILE_STORAGE_LOCATION}:/data/pdfs
+      - ${LUCENE_INDEX_LOCATION}:/data/lucene
     networks:
       - rudarnet
     healthcheck:
@@ -89,8 +90,8 @@ services:
       - "443:443"
       - "5672:5672"
     volumes:
-      - /home/luka/data/ssl:/etc/nginx/ssl:ro
-      - /home/luka/data/logs/nginx:/var/log/nginx
+      - ${SSL_DIRECTORY}:/etc/nginx/ssl:ro
+      - ${NGINX_LOGS_DIRECTORY}:/var/log/nginx
     networks:
       - rudarnet
 

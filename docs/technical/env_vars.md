@@ -80,6 +80,9 @@
 | DB_DIRECTORY | Directory for database files | \<path> |
 | NLTK_DIRECTORY | Directory for natural language toolkit's cache | \<path> |
 | FILE_STORAGE_LOCATION | Directory where PDFs should be saved | \<path> |
+| LUCENE_INDEX_LOCATION | Directory lucene indexes should be saved | \<path> |
+| SSL_DIRECTORY | Directory for all ssl certificates | \<path> |
+| NGINX_LOGS_DIRECTORY | Directory for nginx logs | \<path> |
 
 ## RabbitMQ Configuration
 | Env Var Name | Description | Possible Values |

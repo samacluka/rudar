@@ -7,18 +7,13 @@ COPY ./spring/missioncontrol/src ./src
 
 RUN mvn clean package
 
-FROM openjdk:21-jdk-slim
-
-RUN apt-get update && \
-    apt-get upgrade -y && \
-    apt-get install -y --no-install-recommends tini curl && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/*
+FROM eclipse-temurin:21-jre-alpine
+RUN apk add --no-cache tini curl
 
 WORKDIR /app
 
 COPY --from=build /app/target/missioncontrol.jar app.jar
 
-VOLUME ["/data/pdfs"]
+VOLUME ["/data/pdfs", "/data/lucene"]
 
 ENTRYPOINT ["tini", "--", "java", "-jar", "app.jar"]
