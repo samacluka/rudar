@@ -84,10 +84,9 @@ services:
     ports:
       - "80:80"
       - "443:443"
-      - "55672:55672"
-      - "53306:53306"
+      - "5672:5672"
     volumes:
-      - /mnt/ssd/rudar_root/data/ssl:/etc/nginx/ssl:ro
+      - /home/luka/data/ssl:/etc/nginx/ssl:ro
       - /home/luka/data/logs/nginx:/var/log/nginx
     networks:
       - rudarnet
