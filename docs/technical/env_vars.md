@@ -15,6 +15,7 @@
 | MISSION_CONTROL_SUBDOMAIN | Subdomain for mission control | \<subdomain> |
 | SUPERSET_SUBDOMAIN | Subdomain for superset | \<subdomain> |
 | RABBIT_MQ_SUBDOMAIN | Subdomain for rabbitmq | \<subdomain> |
+| DISABLE_SSL | Turn off SSL if set to any value | any value / empty / unset |
 
 ## MySQL Configuration
 | Env Var Name | Description | Possible Values |
