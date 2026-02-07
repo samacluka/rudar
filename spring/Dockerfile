@@ -7,9 +7,13 @@ COPY ./spring/missioncontrol/src ./src
 
 RUN mvn clean package
 
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre-ubi10-minimal
 
-RUN apk add --no-cache tini curl
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends tini curl && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
