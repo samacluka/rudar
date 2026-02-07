@@ -100,8 +100,6 @@ volumes:
     driver: local
   rabbitmq_vol:
     driver: local
-  nltk_vol:
-    driver: local
 
 networks:
   rudarnet:

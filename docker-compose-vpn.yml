@@ -5,14 +5,12 @@ services:
     hostname: ${TS_HOSTNAME}
     restart: unless-stopped
     env_file: ".env"
-    networks:
-      - rudarnet
     network_mode: host
     cap_add:
       - NET_ADMIN
       - NET_RAW
     volumes:
-      - ./tailscale/state:/var/lib/tailscale
+      - ${TAILSCALE_DIRECTORY}:/var/lib/tailscale
       - /dev/net/tun:/dev/net/tun
     environment:
       - TS_USERSPACE=false
@@ -29,9 +27,3 @@ services:
     dns:
       - 1.1.1.1
       - 8.8.8.8
-
-networks:
-  rudarnet:
-    name: "rudar_rudarnet"
-    driver: bridge
-    external: true
