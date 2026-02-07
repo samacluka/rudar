@@ -84,6 +84,7 @@
 | LUCENE_INDEX_LOCATION | Directory lucene indexes should be saved | \<path> |
 | SSL_DIRECTORY | Directory for all ssl certificates | \<path> |
 | NGINX_LOGS_DIRECTORY | Directory for nginx logs | \<path> |
+| TAILSCALE_DIRECTORY | Directory for tailscale | \<path> |
 
 ## RabbitMQ Configuration
 | Env Var Name | Description | Possible Values |
@@ -110,3 +111,11 @@
 | Env Var Name | Description | Possible Values |
 |--------------|-------------|-----------------|
 | CELERY_WORKER_NAME | Name identifier for celery worker | \<worker name> |
+
+## Tailscale Configuration
+- [Tailscale Docs](https://tailscale.com/docs/features/containers/docker#ts_accept_dns)
+
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| TS_AUTH_KEY | authentication key for connecting to network | \<string> |
+| TS_HOSTNAME | tailscale dns hostname for server | \<string> |

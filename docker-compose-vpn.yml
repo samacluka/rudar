@@ -1,0 +1,40 @@
+services:
+  tailscaleapp:
+    image: tailscale/tailscale:latest
+    container_name: tailscaleapp
+    hostname: ${TS_HOSTNAME}
+    restart: unless-stopped
+    env_file: ".env"
+    volumes:
+      - ${TAILSCALE_DIRECTORY}:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    networks:
+      - rudarnet
+    network_mode: host
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    volumes:
+      - ./tailscale/state:/var/lib/tailscale
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - TS_USERSPACE=false
+      - TS_STATE_DIR=/var/lib/tailscale
+      - TS_AUTH_KEY=${TS_AUTH_KEY}
+      - TS_HOSTNAME=${TS_HOSTNAME}
+      - TS_ACCEPT_DNS=true
+    command: tailscaled
+    healthcheck:
+      test: ["CMD", "tailscale", "status"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+    dns:
+      - 1.1.1.1
+      - 8.8.8.8
+
+networks:
+  rudarnet:
+    name: "rudar_rudarnet"
+    driver: bridge
+    external: true
