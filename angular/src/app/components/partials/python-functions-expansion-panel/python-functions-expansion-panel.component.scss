@@ -16,10 +16,9 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin: 0;
 
             span {
-                height: 48px; // match icon height
+                min-height: 48px; // match icon height
                 display: flex;
                 align-items: center;
             }
