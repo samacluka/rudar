@@ -58,6 +58,7 @@ class PromptsService:
                     $where_cond$
             ) AS sq
             WHERE NOT(sq.all_verified)
+            ORDER BY sq.order_number
             LIMIT %s
             OFFSET %s
         """
