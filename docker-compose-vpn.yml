@@ -18,12 +18,8 @@ services:
       - TS_AUTH_KEY=${TS_AUTH_KEY}
       - TS_HOSTNAME=${TS_HOSTNAME}
       - TS_ACCEPT_DNS=true
-    command: tailscaled
     healthcheck:
       test: ["CMD", "tailscale", "status"]
       interval: 60s
       timeout: 10s
       retries: 3
-    dns:
-      - 1.1.1.1
-      - 8.8.8.8
