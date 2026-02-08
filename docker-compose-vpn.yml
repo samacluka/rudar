@@ -10,7 +10,7 @@ services:
       - NET_ADMIN
       - NET_RAW
     volumes:
-      - ${TAILSCALE_DIRECTORY}:/var/lib/tailscale
+      - ts_vol:/var/lib/tailscale
       - /dev/net/tun:/dev/net/tun
     environment:
       - TS_USERSPACE=false
@@ -23,3 +23,7 @@ services:
       interval: 60s
       timeout: 10s
       retries: 3
+
+volumes:
+  ts_vol:
+    driver: local

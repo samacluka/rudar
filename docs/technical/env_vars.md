@@ -15,6 +15,12 @@
 | MISSION_CONTROL_SUBDOMAIN | Subdomain for mission control | \<subdomain> |
 | SUPERSET_SUBDOMAIN | Subdomain for superset | \<subdomain> |
 | RABBIT_MQ_SUBDOMAIN | Subdomain for rabbitmq | \<subdomain> |
+
+## Network Configuration
+| Env Var Name | Description | Possible Values |
+|--------------|-------------|-----------------|
+| NGINX_PUBLIC_WHITELIST | List of IP addresses allowed to connect to *.rudar.ca | "allow 192.168.1.1; allow 123.456.789.012;" |
+| NGINX_WORKER_WHITELIST | List of IP addresses allowed to connect to RabbitMQ | "allow 192.168.1.1; allow 123.456.789.012;" |
 | DISABLE_SSL | Turn off SSL if set to any value | any value / empty / unset |
 
 ## MySQL Configuration
@@ -78,13 +84,11 @@
 ## File System Configuration
 | Env Var Name | Description | Possible Values |
 |--------------|-------------|-----------------|
-| DB_DIRECTORY | Directory for database files | \<path> |
 | NLTK_DIRECTORY | Directory for natural language toolkit's cache | \<path> |
 | FILE_STORAGE_LOCATION | Directory where PDFs should be saved | \<path> |
 | LUCENE_INDEX_LOCATION | Directory lucene indexes should be saved | \<path> |
 | SSL_DIRECTORY | Directory for all ssl certificates | \<path> |
-| NGINX_LOGS_DIRECTORY | Directory for nginx logs | \<path> |
-| TAILSCALE_DIRECTORY | Directory for tailscale | \<path> |
+| NGINX_DIRECTORY | Directory for nginx logs | \<path> |
 
 ## RabbitMQ Configuration
 | Env Var Name | Description | Possible Values |

@@ -91,7 +91,7 @@ services:
       - "5672:5672"
     volumes:
       - ${SSL_DIRECTORY}:/etc/nginx/ssl:ro
-      - ${NGINX_LOGS_DIRECTORY}:/var/log/nginx
+      - ${NGINX_DIRECTORY}:/var/log/nginx
     networks:
       - rudarnet
 
