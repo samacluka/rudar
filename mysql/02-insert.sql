@@ -292,13 +292,13 @@ SELECT 'Mining Cost', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'Wha
 SELECT 'Processing Cost', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'What is the processing cost associated with the pit shell optimization?', 26 UNION ALL
 SELECT 'Sustaining Cost', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'What sustaining costs are associated with the LG optimization parameters?', 27 UNION ALL
 SELECT 'Commodity Price', (SELECT id FROM prompt_groups WHERE name = 'LG Opt'), 'What is the price of the primary commodity used?', 28 UNION ALL
-SELECT 'Truck Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What models of haul trucks does the mine utilize?', 29 UNION ALL
+SELECT 'Truck Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What and how many models of haul trucks does the mine utilize?', 29 UNION ALL
 SELECT 'Truck Model Costs', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly operating costs of the haul truck models for this mine?', 30 UNION ALL
 SELECT 'Truck Model Productivity', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What is the hourly productivity (tonnes per hour) for each model of haul truck utilized in the mine plan?', 31 UNION ALL
-SELECT 'Shovel Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What models of shovels and excavators does the mine plan utilize?', 32 UNION ALL
+SELECT 'Shovel Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What and how many models of shovels and excavators does the mine plan utilize?', 32 UNION ALL
 SELECT 'Shovel Model Costs', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly operating costs of the shovel models for this mine?', 33 UNION ALL
 SELECT 'Shovel Model Productivity', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What is the hourly productivity (tonnes per hour) for each model of shovel utilized in the mine plan?', 34 UNION ALL
-SELECT 'Drill Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What models of production drills does the mine plan utilize?', 35 UNION ALL
+SELECT 'Drill Models', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What and how many models of production drills does the mine plan utilize?', 35 UNION ALL
 SELECT 'Drill Model Costs', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly operating costs of the drill models for this mine?', 36 UNION ALL
 SELECT 'Drill Model Productivity', (SELECT id FROM prompt_groups WHERE name = 'Equipment'), 'What are the hourly productivities (feet per hour or meters per hour) of the drill models for this mine?', 37
 WHERE NOT EXISTS (SELECT 1 FROM `prompts`);

@@ -167,7 +167,15 @@ export class PromptsComponent extends BaseEditableListProtectedColumnComponent<P
           flex: 2,
           cellEditorParams: {
             getOptions: () => this.listData,
-            getDisabledKeys: (thisNode: IRowNode) => [thisNode.data.id],
+            getDisabledKeys: (thisNode: IRowNode) => {
+              let disabled: number[] = [];
+              this.gridApi?.forEachNode((rowNode: IRowNode, index: number) => {
+                if(rowNode.data.orderNumber >= thisNode.data.orderNumber){
+                  disabled.push(rowNode.data.id);
+                }
+              });
+              return disabled;
+            },
             multiple: true,
             getKey: (option: any) => option.id,
             getDisp: (option: any) => option.name

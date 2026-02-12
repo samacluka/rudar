@@ -35,9 +35,6 @@ class Config:
     SPRING_PORT                         = int(os.getenv('SPRING_PORT', 8080))
     SPRING_API_KEY                      = os.getenv('SPRING_API_KEY')
     
-    TOP_N_SIMANTIC                      = int(os.getenv('TOP_N_SIMANTIC', 5))
-    TOP_N_SEARCH                        = int(os.getenv('TOP_N_SEARCH', 5))
-    
     ALLOW_STEP_REPORT_DISSECTION        = os.getenv("ALLOW_STEP_REPORT_DISSECTION", "FALSE").upper() == "TRUE"
     ALLOW_STEP_EMBEDDING_GENERATION     = os.getenv("ALLOW_STEP_EMBEDDING_GENERATION", "FALSE").upper() == "TRUE"
     ALLOW_STEP_ANSWERS_EXTRACTION       = os.getenv("ALLOW_STEP_ANSWERS_EXTRACTION", "FALSE").upper() == "TRUE"
