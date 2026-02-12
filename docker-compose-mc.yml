@@ -54,6 +54,9 @@ services:
     depends_on:
       - rabbitmqapp
     env_file: ".env"
+    environment:
+      FILE_STORAGE_LOCATION:/data/pdfs
+      LUCENE_INDEX_LOCATION:/data/lucene
     volumes:
       - ${FILE_STORAGE_LOCATION}:/data/pdfs
       - ${LUCENE_INDEX_LOCATION}:/data/lucene
