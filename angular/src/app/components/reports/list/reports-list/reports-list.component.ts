@@ -323,6 +323,8 @@ export class ReportsListComponent extends BaseEditableListComponent<Report> impl
       if(lastName) break;
     }
 
+    this.toastr.info(`Your report${pdfs.length > 1 ? "s have been" : " was"} sent to the database. Please wait for confirmation of completion.`);
+    
     let anyErrors: boolean = false;
     for(const pdf of pdfs){
       this.httpUploadReportSubscription = this.httpService.postPDF(pdf).subscribe((errorMessage) => {
