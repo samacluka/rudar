@@ -270,7 +270,7 @@ CREATE TABLE IF NOT EXISTS `reports` (
   KEY `report_notes` (`notes`(100)) USING BTREE,
   KEY `report_has_blocks` (`has_blocks`) USING BTREE,
   KEY `report_has_embeddings` (`has_embeddings`) USING BTREE
-) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 CREATE TABLE IF NOT EXISTS `report_parameters` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
