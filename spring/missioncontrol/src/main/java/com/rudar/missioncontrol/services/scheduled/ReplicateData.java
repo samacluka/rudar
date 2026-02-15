@@ -1,5 +1,6 @@
 package com.rudar.missioncontrol.services.scheduled;
 
+import com.rudar.missioncontrol.config.AppProperties;
 import com.rudar.missioncontrol.models.entities.DataType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,20 +29,24 @@ public class ReplicateData {
     private static final String FK_DELIMITER = "#FK_Value#";
 
     @Autowired
+    private AppProperties appProperties;
+
+    @Autowired
     private JdbcTemplate db;
 
     @Autowired
     private DataSource dataSource;
 
-    public void copyDatabase(String target) {
+    public void copyDatabase() {
+        String target = appProperties.getSupersetDatabase();
         if (target == null || target.isBlank()) {
             LOG.error("Missing target database for replication");
             return;
         }
 
-        String source = getSourceDatabase();
-        if (source == null) {
-            LOG.error("Unable to resolve source database for replication");
+        String source = appProperties.getSpringDatabase();
+        if (source == null || source.isBlank()) {
+            LOG.error("Missing source database for replication");
             return;
         }
 
@@ -69,15 +74,6 @@ public class ReplicateData {
         List<String> copyQueries = getCopySourceDataToTargetQueries(source, target);
 
         executeQueries(initQueries, copyQueries);
-    }
-
-    private String getSourceDatabase() {
-        try (Connection connection = dataSource.getConnection()) {
-            return connection.getCatalog();
-        } catch (SQLException e) {
-            LOG.error("Failed to resolve source database", e);
-            return null;
-        }
     }
 
     private List<Map<String, Object>> getExistingParameters(String source) {
