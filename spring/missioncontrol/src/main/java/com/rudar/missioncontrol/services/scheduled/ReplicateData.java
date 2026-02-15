@@ -244,7 +244,7 @@ public class ReplicateData {
             """, target, TABLE_NAME_DELIMITER, VALUE_COLUMN_DELIMITER, target, FK_DELIMITER);
 
         String createExpressionResultsViews = String.format("""
-            CREATE OR REPLACE VIEW `%s`.`%s` AS 
+            CREATE OR REPLACE VIEW `%s`.`%s` AS
             SELECT
             `id`,
             `report_id`,
@@ -305,7 +305,7 @@ public class ReplicateData {
 
         String insertReports = String.format("""
             INSERT INTO `%s`.`reports`
-            SELECT `id`, `name` 
+            SELECT `id`, `name`
             FROM `%s`.`reports` AS r
             WHERE r.`is_deleted` = 0
             ON DUPLICATE KEY UPDATE
@@ -323,7 +323,7 @@ public class ReplicateData {
 
         String insertParameters = String.format("""
             INSERT INTO `%s`.`parameters`
-            SELECT 
+            SELECT
                 sp.`id`,
                 sp.`variable_name`,
                 sp.`display_name`,
@@ -358,7 +358,7 @@ public class ReplicateData {
 
         String insertExpressions = String.format("""
             INSERT INTO `%s`.`expressions`
-            SELECT 
+            SELECT
                 se.`id`,
                 se.`variable_name`,
                 se.`display_name`,
@@ -389,7 +389,7 @@ public class ReplicateData {
 
         String insertParameterResults = String.format("""
             INSERT INTO `%s`.`parameter_results`
-            SELECT 
+            SELECT
                 srp.`id`,
                 srp.`report_id`,
                 srp.`parameter_id`,
@@ -422,7 +422,7 @@ public class ReplicateData {
 
         String insertExpressionResults = String.format("""
             INSERT INTO `%s`.`expression_results`
-            SELECT 
+            SELECT
                 se.`id`,
                 se.`report_id`,
                 se.`expression_id`,
