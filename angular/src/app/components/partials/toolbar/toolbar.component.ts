@@ -13,9 +13,10 @@ import { ChangePasswordDialogComponent } from '../../dialogs/change-password-dia
 import { MatIconModule } from '@angular/material/icon';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Subscription } from 'rxjs';
+import { catchError, Subscription } from 'rxjs';
 import { HttpService } from '../../../services/http.service';
 import { SystemSettings } from '../../../models';
+import { ToastrService } from 'ngx-toastr';
 
 @Component({
     selector: 'app-toolbar',
@@ -35,7 +36,7 @@ export class ToolbarComponent implements OnInit {
 
   dialogRef: MatDialogRef<any> = null;
 
-  constructor(private authService: AuthService, private httpService: HttpService, private router: Router, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
+  constructor(private authService: AuthService, private httpService: HttpService, private router: Router, private toastr: ToastrService, private dialog: MatDialog, private breakpointObserver: BreakpointObserver){}
 
   ngOnInit(): void {
     this.systemSettingsSubscription = this.httpService.getSystemSettings().subscribe((systemSettings: SystemSettings) => {
@@ -83,6 +84,13 @@ export class ToolbarComponent implements OnInit {
     const user = this.authService.getCurrentUser();
     if(!user) return "";
     return `${user.firstName} ${user.lastName}`;
+  }
+
+  runAdminTask(name: string, code: string): void {
+    this.httpService.runAdminTask(code).subscribe({
+      next: () => this.toastr.success(`Successfully completed ${name} task.`),
+      error: () => this.toastr.error(`Failed to complete ${name} task.`)
+    });
   }
 
   logout(): void {

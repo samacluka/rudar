@@ -18,10 +18,20 @@
         @if(isAdmin()){
             <button mat-menu-item (click)="openAddNewUserDialog()">Add New User</button>
             <button mat-menu-item (click)="openRemoveUserDialog()">Delete User</button>
+            <button mat-menu-item [matMenuTriggerFor]="tasks">Admin Tasks</button>
         }
         <button mat-menu-item (click)="openChangePasswordDialog()">Change Password</button>
         <button mat-menu-item (click)="logout()">Logout</button>
     </div>
+</mat-menu>
+
+<!-- ADMIN TASKS -->
+<mat-menu #tasks="matMenu">
+    <button mat-menu-item [disabled]="true">These tasks run nightly, but can be manually launched here</button>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="runAdminTask('Prepare ETL data for BI', 'copy')">Prepare ETL data for BI</button>
+    <button mat-menu-item (click)="runAdminTask('Optimize Lucene', 'lucene')">Optimize Lucene</button>
+    <button mat-menu-item (click)="runAdminTask('Report Reconciliation', 'fsrecon')">Report Reconciliation</button>
 </mat-menu>
 
 <!-- TOP HORIZONTAL TOOLBAR -->

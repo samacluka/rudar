@@ -24,10 +24,14 @@ public class AdminController {
     @Secured("ADMIN")
     @GetMapping("/crons/{task}")
     public ResponseEntity<Void> runCrons(@PathVariable String task) {
-        if ("copy".equals(task)) replicateData.copyDatabase();
-        else if ("lucene".equals(task)) luceneIndexService.optimizeIndex();
-        else if ("fsrecon".equals(task)) reportReconciliationService.reconcileReports();
-        return ResponseEntity.ok().build();
+        try {
+            if ("copy".equals(task)) replicateData.copyDatabase();
+            else if ("lucene".equals(task)) luceneIndexService.optimizeIndex();
+            else if ("fsrecon".equals(task)) reportReconciliationService.reconcileReports();
+            return ResponseEntity.ok().build();
+        } catch (Exception e) {
+            return ResponseEntity.internalServerError().build();
+        }
     }
 
 }
