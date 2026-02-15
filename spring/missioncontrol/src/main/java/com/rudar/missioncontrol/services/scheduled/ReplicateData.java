@@ -222,11 +222,18 @@ public class ReplicateData {
             `id` bigint(20) unsigned NOT NULL,
             `report_id` bigint(20) unsigned NOT NULL,
             `expression_id` bigint(20) unsigned NOT NULL,
-            `value` decimal(50,20) DEFAULT NULL,
+            `data_type_id` tinyint(3) unsigned NOT NULL,
+            `date_value` TIMESTAMP NULL DEFAULT NULL,
+            `string_value` VARCHAR(250) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+            `number_value` DECIMAL(50,20) NULL DEFAULT NULL,
+            `boolean_value` TINYINT UNSIGNED NULL DEFAULT NULL,
             PRIMARY KEY (`id`) USING BTREE,
             KEY `report_id` (`report_id`) USING BTREE,
             KEY `expression_id` (`expression_id`) USING BTREE,
-            KEY `value` (`value`),
+            INDEX `date_value` (`date_value`) USING BTREE,
+            INDEX `string_value` (`string_value`) USING BTREE,
+            INDEX `number_value` (`number_value`) USING BTREE,
+            INDEX `boolean_value` (`boolean_value`) USING BTREE,
             CONSTRAINT `FK_expression_results_expression` FOREIGN KEY (`expression_id`) REFERENCES `expressions` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION,
             CONSTRAINT `FK_expression_results_report` FOREIGN KEY (`report_id`) REFERENCES `reports` (`id`) ON DELETE CASCADE ON UPDATE NO ACTION
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -249,10 +256,10 @@ public class ReplicateData {
             `id`,
             `report_id`,
             `expression_id`,
-            `value`
+            %s
             FROM `%s`.`expression_results` AS ter
             WHERE ter.`expression_id` = %s
-            """, target, TABLE_NAME_DELIMITER, target, FK_DELIMITER);
+            """, target, TABLE_NAME_DELIMITER, VALUE_COLUMN_DELIMITER, target, FK_DELIMITER);
 
         String dropView = String.format("DROP VIEW IF EXISTS `%s`.`%s`;", target, TABLE_NAME_DELIMITER);
 
@@ -267,16 +274,18 @@ public class ReplicateData {
             String sql;
             if (parametersMap.containsKey(table)) {
                 Map<String, Object> parameter = parametersMap.get(table);
-                String valueColumn = resolveParameterValueColumn(parameter);
+                String valueColumn = resolveValueColumn(parameter);
                 sql = createParameterResultsViews
                     .replace(TABLE_NAME_DELIMITER, table)
                     .replace(FK_DELIMITER, String.valueOf(parameter.get("id")))
                     .replace(VALUE_COLUMN_DELIMITER, valueColumn);
             } else if (expressionsMap.containsKey(table)) {
                 Map<String, Object> expression = expressionsMap.get(table);
+                String valueColumn = resolveValueColumn(expression);
                 sql = createExpressionResultsViews
                     .replace(TABLE_NAME_DELIMITER, table)
-                    .replace(FK_DELIMITER, String.valueOf(expression.get("id")));
+                    .replace(FK_DELIMITER, String.valueOf(expression.get("id")))
+                    .replace(VALUE_COLUMN_DELIMITER, valueColumn);
             } else {
                 continue;
             }
@@ -290,7 +299,7 @@ public class ReplicateData {
         return queries;
     }
 
-    private String resolveParameterValueColumn(Map<String, Object> parameter) {
+    private String resolveValueColumn(Map<String, Object> parameter) {
         Object typeIdObj = parameter.get("data_type_id");
         long typeId = typeIdObj instanceof Number number ? number.longValue() : -1L;
         if(typeId == DataType.STRING) return "`string_value` AS `value`";
@@ -426,14 +435,22 @@ public class ReplicateData {
                 se.`id`,
                 se.`report_id`,
                 se.`expression_id`,
-                se.`value`
+                se.`data_type_id`,
+                se.`string_value`,
+                se.`date_value`,
+                se.`number_value`,
+                se.`boolean_value`
             FROM `%s`.`evaluations` AS se
             WHERE se.`is_deleted` = 0 AND se.`verified` = 1
             ON DUPLICATE KEY UPDATE
                 `id` = VALUES(`id`),
                 `report_id` = VALUES(`report_id`),
                 `expression_id` = VALUES(`expression_id`),
-                `value` = VALUES(`value`);
+                `data_type_id` = VALUES(`data_type_id`),
+                `string_value` = VALUES(`string_value`),
+                `date_value` = VALUES(`date_value`),
+                `number_value` = VALUES(`number_value`),
+                `boolean_value` = VALUES(`boolean_value`);
             """, target, source);
 
         String deleteExpressionResults = String.format("""
