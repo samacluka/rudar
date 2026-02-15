@@ -33,10 +33,10 @@ public class Report extends BaseModel {
     @Column(name="notes", length=1000)
     private String notes;
 
-    @Column(name="has_blocks", nullable=false)
+    @Column(name="has_blocks", nullable=false, insertable=false, updatable=false)
     private Boolean hasBlocks;
 
-    @Column(name="has_embeddings", nullable=false)
+    @Column(name="has_embeddings", nullable=false, insertable=false, updatable=false)
     private Boolean hasEmbeddings;
 
     @Transient
