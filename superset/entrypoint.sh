@@ -24,12 +24,9 @@ superset db upgrade
 
 # Check if an admin user exists, if not, create one
 echo "Creating an admin user if not exists..."
-superset fab create-admin \
-    --username admin \
-    --firstname Superset \
-    --lastname Admin \
-    --email admin@example.com \
-    --password admin || true
+superset fab create-admin --username luka --firstname Luka --lastname Samac --email luka.samac@rudar.ca --password luka || true
+superset fab create-admin --username max --firstname Max --lastname Hajdecki --email max.hajdecki@rudar.ca --password max || true
+superset fab create-admin --username justin --firstname Justin --lastname Ballaro --email justin.ballaro@rudar.ca --password justin || true
 
 # Load example data (optional)
 if [ "$SUPERSET_LOAD_EXAMPLES" = "true" ]; then
