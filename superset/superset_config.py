@@ -1,8 +1,15 @@
 import os
 import ssl
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.schema import CreateSequence
 
 # Enable logging
 LOG_LEVEL = "INFO"
+
+@compiles(CreateSequence, "mariadb")
+def _compile_create_sequence_mariadb(element, compiler, **kw):
+    sql = compiler.visit_create_sequence(element, **kw)
+    return sql.replace(" NO CYCLE", " NOCYCLE")
 
 # Visual Customizations
 APP_NAME = "RUDAR"
@@ -33,7 +40,7 @@ ssl_context.check_hostname = not is_db_conn_unsecure
 ssl_context.verify_mode = ssl.CERT_NONE if is_db_conn_unsecure else ssl.CERT_REQUIRED
 connect_args = {"ssl": ssl_context}
     
-SQLALCHEMY_DATABASE_URI = f"mysql+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}/{superset_meta_db}"
+SQLALCHEMY_DATABASE_URI = f"mariadb+pymysql://{superset_meta_user}:{superset_meta_password}@{superset_meta_host}:{superset_meta_port}/{superset_meta_db}"
 
 # Connection pool size for SQLAlchemy
 SQLALCHEMY_ENGINE_OPTIONS = {
