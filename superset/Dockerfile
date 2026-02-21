@@ -17,7 +17,7 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 RUN update-ca-certificates
-RUN pip install pymysql mysqlclient
+RUN /app/.venv/bin/pip install pymysql mysqlclient
 
 COPY ./superset/wsgi.py /app/wsgi.py
 COPY ./superset/superset_config.py /app/superset_config.py
