@@ -48,6 +48,9 @@
 |--------------|-------------|-----------------|
 | SUPERSET_HOST | Superset application host | localhost / supersetapp / \<remote host> |
 | SUPERSET_PORT | Superset application port | 8088 |
+| SUPERSET_USER | User who will have access to BI data | \<username> |
+| SUPERSET_PASSWORD | Password for superset user | \<password> |
+| SUPERSET_DATA_DB | Database name for BI data | \<database name> |
 
 ## Redis Configuration
 | Env Var Name | Description | Possible Values |
