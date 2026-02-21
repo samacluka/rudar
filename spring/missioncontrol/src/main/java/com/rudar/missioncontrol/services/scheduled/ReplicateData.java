@@ -198,13 +198,13 @@ public class ReplicateData {
 
         String createParameterResultsTable = String.format("""
             CREATE TABLE IF NOT EXISTS `%s`.`parameter_results` (
-            `id` bigint(20) unsigned NOT NULL,
-            `report_id` bigint(20) unsigned NOT NULL,
-            `parameter_id` bigint(20) unsigned NOT NULL,
-            `date_value` TIMESTAMP NULL DEFAULT NULL,
-            `string_value` VARCHAR(250) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
-            `number_value` DECIMAL(50,20) NULL DEFAULT NULL,
-            `boolean_value` TINYINT UNSIGNED NULL DEFAULT NULL,
+                `id` bigint(20) unsigned NOT NULL,
+                `report_id` bigint(20) unsigned NOT NULL,
+                `parameter_id` bigint(20) unsigned NOT NULL,
+                `date_value` TIMESTAMP NULL DEFAULT NULL,
+                `string_value` VARCHAR(250) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+                `number_value` DECIMAL(50,20) NULL DEFAULT NULL,
+                `boolean_value` TINYINT UNSIGNED NULL DEFAULT NULL,
             PRIMARY KEY (`id`) USING BTREE,
             KEY `report_id` (`report_id`) USING BTREE,
             KEY `parameter_id` (`parameter_id`) USING BTREE,
@@ -219,14 +219,14 @@ public class ReplicateData {
 
         String createExpressionResultsTable = String.format("""
             CREATE TABLE IF NOT EXISTS `%s`.`expression_results` (
-            `id` bigint(20) unsigned NOT NULL,
-            `report_id` bigint(20) unsigned NOT NULL,
-            `expression_id` bigint(20) unsigned NOT NULL,
-            `data_type_id` tinyint(3) unsigned NOT NULL,
-            `date_value` TIMESTAMP NULL DEFAULT NULL,
-            `string_value` VARCHAR(250) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
-            `number_value` DECIMAL(50,20) NULL DEFAULT NULL,
-            `boolean_value` TINYINT UNSIGNED NULL DEFAULT NULL,
+                `id` bigint(20) unsigned NOT NULL,
+                `report_id` bigint(20) unsigned NOT NULL,
+                `expression_id` bigint(20) unsigned NOT NULL,
+                `data_type_id` tinyint(3) unsigned NOT NULL,
+                `date_value` TIMESTAMP NULL DEFAULT NULL,
+                `string_value` VARCHAR(250) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+                `number_value` DECIMAL(50,20) NULL DEFAULT NULL,
+                `boolean_value` TINYINT UNSIGNED NULL DEFAULT NULL,
             PRIMARY KEY (`id`) USING BTREE,
             KEY `report_id` (`report_id`) USING BTREE,
             KEY `expression_id` (`expression_id`) USING BTREE,
@@ -242,9 +242,9 @@ public class ReplicateData {
         String createParameterResultsViews = String.format("""
             CREATE OR REPLACE VIEW `%s`.`%s` AS
             SELECT
-            `id`,
-            `report_id`,
-            `parameter_id`,
+                `id`,
+                `report_id`,
+                `parameter_id`,
             %s
             FROM `%s`.`parameter_results` AS ter
             WHERE ter.`parameter_id` = %s
@@ -253,9 +253,9 @@ public class ReplicateData {
         String createExpressionResultsViews = String.format("""
             CREATE OR REPLACE VIEW `%s`.`%s` AS
             SELECT
-            `id`,
-            `report_id`,
-            `expression_id`,
+                `id`,
+                `report_id`,
+                `expression_id`,
             %s
             FROM `%s`.`expression_results` AS ter
             WHERE ter.`expression_id` = %s

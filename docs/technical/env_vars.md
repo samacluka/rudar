@@ -7,6 +7,7 @@
 |--------------|-------------|-----------------|
 | ENVIRONMENT | Application environment | dev / prod |
 | SECRET_KEY | Used for authentication | \<string> |
+| SUPERSET_SECRET_KEY | Used for superset authentication | \<string> |
 
 ## Domain Configuration
 | Env Var Name | Description | Possible Values |

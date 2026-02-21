@@ -19,7 +19,7 @@ services:
       SUPERSET_HOME: /app/superset_home
       SUPERSET_CONFIG_PATH: /app/superset_config.py
     volumes:
-      - ${SUPERSET_HOME_DIR}:/app/superset_home
+      - superset_home_vol:/app/superset_home
     depends_on:
       - redisapp
     networks:
@@ -37,3 +37,7 @@ networks:
     name: "rudar_rudarnet"
     driver: bridge
     external: true
+
+volumes:
+  superset_home_vol:
+    driver: local
