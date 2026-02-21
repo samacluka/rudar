@@ -8,7 +8,7 @@ def get_rabbit_url(encodeVhost=False):
     return f'{protocol}://{Config.RABBITMQ_USERNAME}:{Config.RABBITMQ_PASSWORD}@{Config.RABBITMQ_HOST}:{Config.RABBITMQ_PORT}/{vhost}'
 
 def get_spring_url():
-    protocol = "https" if Config.SPRING_PORT == 443 else "http"
+    protocol = "https" if Config.ENVIRONMENT == 'prod' else "http"
     return f'{protocol}://{Config.SPRING_HOST}:{Config.SPRING_PORT}'
 
 def get_deepseek_url():

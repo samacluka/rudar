@@ -18,7 +18,7 @@ class Report(Base):
         self.has_embeddings = has_embeddings
         
     def __repr__(self):
-        return f"Report(id={self.id}, path={self.path}, name={self.name}, note_len={len(self.notes)}, has_blocks={self.has_blocks}, has_embeddings={self.has_embeddings})"
+        return f"Report(id={self.id}, path={self.path}, name={self.name}, note_len={None if self.notes is None else len(self.notes)}, has_blocks={self.has_blocks}, has_embeddings={self.has_embeddings})"
     
     def __add_note_body(self, body: str):
         if body is None:

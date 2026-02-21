@@ -13,29 +13,48 @@ class PDFIO:
     
     def __init__(self, report: Report):
         self.report = report
-        self.file_path = os.path.join(Config.FILE_STORAGE_LOCATION, report.name)
+        filename = report.name
+        if not filename.lower().endswith('.pdf'):
+            filename += '.pdf'
+        self.file_path = os.path.join(Config.FILE_STORAGE_LOCATION, filename)
         self._pdf_document = None
 
     def fetch_pdf_document(self):
         """Fetch PDF document from Spring Boot API"""
         try:
             base_url = get_spring_url()
-            url = f"{base_url}/api/reports/download"
+            url = f"{base_url}/api/reports/download?report_id={self.report.id}"
             
-            params = {"report_id": self.report.id}
-            headers = {"X-API-KEY": Config.SPRING_API_KEY}
+            headers = {
+                "X-API-KEY": Config.SPRING_API_KEY,
+                "Accept": "application/pdf"
+            }
             
             response = requests.get(
                 url, 
-                headers=headers, 
-                params=params,
-                stream=True
+                headers=headers,
+                stream=True,
+                allow_redirects=False
             )
             
             if response.status_code == 200:
                 content_type = response.headers.get('Content-Type', '')
                 if 'application/pdf' not in content_type:
-                    logger.warning(f"Unexpected content type: {content_type} for report ID:{self.report.id}")
+                    body_prefix = ""
+                    try:
+                        body_prefix = response.text[:300]
+                    except Exception:
+                        body_prefix = "<unable to decode response body as text>"
+
+                    logger.error(
+                        "Unexpected content type for report ID:%s. url=%s status=%s content-type=%s body-prefix=%r",
+                        self.report.id,
+                        url,
+                        response.status_code,
+                        content_type,
+                        body_prefix,
+                    )
+                    return None
                 
                 content_disposition = response.headers.get('Content-Disposition', '')
                 if 'filename=' in content_disposition:
@@ -43,6 +62,16 @@ class PDFIO:
                     logger.debug(f"Received filename from server: {filename}")
                 
                 return response
+            elif response.status_code in (301, 302, 303, 307, 308):
+                location = response.headers.get("Location", "")
+                logger.error(
+                    "Got redirect when fetching PDF for report ID:%s. url=%s status=%s location=%s",
+                    self.report.id,
+                    url,
+                    response.status_code,
+                    location,
+                )
+                return None
             elif response.status_code == 404:
                 logger.warning(f"Report not found with ID:{self.report.id}")
                 return None
@@ -63,10 +92,6 @@ class PDFIO:
     def save_pdf_document(self, response):
         """Save PDF content from response to local disk"""
         try:
-            filename = self.report.name
-            if not filename.lower().endswith('.pdf'):
-                filename += '.pdf'
-                
             os.makedirs(os.path.dirname(self.file_path), exist_ok=True)
             
             with open(self.file_path, 'wb') as f:
@@ -83,12 +108,17 @@ class PDFIO:
     def open_pdf_document(self):
         """Open saved PDF document using PyMuPDF"""
         try:
-            filename = self.report.name
-            if not filename.lower().endswith('.pdf'):
-                filename += '.pdf'
-            
             if not os.path.exists(self.file_path):
                 raise FileNotFoundError(f"PDF file not found: {self.file_path}")
+
+            file_size = os.path.getsize(self.file_path)
+            if file_size == 0:
+                raise ValueError(f"PDF file is empty: {self.file_path}")
+
+            with open(self.file_path, 'rb') as f:
+                header = f.read(5)
+            if header != b'%PDF-':
+                raise ValueError(f"File does not look like a PDF (header={header!r}): {self.file_path}")
             
             pdf_document = pymupdf.open(self.file_path)
             self._pdf_document = pdf_document
@@ -112,10 +142,6 @@ class PDFIO:
     def delete_pdf_document(self):
         """Delete the PDF file from local disk"""
         try:
-            filename = self.report.name
-            if not filename.lower().endswith('.pdf'):
-                filename += '.pdf'
-            
             if os.path.exists(self.file_path):
                 os.remove(self.file_path)
                 logger.debug(f"PDF deleted: {self.file_path}")

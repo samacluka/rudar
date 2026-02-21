@@ -57,6 +57,8 @@ services:
     environment:
       FILE_STORAGE_LOCATION: /data/pdfs
       LUCENE_INDEX_LOCATION: /data/lucene
+    ports:
+      - "${SPRING_PORT}:${SPRING_PORT}"
     volumes:
       - ${FILE_STORAGE_LOCATION}:/data/pdfs
       - ${LUCENE_INDEX_LOCATION}:/data/lucene
