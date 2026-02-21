@@ -31,14 +31,14 @@ def get_and_save_blocks_by_report(report: Report):
     page_offset = 0
     logger.info('Extracting tables and figures')
     all_tables, all_captions, pdf_document = remove_tables_and_image_captions(pdf_document, page_offset)
-    _save_blocks(report, all_tables + all_captions, True) # save here to release memory
+    _save_blocks(report, all_tables + all_captions) # save here to release memory
     
     logger.info('removing headers and footers')
     pdf_document = remove_headers_and_footers(pdf_document, page_offset)
     
     logger.info('Extracting blocks')
     chunks = get_doc_text_chunked(pdf_document, page_offset)
-    _save_blocks(report, chunks)
+    _save_blocks(report, chunks, True)
     
     try:
         pdfio.close_pdf_document()
