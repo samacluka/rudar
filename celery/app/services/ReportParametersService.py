@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import List
 from app.models import Parameter, ReportParameter, DataType, Report, Task, UOM
 from app.models.ReportParameter import ReportParameter
-from app.services import ConversionsService
+from app.services.ConversionsService import ConversionsService
 from app.utils.db_util import get_db_connection
 
 def get_by_report_id(report_id):
