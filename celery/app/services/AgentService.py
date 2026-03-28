@@ -35,7 +35,8 @@ class MessageFormatter:
 
             Workflow:
             - Use tools to get information about the report
-            - Modify your search query as necessary (use multiple tools per iteration)
+            - Modify your search query as necessary 
+            - **Use multiple tools as once**
             - Stop when confident
             - If answer cannot be found, reply exactly: "{MessageFormatter.NOT_FOUND_MSG}"
             
@@ -80,7 +81,7 @@ class MessageFormatter:
 
         return [
             {
-                "role": "user",
+                "role": "system",
                 "content": MessageFormatter.LINE_BREAK.join(lines)
             }
         ]
@@ -261,7 +262,7 @@ class MessageFormatter:
             {question}
             ```
             
-            And text sections from tool usage:
+            And text sections from multiple tool usages:
             ```
             {content}
             ```
