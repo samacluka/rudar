@@ -14,8 +14,7 @@ export class TeamComponent {
     {firstName: "Max", lastName: "Hajdecki", imgUrl: "/assets/imgs/profiles/maxhajdecki.jpg", title: "CEO", linkedin: "https://www.linkedin.com/in/max-hajdecki/"},
     {firstName: "Luka", lastName: "Samac", imgUrl: "/assets/imgs/profiles/lukasamac.jpg", title: "CTO", linkedin: "https://www.linkedin.com/in/luka-samac/"},
     {firstName: "Justin", lastName: "Ballaro", imgUrl: "/assets/imgs/profiles/justinballaro.jpg", title: "CFO", linkedin: "https://www.linkedin.com/in/justinballaro/"},
-    {firstName: "Ana", lastName: "Dodig", imgUrl: "/assets/imgs/profiles/anadodig.jpg", title: "CAIO", linkedin: "https://www.linkedin.com/in/ana-dodig/"},
-    {firstName: "Lena", lastName: "Janic", imgUrl: "/assets/imgs/profiles/lenajanic.jpg", title: "CMO", linkedin: "https://www.linkedin.com/in/janiclena/"}
+    {firstName: "Ana", lastName: "Samac", imgUrl: "/assets/imgs/profiles/anadodig.jpg", title: "CAIO", linkedin: "https://www.linkedin.com/in/ana-dodig/"}
   ];
 
   contentVisible: boolean = false;
