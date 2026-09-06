@@ -12,117 +12,115 @@
       <mat-form-field class="w-100 mx-1">
         <mat-label>Worker</mat-label>
         <mat-select [(ngModel)]="selectedWorker" name="worker" [panelWidth]="isSmallScreen ? null : 'auto'">
-          @for(worker of workers; track worker){
+          @for(worker of workers; track worker) {
             <mat-option [value]="worker" [disabled]="!worker.active">
-              @if(worker.active){
-                <mat-icon style="color: green;" inline="true" matTooltip="Online">check_circle_outline</mat-icon>
+              <mat-icon [style.color]="getWorkerColor(worker)" [matTooltip]="getWorkerTooltip(worker)" inline="true">
+                {{ getWorkerIcon(worker) }}
+              </mat-icon>
+              <span [style.font-style]="isWorkerItalic(worker) ? 'italic' : 'normal'">
+                {{ worker.presentationName }}
+              </span>
+            </mat-option>
+          }
+        </mat-select>
+        <button
+          matIconButton
+          matSuffix
+          (click)="getWorkers()"
+          matTooltip="Update List"
+        >
+          <mat-icon>update</mat-icon>
+        </button>
+        @if(!workers?.length){
+          <mat-hint>No workers found</mat-hint>
+        }
+      </mat-form-field>
+    </mat-grid-tile>
+    <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
+      <!-- div structure is necessary for correct position of hint tag on both mobile and desktop -->
+      <div class="d-flex dir-column justify-center align-center">
+        <div class="d-flex justify-center align-center">
+          <mat-label>Batch Type</mat-label>
+          <mat-radio-group [(ngModel)]="batchStyle" class="d-flex dir-column align-start">
+            <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected ({{ data.numSelected ?? 0 }})</mat-radio-button>
+            <mat-radio-button [value]="STYLE_FILTERED" [disabled]="!data.anyFiltered">Filtered ({{ data.numFiltered ?? 0 }})</mat-radio-button>
+          </mat-radio-group>
+        </div>
+        @if (batchStyle == STYLE_SELECTED && !!data.prevRequest) {
+          <mat-hint>
+            <small class="xx-small">Previously selected reports have been automatically applied</small>
+          </mat-hint>
+        }
+      </div>
+    </mat-grid-tile>
+    <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
+      <mat-form-field class="w-100 mx-1">
+        <mat-label>Start Step</mat-label>
+        <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'" [disabled]="!selectedWorker" (selectionChange)="firstStepSelected($event)">
+          @for(step of steps; track step){
+            <mat-option [value]="step" [disabled]="disallowedByConfig(step)">
+              {{ step.orderNumber }}. {{ step.name }}
+              @if(step.iconName){
+                <mat-icon>{{ step.iconName }}</mat-icon>
               }
-              @else {
-              <mat-icon style="color: red;" inline="true">remove_circle_outline</mat-icon>
-            }
+            </mat-option>
+          }
+        </mat-select>
+        @if (startStep?.orderNumber > endStep?.orderNumber) {
+          <mat-hint class="error-hint">The start step must be less than or equal to the end step</mat-hint>
+        }
+      </mat-form-field>
+    </mat-grid-tile>
+    <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
+      <mat-form-field class="w-100 mx-1">
+        <mat-label>End Step</mat-label>
+        <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'"  [disabled]="!selectedWorker" (selectionChange)="firstStepSelected($event)">
+          @for(step of steps; track step){
+            <mat-option [value]="step" [disabled]="disallowedByConfig(step)">
+              {{ step.orderNumber }}. {{ step.name }}
+              @if(step.iconName){
+                <mat-icon>{{ step.iconName }}</mat-icon>
+              }
+            </mat-option>
+          }
+        </mat-select>
+        @if (startStep?.orderNumber > endStep?.orderNumber) {
+          <mat-hint class="error-hint">The start step must be less than or equal to the end step</mat-hint>
+        }
+      </mat-form-field>
+    </mat-grid-tile>
 
-            {{ worker.presentationName }}
-          </mat-option>
-        }
-      </mat-select>
-      <button
-        matIconButton
-        matSuffix
-        (click)="getWorkers()"
-        matTooltip="Update List"
-      >
-        <mat-icon>update</mat-icon>
-      </button>
-      @if(!workers?.length){
-        <mat-hint>No workers found</mat-hint>
+    <mat-grid-tile colspan="2">
+      @if(takesALongTime() && costsMoney()){
+        <span>This operation may <strong>take a long time</strong> and will <strong>cost money</strong></span>
       }
-    </mat-form-field>
-  </mat-grid-tile>
-  <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-    <!-- div structure is necessary for correct position of hint tag on both mobile and desktop -->
-    <div class="d-flex dir-column justify-center align-center">
-      <div class="d-flex justify-center align-center">
-        <mat-label>Batch Type</mat-label>
-        <mat-radio-group [(ngModel)]="batchStyle" class="d-flex dir-column align-start">
-          <mat-radio-button [value]="STYLE_SELECTED" [disabled]="!data.anySelected">Selected ({{ data.numSelected ?? 0 }})</mat-radio-button>
-          <mat-radio-button [value]="STYLE_FILTERED" [disabled]="!data.anyFiltered">Filtered ({{ data.numFiltered ?? 0 }})</mat-radio-button>
-        </mat-radio-group>
-      </div>
-      @if (batchStyle == STYLE_SELECTED && !!data.prevRequest) {
-        <mat-hint>
-          <small class="xx-small">Previously selected reports have been automatically applied</small>
-        </mat-hint>
-      }
-    </div>
-  </mat-grid-tile>
-  <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-    <mat-form-field class="w-100 mx-1">
-      <mat-label>Start Step</mat-label>
-      <mat-select [(ngModel)]="startStep" name="startStep" [panelWidth]="isSmallScreen ? null : 'auto'" [disabled]="!selectedWorker" (selectionChange)="firstStepSelected($event)">
-        @for(step of steps; track step){
-          <mat-option [value]="step" [disabled]="disallowedByConfig(step)">
-            {{ step.orderNumber }}. {{ step.name }}
-            @if(step.iconName){
-              <mat-icon>{{ step.iconName }}</mat-icon>
-            }
-          </mat-option>
-        }
-      </mat-select>
-      @if (startStep?.orderNumber > endStep?.orderNumber) {
-        <mat-hint class="error-hint">The start step must be less than or equal to the end step</mat-hint>
-      }
-    </mat-form-field>
-  </mat-grid-tile>
-  <mat-grid-tile [colspan]="isSmallScreen ? 2 : 1" rowspan="2">
-    <mat-form-field class="w-100 mx-1">
-      <mat-label>End Step</mat-label>
-      <mat-select [(ngModel)]="endStep" name="endStep" [panelWidth]="isSmallScreen ? null : 'auto'"  [disabled]="!selectedWorker" (selectionChange)="firstStepSelected($event)">
-        @for(step of steps; track step){
-          <mat-option [value]="step" [disabled]="disallowedByConfig(step)">
-            {{ step.orderNumber }}. {{ step.name }}
-            @if(step.iconName){
-              <mat-icon>{{ step.iconName }}</mat-icon>
-            }
-          </mat-option>
-        }
-      </mat-select>
-      @if (startStep?.orderNumber > endStep?.orderNumber) {
-        <mat-hint class="error-hint">The start step must be less than or equal to the end step</mat-hint>
-      }
-    </mat-form-field>
-  </mat-grid-tile>
-
-  <mat-grid-tile colspan="2">
-    @if(takesALongTime() && costsMoney()){
-      <span>This operation may <strong>take a long time</strong> and will <strong>cost money</strong></span>
+      @else if(takesALongTime()){
+      <span>This operation may <strong>take a long time</strong></span>
     }
-    @else if(takesALongTime()){
-    <span>This operation may <strong>take a long time</strong></span>
+    @else if(costsMoney()){
+    <span>This operation will <strong>cost money</strong></span>
   }
-  @else if(costsMoney()){
-  <span>This operation will <strong>costs money</strong></span>
-}
-</mat-grid-tile>
-
-@if(requiresPrompts()){
-  <mat-grid-tile colspan="2" [rowspan]="isSmallScreen ? 8 : 5">
-    @if(prompts?.length > 0){
-      <ag-grid-angular
-        [rowData]="prompts"
-        [gridOptions]="getGridOptions()"
-        class="ag-theme-quartz"
-        [style]="'height: 100%; width: ' + (isSmallScreen ? '100' : '95') + '%;'"
-        />
-      }
-      @else {
-      <div class="no-prompts-container">
-        <mat-icon>star_outline</mat-icon>
-        <span>No Prompts</span>
-      </div>
-    }
   </mat-grid-tile>
-}
-</mat-grid-list>
+
+  @if(requiresPrompts()){
+    <mat-grid-tile colspan="2" [rowspan]="isSmallScreen ? 8 : 5">
+      @if(prompts?.length > 0){
+        <ag-grid-angular
+          [rowData]="prompts"
+          [gridOptions]="getGridOptions()"
+          class="ag-theme-quartz"
+          [style]="'height: 100%; width: ' + (isSmallScreen ? '100' : '95') + '%;'"
+          />
+        }
+        @else {
+        <div class="no-prompts-container">
+          <mat-icon>star_outline</mat-icon>
+          <span>No Prompts</span>
+        </div>
+      }
+    </mat-grid-tile>
+  }
+  </mat-grid-list>
 </div>
 
 <div mat-dialog-actions align="end">

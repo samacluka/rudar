@@ -39,5 +39,25 @@ public class RabbitMQConfig {
         return new RabbitAdmin(connectionFactory);
     }
 
+    @Bean
+    public Queue step1Queue() {
+        return new Queue("step_1_report_dissection", true);
+    }
+
+    @Bean
+    public Queue step2Queue() {
+        return new Queue("step_2_embedding_generation", true);
+    }
+
+    @Bean
+    public Queue step3Queue() {
+        return new Queue("step_3_answers_extraction", true);
+    }
+
+    @Bean
+    public Queue step4Queue() {
+        return new Queue("step_4_expression_evaluation", true);
+    }
+
 }
 

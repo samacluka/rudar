@@ -85,7 +85,10 @@ class TaskService:
         self.task.last_completed_step_id = step_id
         
     def set_execution_time(self, millis):
-        self.task.processing_milliseconds = millis
+        if self.task.processing_milliseconds is not None and self.task.processing_milliseconds != 0:
+            self.task.processing_milliseconds += millis
+        else:
+            self.task.processing_milliseconds = millis
         
     @staticmethod
     def load_task_and_report(task_id):

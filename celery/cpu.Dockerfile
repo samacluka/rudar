@@ -33,4 +33,4 @@ RUN python -c "from transformers import TableTransformerForObjectDetection, Auto
            
 VOLUME ["/data/pdfs", "/usr/share/nltk_data"]
 
-CMD ["celery", "-A", "celery_app", "worker", "--loglevel=info", "--concurrency=1", "--pool=solo"]
+CMD ["celery", "-A", "celery_app", "worker", "--loglevel=info", "--concurrency=1", "--pool=threads"]

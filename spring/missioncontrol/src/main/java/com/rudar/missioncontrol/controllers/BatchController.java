@@ -15,6 +15,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
+import static com.rudar.missioncontrol.models.misc.Worker.ANY_WORKER;
+
 @RestController
 @RequestMapping("/api/batches")
 public class BatchController extends BaseController<Batch> {
@@ -74,6 +76,11 @@ public class BatchController extends BaseController<Batch> {
                 && req.getEndStepId() >= Step.ANSWERS_EXTRACTION) return false;
 
         if(req.getWorkerName() == null) return false;
+
+        // Allow "any_worker" as a special value
+        if (ANY_WORKER.equals(req.getWorkerName())) {
+            return req.getStartStepId() >= Step.REPORT_DISSECTION && req.getEndStepId() <= Step.EXPRESSION_EVALUATION;
+        }
 
         List<Worker> workers = rabbitMQQueueService.getAllWorkers();
         Worker worker = workers.stream().filter(w -> w.getName().equals(req.getWorkerName())).findFirst().orElse(null);

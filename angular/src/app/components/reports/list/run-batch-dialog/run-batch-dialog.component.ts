@@ -27,8 +27,10 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class RunBatchDialogComponent implements OnInit {
 
-  STYLE_SELECTED = 1
-  STYLE_FILTERED = 2
+  readonly ANY_WORKER = 'any_worker';
+
+  STYLE_SELECTED = 1;
+  STYLE_FILTERED = 2;
 
   batchName: string;
   batchStyle: number;
@@ -95,6 +97,9 @@ export class RunBatchDialogComponent implements OnInit {
   }
 
   disallowedByConfig(step: Step): boolean {
+    if (this.selectedWorker?.name === this.ANY_WORKER) {
+      return false;
+    }
     return !this.selectedWorker?.allowedSteps?.[step.id];
   }
   
@@ -271,6 +276,31 @@ export class RunBatchDialogComponent implements OnInit {
     }
     
     return `${name} (1)`;
+  }
+
+  getWorkerIcon(worker: Worker): string {
+    if (worker.name === this.ANY_WORKER) {
+      return 'bolt';
+    }
+    return worker.active ? 'check_circle_outline' : 'remove_circle_outline';
+  }
+
+  getWorkerColor(worker: Worker): string {
+    if (worker.name === this.ANY_WORKER) {
+      return '#ffa500';
+    }
+    return worker.active ? 'green' : 'red';
+  }
+
+  getWorkerTooltip(worker: Worker): string {
+    if (worker.name === this.ANY_WORKER) {
+      return 'Dynamic worker';
+    }
+    return worker.active ? 'Online' : '';
+  }
+
+  isWorkerItalic(worker: Worker): boolean {
+    return worker.name === this.ANY_WORKER;
   }
 
   ngOnDestroy(): void {

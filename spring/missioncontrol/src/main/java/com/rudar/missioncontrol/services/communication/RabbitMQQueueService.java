@@ -1,7 +1,6 @@
 package com.rudar.missioncontrol.services.communication;
 
 import com.rudar.missioncontrol.config.AppProperties;
-
 import com.rudar.missioncontrol.models.misc.Worker;
 import com.rudar.missioncontrol.utils.JSON;
 import org.slf4j.Logger;
@@ -29,7 +28,7 @@ public class RabbitMQQueueService {
         try (HttpClient client = HttpClient.newHttpClient()) {
             HttpRequest request = getRequest("/api/queues");
             HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            
+
             @SuppressWarnings("unchecked")
             List<HashMap<String, Object>> parsed = JSON.parse(response.body(), List.class);
 
@@ -41,6 +40,7 @@ public class RabbitMQQueueService {
                 if(worker != null) workers.add( worker );
             }
 
+            workers.addFirst(Worker.getAnyWorker());
             return workers;
         } catch (Exception e) {
             LOG.error(e.getMessage());

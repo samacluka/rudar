@@ -1,7 +1,7 @@
 package com.rudar.missioncontrol.services.communication;
 
-import com.rudar.missioncontrol.config.AppProperties;
 import com.rudar.missioncontrol.models.entities.Batch;
+import com.rudar.missioncontrol.models.entities.Step;
 import com.rudar.missioncontrol.models.entities.Task;
 import com.rudar.missioncontrol.utils.JSON;
 import com.rudar.missioncontrol.utils.StringUtil;
@@ -18,6 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import static com.rudar.missioncontrol.models.misc.Worker.ANY_WORKER;
+
 @Service
 public class RabbitMQSender {
 
@@ -25,9 +27,6 @@ public class RabbitMQSender {
 
     @Autowired
     RabbitTemplate rabbitTemplate;
-
-    @Autowired
-    AppProperties appProperties;
 
     public void processReport(Batch batch, List<Task> tasks) {
         for(Task task : tasks){
@@ -45,7 +44,7 @@ public class RabbitMQSender {
 
         Map<String, Object> headers = new HashMap<>();
         headers.put("lang", "py");
-        headers.put("task", "process_report");
+        headers.put("task", getTaskName(batch));
         headers.put("id", celeryTaskId);
 
         MessageProperties messageProperties = new MessageProperties();
@@ -67,7 +66,22 @@ public class RabbitMQSender {
         if(messageBodyJson == null) throw new RuntimeException("Unable to serialize rabbit message");
         Message message = new Message(messageBodyJson.getBytes(), messageProperties);
 
-        rabbitTemplate.convertAndSend(batch.getWorkerName(), message);
+        String routingKey = getRoutingKey(batch);
+        rabbitTemplate.convertAndSend(routingKey, message);
+    }
+
+    private String getTaskName(Batch batch) {
+        if (ANY_WORKER.equals(batch.getWorkerName())) {
+            return Step.getTaskName(batch.getStartStepId());
+        }
+        return "process_report";
+    }
+
+    private String getRoutingKey(Batch batch) {
+        if (ANY_WORKER.equals(batch.getWorkerName())) {
+            return Step.getQueueName(batch.getStartStepId());
+        }
+        return batch.getWorkerName();   // named worker queue
     }
 
 }
