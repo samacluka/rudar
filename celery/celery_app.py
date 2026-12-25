@@ -87,21 +87,25 @@ def process_report(batch_id=None, task_id=None):
     
     current_task.batch_id = None
 
-@celery_app.task(name='process_step_1_report_dissection')
-def process_step_1_report_dissection(batch_id=None, task_id=None):
-    _process_step(batch_id, task_id, Step.REPORT_DISSECTION)
+if Config.ALLOW_STEP_REPORT_DISSECTION:
+    @celery_app.task(name='process_step_1_report_dissection')
+    def process_step_1_report_dissection(batch_id=None, task_id=None):
+        _process_step(batch_id, task_id, Step.REPORT_DISSECTION)
 
-@celery_app.task(name='process_step_2_embedding_generation')
-def process_step_2_embedding_generation(batch_id=None, task_id=None):
-    _process_step(batch_id, task_id, Step.EMBEDDING_GENERATION)
+if Config.ALLOW_STEP_EMBEDDING_GENERATION:
+    @celery_app.task(name='process_step_2_embedding_generation')
+    def process_step_2_embedding_generation(batch_id=None, task_id=None):
+        _process_step(batch_id, task_id, Step.EMBEDDING_GENERATION)
 
-@celery_app.task(name='process_step_3_answers_extraction')
-def process_step_3_answers_extraction(batch_id=None, task_id=None):
-    _process_step(batch_id, task_id, Step.ANSWERS_EXTRACTION)
+if Config.ALLOW_STEP_ANSWERS_EXTRACTION:
+    @celery_app.task(name='process_step_3_answers_extraction')
+    def process_step_3_answers_extraction(batch_id=None, task_id=None):
+        _process_step(batch_id, task_id, Step.ANSWERS_EXTRACTION)
 
-@celery_app.task(name='process_step_4_expression_evaluation')
-def process_step_4_expression_evaluation(batch_id=None, task_id=None):
-    _process_step(batch_id, task_id, Step.EXPRESSION_EVALUATION)
+if Config.ALLOW_STEP_EXPRESSION_EVALUATION:
+    @celery_app.task(name='process_step_4_expression_evaluation')
+    def process_step_4_expression_evaluation(batch_id=None, task_id=None):
+        _process_step(batch_id, task_id, Step.EXPRESSION_EVALUATION)
 
 def _process_step(batch_id, task_id, step_id):
     if batch_id is None or task_id is None or step_id is None:
